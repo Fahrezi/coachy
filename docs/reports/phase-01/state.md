@@ -2,18 +2,20 @@
 
 - Phase: 01
 - Title: scaffold
-- Status: in_progress (all seven features ACCEPTED; phase completion in progress — QA phase
-  regression + phase report/gate still to run)
-- Current feature: **none — F07 accepted at rework loop 0; feature list complete**
+- Status: **awaiting_owner**
+- Current feature: **none — all seven features ACCEPTED (F01–F07); feature list complete,
+  phase complete pending owner approval**
 - Feature order: F01, F02, F03, F04, F05, F06, F07
 - Rework loop: **0** (F06 closed at loop 1 of max 3)
 - Blocked: no
-- Next: **orchestrator commits F07** (`phase-01: test:e2e placeholder and README setup
-  commands [F07]` — authorized by the F07 ACCEPT gate, `B-01-17`), then **QA runs the full
-  phase regression at the F07 commit** (fresh `git clone`, four-environment `pnpm test`
-  matrix, all QA suites `tests/f01`…`tests/f07`, `pnpm test:e2e`, `lint`/`typecheck(8)`/
-  `format:check`/`build`/dry-run), then **PM writes `phase-report.md` + `phase-gate.md`** and
-  the orchestrator sets status to `awaiting_owner` — **hard stop for owner review**.
+- Next: **owner review** — hard stop (`WORKFLOW.md` §3-4). The owner reviews branch
+  `phase-01-scaffold` at commit `dcc4404` and the Phase 01 reports, runs the manual checks
+  `OA-01`/`OA-02`/`OA-03`, answers `OA-04`, and records the result in
+  `docs/reports/owner-feedback.md`. Approval requires the owner to write
+  `docs/reports/phase-01/OWNER_APPROVED.md` (PM never creates it); then the orchestrator
+  merges the branch into `integration` (no tag — `m1-ready` comes after Phase 11) and `/phase 2`
+  becomes allowed. Rejection: notes in `owner-feedback.md`, stay on the branch, PM opens a
+  rework loop.
 
 ## Feature Tracking
 | Feature | Slug | Card | Dev report | Test report | Gate | Status |
@@ -267,35 +269,52 @@
     the only remaining PM/orchestrator work before the owner review.
 
 ## Orchestrator Actions Outstanding
-- **Commit F07 now** (`phase-01: test:e2e placeholder and README setup commands [F07]`) — the
-  F07 ACCEPT gate authorizes it (`B-01-17`). Include `README.md`,
-  `scripts/test-e2e-placeholder.mjs`, `tests/f01/scope-boundary.test.mjs` (DR-13 A
-  adaptation), `tests/f07/**`, the F07 dev/test reports, this gate and the PM doc updates
-  (`state.md`, `status.md`, `backlog.md`, `docs/reports/decisions.md` DR-13, the F07 card's
-  `## PM Post-Gate Notes`, `memory-bank/**`). **Exclude unrelated working-tree noise** —
-  `.commandcode/taste/taste.md` (modified) and `.openidea/` (untracked) are not F07 (QA N-06).
-- **Then QA runs the full phase regression at the F07 commit** from a fresh `git clone`
-  (`B-01-17`, must close before the phase-01 gate) — expect `pnpm install --frozen-lockfile`
-  0, `pnpm test:e2e` 0 with the one-line Phase 9 notice, `pnpm lint` 0, `pnpm typecheck` **8**
-  `Done`, `pnpm test` **21 files / 202 tests** with `NODE_ENV` unset, `development`, `test`
-  **and** `production`, `pnpm format:check` 0, `pnpm build` 0 (PWA artifacts, precache 7
-  entries / 347.71 KiB), `pnpm --filter @coach/api exec wrangler deploy --dry-run` 0, and
-  `tests/f01` **71/71**, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` 120/120,
-  `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` **56/56** (506 tests, zero red).
-- **Then PM writes** `docs/reports/phase-01/phase-report.md` + `phase-gate.md` and updates
-  `status.md` + `memory-bank/**`; the orchestrator sets this file's status to
-  `awaiting_owner` and **stops for owner review** (hard stop, `WORKFLOW.md` §3-4). No
-  `OWNER_APPROVED.md` exists and PM never creates one.
-- F06 is committed (HEAD `a663a76`) and its fresh-clone re-check was done inside F07 QA —
-  **`B-01-16` closed**, every expected number matched, F06 does not reopen. F05 is committed at
-  `25db9e9` (`B-01-12` closed), F04 at `123b0b4` (`B-01-11` closed). No F01–F06 action remains.
-- Standing gate checks: `pnpm typecheck` prints **8** `Done` lines (`B-01-01`), and every gate
-  re-runs `pnpm test` from the repo root with **`NODE_ENV` unset, `development`, `test` and
-  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5 as widened at the F06 gate). Both were
-  satisfied at the F07 gate.
+- **None open for Phase 01 work.** F07 was committed as
+  `phase-01: test:e2e placeholder and README setup commands [F07]` at HEAD `dcc4404` (the
+  commit contains neither `.openidea/` nor the working-tree `.commandcode/taste/taste.md`
+  change, per QA `N-06`), and QA ran the full phase regression from a fresh `git clone` at that
+  commit — `docs/reports/phase-01/phase-regression-report.md`, verdict **PASS**, 0 defects.
+  **`B-01-17` is closed.**
+- **PM files written (this step):** `docs/reports/phase-01/phase-report.md`,
+  `docs/reports/phase-01/phase-gate.md`; this `state.md` set to `awaiting_owner`; updates to
+  `docs/reports/status.md`, `docs/reports/backlog.md` (`B-01-17` closed, `B-01-18` opened and
+  closed), `docs/reports/owner-actions.md` (owner review instructions),
+  `memory-bank/activeContext.md`, `memory-bank/progress.md`.
+- **Then stop.** The orchestrator must not merge, tag, or write
+  `OWNER_APPROVED.md`. Phase 02 stays blocked until the owner writes
+  `docs/reports/phase-01/OWNER_APPROVED.md`.
+- **On owner approval:** merge `phase-01-scaffold` into `integration` (no milestone tag —
+  `m1-ready` is only eligible after Phase 11 owner approval), then `/phase 2` becomes allowed.
+- On owner rejection: stay on the branch, record the notes in
+  `docs/reports/owner-feedback.md`, and PM opens a rework loop from the owner feedback.
+- All previously outstanding per-feature orchestrator actions are resolved: F04 committed at
+  `123b0b4` (`B-01-11` closed), F05 at `25db9e9` (`B-01-12` closed), F06 at `a663a76`
+  (`B-01-16` closed), F07 at `dcc4404` (`B-01-17` closed). No F01–F07 action remains.
+- Standing gate checks for Phase 2 onward: `pnpm typecheck` prints **8** `Done` lines
+  (`B-01-01`), and every gate re-runs `pnpm test` from the repo root with **`NODE_ENV` unset,
+  `development`, `test` and `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5 as widened at
+  the F06 gate). Both were satisfied at every Phase 01 gate, including the phase regression.
 - `OA-01` (health visible in the browser), `OA-02` (375 px manual check) and `OA-03` (offline
-  app shell) remain owner actions due before the Phase 1 review; `OA-04` (hosting target / D1
-  id) is due at the Phase 1 review.
+  app shell) remain owner actions due before Phase 01 approval; `OA-04` (hosting target / D1
+  id) is due at this review.
+
+## Phase Completion Record
+- Phase regression: **PASS** — fresh `git clone` at `dcc4404`; QA suites **f01 71/71, f02
+  38/38, f03 76/76, f04 120/120, f05 89/89, f06 56/56, f07 56/56 = 506/506**; root
+  `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`),
+  `pnpm test` **21 files / 202 tests** in all four `NODE_ENV` environments, `pnpm format:check`
+  0, `pnpm build` 0 (PWA build: `dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB gzip
+  108.18 kB, `dist/manifest.webmanifest`, `dist/registerSW.js`, `dist/sw.js`,
+  `dist/workbox-*.js`, both icons, precache 7 entries / 347.71 KiB, no `/api/` URL),
+  `pnpm test:e2e` 0 (one-line Phase 9 notice), `pnpm --filter @coach/api exec wrangler deploy
+  --dry-run` 0 (`env.DB (coach-app-db) D1 Database`), dev-only stub absent from `dist/**`
+  (grep exit 1 over 9 files); clone `git status --porcelain` empty before and after.
+- Feature gates: **all 7 ACCEPT** (F01–F05 rework 0, **F06 rework 1**, F07 rework 0); 0 open
+  blocker, 0 major, 0 minor.
+- Phase report: `docs/reports/phase-01/phase-report.md`. Phase gate:
+  `docs/reports/phase-01/phase-gate.md` — owner gate **REQUIRED**, status `awaiting_owner`,
+  milestone tag **not yet**, next = owner review.
+- No `OWNER_APPROVED.md` exists; the branch is not merged and not tagged.
 
 ## Escalations
 - none (no behavior-changing spec contradiction found; see plan.md "Owner Decisions Needed"

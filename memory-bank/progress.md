@@ -9,11 +9,15 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 1 Scaffold + app shell — in progress: F01 accepted, F02 accepted, F03 accepted, F04
-  accepted, F05 accepted (all five gate ACCEPT, rework loop 0); **F06 accepted (gate ACCEPT,
-  rework loop 1 — `D-01-F06-1` closed)**; **F07 accepted (gate ACCEPT, rework loop 0)** — all
-  seven features accepted, phase completion pending (QA phase regression at the F07 commit,
-  `phase-report.md`, `phase-gate.md`, then owner review)
+- [ ] 1 Scaffold + app shell — **complete, pending owner approval** (`awaiting_owner`, branch
+  `phase-01-scaffold` at `dcc4404`): all seven features ACCEPT (F01–F05 rework loop 0, F06
+  rework loop 1, F07 rework loop 0); QA phase regression **PASS**, fresh `git clone` at
+  `dcc4404`, QA suites **506/506** (71/38/76/120/89/56/56), root `install --frozen-lockfile`/
+  `lint`/`typecheck` (8 `Done`)/`test` (21 files, 202 tests ×4 `NODE_ENV`)/`format:check`/
+  `build` (PWA artifacts, precache 7 entries 347.71 KiB)/`test:e2e`/`wrangler deploy --dry-run`
+  all exit 0, dev stub absent from `dist/**`. Phase report + phase gate written; owner review
+  outstanding (`OA-01`/`OA-02`/`OA-03` manual checks, `OA-04` hosting/D1 clarification). No
+  `OWNER_APPROVED.md`; not merged, not tagged.
 - [ ] 2 Shared schemas + review schemas
 - [ ] 3 Fitness model
 - [ ] 4 Planner
@@ -156,28 +160,37 @@
   **DR-13** (A: PM written confirmation of the QA `tests/f01/scope-boundary.test.mjs`
   adaptation — "no `scripts/` yet" became positive pinning, scoping-only and stricter; B: the
   `.env` rule for docs; C: real browser e2e starts in Phase 9, confirmed).
-- Open follow-ups before the phase 01 gate: (1) **orchestrator commits F07**
-  (`phase-01: test:e2e placeholder and README setup commands [F07]`; exclude the unrelated
-  `.commandcode/taste/taste.md` and `.openidea/`) and QA runs the **full phase regression at
-  the F07 commit** from a fresh `git clone` — expect `pnpm test:e2e` 0 with the notice, install
-  /lint/typecheck (8)/format/build/dry-run 0, `pnpm test` **21 files / 202 tests** in all four
-  `NODE_ENV` environments, `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 76/76,
-  `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` **56/56**
-  (`B-01-17`, must close before the phase-01 gate); (2) **then PM writes
-  `phase-report.md` + `phase-gate.md`** and the orchestrator sets `state.md` to
-  `awaiting_owner` — hard stop for owner review (no `OWNER_APPROVED.md` exists yet);
-  (3) `B-01-01` waits on a later PM script-contract decision;
-  `B-01-03`/`B-01-05` are observations only; `B-01-09` (`content-type` unchecked), `B-01-10`
-  (bundle 348.14 kB, CSS 7.22 kB, the bulk of the 347.71 KiB precache) and `B-01-15` (Vitest
-  `DEV` follows the ambient `NODE_ENV`; standing four-environment gate check, F06 fix + guard
-  in place) are observations for later cards; `B-01-13` (icon generator not committed) is a
-  candidate later card; README drift is a later-card duty; (4) owner actions `OA-01` (health
-  visible in the browser) and `OA-03` (offline app shell — `AC-F05-11`) are actionable now,
-  `OA-02` (375 px manual check) still pending and `OA-04` (hosting target / D1 id) due at the
-  Phase 1 owner review. `B-01-12` and `B-01-16` are **closed** (F05 and F06 fresh-clone
-  re-checks matched every number).
-- Build evidence: gate-accepted at F03, updated at F04, F05 and F06 — `pnpm build` runs
-  `apps/web` `vite build` and emits `dist/index.html` (0.40 kB) + CSS **7.22 kB** + JS
+- Phase 01 completion record (closed at the phase gate): **`B-01-17` closed** — F07 committed
+  at `dcc44045f2109d619d5d3d17d9bb422a748521b4` (`phase-01: test:e2e placeholder and README
+  setup commands [F07]`; the commit contains neither `.openidea/` nor the `.commandcode/taste/
+  taste.md` change, QA `N-06`), and QA's **full phase regression from a fresh `git clone` at
+  that commit** (`docs/reports/phase-01/phase-regression-report.md`, verdict **PASS**, 0
+  defects) matched every expected number: clone `git status --porcelain` empty before and after,
+  `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`),
+  `pnpm test` **21 files / 202 tests** in all four `NODE_ENV` environments, `pnpm format:check`
+  0, `pnpm build` 0 (PWA artifacts, precache 7 entries / 347.71 KiB), `pnpm test:e2e` 0 with the
+  one-line Phase 9 notice, `pnpm --filter @coach/api exec wrangler deploy --dry-run` 0,
+  `tests/f01` **71/71**, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05`
+  89/89, `tests/f06` 56/56, `tests/f07` **56/56** — **506/506**. PM then wrote
+  `docs/reports/phase-01/phase-report.md` + `phase-gate.md` (owner gate **REQUIRED**, milestone
+  tag **not yet**), set `state.md` to **`awaiting_owner`**, and updated `status.md`,
+  `backlog.md` (`B-01-18` opened and closed), `owner-actions.md`, `memory-bank/activeContext.md`
+  and this file. **No `OWNER_APPROVED.md` exists; no merge, no tag. Phase 02 stays blocked until
+  the owner approves.**
+- Owner review checklist pending at the phase gate: `OA-01` (health visible in the browser),
+  `OA-02` (375 px manual check) and `OA-03` (offline app shell — `AC-F05-11`) are all
+  actionable and due **before approval**; `OA-04` (hosting target / real D1 id) is the one owner
+  clarification pending at this review; results go to `docs/reports/owner-feedback.md`. See
+  `docs/reports/owner-actions.md` §"Phase 01 owner review".
+- Open backlog carried into Phase 2 planning (none blocking): `B-01-01` (later PM
+  script-contract decision — F07 landed without it, candidate **Phase 2 tooling card**),
+  `B-01-03`/`B-01-05`/`B-01-09`/`B-01-10`/`B-01-15` (observations), `B-01-13` (candidate later
+  card). README drift is a later-card duty; real browser e2e arrives in **Phase 9** (DR-13 C).
+  `B-01-11`, `B-01-12`, `B-01-16`, **`B-01-17`** and **`B-01-18`** are **closed**.
+- Build evidence: gate-accepted at F03, updated at F04, F05 and F06, confirmed in the phase
+  regression — `pnpm build` runs
+  `apps/web` `vite build` and emits `dist/index.html` (**0.57 kB**; F03 emitted 0.40 kB, F05
+  added the `theme-color` meta — `B-01-18`) + CSS **7.22 kB** + JS
   **348.14 kB** (gzip 108.18 kB; was 263.85 kB / 83.73 kB before `zod`, see `B-01-10`), built
   CSS carrying `.flex`, `.flex-wrap`, `.min-h-11`, `.w-full`; since F05 also
   `dist/manifest.webmanifest` (0.43 kB), `dist/registerSW.js` (0.13 kB), `dist/sw.js`
