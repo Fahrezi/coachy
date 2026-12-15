@@ -2,9 +2,16 @@
  * F01 — Workspace and root tooling: scope boundary and hygiene checks.
  *
  * F01-scope point-in-time assertions (REQ-F01-11 plus the "no leftover scratch
- * files" rule). When F02/F03 create `apps/` and F07 creates `scripts/`, the two
- * "directory must not exist yet" assertions below are expected to be retired by
- * the feature that legitimately introduces them.
+ * files" rule). When F02/F03 create `apps/` and F07 creates `scripts/`, the
+ * "directory must not exist yet" assertions are retired by the feature that
+ * legitimately introduces them.
+ *
+ * F07 QA adaptation (backlog carryover, scoping-only): the old "no scripts/
+ * directory exists yet" guard is replaced by positive pinning — `scripts/`
+ * must now exist and contain ONLY the sanctioned `test-e2e-placeholder.mjs`
+ * file, with no nested files, no test/spec files, and no fake e2e coverage.
+ * The guard is strictly narrower than "anything goes" and no other F01
+ * assertion is changed or weakened.
  *
  * Run: node --test tests/f01/*.test.mjs
  */
@@ -27,8 +34,18 @@ describe('REQ-F01-11 scope boundary', () => {
     }
   });
 
-  it('no scripts/ directory exists yet', () => {
-    assert.equal(existsSync(join(REPO_ROOT, 'scripts')), false, 'scripts/ belongs to F07');
+  it('scripts/ contains only the sanctioned F07 placeholder script (no fake tests)', () => {
+    const scriptsDir = join(REPO_ROOT, 'scripts');
+    assert.equal(existsSync(scriptsDir), true, 'scripts/ must hold the sanctioned F07 placeholder');
+    const entries = readdirSync(scriptsDir, { withFileTypes: true });
+    assert.deepStrictEqual(
+      entries.map((entry) => ({ name: entry.name, isFile: entry.isFile() })),
+      [{ name: 'test-e2e-placeholder.mjs', isFile: true }],
+      'scripts/ must contain only the sanctioned test-e2e-placeholder.mjs file',
+    );
+    const files = readdirSync(scriptsDir, { recursive: true }).map(String);
+    const fakeTests = files.filter((name) => /\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(name));
+    assert.deepStrictEqual(fakeTests, [], 'scripts/ must not contain fake e2e test files');
   });
 
   it('no .env, .env.example or .dev.vars file is present at the root', () => {

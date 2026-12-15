@@ -2,21 +2,18 @@
 
 - Phase: 01
 - Title: scaffold
-- Status: in_progress
-- Current feature: **F07**
+- Status: in_progress (all seven features ACCEPTED; phase completion in progress — QA phase
+  regression + phase report/gate still to run)
+- Current feature: **none — F07 accepted at rework loop 0; feature list complete**
 - Feature order: F01, F02, F03, F04, F05, F06, F07
 - Rework loop: **0** (F06 closed at loop 1 of max 3)
 - Blocked: no
-- Next: **F07 to the developer** from the approved card
-  `features/F07-readme-e2e-placeholder.md` as written (`scripts/test-e2e-placeholder.mjs`,
-  root `package.json` `test:e2e` entry, root `README.md`; `REQ-F07-1..7`, `AC-F07-1..8`; no
-  new dependency, no code/config change beyond those three files). Then QA verifies F07
-  (`pnpm test:e2e` exit code + wording, README ↔ root-script inventory in both directions,
-  every documented command runnable from a clean clone except the owner-only deploy scripts,
-  no secrets/`.env`/health data, `pnpm test` in **all four** `NODE_ENV` environments —
-  `B-01-15` — and full regression), then PM gates F07. **F06 is ACCEPTED** (rework loop 1,
-  `D-01-F06-1` closed, 0 open defects); the orchestrator is authorized to commit it now
-  (`B-01-16`).
+- Next: **orchestrator commits F07** (`phase-01: test:e2e placeholder and README setup
+  commands [F07]` — authorized by the F07 ACCEPT gate, `B-01-17`), then **QA runs the full
+  phase regression at the F07 commit** (fresh `git clone`, four-environment `pnpm test`
+  matrix, all QA suites `tests/f01`…`tests/f07`, `pnpm test:e2e`, `lint`/`typecheck(8)`/
+  `format:check`/`build`/dry-run), then **PM writes `phase-report.md` + `phase-gate.md`** and
+  the orchestrator sets status to `awaiting_owner` — **hard stop for owner review**.
 
 ## Feature Tracking
 | Feature | Slug | Card | Dev report | Test report | Gate | Status |
@@ -27,7 +24,7 @@
 | F04 | web-health-integration | `features/F04-web-health-integration.md` (PM addendum: `B-01-06` nav active-state fix = `REQ-F04-10` / `AC-F04-12`; post-gate: `apps/web/src/source-scan.test.ts` added to Allowed Files, `D-01-F04-1` accepted) | `features/F04-web-health-integration-dev-report.md` | `features/F04-web-health-integration-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 1 minor) | `features/F04-web-health-integration-gate.md` | **accepted (ACCEPT, rework loop 0)** |
 | F05 | web-pwa | `features/F05-web-pwa.md` (PM note at F04 gate: DR-10 scan rule, no source-scan exception expected — none was needed; post-gate note: DR-11 B confirms the 3 QA `tests/f03` adaptations) | `features/F05-web-pwa-dev-report.md` | `features/F05-web-pwa-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 0 minor, 7 notes) | `features/F05-web-pwa-gate.md` | **accepted (ACCEPT, rework loop 0)** |
 | F06 | web-demo-profile-stub | `features/F06-web-demo-profile-stub.md` (`apps/web/src/source-scan.test.ts` pre-authorized for the `localStorage` marker scoping, DR-10; **rework 1: `apps/web/src/routes/pages.test.tsx` authorized**, `REQ-F06-9` / `AC-F06-10` added) | `features/F06-web-demo-profile-stub-dev-report.md` (round 0 + `## Rework Round 1 (D-01-F06-1)`) | `features/F06-web-demo-profile-stub-test-report.md` (round 0: FAIL, 1 major `D-01-F06-1`; **round 1 re-verification: PASS**, 0 open defects, `D-01-F06-1` closed) | `features/F06-web-demo-profile-stub-gate.md` (**ACCEPT**, rework loop 1) | **accepted (ACCEPT, rework loop 1)** |
-| F07 | readme-e2e-placeholder | `features/F07-readme-e2e-placeholder.md` (approved as written; PM may add notes if QA finds a gap) | pending | pending | pending | **next — in progress** |
+| F07 | readme-e2e-placeholder | `features/F07-readme-e2e-placeholder.md` (`## PM Post-Gate Notes` added: AC-F07-7 `.env` ruling = DR-13 B, Phase 9 confirmed = DR-13 C, root `package.json` needed no edit, DR-13 A adaptation) | `features/F07-readme-e2e-placeholder-dev-report.md` | `features/F07-readme-e2e-placeholder-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 0 minor) | `features/F07-readme-e2e-placeholder-gate.md` (**ACCEPT**, rework loop 0) | **accepted (ACCEPT, rework loop 0)** |
 
 ## Gate Outcomes
 - **F01** — ACCEPT (QA: PASS WITH NOTES, 0 blocker, 0 major, 2 minor). Evidence: 9/9 AC pass;
@@ -218,31 +215,84 @@
     **`B-01-10`** updated with the F06 build sizes (observation), **DR-12** (A + B).
   - Rework loop closed at **1 of 3**; no further rework. F07 was `planned` and is now
     `in_progress` — it may be delegated to the developer.
+- **F07** — **ACCEPT, rework loop 0** (QA: **PASS WITH NOTES**, 0 blocker, 0 major, 0 minor —
+  "None found" in the defects table). Gate: `features/F07-readme-e2e-placeholder-gate.md`.
+  Evidence: `AC-F07-1..8` and `REQ-F07-1..7` all PASS; `pnpm test:e2e` exit 0 printing the
+  one-line notice (`test:e2e placeholder: the end-to-end suite is not implemented in Phase 1.
+  Real browser e2e coverage (Playwright) arrives in Phase 9 (onboarding and dashboard UI). No
+  tests were run and no results are reported.`), script output 1 line, 0 matches for
+  `pass|passed|passing|green` and for digit+test-word patterns, imports only `node:process`,
+  exit 0 as a lone file in an empty dir / from another cwd / with extra args; README ↔ root
+  `scripts` inventory equal in both directions (11 keys, verified by PM reading
+  `package.json`); `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` 0 with
+  **8** `Done` (`B-01-01` standing check), `pnpm test` **21 files / 202 tests** in all four
+  `NODE_ENV` environments (DR-12 B rule 5), `pnpm format:check` 0, `pnpm build` 0 (precache 7
+  entries / 347.71 KiB), `wrangler deploy --dry-run` 0; dev-server smoke `pnpm dev:api` →
+  `GET /api/health` 200 `{"status":"ok","service":"coach-api"}`, `pnpm dev:web` → 200 HTML,
+  `pnpm dev` → both 200; `deploy:api`/`deploy:web` documented owner-only and never run. QA
+  suites `tests/f07` **56/56** (×3), `tests/f01` **71/71** (adapted guard), `tests/f02`
+  38/38, `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56 — 506
+  tests, zero red.
+  - **QA carryover adaptation CONFIRMED in writing per DR-10 (→ DR-13 A):**
+    `tests/f01/scope-boundary.test.mjs` "no `scripts/` directory exists yet" → **positive
+    pinning** (`scripts/` must exist, exactly one regular file `test-e2e-placeholder.mjs`, no
+    nested file, no `*.test.*`/`*.spec.*`); scoping-only, stricter than the guard it replaced,
+    no other F01 assertion changed; PM confirmed by reading the file. The developer did not
+    edit `tests/**` (DR-10 rule 1 followed).
+  - **AC-F07-7 clarified (DR-13 B):** "no `.env` references" = no `.env` instruction,
+    assignment or file; the single negated prerequisite sentence mandated by `REQ-F07-3` is
+    compliant. QA's strictness (only negated `.env` lines) is the intended reading.
+  - **"which later phase adds it" = Phase 9 confirmed (DR-13 C)** by
+    `COACH_APP_CLINE_PLAYBOOK.md` Step 7 and `COACH_APP_BUILD_PLAN_V2.md` Phase 9; the Phase 9
+    card that installs Playwright updates the notice and README.
+  - Root `package.json` needed no edit (`test:e2e` exact since F01; 11 contracted keys
+    verified). No new dependency, no config/CI/API/storage change.
+  - Notes accepted as-is: `N-03` (`pnpm test:e2e` raw stream is 3 lines — the 2-line pnpm
+    banner is not script output), `N-02` (`.env` wording tension → DR-13 B), `N-05` (README
+    layout tree form), `N-07` (clean copy without `.git` gave `tests/f01` 70/71 on
+    `AC-F01-9`'s `git check-ignore`; the real clone was 71/71). No colocated test for the
+    script is expected (root Vitest projects collect only `apps/*`/`packages/*`); README drift
+    is a later-card duty.
+  - **`B-01-16` CLOSED** — QA fresh `git clone` at committed HEAD `a663a76` (F06) matched every
+    expected number (install 0, lint 0, typecheck 8, `pnpm test` 21/202 ×4 envs, format 0,
+    build 0 with PWA artifacts, `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 76/76,
+    `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56). F06 does not reopen.
+  - **New `B-01-17`** — F07 uncommitted at gate time (AC-F07-4's clean-clone half used a clean
+    directory copy); commit **AUTHORIZED**, QA fresh-clone re-check at the F07 commit, **must
+    close before the phase-01 gate**. QA noted unrelated working-tree noise
+    (`.commandcode/taste/taste.md` modified, `.openidea/` untracked) that must stay out of the
+    F07 commit (`N-06`).
+  - Decision record added: **DR-13** (A, B, C). **All seven Phase 01 features are now
+    ACCEPTED**; phase completion (QA phase regression, `phase-report.md`, `phase-gate.md`) is
+    the only remaining PM/orchestrator work before the owner review.
 
 ## Orchestrator Actions Outstanding
-- **Commit F06 now** (`phase-01: dev-only demo profile stub [F06]`) — the ACCEPT gate
-  authorizes it. Include `apps/web/src/dev/**`, `apps/web/src/routes/SettingsPage.tsx`,
-  `apps/web/src/routes/SettingsPage.test.tsx`, `apps/web/src/routes/pages.test.tsx` (rework
-  1), `apps/web/src/source-scan.test.ts` (DR-10 scoping), `tests/f03/**` + `tests/f04/**`
-  (QA adaptations), `tests/f06/**` (incl. `node-env-invariance.test.mjs`), the F06 reports
-  and PM doc updates. **Then QA re-runs from a fresh `git clone` at that commit (`B-01-16`)**
-  — expect `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`,
-  `pnpm test` **21 files / 202 tests** with `NODE_ENV` unset **and** `NODE_ENV=production`,
-  `pnpm format:check` 0, `pnpm build` 0 (with the PWA artifacts, precache 7 entries), and
-  `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05`
-  89/89, `tests/f06` 56/56. The re-check may be folded into F07 QA but **must be closed
-  before the phase-01 gate**.
-- **Delegate F07 to the developer** with `features/F07-readme-e2e-placeholder.md` as written
-  (`README.md`, `scripts/test-e2e-placeholder.mjs`, root `package.json` `test:e2e` entry;
-  `REQ-F07-1..7`, `AC-F07-1..8`). No other file, no new dependency. Then QA verifies F07 and
-  PM gates it — F07 is the last feature of Phase 01, so a gate ACCEPT moves the phase to
-  completion (QA full regression, `phase-report.md`, `phase-gate.md`, stop for owner review).
-- F05 is committed (HEAD `25db9e9`) and its fresh-clone re-check was done inside F06 QA —
-  **`B-01-12` closed**, every expected number matched. F04 is committed at `123b0b4`
-  (`B-01-11` closed). No F04/F05 action remains.
+- **Commit F07 now** (`phase-01: test:e2e placeholder and README setup commands [F07]`) — the
+  F07 ACCEPT gate authorizes it (`B-01-17`). Include `README.md`,
+  `scripts/test-e2e-placeholder.mjs`, `tests/f01/scope-boundary.test.mjs` (DR-13 A
+  adaptation), `tests/f07/**`, the F07 dev/test reports, this gate and the PM doc updates
+  (`state.md`, `status.md`, `backlog.md`, `docs/reports/decisions.md` DR-13, the F07 card's
+  `## PM Post-Gate Notes`, `memory-bank/**`). **Exclude unrelated working-tree noise** —
+  `.commandcode/taste/taste.md` (modified) and `.openidea/` (untracked) are not F07 (QA N-06).
+- **Then QA runs the full phase regression at the F07 commit** from a fresh `git clone`
+  (`B-01-17`, must close before the phase-01 gate) — expect `pnpm install --frozen-lockfile`
+  0, `pnpm test:e2e` 0 with the one-line Phase 9 notice, `pnpm lint` 0, `pnpm typecheck` **8**
+  `Done`, `pnpm test` **21 files / 202 tests** with `NODE_ENV` unset, `development`, `test`
+  **and** `production`, `pnpm format:check` 0, `pnpm build` 0 (PWA artifacts, precache 7
+  entries / 347.71 KiB), `pnpm --filter @coach/api exec wrangler deploy --dry-run` 0, and
+  `tests/f01` **71/71**, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` 120/120,
+  `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` **56/56** (506 tests, zero red).
+- **Then PM writes** `docs/reports/phase-01/phase-report.md` + `phase-gate.md` and updates
+  `status.md` + `memory-bank/**`; the orchestrator sets this file's status to
+  `awaiting_owner` and **stops for owner review** (hard stop, `WORKFLOW.md` §3-4). No
+  `OWNER_APPROVED.md` exists and PM never creates one.
+- F06 is committed (HEAD `a663a76`) and its fresh-clone re-check was done inside F07 QA —
+  **`B-01-16` closed**, every expected number matched, F06 does not reopen. F05 is committed at
+  `25db9e9` (`B-01-12` closed), F04 at `123b0b4` (`B-01-11` closed). No F01–F06 action remains.
 - Standing gate checks: `pnpm typecheck` prints **8** `Done` lines (`B-01-01`), and every gate
   re-runs `pnpm test` from the repo root with **`NODE_ENV` unset, `development`, `test` and
-  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5 as widened at the F06 gate).
+  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5 as widened at the F06 gate). Both were
+  satisfied at the F07 gate.
 - `OA-01` (health visible in the browser), `OA-02` (375 px manual check) and `OA-03` (offline
   app shell) remain owner actions due before the Phase 1 review; `OA-04` (hosting target / D1
   id) is due at the Phase 1 review.
@@ -300,8 +350,8 @@
   347.43 KiB with no `/api/` URL. Root `pnpm test` 19 files / 177 tests. No API route, no
   storage, no new runtime dependency, no root config change.
 - Approved dependencies and Phase 1 defaults are recorded in `docs/reports/decisions.md`
-  as DR-06, DR-07, DR-08, DR-09, DR-10, **DR-11**. Any dependency outside that allowlist needs
-  a PM record first. DR-10 is the colocated web source-scan
+  as DR-06, DR-07, DR-08, DR-09, DR-10, **DR-11**, **DR-12**, **DR-13**. Any dependency
+  outside that allowlist needs a PM record first. DR-10 is the colocated web source-scan
   (`apps/web/src/source-scan.test.ts`) scoping rule added at the F04 gate: the card decides
   the exception, the exemption is one named file + one named pattern, a new pinning assertion
   is mandatory, no assertion may be deleted or lowered, and QA verifies the diff. DR-11 A
@@ -313,7 +363,7 @@
   for a local proxy probe and stopped it — no deploy command, no `deploy:web`/`deploy:api`.
 - Standing check from F01 (`B-01-01`): at each feature gate QA confirms `pnpm typecheck`
   prints one `Done` line per workspace package that defines `typecheck` (7 after F02,
-  **8 after F03, 8 after F04, 8 after F05, 8 at F06**).
+  **8 after F03, 8 after F04, 8 after F05, 8 at F06, 8 at F07**).
 - Standing check from F06 (`B-01-15`, DR-12 B rule 5, widened at the F06 ACCEPT gate):
   `pnpm test` from the repo root must pass with **`NODE_ENV` unset**, **`development`**,
   **`test`** and **`NODE_ENV=production`** — Vitest resolves `import.meta.env.DEV` from the
@@ -326,7 +376,8 @@
   `index-*.css` 6.91 kB + `index-*.js` 348.13 kB (gzip 108.18 kB). **After F06** it is
   `index-*.css` 7.22 kB + `index-*.js` 348.14 kB (gzip 108.18 kB) with precache 7 entries /
   347.71 KiB — the F06 dev stub is fully eliminated from `dist/**`. The JS/CSS growth from
-  `zod` is tracked as `B-01-10`. `pnpm test:e2e` is still the F01 placeholder until F07.
+  `zod` is tracked as `B-01-10`. Since **F07** `pnpm test:e2e` runs the honest placeholder
+  script (exit 0, one-line Phase 9 notice, no test results); no build output changed.
 - F06 accepted deliverables: `apps/web/src/dev/LoadDemoProfileStub.tsx` (one
   `<button type="button">` labelled exactly `Load demo profile`, writes only
   `localStorage.setItem('coach.dev.demoProfileStub', '1')` inside a try/catch, shows
@@ -340,6 +391,20 @@
   env-independent (5 pages × 2 DEV branches = 10 cases, buttons pinned DEV-aware). Root
   `pnpm test` 21 files / **202 tests** in all four `NODE_ENV` environments. No new
   dependency, no config, no API/server change.
+- F07 accepted deliverables: `scripts/test-e2e-placeholder.mjs` (dependency-free Node ESM,
+  single import `node:process`, prints one stdout line — `test:e2e placeholder: the end-to-end
+  suite is not implemented in Phase 1. Real browser e2e coverage (Playwright) arrives in Phase
+  9 (onboarding and dashboard UI). No tests were run and no results are reported.` — sets
+  `process.exitCode = 0`, never reads `process.argv`, no network/I/O/child process); root
+  `README.md` (summary, prerequisites with Node ≥ 20 + corepack pnpm `10.18.0` + "No secrets
+  and no `.env` files are needed in Phase 1.", install, `pnpm dev` 5173/8787, `dev:web`/
+  `dev:api`, checks, `test:e2e` with the placeholder warning, the sanctioned
+  `pnpm --filter @coach/api exec wrangler deploy --dry-run`, owner-only `deploy:api`/
+  `deploy:web` "Agents never run them", the 11-key `## Root scripts` inventory, workspace
+  layout, what exists / what does not exist yet — no secrets, no external URL, `.env` only in
+  the required negative line). Root `package.json` **unchanged** (`test:e2e` exact since F01).
+  QA `tests/f07/**` 7 files / **56 tests**. No new dependency, no config, no API/server
+  change; `dist/**` build output identical to F06.
 - Open owner actions before the Phase 1 owner review (`docs/reports/owner-actions.md`):
   `OA-01` (health result visible in the browser — **actionable now**), `OA-02` (manual 375 px
   check) still pending, `OA-03` (offline app shell — **actionable now**, after F05; it is the

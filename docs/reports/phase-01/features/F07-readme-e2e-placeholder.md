@@ -93,3 +93,28 @@ clone.
   cards instead of letting README drift.
 - `deploy:web` uses the placeholder Cloudflare Pages target noted in `plan.md`
   "Owner Decisions Needed"; the README must label both deploy commands as owner-only.
+
+## PM Post-Gate Notes (F07 ACCEPT, rework loop 0)
+
+Written at the F07 gate (`features/F07-readme-e2e-placeholder-gate.md`); no requirement or
+acceptance criterion was changed.
+
+- **AC-F07-7 clarified (DR-13 B):** "no `.env` references" means no `.env` instruction,
+  assignment, or file. The single negated prerequisite sentence mandated by `REQ-F07-3`
+  ("No secrets and no `.env` files are needed in Phase 1.") is compliant; QA's strictness
+  (only negated `.env` lines allowed) is the intended reading.
+- **"which later phase adds it" = Phase 9 confirmed (DR-13 C):** `COACH_APP_CLINE_PLAYBOOK.md`
+  Step 7 (roadmap Phase 9) requires Playwright e2e and `COACH_APP_BUILD_PLAN_V2.md` Phase 9
+  says "add Playwright smoke tests"; the Phase 9 card that installs Playwright updates the
+  notice and README.
+- **Root `package.json` needed no edit** — `test:e2e` has been exact since F01 and QA guards
+  pin the root script object; the 11 contracted script keys were verified by PM.
+- **QA carryover adaptation confirmed in writing (DR-10 → DR-13 A):**
+  `tests/f01/scope-boundary.test.mjs` "no `scripts/` directory exists yet" → positive pinning
+  (`scripts/` must exist, exactly one regular file `test-e2e-placeholder.mjs`, no nested file,
+  no `*.test.*`/`*.spec.*`); scoping-only, stricter than before, no other F01 assertion
+  changed.
+- **README drift:** later phase cards must update the workspace layout, root-script table and
+  "what exists / what does not exist yet" sections as features land.
+- **Follow-up:** `B-01-17` — orchestrator commits F07, QA re-runs the fresh-clone check at that
+  commit; must close before the phase-01 gate.

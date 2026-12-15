@@ -342,3 +342,48 @@ invariance. Rule 2 was exercised exactly as written in rework 1: the `DEV=true` 
 keeps the exact accessible name `Load demo profile` (one button) and the `DEV=false` branch
 keeps zero buttons, so the guard was made DEV-aware, never DEV-false-only.
 
+## DR-13: F07 QA adaptation confirmed (DR-10); the `.env` rule for docs; real e2e starts in Phase 9
+
+Raised at the F07 gate (QA verdict PASS WITH NOTES, 0 blocker, 0 major, 0 minor). Three
+rulings; no requirement, acceptance criterion or threshold was changed.
+
+### A. `tests/f01/scope-boundary.test.mjs` — PM confirmation in writing (DR-10)
+
+F01 asserted "no `scripts/` directory exists yet" (`scripts/ belongs to F07`); the file's own
+header names F07 as the feature that retires it. QA replaced the assertion with **positive
+pinning** (verified by PM reading the file, not just the report):
+
+- `scripts/` must exist;
+- `scripts/` must contain exactly one entry — regular file `test-e2e-placeholder.mjs`
+  (`assert.deepStrictEqual` on `{name, isFile}`, so any extra or nested entry fails);
+- a recursive listing must contain no `*.test.*` / `*.spec.*` file (no fake e2e coverage);
+- no other F01 assertion changed.
+
+Classified **scoping-only, no weakening** (same class as the F02 adaptation, `B-01-07`,
+`B-01-08`, DR-11 B, DR-12 A) — the guard is narrower than before, not looser. `tests/f01`
+**71/71** in the working tree and 71/71 from the fresh clone at `a663a76`. The developer did
+not edit `tests/**` (DR-10 rule 1 followed; disclosed as dev report Known Gaps 1).
+
+### B. `.env` mentions in documentation — ruling for AC-F07-7 and later doc cards
+
+The F07 card's AC-F07-7 forbids "`.env` references" while REQ-F07-3 requires stating that no
+secrets or `.env` files are needed in Phase 1. Ruling: the AC bans `.env` **instructions,
+assignments, and files**, not the required negative prerequisite sentence. A README or doc
+card may therefore say that no `.env`/secrets are needed, provided that:
+
+1. every `.env` mention is negated ("not needed", "do not commit") and appears only in the
+   prerequisite/security context;
+2. there is no instruction to create, read, edit or commit `.env`/`.env.*`/`.dev.vars`;
+3. there is no env-var assignment sample, token placeholder or `.env.example` file;
+4. QA keeps the strictness it used at F07: only negated `.env` lines are allowed, everything
+   else fails.
+
+### C. "Which later phase adds real e2e" = **Phase 9** — confirmed
+
+The F07 card required the placeholder notice to name the later phase without fixing a number.
+`COACH_APP_CLINE_PLAYBOOK.md` Step 7 (roadmap Phase 9) requires Playwright end-to-end tests and
+`COACH_APP_BUILD_PLAN_V2.md` Phase 9 says "add Playwright smoke tests"; Phase 11 reuses the
+demo generator inside Playwright tests. Phase 9 is therefore the first phase that installs
+real browser e2e, which is what the F07 script and README say. No change; the README and the
+script are updated by the Phase 9 card that installs Playwright.
+
