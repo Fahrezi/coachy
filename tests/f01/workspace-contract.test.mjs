@@ -1,0 +1,394 @@
+/**
+ * F01 — Workspace and root tooling: static contract tests.
+ *
+ * Covers REQ-F01-1 .. REQ-F01-10 and the static part of AC-F01-2..AC-F01-10.
+ * Deterministic: fixed file paths, no network, no clock, no randomness.
+ *
+ * Run: node --test tests/f01/*.test.mjs
+ */
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+import { ESLint } from 'eslint';
+import * as prettier from 'prettier';
+
+import {
+  DR06_ROOT_DEV,
+  PACKAGES,
+  REPO_ROOT,
+  ROOT_SCRIPTS,
+  readJson,
+  readText,
+  run,
+} from './lib.mjs';
+
+describe('REQ-F01-1 workspace declaration', () => {
+  it('declares apps/* and packages/* in pnpm-workspace.yaml', () => {
+    const text = readText(join(REPO_ROOT, 'pnpm-workspace.yaml'));
+    const patterns = text
+      .split('\n')
+      .map((line) => line.replace(/^\s*-\s*/, '').trim())
+      .filter((line) => line.length > 0 && !line.endsWith(':'));
+
+    assert.deepStrictEqual(patterns.sort(), ['apps/*', 'packages/*']);
+  });
+});
+
+describe('REQ-F01-2 root package.json', () => {
+  const root = readJson(join(REPO_ROOT, 'package.json'));
+
+  it('is private, ESM, pins pnpm and requires Node >= 20', () => {
+    assert.equal(root.private, true);
+    assert.equal(root.type, 'module');
+    assert.match(String(root.packageManager), /^pnpm@\d+\.\d+\.\d+$/);
+    assert.equal(root.engines?.node, '>=20');
+    assert.equal(root.dependencies, undefined);
+  });
+
+  it('defines exactly the contracted root scripts', () => {
+    assert.deepStrictEqual(
+      Object.keys(root.scripts ?? {}).sort(),
+      Object.keys(ROOT_SCRIPTS).sort(),
+    );
+    for (const [name, body] of Object.entries(ROOT_SCRIPTS)) {
+      assert.equal(root.scripts[name], body, `script ${name} body`);
+    }
+  });
+});
+
+describe('REQ-F01-3 tsconfig.base.json', () => {
+  const base = readJson(join(REPO_ROOT, 'tsconfig.base.json'));
+
+  it('sets the strict toolchain options required by the card', () => {
+    const expected = {
+      target: 'ES2022',
+      module: 'ESNext',
+      moduleResolution: 'Bundler',
+      jsx: 'react-jsx',
+      strict: true,
+      noUnusedLocals: true,
+      noUnusedParameters: true,
+      noFallthroughCasesInSwitch: true,
+      forceConsistentCasingInFileNames: true,
+      isolatedModules: true,
+      skipLibCheck: true,
+      noEmit: true,
+    };
+
+    for (const [key, value] of Object.entries(expected)) {
+      assert.deepStrictEqual(base.compilerOptions?.[key], value, `compilerOptions.${key}`);
+    }
+  });
+});
+
+describe('REQ-F01-4 eslint flat config', () => {
+  it('ignores dist, .wrangler, coverage, node_modules, docs, memory-bank, .commandcode', async () => {
+    const eslint = new ESLint({ cwd: REPO_ROOT });
+    const mustIgnore = [
+      'dist/bundle.js',
+      'packages/shared/dist/index.js',
+      '.wrangler/tmp/worker.js',
+      'coverage/lcov-report/index.js',
+      'node_modules/some-pkg/index.js',
+      'docs/reports/phase-01/plan.md',
+      'memory-bank/activeContext.md',
+      '.commandcode/agents/qa.md',
+    ];
+
+    for (const relPath of mustIgnore) {
+      assert.equal(await eslint.isPathIgnored(relPath), true, `expected ignored: ${relPath}`);
+    }
+
+    assert.equal(
+      await eslint.isPathIgnored('packages/shared/src/index.ts'),
+      false,
+      'package source must not be ignored',
+    );
+    assert.equal(await eslint.isPathIgnored('eslint.config.js'), false);
+  });
+
+  it('sets @typescript-eslint/no-explicit-any to error for TypeScript sources', async () => {
+    const eslint = new ESLint({ cwd: REPO_ROOT });
+    const config = await eslint.calculateConfigForFile('packages/shared/src/index.ts');
+    const severity = config?.rules?.['@typescript-eslint/no-explicit-any'];
+    const normalized = Array.isArray(severity) ? severity[0] : severity;
+
+    assert.ok(
+      normalized === 'error' || normalized === 2,
+      `expected error severity, got ${JSON.stringify(severity)}`,
+    );
+  });
+});
+
+describe('REQ-F01-5 prettier and editorconfig', () => {
+  const ignoreLines = readText(join(REPO_ROOT, '.prettierignore'))
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith('#'));
+
+  it('.prettierignore covers every required entry', () => {
+    for (const required of [
+      'docs/',
+      'memory-bank/',
+      '.commandcode/',
+      '*.md',
+      'pnpm-lock.yaml',
+      'dist/',
+      '.wrangler/',
+      'coverage/',
+    ]) {
+      assert.ok(ignoreLines.includes(required), `.prettierignore must include ${required}`);
+    }
+  });
+
+  it('.prettierrc.json configures formatting rules', () => {
+    const config = readJson(join(REPO_ROOT, '.prettierrc.json'));
+    for (const key of ['singleQuote', 'semi', 'printWidth', 'trailingComma']) {
+      assert.ok(key in config, `.prettierrc.json missing ${key}`);
+    }
+  });
+
+  it('prettier ignores docs, markdown and the lockfile but formats sources', async () => {
+    const ignorePath = join(REPO_ROOT, '.prettierignore');
+    const info = (relPath) =>
+      prettier.getFileInfo(join(REPO_ROOT, relPath), { ignorePath, withNodeModules: false });
+
+    assert.equal((await info('docs/reports/phase-01/plan.md')).ignored, true);
+    assert.equal((await info('memory-bank/activeContext.md')).ignored, true);
+    assert.equal((await info('.commandcode/agents/qa.md')).ignored, true);
+    assert.equal((await info('pnpm-lock.yaml')).ignored, true);
+    assert.equal((await info('README.md')).ignored, true);
+
+    const source = await info('packages/shared/src/index.ts');
+    assert.equal(source.ignored, false);
+    assert.equal(source.inferredParser, 'typescript');
+  });
+
+  it('.editorconfig exists with root = true and a 2-space LF section', () => {
+    const text = readText(join(REPO_ROOT, '.editorconfig'));
+    assert.match(text, /^root\s*=\s*true$/m);
+    assert.match(text, /^indent_style\s*=\s*space$/m);
+    assert.match(text, /^indent_size\s*=\s*2$/m);
+    assert.match(text, /^end_of_line\s*=\s*lf$/m);
+    assert.match(text, /^insert_final_newline\s*=\s*true$/m);
+  });
+});
+
+describe('REQ-F01-6 root vitest config', () => {
+  const text = readText(join(REPO_ROOT, 'vitest.config.ts'));
+
+  it('uses node environment and discovers packages/* and apps/* as projects', () => {
+    assert.match(text, /environment:\s*'node'/);
+    assert.match(text, /collectProjectDirs\('packages'\)/);
+    assert.match(text, /collectProjectDirs\('apps'\)/);
+    assert.match(text, /projects:/);
+  });
+});
+
+describe('REQ-F01-7 placeholder packages', () => {
+  for (const [dir, name] of PACKAGES) {
+    describe(`packages/${dir}`, () => {
+      const pkgDir = join(REPO_ROOT, 'packages', dir);
+      const pkg = readJson(join(pkgDir, 'package.json'));
+
+      it('package.json matches the interface contract', () => {
+        assert.equal(pkg.name, name);
+        assert.equal(pkg.private, true);
+        assert.equal(pkg.type, 'module');
+        assert.equal(pkg.scripts?.typecheck, 'tsc --noEmit');
+        assert.equal(pkg.dependencies, undefined);
+        assert.equal(pkg.devDependencies, undefined);
+      });
+
+      it('tsconfig.json extends the base config with noEmit', () => {
+        const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
+        assert.equal(tsconfig.extends, '../../tsconfig.base.json');
+        assert.equal(tsconfig.compilerOptions?.noEmit, true);
+        assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('src'));
+      });
+
+      it('src/index.ts exports only PACKAGE_NAME and imports nothing', () => {
+        const source = readText(join(pkgDir, 'src', 'index.ts'));
+        assert.equal(source, `export const PACKAGE_NAME = '${name}';\n`);
+        assert.equal(/^\s*import\s/m.test(source), false, 'no cross-package imports allowed');
+      });
+
+      it('colocated test asserts PACKAGE_NAME', () => {
+        const testSource = readText(join(pkgDir, 'src', 'index.test.ts'));
+        assert.match(testSource, /PACKAGE_NAME/);
+        assert.match(testSource, new RegExp(name));
+        assert.match(testSource, /expect\(/);
+      });
+
+      it('src contains exactly index.ts and index.test.ts', () => {
+        assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+          'index.test.ts',
+          'index.ts',
+        ]);
+      });
+    });
+  }
+
+  it('packages/ contains exactly the six contracted packages', () => {
+    const dirs = readdirSync(join(REPO_ROOT, 'packages'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+
+    assert.deepStrictEqual(dirs, PACKAGES.map(([dir]) => dir).sort());
+  });
+});
+
+describe('REQ-F01-8 db/migrations README', () => {
+  const readme = readText(join(REPO_ROOT, 'db', 'migrations', 'README.md'));
+
+  it('records the three-table rule', () => {
+    for (const table of ['users', 'sessions', 'public_templates']) {
+      assert.match(readme, new RegExp(`\`${table}\``), `README must name the ${table} table`);
+    }
+  });
+
+  it('states that Phase 1 contains no SQL migrations', () => {
+    assert.match(readme, /Phase 1 contains no SQL migrations/i);
+  });
+
+  it('contains no .sql files (AC-F01-7)', () => {
+    const sql = run('find', [join(REPO_ROOT, 'db'), '-name', '*.sql', '-type', 'f']);
+    assert.equal(sql.output.trim(), '', `unexpected SQL files: ${sql.output}`);
+  });
+});
+
+describe('REQ-F01-9 .gitignore', () => {
+  it('lists every required entry', () => {
+    const lines = readText(join(REPO_ROOT, '.gitignore'))
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    for (const required of [
+      'node_modules/',
+      'dist/',
+      'coverage/',
+      '.wrangler/',
+      '.env',
+      '.env.*',
+      '.dev.vars',
+      '*.local',
+      '.DS_Store',
+    ]) {
+      assert.ok(lines.includes(required), `.gitignore must include ${required}`);
+    }
+  });
+
+  it('git really ignores secrets, build output and wrangler state (AC-F01-9)', () => {
+    const mustIgnore = [
+      'node_modules/x',
+      'dist/x',
+      'coverage/x',
+      '.wrangler/x',
+      '.env',
+      '.env.local',
+      '.env.production',
+      '.dev.vars',
+      'foo.local',
+      '.DS_Store',
+    ];
+
+    for (const probe of mustIgnore) {
+      const result = run('git', ['check-ignore', '-q', probe], { cwd: REPO_ROOT });
+      assert.equal(result.status, 0, `expected git to ignore ${probe}`);
+    }
+
+    const tracked = run('git', ['check-ignore', '-q', 'packages/shared/src/index.ts'], {
+      cwd: REPO_ROOT,
+    });
+    assert.notEqual(tracked.status, 0, 'package source must not be git-ignored');
+  });
+});
+
+describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
+  it('root devDependencies stay inside the DR-06 allowlist', () => {
+    const root = readJson(join(REPO_ROOT, 'package.json'));
+    const names = Object.keys(root.devDependencies ?? {});
+
+    for (const name of names) {
+      assert.ok(DR06_ROOT_DEV.includes(name), `${name} is not on the DR-06 root allowlist`);
+    }
+  });
+
+  it('every package.json in the workspace only names allowlisted dependencies', () => {
+    const manifests = ['package.json', ...PACKAGES.map(([dir]) => `packages/${dir}/package.json`)];
+
+    for (const manifest of manifests) {
+      const pkg = readJson(join(REPO_ROOT, manifest));
+      const declared = [
+        ...Object.keys(pkg.dependencies ?? {}),
+        ...Object.keys(pkg.devDependencies ?? {}),
+      ];
+
+      if (manifest === 'package.json') {
+        for (const name of declared) {
+          assert.ok(DR06_ROOT_DEV.includes(name), `${manifest}: ${name} not allowlisted`);
+        }
+      } else {
+        assert.deepStrictEqual(declared, [], `${manifest} must not declare dependencies`);
+      }
+    }
+  });
+
+  it('the lockfile imports nothing beyond the allowlist', () => {
+    const lock = readText(join(REPO_ROOT, 'pnpm-lock.yaml'));
+    const importersSection = lock.split('\nimporters:\n')[1]?.split('\npackages:\n')[0] ?? '';
+    const declared = [...importersSection.matchAll(/^\s{6}'?([@\w./-]+)'?:$/gm)]
+      .map((match) => match[1])
+      .filter(
+        (name) => !['devDependencies', 'dependencies', 'optionalDependencies'].includes(name),
+      );
+
+    assert.ok(declared.length > 0, 'expected to parse lockfile importer dependencies');
+    for (const name of declared) {
+      assert.ok(DR06_ROOT_DEV.includes(name), `lockfile dependency ${name} not allowlisted`);
+    }
+
+    for (const [dir] of PACKAGES) {
+      assert.match(
+        importersSection,
+        new RegExp(`packages/${dir}: \\{\\}`),
+        `lockfile importer packages/${dir} must be empty`,
+      );
+    }
+  });
+});
+
+describe('security: no secrets in F01 deliverables', () => {
+  it('root configs, packages and db README contain no secret-like content', () => {
+    const files = [
+      'package.json',
+      'pnpm-workspace.yaml',
+      'tsconfig.base.json',
+      'eslint.config.js',
+      '.prettierrc.json',
+      '.prettierignore',
+      '.editorconfig',
+      'vitest.config.ts',
+      '.gitignore',
+      'db/migrations/README.md',
+      ...PACKAGES.flatMap(([dir]) => [
+        `packages/${dir}/package.json`,
+        `packages/${dir}/tsconfig.json`,
+        `packages/${dir}/src/index.ts`,
+        `packages/${dir}/src/index.test.ts`,
+      ]),
+    ];
+
+    const secretPattern =
+      /(API_KEY|SECRET|PASSWORD|PASSWD|AUTH_TOKEN|BEGIN [A-Z ]*PRIVATE KEY)|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+    for (const file of files) {
+      const text = readText(join(REPO_ROOT, file));
+      assert.equal(secretPattern.test(text), false, `${file} looks like it contains a secret`);
+    }
+  });
+});

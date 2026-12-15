@@ -4,4 +4,7 @@ Only the owner performs these. Agents never deploy, set secrets, or use producti
 
 | Id | Phase | Action | Instructions | Result file | Status |
 |---|---|---|---|---|---|
-| — | — | none yet | — | — | — |
+| OA-01 | 1 | Confirm health result is visible in the browser | After F04 is accepted: run `pnpm install`, then `pnpm dev` in the repo root; open `http://localhost:5173`; confirm Home shows `API: ok` with service `coach-api`. | `docs/reports/owner-feedback.md` | pending |
+| OA-02 | 1 | Confirm 375 px usability | With `pnpm dev` running, open devtools device toolbar at 375 px width; check Home, Plan, Reviews, Settings render with no horizontal scroll and nav links are easy to tap. | `docs/reports/owner-feedback.md` | pending |
+| OA-03 | 1 | Confirm offline app shell (after F05) | Run `pnpm build`, then `pnpm --filter @coach/web preview`; load the app once, switch devtools to Offline, reload `/plan`; confirm the shell renders and Home shows `API: unreachable (network)`. | `docs/reports/owner-feedback.md` | pending |
+| OA-04 | 1 / 12 | Confirm web hosting target and real D1 id | `deploy:web` default is Cloudflare Pages (`wrangler pages deploy dist`, project `coach-app-web`). Confirm or override at Phase 1 review. Replace the placeholder D1 `database_id` in `apps/api/wrangler.toml` when D1 is created in Phase 12. | `docs/reports/decisions.md` | pending |

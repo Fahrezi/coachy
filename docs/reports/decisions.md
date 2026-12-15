@@ -31,3 +31,37 @@ The workflow runs on Command Code project sub-agents in `.commandcode/agents/`
 (`pm`, `developer`, `qa`). The main session is the orchestrator and owns git writes.
 Workflow instructions live in `.commandcode/skills/phase-workflow/SKILL.md` and are
 triggered by `/phase <N>`.
+
+## DR-06: Phase 1 dependency allowlist
+
+Phase 1 may add only these dependencies (per `AGENTS.md`: no new dependency without a PM
+record). Anything else needs a new record before it is installed.
+
+| Scope | Allowed dependencies |
+|---|---|
+| Root (dev) | `typescript`, `eslint`, `@eslint/js`, `typescript-eslint`, `prettier`, `vitest` (`@vitest/coverage-v8` optional) |
+| `apps/api` | `hono` (runtime); `wrangler`, `@cloudflare/workers-types`, `vitest` (dev) |
+| `apps/web` | `react`, `react-dom`, `react-router-dom`, `zod` (runtime); `vite`, `@vitejs/plugin-react`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `vite-plugin-pwa`, `@testing-library/react`, `jsdom`, `vitest` (dev) |
+| `packages/*` | none in Phase 1 |
+
+Playwright, TanStack Query, Dexie, and any AI/LLM library are out of scope for Phase 1.
+Package tooling (`pnpm` via corepack) is environment setup, not an added dependency.
+
+## DR-07: Phase 1 defaults (PM choices where the spec is silent)
+
+- `deploy:web` targets Cloudflare Pages via `wrangler pages deploy dist` with placeholder
+  project name `coach-app-web` (free tier). Owner-only; agents never run deploy scripts.
+  Pending owner confirmation at Phase 1 review; no code behavior depends on it.
+- `apps/api/wrangler.toml` uses placeholder `database_id`
+  `00000000-0000-0000-0000-000000000000`, valid for `wrangler deploy --dry-run` only. Owner
+  replaces it when D1 is created (Phase 12).
+- `GET /api/health` returns `{"status":"ok","service":"coach-api"}` with no timestamp, so the
+  response is deterministic and carries no request or environment data.
+- The dev-only "Load demo profile" stub (DR-01) writes only the marker
+  `localStorage['coach.dev.demoProfileStub'] = '1'` and shows a placeholder message. It stores
+  no profile, plan, or health data; the real data comes from the Phase 11 generator.
+- Phase 1 `test:e2e` is a placeholder script that prints a notice and exits 0 (per playbook
+  Step 1). Real e2e coverage (Playwright) arrives with the UI phases.
+- 375 px and offline verification are structural tests plus a documented manual browser check
+  in Phase 1, because no browser harness is installed yet.
+
