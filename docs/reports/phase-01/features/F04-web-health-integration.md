@@ -39,12 +39,37 @@ error so the health result is visible in the browser.
   endpoints), and `Api: unreachable (<reason>)` text contains only the four contract reason
   codes, never raw error messages or response bodies.
 - REQ-F04-9: The existing shell (nav, routes, headings) and the 375 px layout are unchanged;
-  the Home status block fits the existing page without horizontal overflow.
+  the Home status block fits the existing page without horizontal overflow. ("Unchanged"
+  means structure, labels, hrefs, route table, headings and layout; the primary nav's active
+  state is changed deliberately by REQ-F04-10 below.)
+- REQ-F04-10: **Nav active state reflects the page actually rendered** (carries
+  `docs/reports/backlog.md` `B-01-06` / F03 defect `D-01-F03-1`). The primary nav marks
+  `aria-current="page"` (and the active styling) on exactly the link matching the rendered
+  page, and on **no** link when `Not found` is rendered:
+  - `/`, `/plan`, `/reviews`, `/settings` → matching link current (unchanged).
+  - `/plan/`, `/reviews/`, `/settings/` (trailing slash) → the page still renders **and** the
+    matching link stays current (unchanged from F03; a bare `end` on all four links would
+    drop this highlight, so it is required here).
+  - `/PLAN` and other case variants that render a page → matching link stays current
+    (unchanged from F03).
+  - `/nope`, `/nope/deeper`, `/plan/extra`, `/plan/deep/nested` and any other path that
+    renders `Not found` → **no** link carries `aria-current="page"` and no link carries the
+    active class.
+  - Implementation is the developer's choice (`NavLink` with `end`, or `Link` + an explicit
+    active computation from `useLocation()` on a trailing-slash-normalized, lowercased
+    pathname). The F03 nav contract must still hold: exactly four entries, labels
+    `Home`/`Plan`/`Reviews`/`Settings`, hrefs `/`, `/plan`, `/reviews`, `/settings`, inside
+    one `<nav aria-label="Primary">`, `<main>` wrapping the page, active styling
+    (`bg-slate-900 text-white`) on the active link only. Do not change the route table, the
+    page headings, the `<h1>` count, or the 375 px classes.
 
 ## Scope In
 - `apps/web/src/api/health.ts`, `apps/web/src/api/health.test.ts`,
   `apps/web/src/routes/HomePage.tsx` (and its test), `apps/web/vite.config.ts` proxy entry,
   `apps/web/package.json` dependency.
+- `apps/web/src/components/AppShell.tsx` (+ its colocated test, and `apps/web/src/App.test.tsx`
+  if a case needs adding) for the REQ-F04-10 nav active-state fix carried from the F03 gate
+  (`B-01-06` / `D-01-F03-1`). Nothing else in `apps/web/src`.
 
 ## Scope Out
 - PWA manifest/service worker changes (F05).
@@ -72,9 +97,16 @@ export function fetchHealth(options?: { signal?: AbortSignal }): Promise<HealthR
 ## Allowed Files
 - `apps/web/src/api/**`
 - `apps/web/src/routes/HomePage.tsx`
+- `apps/web/src/components/AppShell.tsx` (REQ-F04-10 only)
+- `apps/web/src/components/AppShell.test.tsx`, `apps/web/src/App.test.tsx` (REQ-F04-10 only)
 - `apps/web/vite.config.ts`
 - `apps/web/package.json`
 - `pnpm-lock.yaml`
+
+Not allowed: `apps/web/src/routes/{PlanPage,ReviewsPage,SettingsPage,NotFoundPage}.tsx`,
+`apps/web/src/App.tsx`'s route table, `apps/web/index.html`, `apps/web/tsconfig.json`,
+`vitest.config.ts`, root `package.json` (unless the developer stops and reports a concrete
+blocker), `tests/**` (QA-owned), any dependency outside DR-06 + DR-09.
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |
@@ -90,6 +122,7 @@ export function fetchHealth(options?: { signal?: AbortSignal }): Promise<HealthR
 | AC-F04-9 | `vite.config.ts` proxy entry for `/api` targets `http://127.0.0.1:8787` | Vitest importing `vite.config.ts` (or QA config assertion) |
 | AC-F04-10 | Unmount aborts the in-flight request (no state update after unmount, no timer leak) | Vitest unmount + fake-timer assertion |
 | AC-F04-11 | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` pass from the root | commands |
+| AC-F04-12 | REQ-F04-10 nav active state: canonical routes and their trailing-slash/case variants mark exactly the matching link `aria-current="page"`; every path that renders `Not found` (incl. `/plan/extra`, `/plan/deep/nested`, `/nope`, `/nope/deeper`) leaves **no** link current and no link with the active class | developer colocated tests + QA `node --test --test-concurrency=1 tests/f03/*.test.mjs` **72/72** and `tests/f04/*.test.mjs` |
 
 ## Required Test Coverage
 - happy path: 200 + valid body → ok state with `service` shown.
@@ -106,6 +139,9 @@ export function fetchHealth(options?: { signal?: AbortSignal }): Promise<HealthR
   status block is fluid and adds no fixed widths (structural assertion, 375 px unchanged).
 - privacy invariants: only same-origin `/api/health` is requested; no request body is sent;
   no localStorage/sessionStorage writes; no console output.
+- nav active state (REQ-F04-10): the four canonical routes, `/plan/` `/reviews/` `/settings/`,
+  `/PLAN`, and the not-found paths `/nope`, `/nope/deeper`, `/plan/extra`,
+  `/plan/deep/nested`; active styling (`bg-slate-900 text-white`) on the active link only.
 
 ## Risks / Notes
 - `wrangler dev` must run for the manual browser check (`pnpm dev` runs both dev servers).
@@ -114,3 +150,39 @@ export function fetchHealth(options?: { signal?: AbortSignal }): Promise<HealthR
 - `AbortSignal.timeout` may be unavailable in jsdom; use `AbortController` + `setTimeout` as
   required by REQ-F04-3.
 - The Vite dev proxy is dev-only; production same-origin routing is out of scope for Phase 1.
+- REQ-F04-10 touches F03-owned markup: keep the change minimal, keep every existing F03
+  colocated test passing (do not edit or skip them to suit the change; `apps/web` F03 tests
+  must stay 35/35 unless a case is genuinely added), and report the chosen active-state
+  mechanism in the dev report.
+
+## PM Addendum — F03 gate carry-over (D-01-F03-1 -> REQ-F04-10)
+
+Added by PM at the F03 gate (`docs/reports/phase-01/features/F03-web-app-shell-gate.md`).
+
+Why here: F03 was **ACCEPTED** with QA verdict PASS WITH NOTES (0 blocker, 0 major, 2 minor).
+The one minor with a code consequence is `D-01-F03-1` — the primary nav sets `end` only on
+`/`, so react-router's prefix rule marks the `Plan` link `aria-current="page"` on
+`/plan/extra` where the tree renders `Not found` (QA `tests/f03/routes.test.mjs` fails 3/3 on
+that assertion). Because F04 already edits `apps/web/src`, the fix is folded into this card
+instead of spending a rework loop on F03 (`docs/workflow/WORKFLOW.md` §2d sends minors to the
+backlog). Tracked as `docs/reports/backlog.md` `B-01-06`.
+
+Definition of done for the carry-over (all required, not negotiable):
+1. REQ-F04-10 / AC-F04-12 behavior holds for canonical, trailing-slash, case-variant, and
+   not-found paths as listed in REQ-F04-10.
+2. `node --test --test-concurrency=1 tests/f03/*.test.mjs` -> **72/72** (QA re-runs the full
+   F03 suite in F04 verification; the previously failing assertion is expected to flip to
+   PASS with **no** edit to it).
+3. `pnpm test` from the root still passes with the F03 colocated web tests intact; the F03 nav
+   contract (4 entries, labels, hrefs, `<nav aria-label="Primary">`, `<main>`, 44 px tap
+   targets, 375 px classes) is unchanged.
+4. No change to the route table (`/`, `/plan`, `/reviews`, `/settings`, `*`), page headings,
+   or `NotFoundPage` text.
+
+If the developer finds that satisfying both the trailing-slash highlight and the "no current
+link on Not found" rule requires touching `apps/web/src/App.tsx`'s route table or the page
+files, stop and report to PM instead of widening scope. (Reference for the mechanism:
+`react-router@7.18.7` `NavLink` computes `isActive = locationPathname === toPathname ||
+(!end && locationPathname.startsWith(toPathname) && locationPathname.charAt(endSlashPosition)
+=== "/")`, so `end` alone matches only the exact pathname and would drop the `/plan/`
+highlight.)

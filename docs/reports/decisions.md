@@ -47,6 +47,10 @@ record). Anything else needs a new record before it is installed.
 Playwright, TanStack Query, Dexie, and any AI/LLM library are out of scope for Phase 1.
 Package tooling (`pnpm` via corepack) is environment setup, not an added dependency.
 
+Amended by **DR-09** (F03): the `apps/web` dev allowlist also includes `@types/react`,
+`@types/react-dom` (type declarations for `react@19.x`) and `wrangler` (`^4.173.1`, same
+range as `apps/api`, for the owner-only `deploy` script). No other additions.
+
 ## DR-07: Phase 1 defaults (PM choices where the spec is silent)
 
 - `deploy:web` targets Cloudflare Pages via `wrangler pages deploy dist` with placeholder
@@ -90,4 +94,78 @@ later phase if a real peer conflict or vitest feature need appears.
 `pnpm install` also prints `Ignored build scripts: workerd` (same class as `B-01-03`).
 No build-script approval in Phase 1; both wrangler commands work with the binary resolved
 from optional dependencies.
+
+## DR-09: `apps/web` React type packages and the `deploy:web` wrangler resolution
+
+Raised by the F03 developer report (blocker on AC-F03-9 typecheck; `deploy:web` script
+resolution gap). This record amends the DR-06 allowlist for `apps/web` **dev** dependencies
+only, and nothing else. Both parts were decided before F03 was gated; F03 stays the current
+feature and the rework loop stays 0 (a dependency question, not a failed QA round).
+
+### A. `@types/react` and `@types/react-dom` allowed in `apps/web` (dev only)
+
+Facts: `react@19.3.1` / `react-dom@19.3.1` ship no type declarations; `apps/web` typecheck
+fails with 67 `error TS7016`/`TS7026` and DR-06 did not list the type packages. They are
+declared *optional* peers of `@testing-library/react`, so pnpm does not install them
+automatically.
+
+Decision: add `@types/react` and `@types/react-dom` to the `apps/web` **dev** allowlist.
+Nothing else is added — no other `@types/*`, no `typescript` declaration in `apps/web`
+(root `tsc` resolution, unchanged since F02), no root or `packages/*` additions, no new
+runtime dependency.
+
+- License/cost: both are MIT (DefinitelyTyped). Free/open, no paid service, no account.
+  They are compile-time only and erased from the bundle, so the shipped app is unchanged.
+- Versions: major 19, matching `react@^19.3.1`. The developer's approved probe ranges are
+  `@types/react` `^19.3.4` and `@types/react-dom` `^19.3.0`. If the registry does not serve
+  those ranges, the developer uses the latest published 19.x of each and records the exact
+  resolved versions and the reason in the dev report. Never a 18.x or 20.x line while
+  `react` is 19.x.
+- Evidence this is the only missing piece (developer probe in a throwaway copy outside the
+  repo, repo untouched): with only those two devDependencies added, all 8 typechecking
+  projects print `Done`, `pnpm typecheck` exits 0, and `pnpm lint`, `pnpm format:check`,
+  `pnpm test` (14 files, 64 tests) and `pnpm build` still pass. No source change is
+  required.
+- Explicitly not approved in Phase 1: `@types/node`, `@types/react-router-dom`
+  (react-router-dom 7 ships its own types), `@types/jsdom`, `@testing-library/jest-dom`,
+  or any other `@types/*` package.
+
+### B. `wrangler` declared in `apps/web` (dev only) so `deploy:web` resolves
+
+Facts: root `deploy:web` is `pnpm --filter @coach/web deploy` and `apps/web` `deploy` is
+`wrangler pages deploy dist` (both fixed by `docs/reports/phase-01/plan.md` §Root scripts);
+`wrangler` is declared only in `apps/api` (DR-06/DR-08). Under pnpm's isolated
+`node_modules` layout, an `apps/web` script only sees its own `node_modules/.bin`, so
+`wrangler` would not resolve and `pnpm deploy:web` would fail. Workspace hoisting cannot be
+assumed (pnpm's default `publicHoistPattern` covers only eslint/prettier patterns), and
+adding `shamefully-hoist` / `publicHoistPattern` to root config would be a broader tooling
+change for one owner-only command.
+
+Options considered:
+1. **Add `wrangler` to `apps/web` devDependencies at the same pin as `apps/api`**
+   (`^4.173.1`, DR-08). Keeps both script texts exactly as the plan fixed them.
+2. Re-point the scripts at `apps/api`'s wrangler
+   (`pnpm --filter @coach/api exec wrangler pages deploy ../../apps/web/dist`). Changes the
+   plan's fixed script text in two places, couples web deploy to the api package path, and
+   breaks the root script contract F07 documents and QA checks.
+3. Hoist `wrangler` at the root workspace. Widens the allowlist and root tooling for a
+   command agents never run.
+
+Decision: option 1. DR-06 amendment: add `wrangler` to the `apps/web` **dev** allowlist,
+version `^4.173.1` — the same range as `apps/api`, so pnpm resolves one copy in the store
+and `pnpm-lock.yaml` shows a single resolved wrangler version. This is a second declaration
+of an already-approved tool, not a new tool: MIT-licensed, already allowed in Phase 1 for
+`apps/api`, no paid service, no runtime dependency. `apps/web` `deploy` stays
+`wrangler pages deploy dist` and root `deploy:web` stays `pnpm --filter @coach/web deploy`.
+
+Guardrails unchanged: `deploy:web` and `deploy:api` remain owner-only and are never run by
+agents; the only wrangler subcommand agents may run is `wrangler deploy --dry-run` (an
+`apps/api` command, unchanged). F03 must not run any wrangler command, and
+`pnpm install` must not trigger a deploy. If a later card bumps wrangler, it must bump both
+packages together.
+
+Owner note (non-blocking, DR-07 pending confirmation, OA-04): `wrangler pages deploy dist`
+without `--project-name` may prompt or fail non-interactively, so the owner may need
+`--project-name coach-app-web` when actually deploying. The script text is left exactly as
+the plan fixed it until the owner confirms the hosting target at the Phase 1 review.
 

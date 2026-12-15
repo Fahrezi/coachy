@@ -130,3 +130,61 @@ export default function HomePage(): React.ReactElement;     // same pattern for 
 - jsdom does not apply CSS, so spacing/scroll checks are structural plus manual, not
   computed-layout proofs.
 - Keep page content honest: no invented numbers, no sample data.
+
+## PM Update — DR-09 dependency decision (resume F03)
+
+Written after the first developer round stopped at AC-F03-9 (typecheck). This is a PM
+dependency decision, not a failed QA round: **F03 remains the current feature, no gate
+exists yet, and the rework loop stays 0.** No acceptance criterion below is changed or
+weakened.
+
+### Allowed dependency additions for this card (supersedes DR-06 for `apps/web`)
+
+Approved per `docs/reports/decisions.md` **DR-09**, `apps/web` **dev** dependencies only:
+
+| Package | Approved range | Why | License |
+|---|---|---|---|
+| `@types/react` | `^19.3.4` (major 19, matching `react@^19.3.1`) | type declarations; `react@19` ships none → 67 `TS7016`/`TS7026` | MIT (DefinitelyTyped), compile-time only |
+| `@types/react-dom` | `^19.3.0` (major 19) | same, for JSX runtime / `react-dom` types | MIT (DefinitelyTyped) |
+| `wrangler` | `^4.173.1` (same range as `apps/api`) | `apps/web` `deploy` script resolution (DR-09 §B) | MIT, owner-only script |
+
+- Nothing else is approved. Not allowed: `@types/node`, `@types/react-router-dom`
+  (react-router-dom 7 ships its own types), `@types/jsdom`, `@testing-library/jest-dom`,
+  any other `@types/*`, a `typescript` declaration in `apps/web`, any root or `packages/*`
+  dependency, any runtime dependency.
+- If the registry does not serve the exact ranges above, use the latest published 19.x of
+  each `@types` package (never 18.x/20.x while `react` is 19.x) and record the exact
+  resolved versions and reason in the dev report.
+- `wrangler` must use the same `^4.173.1` range as `apps/api`; `pnpm-lock.yaml` must show a
+  single resolved wrangler version. `apps/web` `deploy` stays `wrangler pages deploy dist`
+  and root `deploy:web` stays `pnpm --filter @coach/web deploy`; do not rewrite either
+  script. `deploy:web` / `deploy:api` are owner-only and are never run by agents. F03 must
+  not run any `wrangler` command.
+- `pnpm install` (to update `apps/web/package.json` + `pnpm-lock.yaml`) is expected; the
+  existing warnings (`esbuild`/`workerd` ignored build scripts, `vitest` unmet peer from
+  `@cloudflare/workers-utils`) stay observations per DR-08.
+
+### Scope clarifications settled for this card (both already implemented in round 1)
+
+1. **`test.env: { NODE_ENV: 'test' }` in the root `vitest.config.ts` is IN scope** for this
+   card (the "project registration only" wording in Allowed Files is clarified to include
+   the web project's `environment` and `test.env`). Rationale: it pins React's test build
+   independently of an ambient `NODE_ENV=production` shell, which otherwise fails 26 tests.
+   QA still verifies `pnpm test` passes with that setting in place and with an ambient
+   `NODE_ENV=production`.
+2. **REQ-F03-3 is semantic**: the requirement is that `src/index.css` imports `tailwindcss`
+   (built CSS carries utility classes, AC-F03-5). Single quotes are correct because root
+   Prettier (`.prettierrc.json`, not in this card's allowed files) enforces them. QA's
+   static check must match the semantic `@import` of `tailwindcss`, not the quote character.
+
+### Evidence required to clear the blocker
+
+- AC-F03-9 now needs `pnpm install`, `pnpm lint`, `pnpm typecheck` (exit 0, printing **8**
+  `Done` lines: 6 `packages/*` + `apps/api` + `apps/web` — standing `B-01-01` check),
+  `pnpm test`, `pnpm format:check` and `pnpm build` all exit 0 from the repo root, with the
+  last output lines quoted in the dev report.
+- Developer updates `features/F03-web-app-shell-dev-report.md` (status BLOCKED → ready for
+  QA; Known Gaps 1 and 2 closed, Known Gaps 4 and 5 accepted per this note; Command table
+  shows typecheck PASS).
+- AC-F03-7 unchanged: structural 375 px evidence from QA plus the documented manual browser
+  check, which stays owner action `OA-02` per DR-07 (no browser harness in Phase 1).
