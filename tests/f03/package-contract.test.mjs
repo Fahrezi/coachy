@@ -214,21 +214,44 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
     }
   });
 
-  it('scope guard: no PWA assets (public/, manifest, service worker) before F05', () => {
+  it('F05 PWA module and icons are the only additions; the F06 demo stub stays absent', () => {
+    // QA adaptation (F05 verification): F05 legitimately creates
+    // `apps/web/public/icons` and `apps/web/src/pwa` (card Scope In /
+    // REQ-F05-4). The two "must not exist" assertions are replaced — not
+    // dropped — by positive existence checks plus scope pins on the directory
+    // contents; the F06 guard (`src/dev`) is unchanged.
     assert.equal(
       existsSync(path.join(webDir, 'public')),
-      false,
-      'apps/web/public (manifest, icons) belongs to F05, not F03',
+      true,
+      'apps/web/public is introduced by F05 (PWA icons)',
+    );
+    assert.deepEqual(
+      readdirSync(path.join(webDir, 'public/icons')).sort(),
+      ['icon-192.png', 'icon-512.png'],
+      'apps/web/public/icons must hold exactly the two contract icons',
     );
     assert.equal(
       existsSync(path.join(webDir, 'src/pwa')),
-      false,
-      'apps/web/src/pwa belongs to F05, not F03',
+      true,
+      'apps/web/src/pwa is introduced by F05 (PWA options module)',
     );
+    assert.equal(
+      existsSync(path.join(webDir, 'src/pwa/pwaConfig.ts')),
+      true,
+      'apps/web/src/pwa/pwaConfig.ts is the F05 options module',
+    );
+    const pwaFiles = readdirSync(path.join(webDir, 'src/pwa')).sort();
+    for (const file of pwaFiles) {
+      assert.match(
+        file,
+        /^(pwaConfig\.ts|.+\.test\.tsx?)$/,
+        `apps/web/src/pwa/${file} is outside the F05 PWA options scope`,
+      );
+    }
     assert.equal(
       existsSync(path.join(webDir, 'src/dev')),
       false,
-      'apps/web/src/dev (demo stub) belongs to F06, not F03',
+      'apps/web/src/dev (demo stub) belongs to F06, not F05',
     );
     // QA adaptation (F04 verification): the F03 guard `apps/web/src/api must
     // not exist` is retired because F04 legitimately creates that module

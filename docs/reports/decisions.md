@@ -51,6 +51,10 @@ Amended by **DR-09** (F03): the `apps/web` dev allowlist also includes `@types/r
 `@types/react-dom` (type declarations for `react@19.x`) and `wrangler` (`^4.173.1`, same
 range as `apps/api`, for the owner-only `deploy` script). No other additions.
 
+Version/tree records for allowlisted packages: `hono` → DR-08; `vite-plugin-pwa` (listed
+above since F01, dev-only) → **DR-11 A** (`^2.0.0`, resolved 2.0.0, Workbox 7.4.1
+transitively, no direct `workbox-*` declaration).
+
 ## DR-07: Phase 1 defaults (PM choices where the spec is silent)
 
 - `deploy:web` targets Cloudflare Pages via `wrangler pages deploy dist` with placeholder
@@ -206,4 +210,68 @@ Rule, decided before the F04 gate closed and applying to every later feature:
 Reviewer note: the same class of adaptation applies to QA-owned `tests/**` guards, where PM
 confirms the adaptation in writing (as at the F02 and F04 gates); QA never weakens an
 assertion to make a suite green.
+
+## DR-11: F05 dependency record (`vite-plugin-pwa` 2.x) and confirmation of the F03 test adaptations
+
+Raised at the F05 gate. Two parts: the dependency record written down at QA's request, and the
+DR-10 written confirmation for the QA-owned carryover adaptations.
+
+### A. `vite-plugin-pwa ^2.0.0` (dev, `apps/web`) — recorded
+
+The package itself was already in the DR-06 `apps/web` dev allowlist (no new allowlist entry).
+This part records the version choice, the transitive tree, and the rules that follow, the same
+way DR-08 recorded `hono`.
+
+- **Decision:** `apps/web` devDependency `"vite-plugin-pwa": "^2.0.0"`, resolved **2.0.0**
+  (registry `latest`). MIT, free, no account, no paid service. Dev-only: it generates
+  `dist/sw.js`, `dist/registerSW.js` and `dist/workbox-*.js` at build time; the shipped
+  runtime dependency set is unchanged (`react`, `react-dom`, `react-router-dom`, `zod`).
+- **Transitive tree:** `workbox-build` / `workbox-*` **7.4.1**, `@babel/*`, `terser`, `ajv`,
+  plus the deprecated `glob@11.1.0` / `node-domexception@1.0.0` notices (dev-only, never
+  shipped). Lockfile audit by QA: **0** existing package versions changed; the 8 keys the diff
+  appears to remove are re-added at the same version plus the `(terser@5.51.4)` peer suffix;
+  the rest of the large diff is pnpm re-sorting.
+- **REQ-F05-9 stays in force:** no `workbox-*` package may be declared directly in any
+  `package.json` (verified: `grep -rn workbox --include=package.json` → none; `tests/f01`
+  DR-06 + DR-09 allowlist guard 71/71). A future need to import a Workbox module directly is a
+  new card + PM record, not a follow-on of this one.
+- **Bump rule:** any later bump (`vite-plugin-pwa` 3.x or a Workbox major) must re-verify the
+  F05 contracts — manifest fields and colors, the two icon entries, the 7-entry precache with
+  no `/api/` URL, the `NetworkOnly` rule for `/api/`, `navigateFallback` + `/^\/api\//`
+  denylist, `devOptions.enabled: false`, and no SW registration in the dev-served HTML.
+  Migrating is allowed only in a card that re-verifies those.
+- **Existing warnings, unchanged:** `Ignored build scripts: workerd` (`B-01-03`) and the unmet
+  peer `vitest@"^4.1.0 || ^5.0.0": found 3.2.7` (`B-01-05`, now printed for both `apps/api`
+  and `apps/web` because both declare `wrangler`). No Phase 1 action (DR-08).
+- **Guardrails unchanged:** no wrangler command was run in F05; `deploy:web`/`deploy:api`
+  remain owner-only; `apps/web` `deploy` and root `deploy:web` script texts are untouched;
+  `pnpm install` must never trigger a deploy.
+
+### B. F03 test adaptations for F05 — PM confirmation in writing (DR-10)
+
+QA adapted three `tests/f03` assertions that the F05 artifacts legitimately invalidate. PM
+confirms the adaptation as **scoping-only, no weakening** (same class as `B-01-07` and
+`B-01-08`), and QA verified the diff. Summary (detail in `features/F05-web-pwa-gate.md`
+§F03 test adaptations):
+
+1. `tests/f03/build.test.mjs` `AC-F03-5`: the single injected
+   `<script id="vite-plugin-pwa:register-sw" src="/registerSW.js">` is split out; every other
+   script keeps the original `type="module"` + `assets/*.js` assertions. Pin: exactly one
+   registration script, same-origin `src`, `dist/registerSW.js` exists.
+2. `tests/f03/build.test.mjs` scope guard: now requires the five F05 PWA artifacts to
+   **exist**, while the F06 strings (`Load demo profile`, `coach.dev.demoProfileStub`) stay
+   forbidden and the app bundle still must not register a SW. Pin: `dist/registerSW.js` calls
+   `serviceWorker.register` exactly once, same-origin `/sw.js`, `scope: '/'`, no external
+   origin.
+3. `tests/f03/package-contract.test.mjs` scope guard: `public/icons` and `src/pwa` must
+   exist, F06 `src/dev` stays absent, F04 `src/api` pin unchanged. Pin: `public/icons` is
+   exactly `['icon-192.png','icon-512.png']`; `src/pwa` may hold only `pwaConfig.ts` and
+   colocated `*.test.ts(x)`.
+
+No assertion was deleted, skipped, focused, or loosened; `tests/f03` is **75/75** (was 72/75)
+with no test lost. `tests/f03/source-guards.test.mjs` needed no edit at all (the new
+`apps/web/src/pwa/pwaConfig.ts` imports nothing, so its "no PWA/state-library imports" guard
+stays as strict as at F03). Separately, the developer did **not** edit
+`apps/web/src/source-scan.test.ts` (`git diff --stat` empty) — DR-10 rule 1 was followed
+exactly: the card predicted no exception and none was needed.
 

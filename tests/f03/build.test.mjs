@@ -59,7 +59,19 @@ describe('F03 build output (AC-F03-5/6)', () => {
     assert.match(builtHtml, /<div[^>]*id=["']root["'][^>]*>/i);
     const scriptTags = [...builtHtml.matchAll(/<script[^>]*>/gi)].map((match) => match[0]);
     assert.ok(scriptTags.length >= 1, 'built HTML must load a JS entry script');
-    for (const tag of scriptTags) {
+    // QA adaptation (F05): REQ-F05-2 / REQ-F05-5 make vite-plugin-pwa inject one
+    // classic registration script into the production build. It is neither
+    // `type="module"` nor an `assets/*.js` bundle, so it is split out here and
+    // pinned by its own assertions below; every other script tag keeps the
+    // original F03 rules unchanged.
+    const registrationTags = scriptTags.filter(
+      (tag) =>
+        /id=["']vite-plugin-pwa:register-sw["']/i.test(tag) ||
+        /src=["'](?:\.\/|\/)?registerSW\.js["']/i.test(tag),
+    );
+    const moduleScriptTags = scriptTags.filter((tag) => !registrationTags.includes(tag));
+    assert.ok(moduleScriptTags.length >= 1, 'built HTML must load the module entry script');
+    for (const tag of moduleScriptTags) {
       assert.match(tag, /type=["']module["']/i, `built script tag must be a module: ${tag}`);
       const src = tag.match(/src=["']([^"']+)["']/i);
       assert.ok(src, `built script tag must reference a built asset: ${tag}`);
@@ -69,6 +81,27 @@ describe('F03 build output (AC-F03-5/6)', () => {
         `built script must point at a local asset, got ${src[1]}`,
       );
     }
+    // Pinning assertion for the F05 exception: exactly one injected
+    // registration script, same-origin, and its file is actually emitted.
+    assert.equal(
+      registrationTags.length,
+      1,
+      `expected exactly one vite-plugin-pwa registration script, got: ${
+        registrationTags.join(' ') || 'none'
+      }`,
+    );
+    const registrationSrc = registrationTags[0].match(/src=["']([^"']+)["']/i);
+    assert.ok(registrationSrc, `registration script must have a local src: ${registrationTags[0]}`);
+    assert.match(
+      registrationSrc[1],
+      /^(\.\/|\/)?registerSW\.js$/,
+      `registration script must be same-origin, got ${registrationSrc[1]}`,
+    );
+    assert.equal(
+      existsSync(path.join(distDir, 'registerSW.js')),
+      true,
+      'dist/registerSW.js must be emitted next to the injected script tag',
+    );
     for (const cssAsset of cssAssets) {
       assert.ok(
         builtHtml.includes(cssAsset),
@@ -134,14 +167,25 @@ describe('F03 build output (AC-F03-5/6)', () => {
     assert.deepEqual(offenders, [], 'built CSS contains http(s) URLs (AC-F03-6 is literal)');
   });
 
-  it('scope guard: F05/F06 artifacts are not in the build (PWA, demo stub)', () => {
-    assert.equal(
-      existsSync(path.join(distDir, 'manifest.webmanifest')),
-      false,
-      'PWA manifest belongs to F05',
-    );
-    assert.equal(existsSync(path.join(distDir, 'sw.js')), false, 'service worker belongs to F05');
-    assert.equal(existsSync(path.join(distDir, 'icons')), false, 'PWA icons belongs to F05');
+  it('F05 PWA artifacts are in the build and the F06 demo stub is still absent', () => {
+    // QA adaptation (F05 verification): F05 legitimately introduces the PWA
+    // manifest, service worker and icons this guard used to exclude
+    // (`REQ-F05-6`). The three "must not exist" assertions are replaced — not
+    // dropped — by positive existence checks plus a same-origin/registration
+    // pinning assertion below; the F06 demo-stub guard is unchanged.
+    for (const artifact of [
+      'manifest.webmanifest',
+      'sw.js',
+      'registerSW.js',
+      'icons/icon-192.png',
+      'icons/icon-512.png',
+    ]) {
+      assert.equal(
+        existsSync(path.join(distDir, artifact)),
+        true,
+        `dist/${artifact} must be emitted by the F05 production build`,
+      );
+    }
     const bundle = [...jsAssets, ...cssAssets]
       .map((name) => readFileSync(path.join(assetsDir, name), 'utf8'))
       .join('\n');
@@ -155,10 +199,28 @@ describe('F03 build output (AC-F03-5/6)', () => {
         `built assets must not contain "${forbidden}" (later feature)`,
       );
     }
+    // The app bundle itself still must not hand-roll a registration; the only
+    // registration site is the plugin-injected dist/registerSW.js, pinned here.
     assert.equal(
       /serviceWorker\.register|navigator\.serviceWorker/.test(bundle),
       false,
-      'built bundle must not register a service worker in F03',
+      'the app bundle must not register a service worker; registration is the injected registerSW.js',
+    );
+    const registerScript = readFileSync(path.join(distDir, 'registerSW.js'), 'utf8');
+    assert.equal(
+      (registerScript.match(/serviceWorker\.register\(/g) ?? []).length,
+      1,
+      'dist/registerSW.js must call serviceWorker.register exactly once',
+    );
+    assert.match(
+      registerScript,
+      /serviceWorker\.register\(\s*['"]\/sw\.js['"]\s*,\s*\{\s*scope:\s*['"]\/['"]\s*\}\s*\)/,
+      'the injected registration must register the same-origin /sw.js at scope /',
+    );
+    assert.equal(
+      /https?:\/\//i.test(registerScript),
+      false,
+      'registerSW.js must not reference an external origin',
     );
   });
 

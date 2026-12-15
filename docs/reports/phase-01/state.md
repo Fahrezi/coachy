@@ -3,17 +3,21 @@
 - Phase: 01
 - Title: scaffold
 - Status: in_progress
-- Current feature: F05
+- Current feature: F06
 - Feature order: F01, F02, F03, F04, F05, F06, F07
 - Rework loop: 0
 - Blocked: no
-- Next: F05 — PWA: manifest, icons, service worker, offline shell. Orchestrator commits F04
-  (`phase-01: web calls /api/health [F04]`) and delegates F05 to developer from
-  `features/F05-web-pwa.md` (PM note added at the F04 gate: the colocated
-  `apps/web/src/source-scan.test.ts` is **not** in F05's Allowed Files and no exception is
-  expected — a conflict means stop and report, per DR-10). QA verifies F05, re-runs all four
-  QA suites from a fresh `git clone` at the F04 commit (expected: `tests/f01` 71/71,
-  `tests/f02` 38/38, `tests/f03` 75/75, `tests/f04` 119/119 — `B-01-11`), and records `OA-03`.
+- Next: F06 — dev-only "Load demo profile" stub. Orchestrator commits F05
+  (`phase-01: PWA manifest, icons, service worker, offline shell [F05]`) and delegates F06 to
+  the developer from `features/F06-web-demo-profile-stub.md` (no card change needed: the card
+  already carries the DR-10 pre-authorization for `apps/web/src/source-scan.test.ts` —
+  `localStorage` scoping, `setItem` only, single key `coach.dev.demoProfileStub`, pinning
+  assertion, nothing deleted or lowered). QA verifies F06 AND re-runs all five QA suites from
+  a fresh `git clone` at the F05 commit (expected: `pnpm install --frozen-lockfile` 0, `lint`
+  0, `typecheck` 8 `Done`, `test` 19 files / 177 tests, `format:check` 0, `build` 0 with
+  `dist/manifest.webmanifest` + `dist/sw.js` + `dist/registerSW.js` + `dist/icons/icon-{192,512}.png`,
+  `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 75/75, `tests/f04` 119/119, `tests/f05`
+  89/89 — `B-01-12`).
 
 ## Feature Tracking
 | Feature | Slug | Card | Dev report | Test report | Gate | Status |
@@ -22,8 +26,8 @@
 | F02 | api-worker-health | `features/F02-api-worker-health.md` | `features/F02-api-worker-health-dev-report.md` | `features/F02-api-worker-health-test-report.md` | `features/F02-api-worker-health-gate.md` | accepted (ACCEPT, rework loop 0) |
 | F03 | web-app-shell | `features/F03-web-app-shell.md` | `features/F03-web-app-shell-dev-report.md` (round 1 BLOCKED on AC-F03-9 -> DR-09; round 2 READY) | `features/F03-web-app-shell-test-report.md` (PASS WITH NOTES) | `features/F03-web-app-shell-gate.md` | **accepted (ACCEPT, rework loop 0)** |
 | F04 | web-health-integration | `features/F04-web-health-integration.md` (PM addendum: `B-01-06` nav active-state fix = `REQ-F04-10` / `AC-F04-12`; post-gate: `apps/web/src/source-scan.test.ts` added to Allowed Files, `D-01-F04-1` accepted) | `features/F04-web-health-integration-dev-report.md` | `features/F04-web-health-integration-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 1 minor) | `features/F04-web-health-integration-gate.md` | **accepted (ACCEPT, rework loop 0)** |
-| F05 | web-pwa | `features/F05-web-pwa.md` (PM note at F04 gate: DR-10 scan rule, no source-scan exception expected) | pending | pending | pending | **in progress (current; rework loop 0)** |
-| F06 | web-demo-profile-stub | `features/F06-web-demo-profile-stub.md` (`apps/web/src/source-scan.test.ts` pre-authorized for the `localStorage` marker scoping, DR-10) | pending | pending | pending | planned |
+| F05 | web-pwa | `features/F05-web-pwa.md` (PM note at F04 gate: DR-10 scan rule, no source-scan exception expected — none was needed; post-gate note: DR-11 B confirms the 3 QA `tests/f03` adaptations) | `features/F05-web-pwa-dev-report.md` | `features/F05-web-pwa-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 0 minor, 7 notes) | `features/F05-web-pwa-gate.md` | **accepted (ACCEPT, rework loop 0)** |
+| F06 | web-demo-profile-stub | `features/F06-web-demo-profile-stub.md` (`apps/web/src/source-scan.test.ts` pre-authorized for the `localStorage` marker scoping, DR-10) | pending | pending | pending | **in progress (current; rework loop 0)** |
 | F07 | readme-e2e-placeholder | `features/F07-readme-e2e-placeholder.md` | pending | pending | pending | planned |
 
 ## Gate Outcomes
@@ -109,26 +113,68 @@
   - `OA-01` (health visible in the browser) is now **actionable** — owner-only, non-blocking;
     `OA-02` still pending. Both due before the Phase 1 owner review.
   - Decision record added: **DR-10** (colocated web source-scan scoping rule).
+- **F05** — **ACCEPT** (QA: PASS WITH NOTES, 0 blocker, 0 major, 0 minor; 7 notes; rework
+  loop 0). Evidence: 11/11 AC evidenced (10 automated + `AC-F05-11` structural PASS with the
+  manual half tracked as owner action `OA-03`, same class as `AC-F03-7` / `OA-02` per DR-07),
+  `REQ-F05-1..11` evidenced; `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm
+  typecheck` 0 with **8** `Done` lines (`B-01-01` standing check satisfied), `pnpm test` 0
+  (**19 files / 177 tests**, was 17/156), `NODE_ENV=production pnpm test` 19/177,
+  `pnpm format:check` 0, `pnpm build` 0 (`dist/manifest.webmanifest` 0.43 kB,
+  `dist/registerSW.js` 0.13 kB, `dist/sw.js` 1312 B, `dist/workbox-*.js`, both icons, plus
+  the F04 assets; precache 7 entries / 347.43 KiB, no `/api/` URL); QA suites `tests/f05`
+  **89/89** (×3), `tests/f03` **75/75**, `tests/f01` **71/71**, `tests/f02` **38/38**,
+  `tests/f04` **119/119** — **all five suites green**. QA also ran a fail-first pass against
+  the F04 state (34 pass / 29 fail / 26 cancelled) and 6 negative mutations (M1-M6:
+  `devOptions.enabled: true`, `NetworkFirst`, wrong denylist, wrong icon `sizes`, wrong
+  `navigateFallback`, 1×1 icon) — every mutation failed a named test.
+  - **`B-01-11` CLOSED**: fresh `git clone` at the F04 commit `123b0b4` matched every expected
+    number (install/lint/typecheck 8/test 17-156/format/build 0, `tests/f01` 71/71,
+    `tests/f02` 38/38, `tests/f03` 75/75, `tests/f04` 119/119) — F04 does not reopen.
+  - **PM written confirmation per DR-10 (QA note N-07-F05):** the three `tests/f03` carryover
+    adaptations (built-HTML script split-out, "F05 artifacts present / F06 stub absent" build
+    guard, "`public/icons` + `src/pwa` present, `src/dev` absent" package guard) are accepted
+    as **scoping-only, no weakening** — each replaces a point-in-time scope guard with a
+    stricter positive assertion plus a pin; no assertion deleted, skipped or lowered;
+    `tests/f03` 72/75 → **75/75**; `tests/f03/source-guards.test.mjs` needed no edit (the new
+    `apps/web/src/pwa/pwaConfig.ts` imports nothing). Confirmed in **DR-11 B** and in the gate
+    report. The developer did **not** edit `apps/web/src/source-scan.test.ts` — DR-10 rule 1
+    followed (the card predicted no exception and none was needed).
+  - Notes -> backlog, accepted as-is: `B-01-12` (F05 uncommitted → commit + fresh-clone
+    re-check folded into F06 QA), `B-01-13` (icon generator not committed; candidate later
+    card with `apps/web/scripts/**`), `B-01-14` (unanchored runtime `urlPattern` vs anchored
+    navigation denylist; additive manifest `lang: 'en'`; Workbox runtime as a separate
+    same-origin chunk — all accepted as-is), `B-01-10` updated (precache now carries the
+    348.13 kB JS bundle — later size review). `B-01-01`, `B-01-03`, `B-01-05`, `B-01-09`
+    unchanged.
+  - `OA-03` (offline app shell) is now **actionable** — owner-only, non-blocking for F05;
+    `OA-01` also actionable, `OA-02` pending. All due before the Phase 1 owner review.
+  - Decision record added: **DR-11** — (A) `vite-plugin-pwa ^2.0.0` dependency record
+    (already DR-06-allowlisted; version pin, dev-only Workbox 7.4.1 tree, no direct
+    `workbox-*` declaration, bump/re-verification rule); (B) written confirmation of the
+    three `tests/f03` DR-10 adaptations. DR-06 gained a pointer to DR-11 A.
 
 ## Orchestrator Actions Outstanding
-- Commit F04: `phase-01: web calls /api/health [F04]` — `apps/web/src/api/**`,
-  `apps/web/src/routes/HomePage.tsx` (+ colocated test), `apps/web/src/components/AppShell.tsx`
-  (+ colocated test), `apps/web/src/App.test.tsx`, `apps/web/src/source-scan.test.ts`,
-  `apps/web/vite.config.ts`, `apps/web/package.json`, `pnpm-lock.yaml`, `tests/f01/**`,
-  `tests/f03/**`, `tests/f04/**`, plus the F04 dev/test/gate reports and the PM card/backlog/
-  decisions/state/status/memory-bank updates. `apps/web/dist` is gitignored — do not add it.
-  F04 is uncommitted, so all F04 evidence is working-tree evidence (`B-01-11`).
-- F03 is committed at `3d9e26a` (`phase-01: web app shell [F03]`); the F03 post-commit
-  fresh-clone re-run was done inside F04 QA and is green for F02 (38/38) with the two then-open
-  QA items (`B-01-06`, `B-01-07`) now closed. No F03 action remains.
-- Post-commit (folded into F05 QA, `B-01-11`): from a fresh `git clone` at the F04 commit
-  expect `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` 8 `Done`,
-  `pnpm test` 17 files / 156 tests, `pnpm format:check` 0, `pnpm build` 0,
-  `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 75/75, `tests/f04` 119/119. If any number
-  differs, F04 reopens.
-- Delegate F05 to developer from `features/F05-web-pwa.md` (PM note added at the F04 gate:
-  DR-10 applies, `apps/web/src/source-scan.test.ts` is **not** in F05's Allowed Files and no
-  exception is expected).
+- Commit F05: `phase-01: PWA manifest, icons, service worker, offline shell [F05]` —
+  `apps/web/index.html`, `apps/web/package.json`, `apps/web/vite.config.ts`,
+  `apps/web/public/icons/{icon-192.png,icon-512.png}`, `apps/web/src/pwa/**`, `pnpm-lock.yaml`,
+  `tests/f05/**`, the two adapted `tests/f03` files (`build.test.mjs`,
+  `package-contract.test.mjs`), the F05 dev/test/gate reports and the PM doc updates (F05 card
+  post-gate note, backlog, decisions DR-11, state, status, memory-bank). `apps/web/dist` is
+  gitignored — do not add it. F05 is uncommitted, so all F05 evidence is working-tree evidence
+  (`B-01-12`).
+- Post-commit (folded into F06 QA, `B-01-12`): from a fresh `git clone` at the F05 commit
+  expect `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`,
+  `pnpm test` **19 files / 177 tests**, `pnpm format:check` 0, `pnpm build` 0 with
+  `dist/manifest.webmanifest`, `dist/sw.js`, `dist/registerSW.js`,
+  `dist/icons/icon-{192,512}.png`, and `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03`
+  75/75, `tests/f04` 119/119, `tests/f05` 89/89. If any number differs, F05 reopens.
+- F04 is committed at `123b0b4` (`phase-01: web calls /api/health [F04]`); the F04
+  post-commit fresh-clone re-check was done inside F05 QA and matched every expected number
+  (`B-01-11` closed). No F04 action remains.
+- Delegate F06 to developer from `features/F06-web-demo-profile-stub.md` (card unchanged; the
+  DR-10 pre-authorization for `apps/web/src/source-scan.test.ts` is already in the card).
+  QA verifies F06 and folds in the F05 fresh-clone re-check (`B-01-12`); `OA-03` remains an
+  owner action to execute before the Phase 1 review.
 
 ## Escalations
 - none (no behavior-changing spec contradiction found; see plan.md "Owner Decisions Needed"
@@ -165,24 +211,47 @@
   (DR-06 allowlist; lockfile delta confined to the `apps/web` importer + `zod@4.6.7`).
   `apps/web` colocated tests 7 files / 127 tests; root `pnpm test` 17 files / 156 tests. No
   new dependency outside DR-06, no server change, no root config change.
+- F05 accepted: PWA on `apps/web` — `src/pwa/pwaConfig.ts` (`pwaManifest` with
+  `name 'Running Coach'`/`short_name 'Coach'`/`start_url '/'`/`scope '/'`/
+  `display 'standalone'`/`theme_color '#0f172a'`/`background_color '#f8fafc'`/two icon
+  entries, `runtimeCaching` = one `{ urlPattern: /\/api\//, handler: 'NetworkOnly' }`,
+  `pwaWorkboxOptions` = `globPatterns ['**/*.{js,css,html}']` + `navigateFallback
+  '/index.html'` + `navigateFallbackDenylist [/^\/api\//]` + `runtimeCaching`; module imports
+  nothing) + 2 colocated test files (21 tests); `vite.config.ts` registers
+  `VitePWA({ registerType: 'autoUpdate', injectRegister: 'auto', devOptions: { enabled:
+  false }, manifest, workbox })` after `react()`/`tailwindcss()` with the F04 proxy
+  byte-identical; `index.html` gains `<meta name="theme-color" content="#0f172a" />`;
+  `public/icons/icon-{192,512}.png` (synthetic 8-bit RGBA PNGs, 2014 B / 5619 B);
+  `apps/web/package.json` adds devDependency `vite-plugin-pwa ^2.0.0` (resolved 2.0.0,
+  DR-06 allowlist, record in DR-11 A; no direct `workbox-*` declaration anywhere).
+  Build now emits `dist/manifest.webmanifest` (0.43 kB), `dist/registerSW.js` (0.13 kB),
+  `dist/sw.js` (1312 B), `dist/workbox-*.js`, `dist/icons/*`; precache 7 entries /
+  347.43 KiB with no `/api/` URL. Root `pnpm test` 19 files / 177 tests. No API route, no
+  storage, no new runtime dependency, no root config change.
 - Approved dependencies and Phase 1 defaults are recorded in `docs/reports/decisions.md`
-  as DR-06, DR-07, DR-08, DR-09, DR-10. Any dependency outside that allowlist needs a PM
-  record first. DR-10 is the colocated web source-scan (`apps/web/src/source-scan.test.ts`)
-  scoping rule added at the F04 gate: the card decides the exception, the exemption is one
-  named file + one named pattern, a new pinning assertion is mandatory, no assertion may be
-  deleted or lowered, and QA verifies the diff.
+  as DR-06, DR-07, DR-08, DR-09, DR-10, **DR-11**. Any dependency outside that allowlist needs
+  a PM record first. DR-10 is the colocated web source-scan
+  (`apps/web/src/source-scan.test.ts`) scoping rule added at the F04 gate: the card decides
+  the exception, the exemption is one named file + one named pattern, a new pinning assertion
+  is mandatory, no assertion may be deleted or lowered, and QA verifies the diff. DR-11 A
+  records the `vite-plugin-pwa ^2.0.0` pin + the dev-only Workbox 7.4.1 tree + the bump rule;
+  DR-11 B confirms the three `tests/f03` DR-10 adaptations in writing.
 - `wrangler deploy --dry-run` is the only wrangler subcommand agents may run; the guard hook
-  denies a real deploy, `wrangler secret`, and remote D1 commands. F03 ran **no** wrangler
-  command; F04 ran only `pnpm --filter @coach/api dev` (`wrangler dev --port 8787`) for a
-  local proxy probe and stopped it — no deploy command, no `deploy:web`/`deploy:api`.
+  denies a real deploy, `wrangler secret`, and remote D1 commands. F03 and F05 ran **no**
+  wrangler command; F04 ran only `pnpm --filter @coach/api dev` (`wrangler dev --port 8787`)
+  for a local proxy probe and stopped it — no deploy command, no `deploy:web`/`deploy:api`.
 - Standing check from F01 (`B-01-01`): at each feature gate QA confirms `pnpm typecheck`
   prints one `Done` line per workspace package that defines `typecheck` (7 after F02,
-  **8 after F03 and 8 after F04**, 8 expected for F05-F06).
+  **8 after F03, 8 after F04, 8 after F05**, 8 expected for F06).
 - Build evidence now exists: `pnpm build` runs `vite build` for `apps/web` and emits
   `dist/index.html` + JS + CSS; after F04 the bundle is `dist/index.html` 0.40 kB +
   `index-*.css` 6.91 kB + `index-*.js` 348.13 kB (gzip 108.18 kB) — the JS/CSS growth from
-  `zod` is tracked as `B-01-10`. `pnpm test:e2e` is still the F01 placeholder until F07.
+  `zod` is tracked as `B-01-10`. After F05 the build additionally emits the PWA artifacts
+  (`manifest.webmanifest`, `registerSW.js`, `sw.js`, `workbox-*.js`, both icons) and the
+  precache carries the whole shell (347.43 KiB), so `B-01-10` is the natural trigger for a
+  later size review. `pnpm test:e2e` is still the F01 placeholder until F07.
 - Open owner actions before the Phase 1 owner review (`docs/reports/owner-actions.md`):
-  `OA-01` (health result visible in the browser — **actionable now**, after F04), `OA-02`
-  (manual 375 px check) still pending, `OA-03` (offline app shell) after F05, `OA-04`
-  (web hosting target / real D1 id) at the Phase 1 review. All owner-only and non-blocking.
+  `OA-01` (health result visible in the browser — **actionable now**), `OA-02` (manual 375 px
+  check) still pending, `OA-03` (offline app shell — **actionable now**, after F05; it is the
+  only F05 acceptance criterion not evidenced by automation), `OA-04` (web hosting target /
+  real D1 id) at the Phase 1 review. All owner-only and non-blocking.

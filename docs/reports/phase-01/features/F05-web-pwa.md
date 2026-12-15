@@ -143,3 +143,26 @@ export const runtimeCaching: Array<{
   the `/api/` denylist is a regex, not a URL). If the build does hit a scan conflict the
   developer stops and reports to PM (card amended first), rather than editing the scan
   out of scope or weakening any assertion.
+
+## Post-gate PM note (F05 gate, ACCEPT)
+
+- The prediction above held: `apps/web/src/source-scan.test.ts` was **not** edited
+  (`git diff --stat` empty) and `src/pwa/pwaConfig.ts` passes all 10 scans unchanged, because
+  the module imports nothing (no `vite-plugin-pwa` type import). DR-10 rule 1 followed, no PM
+  escalation needed. No Allowed-Files change to this card.
+- QA adapted three `tests/f03` point-in-time guards that F05 legitimately invalidates
+  (built-HTML script split-out for the injected `/registerSW.js`, "F05 artifacts present /
+  F06 stub absent" build guard, "`public/icons` + `src/pwa` present, `src/dev` absent"
+  package guard). **PM confirms them in writing as scoping-only, no weakening** per DR-10 —
+  each replaced by a stricter positive assertion plus a pin, nothing deleted/skipped/lowered,
+  `tests/f03` 72/75 → 75/75. Recorded in **DR-11 B** and in
+  `features/F05-web-pwa-gate.md` §F03 test adaptations.
+- `vite-plugin-pwa ^2.0.0` (resolved 2.0.0, dev-only, already DR-06-allowlisted) is recorded
+  in **DR-11 A**, with the dev-only Workbox 7.4.1 tree, the "no direct `workbox-*`
+  declaration" rule (REQ-F05-9) and the bump/re-verification rule.
+- `AC-F05-11` was accepted as structural PASS with the manual half tracked as owner action
+  `OA-03` (DR-07: no browser harness in Phase 1) — the owner must execute it before the
+  Phase 1 owner review. Notes from QA are triaged in the gate report; the open ones are
+  backlog `B-01-12` (F05 commit + fresh-clone re-check), `B-01-13` (icon generator not
+  committed), `B-01-14` (accepted as-is: unanchored runtime `urlPattern`, additive manifest
+  `lang`, separate Workbox chunk).
