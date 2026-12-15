@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import HomePage from './HomePage';
 import NotFoundPage from './NotFoundPage';
@@ -15,14 +15,19 @@ const PAGES = [
   { name: 'NotFoundPage', Component: NotFoundPage, heading: 'Not found' },
 ] as const;
 
+const DEV_BRANCHES = [true, false] as const;
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
 });
 
 describe('route pages', () => {
-  it.each(PAGES)(
-    '$name renders exactly one <h1> and honest placeholder content',
-    ({ Component, heading }) => {
+  it.each(PAGES.flatMap((page) => DEV_BRANCHES.map((dev) => ({ ...page, dev }))))(
+    '$name renders exactly one <h1> and honest placeholder content (DEV=$dev)',
+    ({ Component, heading, name, dev }) => {
+      vi.stubEnv('DEV', dev);
+
       render(<Component />);
 
       expect(
@@ -37,7 +42,17 @@ describe('route pages', () => {
       expect(screen.queryAllByRole('link')).toHaveLength(0);
       expect(screen.queryAllByRole('img')).toHaveLength(0);
       expect(screen.queryAllByRole('table')).toHaveLength(0);
-      expect(screen.queryAllByRole('button')).toHaveLength(0);
+
+      // Buttons are pinned per page and DEV branch: the dev-only demo profile
+      // stub is the only allowed button, and only on SettingsPage with DEV true.
+      if (name === 'SettingsPage' && dev) {
+        const buttons = screen.getAllByRole('button');
+        expect(buttons).toHaveLength(1);
+        expect(buttons[0]?.textContent).toBe('Load demo profile');
+        expect(screen.getByRole('button', { name: 'Load demo profile' })).toBe(buttons[0]);
+      } else {
+        expect(screen.queryAllByRole('button')).toHaveLength(0);
+      }
     },
   );
 });

@@ -183,6 +183,17 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
    */
   const ALLOWED_FETCH_SITE = 'apps/web/src/api/health.ts';
 
+  /**
+   * QA adaptation (F06 verification, DR-10): REQ-F06-2 requires
+   * `localStorage.setItem('coach.dev.demoProfileStub', '1')` in the dev-only
+   * stub. The storage rule below is skipped for exactly that one file and ONLY
+   * for `localStorage`; the `sessionStorage`, `indexedDB` and `document.cookie`
+   * bans keep applying there and everywhere else. The exemption is pinned by
+   * the dedicated DR-10 test that follows, so it cannot drift to another file,
+   * key or storage method.
+   */
+  const ALLOWED_LOCAL_STORAGE_SITE = 'apps/web/src/dev/LoadDemoProfileStub.tsx';
+
   it('production source files exist to scan', () => {
     assert.ok(sources.length > 0, 'expected production source files under apps/web/src');
   });
@@ -204,6 +215,53 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
         if (rule.name === 'fetch()' && source.relative === ALLOWED_FETCH_SITE) {
           continue;
         }
+        if (rule.name === 'localStorage' && source.relative === ALLOWED_LOCAL_STORAGE_SITE) {
+          continue;
+        }
+        assert.equal(
+          rule.pattern.test(source.text),
+          false,
+          `${rule.name} found in ${source.relative}`,
+        );
+      }
+    }
+  });
+
+  it('F06 DR-10 scoping: localStorage is pinned to the dev stub and setItem-only', () => {
+    const localStorageSites = sources
+      .filter((source) => /\blocalStorage\b/.test(source.text))
+      .map((source) => source.relative);
+    assert.deepEqual(
+      localStorageSites,
+      [ALLOWED_LOCAL_STORAGE_SITE],
+      'localStorage may appear only in the dev-only demo stub',
+    );
+
+    const stub = sources.find((source) => source.relative === ALLOWED_LOCAL_STORAGE_SITE);
+    assert.ok(stub, `${ALLOWED_LOCAL_STORAGE_SITE} must exist`);
+
+    const methods = [...stub.text.matchAll(/localStorage\s*\.\s*([A-Za-z_$][\w$]*)/g)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(methods, ['setItem'], 'the stub may call localStorage.setItem only');
+    assert.match(
+      stub.text,
+      /localStorage\.setItem\(\s*'coach\.dev\.demoProfileStub'\s*,\s*'1'\s*\)/,
+      'the stub must write the exact marker key and value "1"',
+    );
+    assert.equal(
+      /localStorage\s*\[/.test(stub.text),
+      false,
+      'no bracket-style localStorage access is allowed',
+    );
+
+    // Non-localStorage storage APIs remain banned everywhere, in the stub too.
+    for (const source of sources) {
+      for (const rule of [
+        { name: 'sessionStorage', pattern: /\bsessionStorage\b/ },
+        { name: 'indexedDB', pattern: /\bindexedDB\b/ },
+        { name: 'document.cookie', pattern: /document\.cookie/ },
+      ]) {
         assert.equal(
           rule.pattern.test(source.text),
           false,

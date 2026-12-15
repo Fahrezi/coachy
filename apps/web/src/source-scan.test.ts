@@ -52,6 +52,7 @@ describe('web source invariants', () => {
     expect(paths).toContain('./routes/ReviewsPage.tsx');
     expect(paths).toContain('./routes/SettingsPage.tsx');
     expect(paths).toContain('./routes/NotFoundPage.tsx');
+    expect(paths).toContain('./dev/LoadDemoProfileStub.tsx');
   });
 
   it('contains no network access outside the health client', () => {
@@ -71,10 +72,56 @@ describe('web source invariants', () => {
     expect(health).not.toMatch(/XMLHttpRequest|WebSocket|sendBeacon/);
   });
 
-  it('contains no browser storage access', () => {
-    expect(filesMatching(/localStorage|sessionStorage|indexedDB|document\.cookie/)).toStrictEqual(
-      [],
+  // DR-10 (PM pre-authorization, F06 card): the dev-only demo stub writes one
+  // localStorage marker. The exemption is scoping only — every other non-test
+  // file keeps the full storage ban, and the non-localStorage APIs stay banned
+  // in the exempt file too. The pinning tests below keep the exception tight.
+  const DEV_DEMO_STUB = './dev/LoadDemoProfileStub.tsx';
+  const BROWSER_STORAGE_PATTERN = /localStorage|sessionStorage|indexedDB|document\.cookie/;
+
+  it('contains no browser storage access outside the dev-only demo stub', () => {
+    const offenders = entries
+      .filter(([path]) => path !== DEV_DEMO_STUB)
+      .filter(([, source]) => BROWSER_STORAGE_PATTERN.test(source))
+      .map(([path]) => path);
+
+    expect(offenders).toStrictEqual([]);
+  });
+
+  it('DR-10: keeps sessionStorage, indexedDB and document.cookie banned in the dev-only demo stub', () => {
+    const stub = entries.find(([path]) => path === DEV_DEMO_STUB)?.[1] ?? '';
+
+    expect(stub).not.toMatch(/sessionStorage|indexedDB|document\.cookie/);
+  });
+
+  it('DR-10: the dev-only demo stub is the single localStorage call site and only writes the marker', () => {
+    const stub = entries.find(([path]) => path === DEV_DEMO_STUB)?.[1] ?? '';
+
+    expect(filesMatching(/\blocalStorage\b/)).toStrictEqual([DEV_DEMO_STUB]);
+
+    const localStorageReferences = stub.match(/\blocalStorage\b/g) ?? [];
+    expect(localStorageReferences).toHaveLength(1);
+
+    const setItemCalls = stub.match(/\.setItem\s*\(/g) ?? [];
+    expect(setItemCalls).toHaveLength(1);
+    expect(stub).toMatch(/localStorage\.setItem\(\s*'coach\.dev\.demoProfileStub'\s*,\s*'1'\s*\)/);
+
+    const withoutMarkerWrite = stub.replace(
+      /localStorage\.setItem\(\s*'coach\.dev\.demoProfileStub'\s*,\s*'1'\s*\)/,
+      '',
     );
+    expect(withoutMarkerWrite).not.toMatch(
+      /localStorage|\.(?:setItem|getItem|removeItem|clear)\s*\(/,
+    );
+    expect(stub).not.toMatch(/\b(?:getItem|removeItem|clear)\b/);
+  });
+
+  it('AC-F06-9: only the dev stub module and SettingsPage reference the stub', () => {
+    const references = entries
+      .filter(([, source]) => /LoadDemoProfileStub/.test(source))
+      .map(([path]) => path);
+
+    expect(references).toStrictEqual([DEV_DEMO_STUB, './routes/SettingsPage.tsx']);
   });
 
   it('contains no console output', () => {

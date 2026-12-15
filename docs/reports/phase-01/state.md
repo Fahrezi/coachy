@@ -3,21 +3,20 @@
 - Phase: 01
 - Title: scaffold
 - Status: in_progress
-- Current feature: F06
+- Current feature: **F07**
 - Feature order: F01, F02, F03, F04, F05, F06, F07
-- Rework loop: 0
+- Rework loop: **0** (F06 closed at loop 1 of max 3)
 - Blocked: no
-- Next: F06 — dev-only "Load demo profile" stub. Orchestrator commits F05
-  (`phase-01: PWA manifest, icons, service worker, offline shell [F05]`) and delegates F06 to
-  the developer from `features/F06-web-demo-profile-stub.md` (no card change needed: the card
-  already carries the DR-10 pre-authorization for `apps/web/src/source-scan.test.ts` —
-  `localStorage` scoping, `setItem` only, single key `coach.dev.demoProfileStub`, pinning
-  assertion, nothing deleted or lowered). QA verifies F06 AND re-runs all five QA suites from
-  a fresh `git clone` at the F05 commit (expected: `pnpm install --frozen-lockfile` 0, `lint`
-  0, `typecheck` 8 `Done`, `test` 19 files / 177 tests, `format:check` 0, `build` 0 with
-  `dist/manifest.webmanifest` + `dist/sw.js` + `dist/registerSW.js` + `dist/icons/icon-{192,512}.png`,
-  `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 75/75, `tests/f04` 119/119, `tests/f05`
-  89/89 — `B-01-12`).
+- Next: **F07 to the developer** from the approved card
+  `features/F07-readme-e2e-placeholder.md` as written (`scripts/test-e2e-placeholder.mjs`,
+  root `package.json` `test:e2e` entry, root `README.md`; `REQ-F07-1..7`, `AC-F07-1..8`; no
+  new dependency, no code/config change beyond those three files). Then QA verifies F07
+  (`pnpm test:e2e` exit code + wording, README ↔ root-script inventory in both directions,
+  every documented command runnable from a clean clone except the owner-only deploy scripts,
+  no secrets/`.env`/health data, `pnpm test` in **all four** `NODE_ENV` environments —
+  `B-01-15` — and full regression), then PM gates F07. **F06 is ACCEPTED** (rework loop 1,
+  `D-01-F06-1` closed, 0 open defects); the orchestrator is authorized to commit it now
+  (`B-01-16`).
 
 ## Feature Tracking
 | Feature | Slug | Card | Dev report | Test report | Gate | Status |
@@ -27,8 +26,8 @@
 | F03 | web-app-shell | `features/F03-web-app-shell.md` | `features/F03-web-app-shell-dev-report.md` (round 1 BLOCKED on AC-F03-9 -> DR-09; round 2 READY) | `features/F03-web-app-shell-test-report.md` (PASS WITH NOTES) | `features/F03-web-app-shell-gate.md` | **accepted (ACCEPT, rework loop 0)** |
 | F04 | web-health-integration | `features/F04-web-health-integration.md` (PM addendum: `B-01-06` nav active-state fix = `REQ-F04-10` / `AC-F04-12`; post-gate: `apps/web/src/source-scan.test.ts` added to Allowed Files, `D-01-F04-1` accepted) | `features/F04-web-health-integration-dev-report.md` | `features/F04-web-health-integration-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 1 minor) | `features/F04-web-health-integration-gate.md` | **accepted (ACCEPT, rework loop 0)** |
 | F05 | web-pwa | `features/F05-web-pwa.md` (PM note at F04 gate: DR-10 scan rule, no source-scan exception expected — none was needed; post-gate note: DR-11 B confirms the 3 QA `tests/f03` adaptations) | `features/F05-web-pwa-dev-report.md` | `features/F05-web-pwa-test-report.md` (PASS WITH NOTES, 0 blocker, 0 major, 0 minor, 7 notes) | `features/F05-web-pwa-gate.md` | **accepted (ACCEPT, rework loop 0)** |
-| F06 | web-demo-profile-stub | `features/F06-web-demo-profile-stub.md` (`apps/web/src/source-scan.test.ts` pre-authorized for the `localStorage` marker scoping, DR-10) | pending | pending | pending | **in progress (current; rework loop 0)** |
-| F07 | readme-e2e-placeholder | `features/F07-readme-e2e-placeholder.md` | pending | pending | pending | planned |
+| F06 | web-demo-profile-stub | `features/F06-web-demo-profile-stub.md` (`apps/web/src/source-scan.test.ts` pre-authorized for the `localStorage` marker scoping, DR-10; **rework 1: `apps/web/src/routes/pages.test.tsx` authorized**, `REQ-F06-9` / `AC-F06-10` added) | `features/F06-web-demo-profile-stub-dev-report.md` (round 0 + `## Rework Round 1 (D-01-F06-1)`) | `features/F06-web-demo-profile-stub-test-report.md` (round 0: FAIL, 1 major `D-01-F06-1`; **round 1 re-verification: PASS**, 0 open defects, `D-01-F06-1` closed) | `features/F06-web-demo-profile-stub-gate.md` (**ACCEPT**, rework loop 1) | **accepted (ACCEPT, rework loop 1)** |
+| F07 | readme-e2e-placeholder | `features/F07-readme-e2e-placeholder.md` (approved as written; PM may add notes if QA finds a gap) | pending | pending | pending | **next — in progress** |
 
 ## Gate Outcomes
 - **F01** — ACCEPT (QA: PASS WITH NOTES, 0 blocker, 0 major, 2 minor). Evidence: 9/9 AC pass;
@@ -153,28 +152,100 @@
     `workbox-*` declaration, bump/re-verification rule); (B) written confirmation of the
     three `tests/f03` DR-10 adaptations. DR-06 gained a pointer to DR-11 A.
 
+- **F06** — **ACCEPT, rework loop 1** (QA round 0: **FAIL**, 1 major `D-01-F06-1`;
+  **QA round 1 re-verification: PASS**, `D-01-F06-1` **closed**, **0 open defects** — 0
+  blocker, 0 major, 0 minor). Gate: `features/F06-web-demo-profile-stub-gate.md` (round 0
+  SEND BACK kept in `## Gate History`); rework instruction:
+  `features/F06-web-demo-profile-stub-rework-1.md`. Evidence: `AC-F06-1..AC-F06-10b` and
+  `REQ-F06-1..9` all PASS; `pnpm lint` 0, `pnpm typecheck` 0 with **8** `Done` (`B-01-01`
+  standing check satisfied), `pnpm format:check` 0, `pnpm build` 0 (`dist/assets/index-*.css`
+  7.22 kB, `dist/assets/index-*.js` 348.14 kB, precache 7 entries / 347.71 KiB, PWA artifacts
+  present); root `pnpm test` **21 files / 202 tests** with `NODE_ENV` **unset, `development`,
+  `test` and `production`** (202 ≥ round-0 figure 197, zero skipped/focused/todo, ×2 runs
+  each); production `dist/**` free of `Load demo profile` / `coach.dev.demoProfileStub` /
+  `LoadDemoProfileStub` / `Demo profile stub loaded` (grep exit 1 over all 9 dist files,
+  `tests/f06/build.test.mjs` 5/5); regression `tests/f01` 71/71, `tests/f02` 38/38,
+  `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` **56/56** (×3
+  deterministic).
+  - **Round 0 (history) — `D-01-F06-1` (major) → rework 1.** `env -u NODE_ENV pnpm test` and
+    `NODE_ENV=development pnpm test` = **1 failed / 196 passed (197)**, deterministic 3/3:
+    `FAIL |apps/web| src/routes/pages.test.tsx > route pages > 'SettingsPage' renders exactly
+    one <h1> and honest placeholder content` — the F03 guard
+    `expect(screen.queryAllByRole('button')).toHaveLength(0)` saw the dev-only stub button
+    because Vitest resolves `import.meta.env.DEV` from the **ambient shell `NODE_ENV` at Vite
+    config-resolution time**. **Accepted as a real defect, not waived** (`AC-F06-8` names
+    `pnpm test` from the root). Test-scope only: F06's product behaviour was correct and did
+    not change. Root cause is a **PM card omission** — the file was absent from the round-0
+    Allowed Files, so the developer correctly stopped and reported it (dev report Known Gaps
+    1). Card updated: `REQ-F06-9` + `AC-F06-10` added; `apps/web/src/routes/pages.test.tsx`
+    authorized; **DR-12 B** recorded (page-contract tests stay DEV-aware, never
+    DEV-false-only, with explicit env stubs and no global `DEV` pin). No existing requirement
+    or AC was relaxed.
+  - **Rework 1 fix verified (by QA, re-read by PM):** `apps/web/src/routes/pages.test.tsx`
+    now stubs `DEV` per case (`vi.stubEnv('DEV', dev)` + `vi.unstubAllEnvs()`), case matrix
+    `5 pages × [true, false]` = **10 cases** (was 5), the whole F03 contract (one `h1`, one
+    paragraph `/later phase/`, zero links/images/tables) retained in **both** DEV branches,
+    and the buttons guard **kept DEV-aware instead of dropped** — `0` on
+    `HomePage`/`PlanPage`/`ReviewsPage`/`NotFoundPage` in both branches, `0` on Settings with
+    `DEV=false`, exactly `1` named `Load demo profile` on Settings with `DEV=true`. QA proved
+    non-vacuity both ways (the `DEV=true` case would fail with 0 buttons if the stub were a
+    no-op; the `DEV=false` case fails under `env -u NODE_ENV` with the round-0 file). **No
+    product/config/dependency change in round 1** (mtime + diff audit: `SettingsPage.tsx`,
+    `apps/web/src/dev/**`, `source-scan.test.ts`, `vitest.config.ts`, `package.json`,
+    `pnpm-lock.yaml`, `tests/**` untouched); nothing deleted, skipped, focused or loosened
+    (grep clean); test count 197 → 202.
+  - **New QA guard accepted:** `tests/f06/node-env-invariance.test.mjs` (+4 tests, `tests/f06`
+    52 → **56**) runs the page contract under all four `NODE_ENV` values and pins exit 0 / 10
+    passed / both SettingsPage DEV branches. This is why the F06 QA suite figure is 56/56, not
+    the 52/52 quoted in the rework instruction's regression row — same suite plus the new
+    guard, no existing assertion changed.
+  - **QA carryover adaptations CONFIRMED in writing per DR-10 (→ DR-12 A):**
+    `tests/f03/package-contract.test.mjs` (`src/dev` existence + content scope regex),
+    `tests/f03/source-guards.test.mjs` (one-file `localStorage` exemption + DR-10 pin) and
+    `tests/f04/source-guards.test.mjs` (same). Scoping-only, each added a stricter pin,
+    `tests/f03` 75 → **76/76**, `tests/f04` 119 → **120/120**, `tests/f05` 89/89,
+    `tests/f03/build.test.mjs` needed no change (F06 strings still forbidden in `dist`).
+  - **`B-01-12` CLOSED** (round 0): QA fresh `git clone` at committed HEAD `25db9e9` (F05)
+    matched every expected number — `pnpm install --frozen-lockfile` 0, `pnpm lint` 0,
+    `pnpm typecheck` 0 (**8** `Done`), `pnpm test` **19 files / 177 tests** (and
+    `env -u NODE_ENV pnpm test` also 19/177, proving `D-01-F06-1` is introduced by F06),
+    `pnpm format:check` 0, `pnpm build` 0 with the PWA artifacts, `tests/f01` 71/71,
+    `tests/f02` 38/38, `tests/f03` 75/75, `tests/f04` 119/119, `tests/f05` 89/89. F05 does
+    not reopen.
+  - Records: **`B-01-15`** (Vitest `DEV`/`NODE_ENV` fragility → standing gate check, widened
+    to the four-environment matrix), **`B-01-16`** (F06 uncommitted → orchestrator commit +
+    fresh-clone re-check; expected numbers updated to the rework-1 figures),
+    **`B-01-10`** updated with the F06 build sizes (observation), **DR-12** (A + B).
+  - Rework loop closed at **1 of 3**; no further rework. F07 was `planned` and is now
+    `in_progress` — it may be delegated to the developer.
+
 ## Orchestrator Actions Outstanding
-- Commit F05: `phase-01: PWA manifest, icons, service worker, offline shell [F05]` —
-  `apps/web/index.html`, `apps/web/package.json`, `apps/web/vite.config.ts`,
-  `apps/web/public/icons/{icon-192.png,icon-512.png}`, `apps/web/src/pwa/**`, `pnpm-lock.yaml`,
-  `tests/f05/**`, the two adapted `tests/f03` files (`build.test.mjs`,
-  `package-contract.test.mjs`), the F05 dev/test/gate reports and the PM doc updates (F05 card
-  post-gate note, backlog, decisions DR-11, state, status, memory-bank). `apps/web/dist` is
-  gitignored — do not add it. F05 is uncommitted, so all F05 evidence is working-tree evidence
-  (`B-01-12`).
-- Post-commit (folded into F06 QA, `B-01-12`): from a fresh `git clone` at the F05 commit
-  expect `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`,
-  `pnpm test` **19 files / 177 tests**, `pnpm format:check` 0, `pnpm build` 0 with
-  `dist/manifest.webmanifest`, `dist/sw.js`, `dist/registerSW.js`,
-  `dist/icons/icon-{192,512}.png`, and `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03`
-  75/75, `tests/f04` 119/119, `tests/f05` 89/89. If any number differs, F05 reopens.
-- F04 is committed at `123b0b4` (`phase-01: web calls /api/health [F04]`); the F04
-  post-commit fresh-clone re-check was done inside F05 QA and matched every expected number
-  (`B-01-11` closed). No F04 action remains.
-- Delegate F06 to developer from `features/F06-web-demo-profile-stub.md` (card unchanged; the
-  DR-10 pre-authorization for `apps/web/src/source-scan.test.ts` is already in the card).
-  QA verifies F06 and folds in the F05 fresh-clone re-check (`B-01-12`); `OA-03` remains an
-  owner action to execute before the Phase 1 review.
+- **Commit F06 now** (`phase-01: dev-only demo profile stub [F06]`) — the ACCEPT gate
+  authorizes it. Include `apps/web/src/dev/**`, `apps/web/src/routes/SettingsPage.tsx`,
+  `apps/web/src/routes/SettingsPage.test.tsx`, `apps/web/src/routes/pages.test.tsx` (rework
+  1), `apps/web/src/source-scan.test.ts` (DR-10 scoping), `tests/f03/**` + `tests/f04/**`
+  (QA adaptations), `tests/f06/**` (incl. `node-env-invariance.test.mjs`), the F06 reports
+  and PM doc updates. **Then QA re-runs from a fresh `git clone` at that commit (`B-01-16`)**
+  — expect `pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`,
+  `pnpm test` **21 files / 202 tests** with `NODE_ENV` unset **and** `NODE_ENV=production`,
+  `pnpm format:check` 0, `pnpm build` 0 (with the PWA artifacts, precache 7 entries), and
+  `tests/f01` 71/71, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05`
+  89/89, `tests/f06` 56/56. The re-check may be folded into F07 QA but **must be closed
+  before the phase-01 gate**.
+- **Delegate F07 to the developer** with `features/F07-readme-e2e-placeholder.md` as written
+  (`README.md`, `scripts/test-e2e-placeholder.mjs`, root `package.json` `test:e2e` entry;
+  `REQ-F07-1..7`, `AC-F07-1..8`). No other file, no new dependency. Then QA verifies F07 and
+  PM gates it — F07 is the last feature of Phase 01, so a gate ACCEPT moves the phase to
+  completion (QA full regression, `phase-report.md`, `phase-gate.md`, stop for owner review).
+- F05 is committed (HEAD `25db9e9`) and its fresh-clone re-check was done inside F06 QA —
+  **`B-01-12` closed**, every expected number matched. F04 is committed at `123b0b4`
+  (`B-01-11` closed). No F04/F05 action remains.
+- Standing gate checks: `pnpm typecheck` prints **8** `Done` lines (`B-01-01`), and every gate
+  re-runs `pnpm test` from the repo root with **`NODE_ENV` unset, `development`, `test` and
+  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5 as widened at the F06 gate).
+- `OA-01` (health visible in the browser), `OA-02` (375 px manual check) and `OA-03` (offline
+  app shell) remain owner actions due before the Phase 1 review; `OA-04` (hosting target / D1
+  id) is due at the Phase 1 review.
 
 ## Escalations
 - none (no behavior-changing spec contradiction found; see plan.md "Owner Decisions Needed"
@@ -242,14 +313,33 @@
   for a local proxy probe and stopped it — no deploy command, no `deploy:web`/`deploy:api`.
 - Standing check from F01 (`B-01-01`): at each feature gate QA confirms `pnpm typecheck`
   prints one `Done` line per workspace package that defines `typecheck` (7 after F02,
-  **8 after F03, 8 after F04, 8 after F05**, 8 expected for F06).
+  **8 after F03, 8 after F04, 8 after F05, 8 at F06**).
+- Standing check from F06 (`B-01-15`, DR-12 B rule 5, widened at the F06 ACCEPT gate):
+  `pnpm test` from the repo root must pass with **`NODE_ENV` unset**, **`development`**,
+  **`test`** and **`NODE_ENV=production`** — Vitest resolves `import.meta.env.DEV` from the
+  ambient shell `NODE_ENV` at Vite config-resolution time, so a dev-only branch covered by a
+  colocated test must stub `DEV` explicitly (`vi.stubEnv('DEV', …)` + `vi.unstubAllEnvs()`).
+  The root `vitest.config.ts` must not be edited to pin `DEV` globally. QA guard:
+  `tests/f06/node-env-invariance.test.mjs`.
 - Build evidence now exists: `pnpm build` runs `vite build` for `apps/web` and emits
   `dist/index.html` + JS + CSS; after F04 the bundle is `dist/index.html` 0.40 kB +
-  `index-*.css` 6.91 kB + `index-*.js` 348.13 kB (gzip 108.18 kB) — the JS/CSS growth from
-  `zod` is tracked as `B-01-10`. After F05 the build additionally emits the PWA artifacts
-  (`manifest.webmanifest`, `registerSW.js`, `sw.js`, `workbox-*.js`, both icons) and the
-  precache carries the whole shell (347.43 KiB), so `B-01-10` is the natural trigger for a
-  later size review. `pnpm test:e2e` is still the F01 placeholder until F07.
+  `index-*.css` 6.91 kB + `index-*.js` 348.13 kB (gzip 108.18 kB). **After F06** it is
+  `index-*.css` 7.22 kB + `index-*.js` 348.14 kB (gzip 108.18 kB) with precache 7 entries /
+  347.71 KiB — the F06 dev stub is fully eliminated from `dist/**`. The JS/CSS growth from
+  `zod` is tracked as `B-01-10`. `pnpm test:e2e` is still the F01 placeholder until F07.
+- F06 accepted deliverables: `apps/web/src/dev/LoadDemoProfileStub.tsx` (one
+  `<button type="button">` labelled exactly `Load demo profile`, writes only
+  `localStorage.setItem('coach.dev.demoProfileStub', '1')` inside a try/catch, shows
+  `Demo profile stub loaded — placeholder only, no training data` once after a successful
+  write, no fetch/console/dynamic HTML, fluid layout) + colocated
+  `LoadDemoProfileStub.test.tsx` (10 tests); `apps/web/src/routes/SettingsPage.tsx` mounts it
+  under `{import.meta.env.DEV ? <LoadDemoProfileStub /> : null}` below the placeholder
+  paragraph (`<h1>Settings</h1>` and nav unchanged); `SettingsPage.test.tsx` (7 tests, DEV
+  true/false matrix); `source-scan.test.ts` DR-10 one-file `localStorage` exemption with
+  stricter pins (13 tests); **rework 1**: `apps/web/src/routes/pages.test.tsx` DEV-aware and
+  env-independent (5 pages × 2 DEV branches = 10 cases, buttons pinned DEV-aware). Root
+  `pnpm test` 21 files / **202 tests** in all four `NODE_ENV` environments. No new
+  dependency, no config, no API/server change.
 - Open owner actions before the Phase 1 owner review (`docs/reports/owner-actions.md`):
   `OA-01` (health result visible in the browser — **actionable now**), `OA-02` (manual 375 px
   check) still pending, `OA-03` (offline app shell — **actionable now**, after F05; it is the

@@ -275,3 +275,70 @@ stays as strict as at F03). Separately, the developer did **not** edit
 `apps/web/src/source-scan.test.ts` (`git diff --stat` empty) — DR-10 rule 1 was followed
 exactly: the card predicted no exception and none was needed.
 
+## DR-12: F06 QA carryover adaptations confirmed; colocated page-contract tests are DEV-aware
+
+Raised at the F06 gate (`D-01-F06-1`, rework 1). Two parts: the DR-10 written confirmation for
+the QA-owned adaptations QA made at F06, and the rule that follows from the developer-owned
+colocated page contract that the round-0 F06 card forgot to authorize.
+
+### A. F06 QA `tests/f03` / `tests/f04` adaptations — PM confirmation in writing (DR-10)
+
+QA adapted three point-in-time guards that F06 legitimately invalidates (`REQ-F06-1`,
+`REQ-F06-2`, `REQ-F06-3`). PM confirms them as **scoping-only, no weakening** (same class as
+the F02 adaptation, `B-01-07`, `B-01-08` and DR-11 B):
+
+1. `tests/f03/package-contract.test.mjs` — "`apps/web/src/dev` must not exist" → "`src/dev` and
+   `LoadDemoProfileStub.tsx` must exist", plus the directory-content scope regex
+   `^LoadDemoProfileStub(?:\.test)?\.tsx$`. Pin: unexpected files under `src/dev` still fail.
+2. `tests/f03/source-guards.test.mjs` — the `localStorage` ban skips **only**
+   `apps/web/src/dev/LoadDemoProfileStub.tsx`. Pin: single `localStorage` call site, that file
+   only, `setItem` only, exact key/value `coach.dev.demoProfileStub` = `'1'`, no bracket
+   access, no `getItem`/`removeItem`/`clear`; `sessionStorage`/`indexedDB`/`document.cookie`
+   still banned in every file **including** the stub.
+3. `tests/f04/source-guards.test.mjs` — the same one-file exemption and the same DR-10 pin.
+
+No assertion was deleted, skipped, focused or loosened; each adaptation added a stricter pin
+(`tests/f03` 75 → **76/76**, `tests/f04` 119 → **120/120**); `tests/f05` stayed 89/89; and
+`tests/f03/build.test.mjs` needed no change — the F06 strings stay forbidden in `dist`, which
+is exactly `REQ-F06-3` / `AC-F06-5`. The developer's own `apps/web/src/source-scan.test.ts`
+scoping was pre-authorized in the card (DR-10 rules 1-4 followed) and QA verified the diff.
+
+### B. Colocated page-contract test (`apps/web/src/routes/pages.test.tsx`) — DEV-aware rule
+
+`D-01-F06-1` was caused by a PM card omission: `apps/web/src/routes/pages.test.tsx` (F03)
+asserts "no links, no images, no tables, no buttons" for every route page, and the F06 card
+did not list it in Allowed Files even though `REQ-F06-3` legitimately puts one dev-only button
+on Settings. The developer correctly stopped and reported it (Known Gaps 1) rather than
+editing outside scope — the behaviour DR-10 rule 1 asks for.
+
+Rules from F06 on:
+
+1. **Card rule.** A feature card whose requirement makes a route page render anything the F03
+   page contract forbids (button, link, image, table, extra paragraph) must list
+   `apps/web/src/routes/pages.test.tsx` in **Allowed Files** with the exact, narrow exception.
+   F06 round 1 authorizes it for that purpose only
+   (`features/F06-web-demo-profile-stub-rework-1.md`).
+2. **DEV-aware, never DEV-false-only.** The dev-only branch must stay asserted with the exact
+   accessible name (Settings: exactly one button named `Load demo profile` when `DEV` is
+   true); the guard must not be narrowed to the production branch, its assertion list, or a
+   placeholder-element scope.
+3. **Env-independent.** Vitest resolves `import.meta.env.DEV` from the **ambient shell
+   `NODE_ENV` at Vite config-resolution time** (the root `test.env: { NODE_ENV: 'test' }` is
+   applied after that), so a test that reads `DEV` implicitly is environment-dependent. Tests
+   covering a DEV-guarded branch must stub it explicitly (`vi.stubEnv('DEV', …)` +
+   `vi.unstubAllEnvs()`), which QA proved env-independent at F06.
+4. **No global pin.** The root `vitest.config.ts` must not be edited to force `DEV` — that
+   would delete dev-mode coverage of `REQ-F06-3`. A feature needing such a change is a PM
+   escalation, not an edit.
+5. **Gate check (also `B-01-15`).** From F06 on, every gate requires `pnpm test` from the repo
+   root to be run with `NODE_ENV` unset **and** with `NODE_ENV=production`; a red run in
+   either is a real defect, not an environment quirk.
+
+**Addendum (F06 ACCEPT gate, rework loop 1):** the standing check is widened to the
+**four-environment matrix** — `NODE_ENV` unset, `development`, `test` and `production` — since
+rework 1 proved all four are meaningful (`202/202` each) and QA added
+`tests/f06/node-env-invariance.test.mjs` as the machine guard for the page-contract
+invariance. Rule 2 was exercised exactly as written in rework 1: the `DEV=true` Settings branch
+keeps the exact accessible name `Load demo profile` (one button) and the `DEV=false` branch
+keeps zero buttons, so the guard was made DEV-aware, never DEV-false-only.
+

@@ -214,7 +214,7 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
     }
   });
 
-  it('F05 PWA module and icons are the only additions; the F06 demo stub stays absent', () => {
+  it('F05 PWA module and icons are the only additions; the F06 demo stub stays scoped', () => {
     // QA adaptation (F05 verification): F05 legitimately creates
     // `apps/web/public/icons` and `apps/web/src/pwa` (card Scope In /
     // REQ-F05-4). The two "must not exist" assertions are replaced — not
@@ -248,11 +248,29 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
         `apps/web/src/pwa/${file} is outside the F05 PWA options scope`,
       );
     }
+    // QA adaptation (F06 verification): F06 legitimately creates
+    // `apps/web/src/dev/LoadDemoProfileStub.tsx` (card Scope In / REQ-F06-1).
+    // The F03 "src/dev must not exist" point-in-time guard is replaced — not
+    // dropped — by positive existence checks plus a scope pin on the directory
+    // contents, matching the F04/F05 adaptation pattern above.
     assert.equal(
       existsSync(path.join(webDir, 'src/dev')),
-      false,
-      'apps/web/src/dev (demo stub) belongs to F06, not F05',
+      true,
+      'apps/web/src/dev is introduced by F06 (dev-only demo stub)',
     );
+    assert.equal(
+      existsSync(path.join(webDir, 'src/dev/LoadDemoProfileStub.tsx')),
+      true,
+      'apps/web/src/dev/LoadDemoProfileStub.tsx is the F06 dev-only stub',
+    );
+    const devFiles = readdirSync(path.join(webDir, 'src/dev')).sort();
+    for (const file of devFiles) {
+      assert.match(
+        file,
+        /^(LoadDemoProfileStub(?:\.test)?\.tsx)$/,
+        `apps/web/src/dev/${file} is outside the F06 dev stub scope`,
+      );
+    }
     // QA adaptation (F04 verification): the F03 guard `apps/web/src/api must
     // not exist` is retired because F04 legitimately creates that module
     // (`apps/web/src/api/health.ts`, card Scope In / REQ-F04-1). The guard is

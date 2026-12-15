@@ -21,6 +21,16 @@ import { readText, relativeToRepo, sourceFiles, stripComments, webSrcDir } from 
 const HEALTH_CLIENT = path.join(webSrcDir, 'api/health.ts');
 const HOME_PAGE = path.join(webSrcDir, 'routes/HomePage.tsx');
 
+/**
+ * QA adaptation (F06 verification, DR-10): REQ-F06-2 requires
+ * `localStorage.setItem('coach.dev.demoProfileStub', '1')` in the dev-only
+ * demo stub. The storage ban below is skipped for exactly that one file and
+ * ONLY for `localStorage`; `sessionStorage`, `indexedDB` and `document.cookie`
+ * stay banned there and everywhere else. The dedicated DR-10 test below pins
+ * the single exception (one file, one key, `setItem` only).
+ */
+const ALLOWED_LOCAL_STORAGE_SITE = 'apps/web/src/dev/LoadDemoProfileStub.tsx';
+
 const production = sourceFiles().map((file) => {
   const raw = readText(file);
   return { file, relative: relativeToRepo(file), raw, text: stripComments(raw) };
@@ -173,6 +183,9 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
     ];
     for (const source of production) {
       for (const rule of forbidden) {
+        if (rule.name === 'localStorage' && source.relative === ALLOWED_LOCAL_STORAGE_SITE) {
+          continue;
+        }
         assert.equal(
           rule.pattern.test(source.text),
           false,
@@ -180,6 +193,44 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
         );
       }
     }
+    // Non-localStorage storage APIs remain banned in the exempt file too.
+    const stub = production.find((source) => source.relative === ALLOWED_LOCAL_STORAGE_SITE);
+    assert.ok(stub, `${ALLOWED_LOCAL_STORAGE_SITE} must exist`);
+    for (const rule of [
+      { name: 'sessionStorage', pattern: /\bsessionStorage\b/ },
+      { name: 'indexedDB', pattern: /\bindexedDB\b/ },
+      { name: 'document.cookie', pattern: /document\.cookie/ },
+    ]) {
+      assert.equal(rule.pattern.test(stub.text), false, `${rule.name} found in ${stub.relative}`);
+    }
+  });
+
+  it('F06 DR-10 scoping: localStorage is pinned to the dev stub and setItem-only', () => {
+    const localStorageSites = production
+      .filter((source) => /\blocalStorage\b/.test(source.text))
+      .map((source) => source.relative);
+    assert.deepEqual(
+      localStorageSites,
+      [ALLOWED_LOCAL_STORAGE_SITE],
+      'localStorage may appear only in the dev-only demo stub',
+    );
+
+    const stub = production.find((source) => source.relative === ALLOWED_LOCAL_STORAGE_SITE);
+    assert.ok(stub, `${ALLOWED_LOCAL_STORAGE_SITE} must exist`);
+    const methods = [...stub.text.matchAll(/localStorage\s*\.\s*([A-Za-z_$][\w$]*)/g)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(methods, ['setItem'], 'the stub may call localStorage.setItem only');
+    assert.match(
+      stub.text,
+      /localStorage\.setItem\(\s*'coach\.dev\.demoProfileStub'\s*,\s*'1'\s*\)/,
+      'the stub must write the exact marker key and value "1"',
+    );
+    assert.equal(
+      /localStorage\s*\[/.test(stub.text),
+      false,
+      'no bracket-style localStorage access is allowed',
+    );
   });
 
   it('zod is imported only by the health client (api module)', () => {
