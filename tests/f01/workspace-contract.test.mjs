@@ -15,6 +15,7 @@ import { ESLint } from 'eslint';
 import * as prettier from 'prettier';
 
 import {
+  DR06_APP_DEPS,
   DR06_ROOT_DEV,
   PACKAGES,
   REPO_ROOT,
@@ -320,8 +321,14 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
 
   it('every package.json in the workspace only names allowlisted dependencies', () => {
     const manifests = ['package.json', ...PACKAGES.map(([dir]) => `packages/${dir}/package.json`)];
+    const appsDir = join(REPO_ROOT, 'apps');
+    const appNames = readdirSync(appsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    const appManifests = appNames.map((name) => `apps/${name}/package.json`);
 
-    for (const manifest of manifests) {
+    for (const manifest of [...manifests, ...appManifests]) {
       const pkg = readJson(join(REPO_ROOT, manifest));
       const declared = [
         ...Object.keys(pkg.dependencies ?? {}),
@@ -332,6 +339,16 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
         for (const name of declared) {
           assert.ok(DR06_ROOT_DEV.includes(name), `${manifest}: ${name} not allowlisted`);
         }
+      } else if (manifest.startsWith('apps/')) {
+        const appName = manifest.split('/')[1];
+        const allowed = DR06_APP_DEPS[appName];
+        assert.ok(allowed, `apps/${appName} is not a contracted app`);
+        for (const name of declared) {
+          assert.ok(
+            allowed.includes(name),
+            `${manifest}: ${name} not allowlisted for apps/${appName}`,
+          );
+        }
       } else {
         assert.deepStrictEqual(declared, [], `${manifest} must not declare dependencies`);
       }
@@ -341,15 +358,58 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
   it('the lockfile imports nothing beyond the allowlist', () => {
     const lock = readText(join(REPO_ROOT, 'pnpm-lock.yaml'));
     const importersSection = lock.split('\nimporters:\n')[1]?.split('\npackages:\n')[0] ?? '';
-    const declared = [...importersSection.matchAll(/^\s{6}'?([@\w./-]+)'?:$/gm)]
-      .map((match) => match[1])
-      .filter(
-        (name) => !['devDependencies', 'dependencies', 'optionalDependencies'].includes(name),
-      );
 
-    assert.ok(declared.length > 0, 'expected to parse lockfile importer dependencies');
-    for (const name of declared) {
-      assert.ok(DR06_ROOT_DEV.includes(name), `lockfile dependency ${name} not allowlisted`);
+    // Split the importers block into `importerPath -> block` pairs (2-space indented keys).
+    const blocks = new Map();
+    let current = null;
+    for (const line of importersSection.split('\n')) {
+      const header = line.match(/^ {2}(\S+):(?:\s*\{\})?\s*$/);
+      if (header) {
+        current = header[1];
+        blocks.set(current, line);
+        continue;
+      }
+      if (current && line.startsWith('    ')) {
+        blocks.set(current, `${blocks.get(current)}\n${line}`);
+      }
+    }
+
+    assert.ok(blocks.size > 0, 'expected to parse lockfile importers');
+
+    for (const [importer, block] of blocks.entries()) {
+      if (importer.startsWith('packages/')) {
+        assert.equal(
+          block.trim(),
+          `${importer}: {}`,
+          `lockfile importer ${importer} must be empty`,
+        );
+        continue;
+      }
+
+      const declared = [...block.matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)]
+        .map((match) => match[1])
+        .filter(
+          (name) => !['devDependencies', 'dependencies', 'optionalDependencies'].includes(name),
+        );
+      assert.ok(declared.length > 0, `expected dependencies for importer ${importer}`);
+
+      let allowed;
+      if (importer === '.') {
+        allowed = DR06_ROOT_DEV;
+      } else if (importer.startsWith('apps/')) {
+        const appName = importer.split('/')[1];
+        allowed = DR06_APP_DEPS[appName];
+        assert.ok(allowed, `lockfile importer ${importer} is not a contracted app`);
+      } else {
+        assert.fail(`unexpected lockfile importer: ${importer}`);
+      }
+
+      for (const name of declared) {
+        assert.ok(
+          allowed.includes(name),
+          `lockfile dependency ${name} in ${importer} not allowlisted`,
+        );
+      }
     }
 
     for (const [dir] of PACKAGES) {

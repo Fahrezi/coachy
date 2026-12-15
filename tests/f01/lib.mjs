@@ -41,6 +41,26 @@ export const DR06_ROOT_DEV = [
   '@vitest/coverage-v8',
 ];
 
+/** DR-06 per-app dependency allowlist (runtime + dev combined). */
+export const DR06_APP_DEPS = {
+  api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
+  web: [
+    'react',
+    'react-dom',
+    'react-router-dom',
+    'zod',
+    'vite',
+    '@vitejs/plugin-react',
+    'typescript',
+    'tailwindcss',
+    '@tailwindcss/vite',
+    'vite-plugin-pwa',
+    '@testing-library/react',
+    'jsdom',
+    'vitest',
+  ],
+};
+
 export function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }

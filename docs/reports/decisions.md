@@ -65,3 +65,29 @@ Package tooling (`pnpm` via corepack) is environment setup, not an added depende
 - 375 px and offline verification are structural tests plus a documented manual browser check
   in Phase 1, because no browser harness is installed yet.
 
+## DR-08: Phase 1 API worker dependency versions and the vitest peer warning
+
+`hono` is a DR-06 allowlisted dependency without a pinned major. Developer selected
+`hono@^4.13.27` (resolved 4.13.27, the maintained `latest-4` line) instead of the
+five-day-old `5.0.3` major. PM record: accepted for Phase 1 — the 4.x line is the mature,
+documented line for Workers, and the F02 contract (exact body bytes, explicit
+`content-type`, route table `['GET /api/health']`, default 404 for unmatched methods) is
+verified by tests. Migrating to Hono 5 is allowed only in a later card that re-verifies
+those contracts.
+
+`@cloudflare/workers-types` is pinned to `5.20261208.1` (the version `wrangler@4.173.1`
+depends on) and `wrangler` to `4.173.1`. `vitest` stays at the root F01 version
+(`^3.2.7`); `apps/api` declares no separate vitest version.
+
+Known non-fatal side effect: pnpm reports
+`@cloudflare/workers-utils@0.64.0 ── ✕ unmet peer vitest@"^4.1.0 || ^5.0.0": found 3.2.7`.
+PM record: accepted as an observation only (backlog `B-01-05`). No Phase 1 action — bumping
+`vitest` to 4/5 would change F01 root tooling fixed by DR-06 and would require re-verifying
+all F01/F02 tests, with no functional gain (`lint`, `typecheck`, `test`, `format:check`,
+`wrangler deploy --dry-run`, and a local `wrangler dev` probe all pass). Re-evaluate in a
+later phase if a real peer conflict or vitest feature need appears.
+
+`pnpm install` also prints `Ignored build scripts: workerd` (same class as `B-01-03`).
+No build-script approval in Phase 1; both wrangler commands work with the binary resolved
+from optional dependencies.
+

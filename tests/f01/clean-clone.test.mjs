@@ -13,6 +13,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -22,6 +23,38 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import { PACKAGES, REPO_ROOT, copyTree, pnpm } from './lib.mjs';
+
+/** Workspace app directories present in the copied tree. */
+function workspaceApps(dir) {
+  const appsDir = join(dir, 'apps');
+  if (!existsSync(appsDir)) return [];
+  return readdirSync(appsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/** Count colocated Vitest test files in workspace packages and apps. */
+function countWorkspaceTestFiles(dir) {
+  const countIn = (srcDir) => {
+    if (!existsSync(srcDir)) return 0;
+    return readdirSync(srcDir, { withFileTypes: true }).reduce((total, entry) => {
+      const full = join(srcDir, entry.name);
+      if (entry.isDirectory()) return total + countIn(full);
+      return total + (/\.test\.tsx?$/.test(entry.name) ? 1 : 0);
+    }, 0);
+  };
+
+  const packageFiles = PACKAGES.reduce(
+    (total, [pkg]) => total + countIn(join(dir, 'packages', pkg, 'src')),
+    0,
+  );
+  const appFiles = workspaceApps(dir).reduce(
+    (total, app) => total + countIn(join(dir, 'apps', app, 'src')),
+    0,
+  );
+  return packageFiles + appFiles;
+}
 
 describe('F01 clean-copy command contract', () => {
   let workDir;
@@ -66,18 +99,48 @@ describe('F01 clean-copy command contract', () => {
       );
     }
 
+    const typedApps = workspaceApps(workDir).filter((app) => {
+      const manifestPath = join(workDir, 'apps', app, 'package.json');
+      if (!existsSync(manifestPath)) return false;
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      return Boolean(manifest.scripts?.typecheck);
+    });
+    for (const app of typedApps) {
+      assert.match(
+        result.output,
+        new RegExp(`apps/${app} typecheck: Done`),
+        `typecheck did not report apps/${app}`,
+      );
+    }
+
     const doneCount = (result.output.match(/typecheck: Done/g) ?? []).length;
-    assert.equal(doneCount, PACKAGES.length, 'expected exactly one typecheck run per package');
+    assert.equal(
+      doneCount,
+      PACKAGES.length + typedApps.length,
+      'expected exactly one typecheck run per workspace package with a typecheck script',
+    );
   });
 
   it('AC-F01-4: pnpm test runs one test file per placeholder package', () => {
     const result = pnpm(workDir, ['test']);
     assert.equal(result.status, 0, result.output);
-    assert.match(result.output, /Test Files\s+6 passed \(6\)/);
-    assert.match(result.output, /Tests\s+6 passed \(6\)/);
+    const expectedTestFiles = countWorkspaceTestFiles(workDir);
+    assert.ok(
+      expectedTestFiles >= PACKAGES.length,
+      'expected at least one test file per placeholder package',
+    );
+    assert.match(
+      result.output,
+      new RegExp(`Test Files\\s+${expectedTestFiles} passed \\(${expectedTestFiles}\\)`),
+      result.output,
+    );
+    assert.match(result.output, /Tests\s+\d+ passed \(\d+\)/);
 
     for (const [dir] of PACKAGES) {
       assert.match(result.output, new RegExp(`\\|packages/${dir}\\|`), `missing project ${dir}`);
+    }
+    for (const app of workspaceApps(workDir)) {
+      assert.match(result.output, new RegExp(`\\|apps/${app}\\|`), `missing project apps/${app}`);
     }
   });
 
@@ -143,6 +206,7 @@ describe('F01 clean-copy command contract', () => {
   });
 
   it('REQ-F01-6: vitest picks up a new apps/* project automatically', () => {
+    const baselineTestFiles = countWorkspaceTestFiles(workDir);
     const probeDir = join(workDir, 'apps', 'probe');
     const probeFile = join(probeDir, 'src', 'probe.test.ts');
     mkdirSync(join(probeDir, 'src'), { recursive: true });
@@ -161,20 +225,26 @@ describe('F01 clean-copy command contract', () => {
     );
 
     const result = pnpm(workDir, ['test']);
-    rmSync(join(workDir, 'apps'), { recursive: true, force: true });
+    rmSync(probeDir, { recursive: true, force: true });
 
     assert.equal(result.status, 0, result.output);
     assert.match(result.output, /apps\/probe/);
-    assert.match(result.output, /Test Files\s+7 passed \(7\)/);
+    const expected = baselineTestFiles + 1;
+    assert.match(result.output, new RegExp(`Test Files\\s+${expected} passed \\(${expected}\\)`));
   });
 
   it('AC-F01-4 boundary: vitest fails when no workspace project exists', () => {
     const packagesDir = join(workDir, 'packages');
     const hiddenDir = join(workDir, 'packages-hidden');
+    const appsDir = join(workDir, 'apps');
+    const hiddenAppsDir = join(workDir, 'apps-hidden');
+    const hadApps = existsSync(appsDir);
     renameSync(packagesDir, hiddenDir);
+    if (hadApps) renameSync(appsDir, hiddenAppsDir);
 
     const result = pnpm(workDir, ['test']);
     renameSync(hiddenDir, packagesDir);
+    if (hadApps) renameSync(hiddenAppsDir, appsDir);
 
     assert.notEqual(result.status, 0, 'a workspace with zero projects must not pass silently');
     assert.match(result.output, /No projects|No test files|Startup Error/i);

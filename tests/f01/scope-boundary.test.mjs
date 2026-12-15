@@ -16,8 +16,15 @@ import { describe, it } from 'node:test';
 import { PACKAGES, REPO_ROOT, readText } from './lib.mjs';
 
 describe('REQ-F01-11 scope boundary', () => {
-  it('no apps/ directory exists yet', () => {
-    assert.equal(existsSync(join(REPO_ROOT, 'apps')), false, 'apps/ belongs to F02/F03');
+  it('apps/ only contains contracted apps (api, web)', () => {
+    const appsDir = join(REPO_ROOT, 'apps');
+    if (!existsSync(appsDir)) return;
+    const entries = readdirSync(appsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    for (const name of entries) {
+      assert.ok(['api', 'web'].includes(name), `unexpected app directory: apps/${name}`);
+    }
   });
 
   it('no scripts/ directory exists yet', () => {

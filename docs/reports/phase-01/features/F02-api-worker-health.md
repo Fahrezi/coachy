@@ -114,6 +114,15 @@ export default app;
 - privacy invariants: health response body has only `status` and `service`; no request
   headers/body read; `wrangler.toml` contains no secrets, no `account_id`, no routes/zone.
 
+## Post-Gate Clarification (F02 gate, D-01-F02-1)
+- REQ-F02-4 / AC-F02-4 "non-GET methods use Hono's default 404" is read as the application
+  methods `POST`, `PUT`, `DELETE`, `PATCH`, `OPTIONS` (all verified 404). `HEAD /api/health`
+  returns `200` with the contract `content-type` and an empty body via Hono 4.13's automatic
+  `HEAD` mapping onto the registered `GET` handler; that is standard HTTP (RFC 9110 GET
+  implies HEAD) and acceptable — no extra route is registered, `HEAD /api/nope` -> 404, and
+  no request, environment, or binding data is exposed. Accepted as-is, no code change.
+  See `features/F02-api-worker-health-gate.md` and backlog `B-01-04`.
+
 ## Risks / Notes
 - `wrangler deploy --dry-run` bundles locally and normally needs no login. If the installed
   wrangler version demands auth, stop and report it as an owner action instead of running a
