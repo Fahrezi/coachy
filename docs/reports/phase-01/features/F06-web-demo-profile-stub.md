@@ -62,6 +62,30 @@ export default function LoadDemoProfileStub(): React.ReactElement;
 - `apps/web/src/dev/**`
 - `apps/web/src/routes/SettingsPage.tsx` (guarded mount only)
 - `apps/web/src/routes/SettingsPage.test.tsx` (colocated test for the Settings mount, if added)
+- `apps/web/src/source-scan.test.ts` (**PM pre-authorization**, DR-10: scoping only — see the
+  note below; the file is listed here so the developer does not have to widen scope mid-build)
+
+### PM note — colocated source scan vs. the dev marker (DR-10, added at the F04 gate)
+
+`apps/web/src/source-scan.test.ts` currently asserts that **no** non-test file under
+`apps/web/src` touches `localStorage`, while `REQ-F06-2` requires
+`localStorage.setItem('coach.dev.demoProfileStub', '1')` in `App`-dev-only code. That is a
+deliberate, approved exception, and the file is in Allowed Files so the developer can scope
+it — under the standing rule DR-10 (`docs/reports/decisions.md`):
+
+- **Scoping only.** The storage assertion must keep applying to **every** other non-test file
+  (including `apps/web/src/pwa/**` and `apps/web/src/api/**`), with exactly
+  `./dev/LoadDemoProfileStub.tsx` exempt — and only for `localStorage` (the
+  `sessionStorage`/`indexedDB`/`document.cookie` bans stay in force everywhere, in that file
+  too).
+- **Add a pinning assertion** so the exception cannot drift: the exempt file is the only
+  `localStorage` call site in `apps/web/src`, it uses exactly the key
+  `coach.dev.demoProfileStub`, and it calls `setItem` only (no `getItem`/`removeItem`/`clear`,
+  no other key).
+- **No assertion deleted, skipped, or lowered.** If satisfying the feature needs anything
+  more than that scoping, stop and report to PM instead of editing further.
+- Corollary for AC-F06-5 (production bundle): the exemption is about *source*; the built
+  assets must still contain neither `Load demo profile` nor `coach.dev.demoProfileStub`.
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

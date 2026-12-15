@@ -54,8 +54,21 @@ describe('web source invariants', () => {
     expect(paths).toContain('./routes/NotFoundPage.tsx');
   });
 
-  it('contains no network access', () => {
-    expect(filesMatching(/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/)).toStrictEqual([]);
+  it('contains no network access outside the health client', () => {
+    const offenders = entries
+      .filter(([path]) => path !== './api/health.ts')
+      .filter(([, source]) => /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/.test(source))
+      .map(([path]) => path);
+
+    expect(offenders).toStrictEqual([]);
+  });
+
+  it('the health client is the only fetch call site and uses no other transport', () => {
+    const health = entries.find(([path]) => path === './api/health.ts')?.[1] ?? '';
+
+    expect(health).toContain("'/api/health'");
+    expect(health).toMatch(/\bfetch\(/);
+    expect(health).not.toMatch(/XMLHttpRequest|WebSocket|sendBeacon/);
   });
 
   it('contains no browser storage access', () => {

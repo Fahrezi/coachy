@@ -5,7 +5,7 @@
  * Run: node --test --test-concurrency=1 tests/f03/*.test.mjs
  */
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { readJson, readText, repoRoot, webDir } from './helpers.mjs';
@@ -214,7 +214,7 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
     }
   });
 
-  it('scope guard: no PWA assets (public/, manifest, service worker) at F03', () => {
+  it('scope guard: no PWA assets (public/, manifest, service worker) before F05', () => {
     assert.equal(
       existsSync(path.join(webDir, 'public')),
       false,
@@ -230,10 +230,28 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
       false,
       'apps/web/src/dev (demo stub) belongs to F06, not F03',
     );
+    // QA adaptation (F04 verification): the F03 guard `apps/web/src/api must
+    // not exist` is retired because F04 legitimately creates that module
+    // (`apps/web/src/api/health.ts`, card Scope In / REQ-F04-1). The guard is
+    // replaced by the positive assertions below, not removed: the module must
+    // hold the health client plus its colocated tests and nothing else.
     assert.equal(
       existsSync(path.join(webDir, 'src/api')),
-      false,
-      'apps/web/src/api belongs to F04, not F03',
+      true,
+      'apps/web/src/api is introduced by F04 (health client)',
     );
+    assert.equal(
+      existsSync(path.join(webDir, 'src/api/health.ts')),
+      true,
+      'apps/web/src/api/health.ts is the F04 health client',
+    );
+    const apiFiles = readdirSync(path.join(webDir, 'src/api')).sort();
+    for (const file of apiFiles) {
+      assert.match(
+        file,
+        /^(health\.ts|.+\.test\.ts)$/,
+        `apps/web/src/api/${file} is outside the F04 health client scope`,
+      );
+    }
   });
 });

@@ -99,6 +99,9 @@ export function fetchHealth(options?: { signal?: AbortSignal }): Promise<HealthR
 - `apps/web/src/routes/HomePage.tsx`
 - `apps/web/src/components/AppShell.tsx` (REQ-F04-10 only)
 - `apps/web/src/components/AppShell.test.tsx`, `apps/web/src/App.test.tsx` (REQ-F04-10 only)
+- `apps/web/src/routes/HomePage.test.tsx` (colocated Home test)
+- `apps/web/src/source-scan.test.ts` (**PM post-gate addition** for `D-01-F04-1`; scoping only
+  — see "PM Post-Gate Update" below)
 - `apps/web/vite.config.ts`
 - `apps/web/package.json`
 - `pnpm-lock.yaml`
@@ -186,3 +189,30 @@ files, stop and report to PM instead of widening scope. (Reference for the mecha
 (!end && locationPathname.startsWith(toPathname) && locationPathname.charAt(endSlashPosition)
 === "/")`, so `end` alone matches only the exact pathname and would drop the `/plan/`
 highlight.)
+
+## PM Post-Gate Update — F04 ACCEPTED (`D-01-F04-1` -> backlog `B-01-08`)
+
+Added by PM at the F04 gate (`docs/reports/phase-01/features/F04-web-health-integration-gate.md`).
+
+The developer edited `apps/web/src/source-scan.test.ts` (F03 colocated scan, not named in the
+original Allowed Files) because that scan forbade `fetch(` in **every** `apps/web/src` file
+while `REQ-F04-1` / `REQ-F04-2` require a `fetch`-based client. The edit re-scoped one
+assertion (identical regex, `./api/health.ts` the only exempt file) and **added** a pinning
+assertion (single `fetch(` call site, no other transport, endpoint literal present); it
+deleted nothing and lowered no assertion. QA verified this by diff and filed it as minor
+`D-01-F04-1`; the dev report disclosed it (Assumptions 1 / Known Gaps 1).
+
+PM decision at the gate: **accepted as a test-scope scoping adaptation, no rework loop**
+(same class as `B-01-07` for `tests/f01` and the F02 adaptation). Consequences for the
+record:
+- `apps/web/src/source-scan.test.ts` is added to this card's Allowed Files (this section);
+  the omission from the original card was a PM card defect, not a developer defect.
+- Standing rule **DR-10** (`docs/reports/decisions.md`): a feature card whose requirement
+  deliberately introduces a capability covered by the colocated web source scan must either
+  list that scan file in Allowed Files (scoping-only, no assertion deleted or lowered, plus a
+  new assertion that pins the new capability) or the developer stops and reports instead of
+  widening scope.
+- The F06 card is pre-authorized accordingly (its dev-only `localStorage` marker collides
+  with the scan's storage rule).
+- Accepted as-is, recorded as observations only: the health client does not check
+  `content-type` (`B-01-09`) and the bundle grew after adding full `zod` (`B-01-10`).

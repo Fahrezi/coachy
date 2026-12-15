@@ -136,3 +136,10 @@ export const runtimeCaching: Array<{
   result; PM files an owner action and a backlog note for automated offline coverage in a
   later phase.
 - Icons must be generated locally (simple synthetic PNG); never download artwork.
+- PM note (DR-10, added at the F04 gate): `apps/web/src/pwa/**` is scanned by the colocated
+  `apps/web/src/source-scan.test.ts` (no external origin, no console, no storage, no fixed
+  width > 320 px). `apps/web/src/source-scan.test.ts` is **not** in this card's Allowed
+  Files: F05's contract needs no exception there (all icon/manifest paths are same-origin and
+  the `/api/` denylist is a regex, not a URL). If the build does hit a scan conflict the
+  developer stops and reports to PM (card amended first), rather than editing the scan
+  out of scope or weakening any assertion.

@@ -73,6 +73,39 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('main')).toBeTruthy();
   });
 
+  it.each([
+    { path: '/', heading: 'Home', current: 'Home' },
+    { path: '/plan', heading: 'Plan', current: 'Plan' },
+    { path: '/reviews', heading: 'Reviews', current: 'Reviews' },
+    { path: '/settings', heading: 'Settings', current: 'Settings' },
+    { path: '/plan/', heading: 'Plan', current: 'Plan' },
+    { path: '/reviews/', heading: 'Reviews', current: 'Reviews' },
+    { path: '/settings/', heading: 'Settings', current: 'Settings' },
+    { path: '/PLAN', heading: 'Plan', current: 'Plan' },
+    { path: '/nope', heading: 'Not found', current: null },
+    { path: '/nope/deeper', heading: 'Not found', current: null },
+    { path: '/plan/extra', heading: 'Not found', current: null },
+    { path: '/plan/deep/nested', heading: 'Not found', current: null },
+  ])(
+    'REQ-F04-10: $path renders $heading and marks exactly $current as aria-current="page"',
+    ({ path, heading, current }) => {
+      renderAt(path);
+
+      expect(headingTexts()).toStrictEqual([heading]);
+
+      const links = screen.getAllByRole('link');
+      const marked = links.filter((link) => link.getAttribute('aria-current') === 'page');
+      const styled = links.filter((link) => link.className.includes('bg-slate-900 text-white'));
+
+      expect(marked.map((link) => link.textContent)).toStrictEqual(
+        current === null ? [] : [current],
+      );
+      expect(styled.map((link) => link.textContent)).toStrictEqual(
+        current === null ? [] : [current],
+      );
+    },
+  );
+
   it('renders every route without console output', () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
       vi.spyOn(console, method),

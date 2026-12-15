@@ -241,8 +241,18 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
     }
   });
 
-  it('REQ-F03-11 privacy: rendering triggers no network, XHR or storage access', () => {
-    assert.deepEqual(probe.report.privacy.networkCalls, [], 'render must not touch the network');
+  it('REQ-F03-11 privacy: rendering touches no network beyond the Home health probe and no web storage', () => {
+    // QA adaptation (F04 verification): REQ-F04-5 makes Home call
+    // `fetchHealth()` on mount, so "zero network" is no longer the contract.
+    // The probe renders the route tree twice for Home (`/` and the default
+    // `App`), so the only permitted entries are those two same-origin
+    // `/api/health` requests. Everything else stays forbidden: no other
+    // endpoint, no origin, no XHR/WebSocket/EventSource, no storage.
+    assert.deepEqual(
+      probe.report.privacy.networkCalls,
+      ['fetch:/api/health', 'fetch:/api/health'],
+      'render may only issue the same-origin /api/health request from Home',
+    );
     assert.deepEqual(probe.report.privacy.storageCalls, [], 'render must not touch web storage');
   });
 });

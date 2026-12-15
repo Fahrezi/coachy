@@ -134,18 +134,21 @@ describe('F03 build output (AC-F03-5/6)', () => {
     assert.deepEqual(offenders, [], 'built CSS contains http(s) URLs (AC-F03-6 is literal)');
   });
 
-  it('scope guard: F04/F05/F06 artifacts are not in the F03 build', () => {
+  it('scope guard: F05/F06 artifacts are not in the build (PWA, demo stub)', () => {
     assert.equal(
       existsSync(path.join(distDir, 'manifest.webmanifest')),
       false,
       'PWA manifest belongs to F05',
     );
     assert.equal(existsSync(path.join(distDir, 'sw.js')), false, 'service worker belongs to F05');
-    assert.equal(existsSync(path.join(distDir, 'icons')), false, 'PWA icons belong to F05');
+    assert.equal(existsSync(path.join(distDir, 'icons')), false, 'PWA icons belongs to F05');
     const bundle = [...jsAssets, ...cssAssets]
       .map((name) => readFileSync(path.join(assetsDir, name), 'utf8'))
       .join('\n');
-    for (const forbidden of ['Load demo profile', 'coach.dev.demoProfileStub', '/api/health']) {
+    // QA adaptation (F04 verification): `/api/health` used to be listed here as
+    // an F04 scope guard. F04 legitimately ships it, so it is asserted
+    // positively in the next test instead of being dropped from coverage.
+    for (const forbidden of ['Load demo profile', 'coach.dev.demoProfileStub']) {
       assert.equal(
         bundle.includes(forbidden),
         false,
@@ -157,5 +160,34 @@ describe('F03 build output (AC-F03-5/6)', () => {
       false,
       'built bundle must not register a service worker in F03',
     );
+  });
+
+  it('F04: the bundle ships the single same-origin /api/health endpoint and no other API path', () => {
+    const bundle = [...jsAssets, ...cssAssets]
+      .map((name) => readFileSync(path.join(assetsDir, name), 'utf8'))
+      .join('\n');
+
+    assert.ok(
+      bundle.includes('/api/health'),
+      'the built bundle must carry the relative /api/health endpoint (REQ-F04-1)',
+    );
+    assert.equal(
+      bundle.split('/api/health').length - 1,
+      1,
+      'the health endpoint must appear exactly once in the built assets',
+    );
+    for (const other of [
+      '/api/me',
+      '/api/templates',
+      '/api/strava',
+      '/api/reviews',
+      '/coach/token',
+    ]) {
+      assert.equal(
+        bundle.includes(other),
+        false,
+        `built assets must not contain the out-of-scope endpoint "${other}"`,
+      );
+    }
   });
 });

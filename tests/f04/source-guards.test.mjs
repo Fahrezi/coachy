@@ -1,0 +1,272 @@
+/**
+ * F04 — Static source guards (REQ-F04-4, REQ-F04-8, AGENTS.md invariants).
+ *
+ *   - no `console.*` in the health client or Home page
+ *   - no explicit `any`, no `@ts-ignore`/`eslint-disable`
+ *   - no HTML injection sink (`dangerouslySetInnerHTML`, `innerHTML`, `eval`)
+ *   - exactly one network call site in the whole web app: `fetch` in
+ *     `apps/web/src/api/health.ts`, relative `/api/health`
+ *   - zod is imported only by the health client
+ *   - no storage, no other network API, no external origin in production source
+ *   - the 5 s timeout uses AbortController + a cleared timer (not AbortSignal.timeout)
+ *
+ * Run: node --test tests/f04/*.test.mjs
+ */
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { readText, relativeToRepo, sourceFiles, stripComments, webSrcDir } from './helpers.mjs';
+
+const HEALTH_CLIENT = path.join(webSrcDir, 'api/health.ts');
+const HOME_PAGE = path.join(webSrcDir, 'routes/HomePage.tsx');
+
+const production = sourceFiles().map((file) => {
+  const raw = readText(file);
+  return { file, relative: relativeToRepo(file), raw, text: stripComments(raw) };
+});
+
+const newFiles = production.filter(
+  (source) =>
+    source.relative === 'apps/web/src/api/health.ts' ||
+    source.relative.startsWith('apps/web/src/api/') ||
+    source.relative === 'apps/web/src/routes/HomePage.tsx',
+);
+
+function find(relative) {
+  const found = production.find((source) => source.relative === relative);
+  assert.ok(found, `${relative} must exist`);
+  return found;
+}
+
+describe('F04 required files', () => {
+  it('the health client and the Home page exist at the contract paths', () => {
+    assert.equal(existsSync(HEALTH_CLIENT), true, 'apps/web/src/api/health.ts must exist');
+    assert.equal(existsSync(HOME_PAGE), true, 'apps/web/src/routes/HomePage.tsx must exist');
+  });
+
+  it('there is production source to scan', () => {
+    assert.ok(production.length > 0, 'expected production source files under apps/web/src');
+  });
+});
+
+describe('REQ-F04-4 no console output in the health client or Home page', () => {
+  it('no console.* anywhere in apps/web/src production source', () => {
+    for (const source of production) {
+      assert.equal(/console\./.test(source.text), false, `console.* found in ${source.relative}`);
+    }
+  });
+
+  it('the health client and Home page never reference the response body in a log call', () => {
+    for (const source of newFiles) {
+      for (const pattern of [/process\.stdout/, /process\.stderr/, /\bdebugger\b/]) {
+        assert.equal(pattern.test(source.text), false, `${pattern} found in ${source.relative}`);
+      }
+    }
+  });
+});
+
+describe('security: no HTML injection sink and no type escape hatches', () => {
+  it('no dangerouslySetInnerHTML, innerHTML, outerHTML, eval, new Function or document.write', () => {
+    const patterns = [
+      /\bdangerouslySetInnerHTML\b/,
+      /\.innerHTML\b/,
+      /\.outerHTML\b/,
+      /\bdocument\.write\s*\(/,
+      /\binsertAdjacentHTML\b/,
+      /(^|[^.\w])eval\s*\(/,
+      /\bnew\s+Function\s*\(/,
+    ];
+    for (const source of production) {
+      for (const pattern of patterns) {
+        assert.equal(pattern.test(source.text), false, `${pattern} found in ${source.relative}`);
+      }
+    }
+  });
+
+  it('AGENTS.md: no explicit any in production source', () => {
+    const patterns = [/:\s*any\b/, /\bas\s+any\b/, /<any>/, /\bany\[\]/];
+    for (const source of production) {
+      for (const pattern of patterns) {
+        assert.equal(pattern.test(source.text), false, `\`any\` usage in ${source.relative}`);
+      }
+    }
+  });
+
+  it('no @ts-ignore, @ts-expect-error or eslint-disable in the F04 files', () => {
+    for (const source of newFiles) {
+      for (const pattern of [/@ts-ignore/, /@ts-expect-error/, /eslint-disable/]) {
+        assert.equal(pattern.test(source.raw), false, `${pattern} in ${source.relative}`);
+      }
+    }
+  });
+});
+
+describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
+  it('fetch() is called from exactly one place: apps/web/src/api/health.ts', () => {
+    const fetchSites = production.filter((source) => /(^|[^.\w])fetch\s*\(/.test(source.text));
+    assert.deepEqual(
+      fetchSites.map((source) => source.relative),
+      ['apps/web/src/api/health.ts'],
+      'the health client must be the single fetch call site in the web app',
+    );
+    const calls = find('apps/web/src/api/health.ts').text.match(/(^|[^.\w])fetch\s*\(/g) ?? [];
+    assert.equal(calls.length, 1, `expected exactly one fetch() call, found ${calls.length}`);
+  });
+
+  it('HomePage does not call fetch directly and imports the health client', () => {
+    const home = find('apps/web/src/routes/HomePage.tsx');
+    assert.equal(
+      /(^|[^.\w])fetch\s*\(/.test(home.text),
+      false,
+      'HomePage must call fetchHealth, not fetch',
+    );
+    assert.match(
+      home.text,
+      /from\s+['"][^'"]*api\/health['"]/,
+      'HomePage must import the health client module',
+    );
+    assert.match(home.text, /fetchHealth/, 'HomePage must use fetchHealth');
+  });
+
+  it('exports HEALTH_ENDPOINT as the relative /api/health path', () => {
+    const client = find('apps/web/src/api/health.ts').text;
+    assert.match(
+      client,
+      /HEALTH_ENDPOINT\s*(?::\s*string\s*)?=\s*['"]\/api\/health['"]/,
+      "HEALTH_ENDPOINT must be assigned the literal '/api/health'",
+    );
+  });
+
+  it("the '/api/health' endpoint literal appears only in the health client", () => {
+    const offenders = production
+      .filter((source) => /['"]\/api\/health['"]/.test(source.text))
+      .map((source) => source.relative);
+    assert.deepEqual(offenders, ['apps/web/src/api/health.ts']);
+  });
+
+  it('no other endpoint, absolute URL or external origin in production source', () => {
+    for (const source of production) {
+      assert.equal(
+        /https?:\/\//i.test(source.raw),
+        false,
+        `external-origin URL in ${source.relative}`,
+      );
+      assert.equal(
+        /\bfetch\s*\(\s*['"`](?:\.\.?\/|\/\/|https?:)/i.test(source.text),
+        false,
+        `unexpected fetch target in ${source.relative}`,
+      );
+    }
+  });
+
+  it('no other network or storage API in production source', () => {
+    const forbidden = [
+      { name: 'XMLHttpRequest', pattern: /\bXMLHttpRequest\b/ },
+      { name: 'localStorage', pattern: /\blocalStorage\b/ },
+      { name: 'sessionStorage', pattern: /\bsessionStorage\b/ },
+      { name: 'indexedDB', pattern: /\bindexedDB\b/ },
+      { name: 'sendBeacon', pattern: /\bsendBeacon\b/ },
+      { name: 'WebSocket', pattern: /\bWebSocket\b/ },
+      { name: 'EventSource', pattern: /\bEventSource\b/ },
+      { name: 'document.cookie', pattern: /document\.cookie/ },
+    ];
+    for (const source of production) {
+      for (const rule of forbidden) {
+        assert.equal(
+          rule.pattern.test(source.text),
+          false,
+          `${rule.name} found in ${source.relative}`,
+        );
+      }
+    }
+  });
+
+  it('zod is imported only by the health client (api module)', () => {
+    const zodImporters = production
+      .filter((source) => /from\s+['"]zod['"]/.test(source.text))
+      .map((source) => source.relative);
+    assert.ok(zodImporters.length >= 1, 'the health client must import zod');
+    for (const importer of zodImporters) {
+      assert.ok(
+        importer.startsWith('apps/web/src/api/'),
+        `zod must only be imported by apps/web/src/api/**, found in ${importer}`,
+      );
+    }
+  });
+
+  it('no placeholder workspace packages, query library or Dexie imported by the web app', () => {
+    for (const source of production) {
+      for (const rule of [
+        { name: '@coach/* package', pattern: /from\s+['"]@coach\// },
+        { name: '@tanstack', pattern: /@tanstack\// },
+        { name: 'dexie', pattern: /from\s+['"]dexie['"]/ },
+        { name: 'PWA plugin', pattern: /vite-plugin-pwa|virtual:pwa-register/i },
+      ]) {
+        assert.equal(
+          rule.pattern.test(source.text),
+          false,
+          `${rule.name} found in ${source.relative} (out of scope)`,
+        );
+      }
+    }
+  });
+});
+
+describe('REQ-F04-3 the timeout is an AbortController plus a cleared timer', () => {
+  const client = find('apps/web/src/api/health.ts').text;
+
+  it('exports HEALTH_TIMEOUT_MS = 5000', () => {
+    assert.match(
+      client,
+      /HEALTH_TIMEOUT_MS\s*(?::\s*number\s*)?=\s*5000\b/,
+      'HEALTH_TIMEOUT_MS must be the named exported constant 5000',
+    );
+  });
+
+  it('uses AbortController with a timer that is cleared, not AbortSignal.timeout', () => {
+    assert.match(client, /new\s+AbortController\s*\(/, 'the timeout needs an AbortController');
+    assert.match(client, /clearTimeout\s*\(/, 'the timeout timer must be cleared');
+    assert.match(client, /setTimeout\s*\(/, 'the timeout must use a timer');
+    assert.equal(
+      /AbortSignal\.timeout/.test(client),
+      false,
+      'AbortSignal.timeout is not allowed (REQ-F04-3)',
+    );
+    assert.equal(
+      /AbortSignal\.any/.test(client),
+      false,
+      'AbortSignal.any is not part of the contract',
+    );
+  });
+
+  it('declares the HealthResult contract and healthResponseSchema', () => {
+    assert.match(client, /HealthResult/, 'the HealthResult union type must be exported');
+    assert.match(client, /healthResponseSchema/, 'healthResponseSchema must be exported');
+    for (const reason of ['timeout', 'network', 'bad-status', 'invalid-response']) {
+      assert.ok(
+        client.includes(`'${reason}'`) || client.includes(`"${reason}"`),
+        `reason code ${reason} must appear in the health client`,
+      );
+    }
+  });
+});
+
+describe('REQ-F04-5 Home page renders text, not markup', () => {
+  const home = find('apps/web/src/routes/HomePage.tsx').text;
+
+  it('uses the contract strings', () => {
+    assert.ok(home.includes('Checking API'), 'HomePage must render the pending label');
+    assert.ok(home.includes('API: ok'), 'HomePage must render the ok label');
+    assert.ok(
+      home.includes('API: unreachable'),
+      'HomePage must render the unreachable label prefix',
+    );
+  });
+
+  it('aborts the request on unmount and does not set state from a stale response', () => {
+    assert.match(home, /AbortController/, 'HomePage must own an AbortController for unmount');
+    assert.match(home, /abort\s*\(/, 'HomePage must abort the request on unmount');
+    assert.match(home, /useEffect\s*\(/, 'HomePage must start the request from useEffect');
+  });
+});

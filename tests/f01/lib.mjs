@@ -41,7 +41,24 @@ export const DR06_ROOT_DEV = [
   '@vitest/coverage-v8',
 ];
 
-/** DR-06 per-app dependency allowlist (runtime + dev combined). */
+/**
+ * DR-09 amendment to the DR-06 `apps/web` allowlist
+ * (`docs/reports/decisions.md`):
+ *   - DR-09A: `@types/react` and `@types/react-dom` (dev only, react@19 ships
+ *     no type declarations);
+ *   - DR-09B: `wrangler` (dev only, same range as `apps/api`, for the
+ *     owner-only `deploy:web` script).
+ * QA adaptation for backlog `B-01-07` (scoping only): those three names are
+ * added to the `apps/web` allowlist below. The guard stays a per-importer
+ * membership check — no assertion is removed, no name outside DR-06 + DR-09 is
+ * permitted, `packages/*` importers must still be empty, and `zod` stays the
+ * only F04 runtime addition.
+ */
+export const DR09_APP_DEPS = {
+  web: ['@types/react', '@types/react-dom', 'wrangler'],
+};
+
+/** DR-06 per-app dependency allowlist (runtime + dev combined), amended by DR-09. */
 export const DR06_APP_DEPS = {
   api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
   web: [
@@ -58,6 +75,7 @@ export const DR06_APP_DEPS = {
     '@testing-library/react',
     'jsdom',
     'vitest',
+    ...DR09_APP_DEPS.web,
   ],
 };
 

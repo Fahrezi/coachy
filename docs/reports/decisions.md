@@ -169,3 +169,41 @@ without `--project-name` may prompt or fail non-interactively, so the owner may 
 `--project-name coach-app-web` when actually deploying. The script text is left exactly as
 the plan fixed it until the owner confirms the hosting target at the Phase 1 review.
 
+## DR-10: Colocated web source-scan scoping (dev/test-owned guards on feature boundaries)
+
+Raised by the F04 gate (minor `D-01-F04-1`, backlog `B-01-08`). `apps/web/src/source-scan.test.ts`
+is a developer-owned, feature-colocated guard that asserts tree-wide invariants over every
+non-test file in `apps/web/src` (no `fetch(`/`XMLHttpRequest`/`WebSocket`/`sendBeacon`, no
+`localStorage`/`sessionStorage`/`indexedDB`/`document.cookie`, no `console.`, no HTML
+injection sink, no external origin, no fixed width > 320 px). It is written at one feature
+and scanned tree-wide, so a later feature that deliberately introduces one of those
+capabilities (F04's `fetch`-based health client; F06's dev-only `localStorage` marker)
+necessarily invalidates the literal assertion. QA's `tests/**` suites have the same
+point-in-time property and were handled the same way (`B-01-07` for `tests/f01`, the six
+`tests/f03` scope adaptations at F04).
+
+Rule, decided before the F04 gate closed and applying to every later feature:
+
+1. **The card decides.** A feature card whose requirement introduces a capability covered by
+   the scan must list `apps/web/src/source-scan.test.ts` in **Allowed Files**, with the exact
+   exception spelled out. F04 (`apps/web/src/api/health.ts`, `fetch`) was added to the card
+   post-gate; F06 (`apps/web/src/dev/LoadDemoProfileStub.tsx`, `localStorage`) was
+   pre-authorized at the F04 gate. If a card does not list it, the developer **stops and
+   reports** — editing the scan anyway is the process miss this record prevents.
+2. **Scoping only, never weakening.** The exemption is one named file and one named pattern;
+   the identical regex keeps applying to every other non-test file, and all other rules in
+   the scan (and all other patterns within the exempt file) stay in force.
+3. **Every exception carries a new pinning assertion** so the exception cannot drift: the
+   exempt capability appears at exactly one call site in `apps/web/src`, in the named file
+   only, and does only what the contract allows (F04: single `fetch(` call site, no other
+   transport, endpoint literal present; F06: `localStorage.setItem` with the single key
+   `coach.dev.demoProfileStub`, no `getItem`/`removeItem`/`clear`, no other key).
+4. **No assertion may be deleted, skipped, focused, or given a looser tolerance.** If a
+   feature needs more than a scoping exception, that is a PM escalation, not an edit.
+5. QA verifies the diff (`git diff` on the scan file) at the feature's gate and reports any
+   exception as a minor defect for PM triage, as it did for `D-01-F04-1`.
+
+Reviewer note: the same class of adaptation applies to QA-owned `tests/**` guards, where PM
+confirms the adaptation in writing (as at the F02 and F04 gates); QA never weakens an
+assertion to make a suite green.
+

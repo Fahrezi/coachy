@@ -77,4 +77,54 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull();
     expect(screen.getByRole('link', { name: 'Plan' }).getAttribute('aria-current')).toBe('page');
   });
+
+  it.each([
+    { path: '/', label: 'Home' },
+    { path: '/plan', label: 'Plan' },
+    { path: '/reviews', label: 'Reviews' },
+    { path: '/settings', label: 'Settings' },
+  ])('REQ-F04-10: styles only the $label link as active on $path', ({ path, label }) => {
+    renderShell(path);
+
+    for (const expected of EXPECTED_LINKS) {
+      const link = screen.getByRole('link', { name: expected.label });
+      expect(link.className.includes('bg-slate-900 text-white')).toBe(expected.label === label);
+      expect(link.className.includes('text-slate-700')).toBe(expected.label !== label);
+    }
+  });
+
+  it.each([
+    { path: '/plan/', label: 'Plan' },
+    { path: '/reviews/', label: 'Reviews' },
+    { path: '/settings/', label: 'Settings' },
+    { path: '/PLAN', label: 'Plan' },
+    { path: '/Reviews', label: 'Reviews' },
+    { path: '/SETTINGS', label: 'Settings' },
+  ])('REQ-F04-10: keeps the $label link current on the $path variant', ({ path, label }) => {
+    renderShell(path);
+
+    for (const expected of EXPECTED_LINKS) {
+      const link = screen.getByRole('link', { name: expected.label });
+      expect(link.getAttribute('aria-current')).toBe(expected.label === label ? 'page' : null);
+      expect(link.className.includes('bg-slate-900 text-white')).toBe(expected.label === label);
+    }
+  });
+
+  it.each([
+    '/nope',
+    '/nope/deeper',
+    '/plan/extra',
+    '/plan/deep/nested',
+    '/reviews/extra',
+    '/settings/deeper',
+  ])('REQ-F04-10: leaves every link inactive on not-found path %s', (path) => {
+    renderShell(path);
+
+    for (const expected of EXPECTED_LINKS) {
+      const link = screen.getByRole('link', { name: expected.label });
+      expect(link.getAttribute('aria-current')).toBeNull();
+      expect(link.className).not.toContain('bg-slate-900');
+      expect(link.className).toContain('text-slate-700');
+    }
+  });
 });

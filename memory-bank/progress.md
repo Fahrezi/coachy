@@ -9,8 +9,8 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 1 Scaffold + app shell — in progress: F01 accepted, F02 accepted, F03 accepted (all
-  three gate ACCEPT, rework loop 0); F04 current; F05-F07 planned
+- [ ] 1 Scaffold + app shell — in progress: F01 accepted, F02 accepted, F03 accepted, F04
+  accepted (all four gate ACCEPT, rework loop 0); F05 current; F06-F07 planned
 - [ ] 2 Shared schemas + review schemas
 - [ ] 3 Fitness model
 - [ ] 4 Planner
@@ -55,22 +55,42 @@
   (8 `Done` lines) / `test` (14 files, 64 tests) / `format:check` / `build` all exit 0;
   first real build evidence (`dist/index.html` + JS + CSS). DR-09 dependency contract
   verified (3 `apps/web` dev additions, single `wrangler@4.173.1`, bundle byte-identical).
-- [ ] F04 web calls `/api/health` (zod client, dev proxy, Home status) — **current**
-  (rework loop 0); card carries the PM addendum `REQ-F04-10` / `AC-F04-12` (F03 `B-01-06`
-  nav active-state fix, `AppShell.tsx` in allowed files)
-- [ ] F05 PWA: manifest, icons, service worker, offline shell
-- [ ] F06 dev-only "Load demo profile" stub (DR-01)
+- [x] F04 web calls `/api/health` (zod client, dev proxy, Home status) — gate ACCEPT (QA PASS
+  WITH NOTES; 0 blocker, 0 major, 1 minor `D-01-F04-1` accepted as a test-scope scoping
+  adaptation -> backlog `B-01-08` closed, DR-10 recorded); rework loop 0. Delivered:
+  `apps/web/src/api/health.ts` (zod strict `healthResponseSchema`, `HEALTH_ENDPOINT =
+  '/api/health'`, `HEALTH_TIMEOUT_MS = 5000`, `HealthResult`, `fetchHealth` — never throws,
+  never logs, `AbortController` + cleared timer, 4 reason codes only), `routes/HomePage.tsx`
+  (`Checking API…` / `API: ok` + `service` as untrusted text / `API: unreachable (<reason>)`,
+  abort on unmount), `components/AppShell.tsx` nav active state via `Link` +
+  react-router `matchPath` (`REQ-F04-10`), `vite.config.ts` dev proxy `/api` →
+  `http://127.0.0.1:8787`, `apps/web/package.json` + `zod ^4.6.7` (DR-06 allowlist);
+  `apps/web` colocated tests 7 files / 127 tests, root 17 files / 156 tests. `pnpm lint` /
+  `typecheck` (8 `Done`) / `test` / `format:check` / `build` all exit 0. **Carryovers closed:**
+  `B-01-06` (nav active state; F03 assertion flipped PASS unedited, `tests/f03` 75/75) and
+  `B-01-07` (`tests/f01` 71/71 with DR-06 as amended by DR-09). QA ran a negative mutation set
+  (M1-M8) and every mutation failed the new tests.
+- [ ] F05 PWA: manifest, icons, service worker, offline shell — **current** (rework loop 0);
+  PM note at the F04 gate: DR-10 applies, `apps/web/src/source-scan.test.ts` is not in F05's
+  Allowed Files and no exception is expected
+- [ ] F06 dev-only "Load demo profile" stub (DR-01) — card pre-authorized at the F04 gate:
+  `apps/web/src/source-scan.test.ts` scoping for the `localStorage` marker (DR-10: one named
+  file, `setItem` only with the single key, pinning assertion, nothing deleted or lowered)
 - [ ] F07 `test:e2e` placeholder + README setup commands
-- Open follow-ups before the phase 01 gate: (1) orchestrator commits F03
-  (`phase-01: web app shell [F03]`); (2) QA re-runs all suites from a fresh `git clone` at the
-  F03/F04 commit; (3) `B-01-06` closed in F04 (`tests/f03` 72/72, no test edit); (4) `B-01-07`
-  closed by QA (`tests/f01` 71/71, DR-06 allowlist as amended by DR-09, scoping-only);
-  (5) `B-01-01` waits on a later PM script-contract decision; `B-01-03` and `B-01-05` are
-  observations only; (6) owner action `OA-02` (375 px manual check) still pending.
-- Build evidence: gate-accepted at F03 — `pnpm build` runs `apps/web` `vite build` and emits
-  `dist/index.html` (0.40 kB) + `dist/assets/index-BRBo_7oC.css` (6.49 kB) +
-  `dist/assets/index-597YS5cp.js` (263.85 kB), built CSS carrying `.flex`, `.flex-wrap`,
-  `.min-h-11`, `.w-full`; no external origin in built HTML/CSS.
+- Open follow-ups before the phase 01 gate: (1) orchestrator commits F04 (`phase-01: web calls
+  /api/health [F04]`, excluding gitignored `apps/web/dist`); (2) QA re-runs all suites from a
+  fresh `git clone` at the F04 commit — expect `tests/f01` 71/71, `tests/f02` 38/38,
+  `tests/f03` 75/75, `tests/f04` 119/119, `pnpm test` 17 files / 156 tests (`B-01-11`);
+  (3) `B-01-01` waits on a later PM script-contract decision; `B-01-03`/`B-01-05` are
+  observations only; `B-01-09` (`content-type` unchecked) and `B-01-10` (bundle size after
+  `zod`) are observations for later cards; (4) owner actions `OA-01` (health visible in the
+  browser — actionable now), `OA-02` (375 px manual check), `OA-03` (offline shell, after F05)
+  and `OA-04` (hosting target / D1 id) are due before the Phase 1 owner review.
+- Build evidence: gate-accepted at F03, updated at F04 — `pnpm build` runs `apps/web`
+  `vite build` and emits `dist/index.html` (0.40 kB) + CSS 6.91 kB + JS 348.13 kB
+  (gzip 108.18 kB; was 263.85 kB / 83.73 kB before `zod`, see `B-01-10`), built CSS carrying
+  `.flex`, `.flex-wrap`, `.min-h-11`, `.w-full`; no external origin in built HTML/CSS;
+  `/api/health` appears exactly once in the bundle with no sibling endpoint.
 
 ## Setup
 

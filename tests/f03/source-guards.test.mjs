@@ -175,11 +175,19 @@ describe('F03 main.tsx entry contract (REQ-F03-9)', () => {
 describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)', () => {
   const sources = productionSource();
 
+  /**
+   * QA adaptation (F04 verification): REQ-F04-1/REQ-F04-2 make
+   * `apps/web/src/api/health.ts` the single `fetch()` call site in the web app.
+   * The fetch rule below is therefore skipped for exactly that one file and
+   * re-asserted, one step tighter, in the following test.
+   */
+  const ALLOWED_FETCH_SITE = 'apps/web/src/api/health.ts';
+
   it('production source files exist to scan', () => {
     assert.ok(sources.length > 0, 'expected production source files under apps/web/src');
   });
 
-  it('AC-F03-8: no fetch(), XMLHttpRequest, storage or other network APIs', () => {
+  it('AC-F03-8: no fetch(), XMLHttpRequest, storage or other network APIs outside the health client', () => {
     const forbidden = [
       { name: 'fetch()', pattern: /(^|[^.\w])fetch\s*\(/ },
       { name: 'XMLHttpRequest', pattern: /\bXMLHttpRequest\b/ },
@@ -193,6 +201,9 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
     ];
     for (const source of sources) {
       for (const rule of forbidden) {
+        if (rule.name === 'fetch()' && source.relative === ALLOWED_FETCH_SITE) {
+          continue;
+        }
         assert.equal(
           rule.pattern.test(source.text),
           false,
@@ -200,6 +211,28 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
         );
       }
     }
+  });
+
+  it('F04 scoping: the health client is the only fetch() call site and uses no other transport/storage', () => {
+    const fetchSites = sources
+      .filter((source) => /(^|[^.\w])fetch\s*\(/.test(source.text))
+      .map((source) => source.relative);
+    assert.deepEqual(
+      fetchSites,
+      [ALLOWED_FETCH_SITE],
+      'the health client must be the single fetch() call site in apps/web/src',
+    );
+
+    const client = sources.find((source) => source.relative === ALLOWED_FETCH_SITE);
+    assert.ok(client, `${ALLOWED_FETCH_SITE} must exist`);
+    const calls = client.text.match(/(^|[^.\w])fetch\s*\(/g) ?? [];
+    assert.equal(calls.length, 1, `expected exactly one fetch() call, found ${calls.length}`);
+    assert.equal(
+      /AbortSignal\.timeout/.test(client.text),
+      false,
+      'the health timeout must use AbortController + a cleared timer (REQ-F04-3)',
+    );
+    assert.match(client.text, /\/api\/health/, 'the health client must target /api/health');
   });
 
   it('security: no dangerouslySetInnerHTML, innerHTML, eval or document.write', () => {
@@ -234,15 +267,13 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
     }
   });
 
-  it('F05/F04 scope guards: no PWA, zod, state library or placeholder package imports', () => {
+  it('F05 scope guards: no PWA, state library or placeholder package imports', () => {
     const forbidden = [
       { name: 'vite-plugin-pwa', pattern: /vite-plugin-pwa|virtual:pwa-register/i },
       { name: 'serviceWorker', pattern: /serviceWorker/ },
-      { name: 'zod', pattern: /from\s+['"]zod['"]/ },
       { name: '@tanstack', pattern: /@tanstack\// },
       { name: 'dexie', pattern: /from\s+['"]dexie['"]/ },
       { name: '@coach/* package', pattern: /from\s+['"]@coach\// },
-      { name: 'api health client', pattern: /\/api\/health/ },
     ];
     for (const source of sources) {
       for (const rule of forbidden) {
@@ -253,6 +284,39 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
         );
       }
     }
+  });
+
+  it('F04 scoping: zod and the /api/health endpoint are confined to apps/web/src/api/**', () => {
+    // QA adaptation (F04 verification): the F03 guard listed `zod` and
+    // `/api/health` as out of scope everywhere. F04 introduces both, so they
+    // are now allowed in exactly one module (`apps/web/src/api/**`, REQ-F04-1/
+    // REQ-F04-7) and remain forbidden in every other web source file — the
+    // route pages, App and AppShell must not import zod or hardcode the
+    // endpoint.
+    const allowedEverywhereElse = [
+      { name: 'zod', pattern: /from\s+['"]zod['"]/ },
+      { name: 'api health endpoint', pattern: /['"]\/api\/health['"]/ },
+    ];
+    for (const source of sources) {
+      if (source.relative.startsWith('apps/web/src/api/')) continue;
+      for (const rule of allowedEverywhereElse) {
+        assert.equal(
+          rule.pattern.test(source.text),
+          false,
+          `${rule.name} found in ${source.relative} (only apps/web/src/api/** may use it)`,
+        );
+      }
+    }
+
+    const zodImporters = sources
+      .filter((source) => /from\s+['"]zod['"]/.test(source.text))
+      .map((source) => source.relative);
+    assert.ok(zodImporters.length >= 1, 'the health client must import zod');
+    assert.equal(
+      zodImporters.every((file) => file.startsWith('apps/web/src/api/')),
+      true,
+      `zod must only be imported by apps/web/src/api/**, found in ${zodImporters.join(', ')}`,
+    );
   });
 
   it('AC-F03-6: no external-origin URL in apps/web source', () => {
