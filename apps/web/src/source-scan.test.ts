@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Source scans for the invariants that must hold for every non-test file under
+ * `apps/web/src`: no network or storage access, no console output, no external
+ * origins, no HTML injection, and a fluid (375 px safe) layout.
+ */
+const rawFiles = import.meta.glob<string>(['./**/*.{ts,tsx,css}', '!./**/*.test.{ts,tsx}'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const entries = Object.entries(rawFiles).sort(([left], [right]) => left.localeCompare(right));
+
+function filesMatching(pattern: RegExp): string[] {
+  return entries.filter(([, source]) => pattern.test(source)).map(([path]) => path);
+}
+
+const PX_WIDTH_PATTERNS = [
+  /\b(?:min-|max-)?w-\[(\d+)px\]/g,
+  /(?:min|max)?[Ww]idth:\s*['"]?(\d+)px/g,
+];
+
+function pixelWidthsAbove320(): string[] {
+  const offenders: string[] = [];
+
+  for (const [path, source] of entries) {
+    for (const pattern of PX_WIDTH_PATTERNS) {
+      for (const match of source.matchAll(pattern)) {
+        const px = Number.parseInt(match[1] ?? '', 10);
+        if (Number.isFinite(px) && px > 320) {
+          offenders.push(`${path}: ${match[0]}`);
+        }
+      }
+    }
+  }
+
+  return offenders;
+}
+
+describe('web source invariants', () => {
+  it('scans the whole web source tree', () => {
+    const paths = entries.map(([path]) => path);
+
+    expect(paths).toContain('./main.tsx');
+    expect(paths).toContain('./App.tsx');
+    expect(paths).toContain('./index.css');
+    expect(paths).toContain('./components/AppShell.tsx');
+    expect(paths).toContain('./routes/HomePage.tsx');
+    expect(paths).toContain('./routes/PlanPage.tsx');
+    expect(paths).toContain('./routes/ReviewsPage.tsx');
+    expect(paths).toContain('./routes/SettingsPage.tsx');
+    expect(paths).toContain('./routes/NotFoundPage.tsx');
+    expect(paths).toContain('./dev/LoadDemoProfileStub.tsx');
+  });
+
+  it('contains no network access outside the health client', () => {
+    const offenders = entries
+      .filter(([path]) => path !== './api/health.ts')
+      .filter(([, source]) => /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/.test(source))
+      .map(([path]) => path);
+
+    expect(offenders).toStrictEqual([]);
+  });
+
+  it('the health client is the only fetch call site and uses no other transport', () => {
+    const health = entries.find(([path]) => path === './api/health.ts')?.[1] ?? '';
+
+    expect(health).toContain("'/api/health'");
+    expect(health).toMatch(/\bfetch\(/);
+    expect(health).not.toMatch(/XMLHttpRequest|WebSocket|sendBeacon/);
+  });
+
+  // DR-10 (PM pre-authorization, F06 card): the dev-only demo stub writes one
+  // localStorage marker. The exemption is scoping only — every other non-test
+  // file keeps the full storage ban, and the non-localStorage APIs stay banned
+  // in the exempt file too. The pinning tests below keep the exception tight.
+  const DEV_DEMO_STUB = './dev/LoadDemoProfileStub.tsx';
+  const BROWSER_STORAGE_PATTERN = /localStorage|sessionStorage|indexedDB|document\.cookie/;
+
+  it('contains no browser storage access outside the dev-only demo stub', () => {
+    const offenders = entries
+      .filter(([path]) => path !== DEV_DEMO_STUB)
+      .filter(([, source]) => BROWSER_STORAGE_PATTERN.test(source))
+      .map(([path]) => path);
+
+    expect(offenders).toStrictEqual([]);
+  });
+
+  it('DR-10: keeps sessionStorage, indexedDB and document.cookie banned in the dev-only demo stub', () => {
+    const stub = entries.find(([path]) => path === DEV_DEMO_STUB)?.[1] ?? '';
+
+    expect(stub).not.toMatch(/sessionStorage|indexedDB|document\.cookie/);
+  });
+
+  it('DR-10: the dev-only demo stub is the single localStorage call site and only writes the marker', () => {
+    const stub = entries.find(([path]) => path === DEV_DEMO_STUB)?.[1] ?? '';
+
+    expect(filesMatching(/\blocalStorage\b/)).toStrictEqual([DEV_DEMO_STUB]);
+
+    const localStorageReferences = stub.match(/\blocalStorage\b/g) ?? [];
+    expect(localStorageReferences).toHaveLength(1);
+
+    const setItemCalls = stub.match(/\.setItem\s*\(/g) ?? [];
+    expect(setItemCalls).toHaveLength(1);
+    expect(stub).toMatch(/localStorage\.setItem\(\s*'coach\.dev\.demoProfileStub'\s*,\s*'1'\s*\)/);
+
+    const withoutMarkerWrite = stub.replace(
+      /localStorage\.setItem\(\s*'coach\.dev\.demoProfileStub'\s*,\s*'1'\s*\)/,
+      '',
+    );
+    expect(withoutMarkerWrite).not.toMatch(
+      /localStorage|\.(?:setItem|getItem|removeItem|clear)\s*\(/,
+    );
+    expect(stub).not.toMatch(/\b(?:getItem|removeItem|clear)\b/);
+  });
+
+  it('AC-F06-9: only the dev stub module and SettingsPage reference the stub', () => {
+    const references = entries
+      .filter(([, source]) => /LoadDemoProfileStub/.test(source))
+      .map(([path]) => path);
+
+    expect(references).toStrictEqual([DEV_DEMO_STUB, './routes/SettingsPage.tsx']);
+  });
+
+  it('contains no console output', () => {
+    expect(filesMatching(/\bconsole\./)).toStrictEqual([]);
+  });
+
+  it('contains no HTML injection surface', () => {
+    expect(
+      filesMatching(/dangerouslySetInnerHTML|\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML/),
+    ).toStrictEqual([]);
+  });
+
+  it('contains no external origin', () => {
+    expect(filesMatching(/https?:\/\/|\/\/cdn|\/\/unpkg|\/\/fonts\./i)).toStrictEqual([]);
+  });
+
+  it('contains no fixed width above 320 px', () => {
+    expect(pixelWidthsAbove320()).toStrictEqual([]);
+  });
+
+  it('gives the nav links a tap target of at least 44 px', () => {
+    const shell = entries.find(([path]) => path === './components/AppShell.tsx')?.[1] ?? '';
+
+    expect(shell).toMatch(/min-h-11|min-h-\[44px\]|min-h-\[2\.75rem\]/);
+  });
+
+  it('renders nav labels as static JSX text', () => {
+    const shell = entries.find(([path]) => path === './components/AppShell.tsx')?.[1] ?? '';
+
+    for (const label of ['Home', 'Plan', 'Reviews', 'Settings']) {
+      expect(shell).toContain(`label: '${label}'`);
+    }
+    expect(shell).not.toMatch(/\{[^}]*dangerously/);
+  });
+});

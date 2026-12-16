@@ -1,0 +1,9 @@
+docs/
+memory-bank/
+.commandcode/
+.openidea/
+*.md
+pnpm-lock.yaml
+dist/
+.wrangler/
+coverage/
