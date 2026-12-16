@@ -188,6 +188,23 @@ const F07_EXPORTS = [
   'REVIEW_TRANSLATION_EN',
 ] as const;
 
+/**
+ * F08 extension (DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
+ * DR-28 A / DR-29 A pattern, scoping-only, no assertion lowered): the barrel is
+ * "edited by every feature" (Phase 02 plan layout table), so the exact
+ * runtime-surface pin grows by the four REQ-F08-6 runtime symbols
+ * (`REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`).
+ * `ReviewConfig`, `PainEntryLike` and `PainLevel` are erased at runtime, like
+ * `Weekday` in F01. The assertion stays an exact set comparison — any export
+ * outside this list still fails (93 -> 97 symbols).
+ */
+const F08_EXPORTS = [
+  'REVIEW_CONFIG',
+  'derivePainLevel',
+  'computeLateByHours',
+  'isLateReview',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -209,6 +226,7 @@ describe('AC-F01-10 — public barrel exports', () => {
         ...F05_EXPORTS,
         ...F06_EXPORTS,
         ...F07_EXPORTS,
+        ...F08_EXPORTS,
         'ULID_LENGTH',
       ].sort(),
     );

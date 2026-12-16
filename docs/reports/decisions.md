@@ -1130,4 +1130,171 @@ exports `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
   1-5; the DR-19 English labels for ids the spec prints without text are PM choices correctable
   in one file; no source scan inside the colocated tests (QA owns those).
 
+## DR-30: F08 QA guard adaptations confirmed; F08 gate rulings (SEND BACK, rework 1)
+
+Raised at the F08 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor
+`D-01-F08-1`**, 8/8 ACs PASS, QA F08 suites 113/114 Vitest + 26 `node --test`, 28 mutants / 28
+kills, red-first evidence recorded). PM gate result: **SEND BACK — rework loop 1 of max 3**.
+Two parts: the DR-10 written confirmation of the two F08 guard adaptations, and the rulings on
+`D-01-F08-1`, the two dev flags and the QA notes.
+
+### A. F08 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A / DR-29 A)
+
+Both are QA-owned, named in the F08 card's "QA-owned only" line amended at the F07 gate,
+measured **red before** the edit and green after, and **scoping-only with stricter exact-set
+pins**. No assertion was deleted, skipped, focused or loosened; test counts are unchanged in
+both files. PM read both files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 43 → **49** files (`review/{config,pain,late}.ts` plus their colocated
+   `review/*.test.ts` — the six files the dev report lists), and the "no cross-package import /
+   no node builtin" floor follows (43 → 49). Diff `+17/−3` (the removed lines are the superseded
+   F07 title line and the two floor lines, each replaced by the stricter F08 equivalent);
+   `tests/f01` stays **75/75** (workspace-contract 55).
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F08_EXPORTS` block with
+   the four REQ-F08-6 runtime symbols (`REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`,
+   `isLateReview`) joins the exact runtime-surface comparison, which stays
+   `toEqual([...].sort())` = **97** symbols (was 93). `ReviewConfig`, `PainEntryLike` and
+   `PainLevel` are erased and absent from the runtime surface. Diff `+18/−0`; red before with a
+   measured diff of exactly those four names.
+
+No `tests/f04/dependency-contract.test.mjs` action was needed (`B-02-06` closed at the F05 gate;
+`tests/f04` **121/121**). **Rule restated for F09+:** adding files under `packages/shared/src` or
+adding barrel exports invalidates the two pins — QA extends them (exact set, stricter), the card
+names them with the expected numbers, PM confirms in writing at that gate.
+
+### B. F08 gate rulings
+
+- **`D-01-F08-1` (minor) is FIXED NOW — SEND BACK, rework loop 1**, not accepted-with-backlog.
+  `computeLateByHours` accepts calendar-impossible instants (`2026-02-30T10:00:00Z` →
+  `96` h, `2026-02-29` in a non-leap year → `120` h, `2026-04-31` → `96` h,
+  `2026-02-30T10:00:00+07:00` → `103` h, `2026-12-06T24:00:00Z` → `12` h) because
+  `parseUtcInstantMs` relies on `Date.parse`, and V8 rolls these over instead of returning
+  `NaN`. Ruling: REQ-F08-3 says an unparseable instant throws `RangeError`, and a string naming
+  a day that does not exist names no instant (ECMA-262 requires in-range components, so the
+  rollover is an engine-specific leniency → the result is runtime-dependent and the computed
+  `lateByHours` belongs to a **different** instant). The package's own `isoDateTimeSchema`
+  (`isRealCalendarDate`) already rejects exactly these inputs, and F09's review schemas will run
+  it on the stored `sessionEnd`/`reviewedAt` that feed this helper — the shared layer must not
+  disagree with itself. ACCEPT + backlog was rejected because it would leave a red QA test in an
+  accepted feature (`B-01-06` precedent: the phase gate cannot claim regression PASS with a red
+  suite), and deleting or skipping the test would weaken delivered coverage. **Required:** a
+  module-local component check in `review/late.ts` (month `1-12`, day `1..daysInMonth` with the
+  Gregorian leap-year rule, `hour ≤ 23`, `minute ≤ 59`, `second ≤ 59`, as written, both the `Z`
+  and numeric-offset forms), throwing `RangeError` in both argument positions; **no F01 import**
+  (REQ-F08-5 and the QA source scan stay untouched); no new export, no new file, no signature
+  change. Allowed files: `packages/shared/src/review/late.ts`,
+  `packages/shared/src/review/late.test.ts`, the F08 dev report. QA re-verifies with the
+  delivered `D-01-F08-1` test flipping PASS unedited. Full instruction: rework instruction R-01 in
+  `docs/reports/phase-02/features/F08-review-config-pain-late-helpers-gate.md`. Card clarified
+  (REQ-F08-3 + AC-F08-6) — clarification only, nothing weakened.
+- **Accepted instant grammar confirmed as the contract** (dev flag 2): `Date`, or an ISO-8601
+  instant with an explicit designator (`Z` or a numeric offset such as `+07:00`); naive
+  timestamps and date-only strings throw `RangeError` (host-`TZ` independence, same reasoning as
+  DR-24 B for `toLocalDate`); the optional-seconds form stays. A deterministic superset of
+  REQ-F08-3's wording; narrowing it later would be a card decision.
+- **`ReviewConfig = typeof REVIEW_CONFIG` confirmed as the contract** (dev flag 1): the
+  Interface Contract is implemented verbatim, so `lateAfterHours` is the literal `12` and a
+  caller with a different threshold must cast (QA reproduced `TS2352` with a single `as`).
+  No F08 change. If a settings-driven override must pass a threshold without a cast, the card of
+  the consuming phase (Phase 8 / Phase 9) widens the parameter (`Pick<ReviewConfig,
+  'lateAfterHours'> | { lateAfterHours: number }`) together with the barrel pin it owns.
+- **`B-02-14` closes at the F08 ACCEPT gate.** QA's optional tightening landed in the F08 suite
+  (`f08-barrel.acceptance.test.ts`: `REVIEW_ENUMS.feltStrength` is `FELT_STRENGTH_IDS` by
+  identity, not `FELT_STRENGTH_VALUES`; mutant **M28** proves it bites) and the F07 file was
+  correctly left alone — the ruling recorded at the F07 gate (DR-29 B ruling 1) is now enforced
+  by an exact pin. No developer action, no backlog change beyond the closure note.
+- **Other QA notes accepted as-is, no backlog:** `computeLateByHours` accepts same-realm `Date`
+  objects only (`instanceof Date`; not reachable from the Phase 2 / 7B call sites);
+  `isLateReview(Infinity) === true` (the card fixes only `NaN` and negative → `false`, the rest
+  is pinned as "a boolean matching the arithmetic"); `derivePainLevel` trusts its typed input;
+  the three erased F08 types are covered at source level plus a `tsc --strict` probe.
+- **F08 is not committed while the gate is SEND BACK** — no commit authorized. The F01–F07
+  commit + fresh-clone items (`B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/
+  `B-02-13`) are unchanged; the F08 uncommitted item (`B-02-15`) is deferred to the F08 ACCEPT
+  gate.
+
+## DR-31: F08 ACCEPT at rework loop 1 — `D-01-F08-1` closed, `B-02-14` closed, `B-02-15` authorized
+
+Raised at the **F08 gate round 2**. QA round-2 verdict: **PASS WITH NOTES**, **0 blocker / 0 major /
+0 minor**, **`D-01-F08-1` CLOSED**, 8/8 ACs PASS, F08 suite **114/114** Vitest ×3 + **26/26**
+`node --test` ×3, QA Phase 02 Vitest **1995/1995** ×3, `node --test` guards **186/186**,
+`tests/f01` **75/75**, `tests/f04` **121/121**, root `pnpm test` **45 files / 993 tests** ×4
+`NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. PM gate result:
+**ACCEPT — rework loop 1 used, no further rework.**
+
+### A. `D-01-F08-1` is CLOSED — rework 1 delivered exactly R-01's scope
+
+- The round-1 red test flips **PASS unedited** (`late.acceptance.test.ts > AC-F08-6 …`, 3/3 runs,
+  `1 passed | 113 skipped`); the QA test and fixture files were not edited (mtimes predate
+  `late.ts`/`late.test.ts`, `git diff --numstat -- tests/` unchanged, F08 suite still 114 tests,
+  source scan still 26). The five measured rollover vectors (`2026-02-30T10:00:00Z` → was 96,
+  `2026-02-29` non-leap → was 120, `2026-04-31` → was 96, `2026-02-30T10:00:00+07:00` → was 103,
+  `2026-12-06T24:00:00Z` → was 12) now throw `RangeError` in **both** argument positions.
+- Scope is exactly the allowed list: only `review/late.ts` + `review/late.test.ts` (+ the dev
+  report) changed; **no F01 import** (imports only `./config`; source scan green unedited), **no
+  signature/export change** (`computeLateByHours`/`isLateReview`, arities 2/1; `tsc --strict`
+  contract probe exit 0 with four `@ts-expect-error` negatives consumed), **no new file**
+  (`packages/shared/src` **49**), **no new barrel symbol** (**97**).
+- **The accepted grammar was not narrowed:** 0 of **7,704** `isoDateTimeSchema`-valid `Z` instants
+  lost; `Date`, `Z` with 1-9 fraction digits, numeric offsets and the optional-seconds form still
+  resolve exactly; naive/date-only/lowercase-`z`/padded/`+0700` still throw. Independent
+  **31,752**-string corpus: every impossible component combination rejected, all **5,136** real
+  instants resolving to the exact instant they name; century rule correct both ways
+  (`1900-02-29`/`2100-02-29` rejected, `2024-02-29`/`2000-02-29` accepted).
+- Arithmetic/clamp/2-decimal rounding and the no-clock rule unchanged; no `.skip`/`.only`/`.todo`.
+- **Mutation control (required by R-01):** **ML1** (flat 31-day month bound), **ML2**
+  (`hour <= 23` dropped) and **ML5** (validation bypassed) are each killed by the delivered
+  `D-01-F08-1` test **and** two colocated rows; **ML3** (leap rule weakened) is killed by the
+  colocated rows. Record as **4 non-equivalent mutants / 4 killed**: **ML4/ML6/ML7 are equivalent
+  mutants** (`Date.parse` already returns `NaN` for `:60`, `+24:00`, `day 00`, so the pre-existing
+  `Number.isFinite` guard already throws) — QA Note N2, not untested behaviour.
+
+### B. Round-2 QA notes ruled (no action, no backlog)
+
+- **N1** (QA fixture holds the five gate vectors; the century-leap boundary is pinned by the
+  developer's colocated rows only): **accepted as-is**. ML3 is killed by a delivered colocated test,
+  so a real regression turns `pnpm test` red; AC-F08-6 names exactly the five vectors. No QA fixture
+  edit is authorized now (it would be an additive change with no defect behind it).
+- **N2** (three equivalent mutants): recorded so the numbers are not misread; mutation score is not
+  an F08 gate criterion and the required control is met.
+- **N3** (no byte diff possible — `late.ts`/`late.test.ts` never committed): accepted; QA
+  substituted structural + behavioural evidence. The gap closes with `B-02-15` (commit + fresh
+  clone), the same route as F01–F07.
+- **N4** (QA probe expectation error on `2026-12-06T00:30:00-05:00`): QA corrected its own probe; no
+  product change.
+- **Round-1 rulings stand** (DR-30 B): literal `ReviewConfig = typeof REVIEW_CONFIG` typing and the
+  accepted instant grammar are the contract; a threshold override that must avoid a cast belongs to
+  the consuming phase's card, with its own barrel widening.
+
+### C. `B-02-14` CLOSED; `B-02-15` AUTHORIZED
+
+- **`B-02-14` closed at this gate:** QA's exact pin landed inside the F08 suite
+  (`f08-barrel.acceptance.test.ts` — `REVIEW_ENUMS.feltStrength` is `FELT_STRENGTH_IDS` by identity,
+  is not `FELT_STRENGTH_VALUES`, five §2.1 ids checked; mutant **M28** kills the alternative) and the
+  F07 file was correctly left alone. The F07-gate ruling (DR-29 B ruling 1) is now enforced.
+- **`B-02-15` authorized:** orchestrator commit
+  `phase-02: review config, pain and late helpers [F08]` with **explicit paths only** (never
+  `git add -A`; `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+  modification stay out), paths `packages/shared/src/review/{config,pain,late}{,.test}.ts`,
+  `packages/shared/src/index.ts`, `tests/f01/workspace-contract.test.mjs`,
+  `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+  `tests/phase-02/f08-review-config-pain-late-helpers/**`, the F08 reports and the PM doc updates;
+  then QA's fresh-`git clone` re-check with the expected numbers recorded in the F08 gate file
+  (`pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
+  pinned baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, QA Phase 02 **1995** Vitest +
+  **186** `node --test`, `src` pin 49, barrel pin 97). Must close before the Phase 02 gate.
+
+### D. Forward rule for F09 (card amendment, no scope change)
+
+The **F09** card's "QA-owned only" line now names **both** guard files it invalidates —
+`tests/f01/workspace-contract.test.mjs` (exact `src` pin 49 → **51**: `review/schemas.ts` +
+`review/schemas.test.ts`) and
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (exact runtime surface 97 → **103**: the
+six REQ-F09-9 schema values; QA confirms the measured set). This closes the `D-01-F06-1` class gap
+(a guard file missing from a card's Allowed Files) before F09 is issued. DR-30 A's rule is restated:
+every feature that adds files under `packages/shared/src` or adds barrel exports invalidates both
+pins — QA extends them (exact set, stricter), the card names them with the expected numbers, PM
+confirms in writing at that gate.
+
 

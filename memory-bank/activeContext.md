@@ -3,16 +3,32 @@
 - Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
   (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
   branch `phase-02-shared-schemas` was created from `integration` after that approval.
-- Current feature: **F08 — `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`,
-  `isLateReview`.** Card: `docs/reports/phase-02/features/F08-review-config-pain-late-helpers.md`.
-  Rework loop: 0. **Next action: developer builds F08**
-  (`packages/shared/src/review/{config,pain,late}.ts` + the barrel) → QA verifies
-  (`tests/phase-02/f08-*/**`, DR-21; F08 QA also extends the `tests/f01` `packages/shared` `src`
-  pin 43 → **49** files and the exact barrel-symbol pin 93 → **97** symbols, DR-14 item 3 /
-  DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A / **DR-29 A** — both files are named in the F08
-  card's QA-owned line amended at the F07 gate; F08 QA may optionally pin
-  `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` exactly, `B-02-14`; **no** further
-  `tests/f04` action, `B-02-06` is closed) → PM gate.
+- Current feature: **F09 — review schemas** (`PainEntry`, `RunReview`,
+  `StrengthExerciseReview`, `StrengthReview`, `NextDayFollowUp`, `WeeklyReview` in
+  `packages/shared/src/review/schemas.ts` + the barrel) — rework loop 0.
+  Card: `docs/reports/phase-02/features/F09-review-schemas.md` (QA-owned guard line amended at the
+  F08 gate: exact `src` pin **49 → 51**, exact barrel surface **97 → 103**).
+  **Next action: developer builds F09** (allowed files `review/schemas.ts`,
+  `review/schemas.test.ts`, `packages/shared/src/index.ts`, the F09 dev report; `PainEntry` must be
+  assignable to F08's `PainEntryLike`; no re-implementation of `derivePainLevel`; no Dexie/IDB) →
+  **QA verifies** (F09 suite; QA Phase 02 Vitest ≥ **1995** + the new F09 tests, `node --test`
+  **186/186**, `tests/f01` **75/75** with the 51-file pin, `tests/f04` **121/121**, root gauntlet
+  incl. `pnpm typecheck` **8** `Done` and `pnpm test` in all four `NODE_ENV` values) → PM gate.
+  **F08 is ACCEPT (rework loop 1, round 2)** — gate:
+  `docs/reports/phase-02/features/F08-review-config-pain-late-helpers-gate.md`. Round 2 evidence:
+  QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, `D-01-F08-1` **CLOSED** (delivered test
+  flips PASS **unedited**, 3/3), 8/8 ACs PASS, F08 **114/114** Vitest ×3 + **26/26** `node --test`
+  ×3, QA Phase 02 **1995/1995** ×3 + **186/186** `node --test`, colocated review **112/112**,
+  `tests/f01` **75/75**, `tests/f04` **121/121**, root `pnpm test` **45 files / 993 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; mutation controls
+  ML1/ML2/ML5 killed by the delivered test (+ML3 by colocated rows; ML4/ML6/ML7 equivalent);
+  accepted grammar **not narrowed** (0 of 7,704 schema-valid instants lost); guard pins unchanged
+  **49 / 97**. Records: **DR-30 A/B** (round 1) and **DR-31** (round 2 ACCEPT, notes N1-N4 ruled).
+  **`B-02-14` CLOSED**; **`B-02-15` AUTHORIZED** — orchestrator commit
+  `phase-02: review config, pain and late helpers [F08]`, explicit paths only, never `git add -A`
+  (`apps/web/.vite/`, `.openidea/`, `.commandcode/taste/taste.md` stay out), then QA's
+  fresh-`git clone` re-check (expected numbers in the gate's §Fresh-Clone Re-check). No further
+  `tests/f04` action (`B-02-06` closed).
   **F07 is ACCEPT (rework loop 0)** — gate:
   `docs/reports/phase-02/features/F07-review-enums-and-translation-gate.md`. F07 evidence: QA
   **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs PASS, **18 mutants / 18 kills**;
@@ -21,7 +37,7 @@
   `packages/shared` review tests 47/47, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
   baseline — working-tree evidence only (F07 uncommitted → `B-02-13`).
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
-  cards written; **F01, F02, F03, F04, F05, F06 and F07 accepted**, F08 current, the other three
+  cards written; **F01–F08 accepted** (F08 at rework loop 1), **F09 current**, the other two
   planned.
   `state.md`: `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
   - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
@@ -56,9 +72,17 @@
     **1881** Vitest + **160** `node --test`), `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`,
     **18 mutants / 18 kills**, **DR-29**, new **`B-02-13`** (F07 uncommitted) and **`B-02-14`**
     (felt-strength bundle pin)
-  - F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview` — current
+  - F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview` — **ACCEPT
+    (rework loop 1, round 2)**: round 1 SEND BACK on `D-01-F08-1` (calendar-impossible instants
+    rolled over by `Date.parse`) → rework 1 (module-local component check in `review/late.ts`,
+    no F01 import, no new export/file/signature, accepted grammar un-narrowed) → QA round 2
+    **0 open defects**, `D-01-F08-1` **CLOSED** with the delivered test flipping PASS **unedited**;
+    QA guard adaptations **DR-30 A**, dev flags **DR-30 B**, round-2 notes N1-N4 and the ACCEPT
+    rulings in **DR-31**; **`B-02-14` CLOSED**, **`B-02-15` (F08 commit + fresh-clone re-check)
+    AUTHORIZED**
   - F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
-    `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`)
+    `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`) — current; card QA-owned guard line
+    amended at the F08 gate (49 → **51** files, 97 → **103** symbols)
   - F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`
   - F11 `README.md` Phase 2 refresh (layout + what-exists lists only)
 - Blocker: **none.** No open escalation: the build plan is silent on some field-level shapes
@@ -199,6 +223,37 @@
   one additively); one `TankValue` alias (`TankId` in REQ-F07-5 is a naming slip, the Interface
   Contract wins); numeric-scale `z.infer` aliases not required (erased; F09 may add);
   `REVIEW_TRANSLATION_EN` not frozen accepted (only `REVIEW_ENUMS` is required frozen).
+- **DR-30** — F08 QA guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A / DR-26 A / DR-27 A / DR-28 A / DR-29 A, scoping-only, exact set, stricter): the
+  `tests/f01/workspace-contract.test.mjs` `packages/shared/src` pin is the recursive exact
+  **49**-file set (floor 43 → 49) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is
+  **97** symbols (`F08_EXPORTS`, the four REQ-F08-6 runtime exports; the three F08 types are
+  erased); no `tests/f04` action. Plus the F08 gate rulings: **`D-01-F08-1` fixed in rework 1**
+  (module-local calendar/time-of-day component bounds in `review/late.ts` — month `1-12`, day
+  within the month with the Gregorian leap rule, `hour ≤ 23`, `minute ≤ 59`, `second ≤ 59`, as
+  written, `Z` and numeric offsets; **no F01 import**, no new export/file/signature); the
+  accepted instant grammar confirmed (`Date`, or an ISO instant with `Z`/numeric offset; naive
+  and date-only rejected as host-`TZ` dependent); `ReviewConfig = typeof REVIEW_CONFIG`
+  confirmed with a parameter widening deferred to the consuming phase's card;
+  `isLateReview(Infinity) === true`, same-realm `Date` only, `derivePainLevel` trusting its typed
+  input and erased-types-covered-at-source all accepted as-is; `B-02-14` closes at the F08
+  ACCEPT gate (QA pinned `FELT_STRENGTH_IDS` exactly in the F08 suite, mutant M28 kills the
+  alternative); **no F08 commit while the gate is SEND BACK** (`B-02-15` deferred to ACCEPT).
+- **DR-31** — F08 gate **round 2 = ACCEPT at rework loop 1**: rework 1 delivered exactly R-01's
+  scope (module-local calendar/time-of-day bounds in `review/late.ts`, `Date`/`Z`/numeric-offset
+  grammar **un-narrowed** — 0 of 7,704 `isoDateTimeSchema`-valid Z instants lost; no F01 import, no
+  new export/file/signature, `src` still **49**, barrel still **97**), the delivered `D-01-F08-1`
+  test flipped PASS **unedited** (3/3), so **`D-01-F08-1` is CLOSED**. Mutation accounting: ML1/ML2/
+  ML5 killed by the delivered test + two colocated rows, ML3 by the colocated rows, **ML4/ML6/ML7
+  recorded as equivalent** (`Date.parse` already returns `NaN`) — 4 non-equivalent mutants / 4
+  killed. QA round-2 notes ruled: **N1** (century-leap boundary pinned by colocated rows only)
+  accepted as-is, no fixture edit; **N2** equivalent mutants recorded; **N3** (no byte diff possible)
+  accepted, closed by `B-02-15`; **N4** QA's own probe error corrected. **`B-02-14` CLOSED**
+  (`FELT_STRENGTH_IDS` pinned by identity in the F08 suite, mutant M28); **`B-02-15` AUTHORIZED**
+  (F08 commit `phase-02: review config, pain and late helpers [F08]`, explicit paths only, + QA
+  fresh-clone re-check with the numbers in the gate file); **F09 card's QA-owned guard line
+  amended** (exact `src` pin 49 → **51**, exact barrel surface 97 → **103** — the six REQ-F09-9
+  schema values; the six types are erased) to prevent the `D-01-F06-1` class.
 
 ## What Exists (Phase 01, approved)
 
@@ -343,9 +398,44 @@
   translation contract confirmed, `TankValue` alias, no numeric `z.infer` aliases, unfrozen
   translation accepted, F07 uncommitted → `B-02-13`). F08 card QA-owned line amended (43 → 49
   files, 93 → 97 barrel symbols). F07 is **uncommitted** → `B-02-13`.
+- **F08 — ACCEPT (rework loop 1, round 2).** `packages/shared` now also exports `REVIEW_CONFIG`
+  (Review §6.3 verbatim, frozen at every level, `ReviewConfig = typeof REVIEW_CONFIG`;
+  `review/config.ts`), `PainEntryLike` / `PainLevel` / `derivePainLevel` (structural input,
+  thresholds read from the config, escalating `sharp`/`burning` and `slowed`/`stopped` typed with
+  `satisfies`, never mutates, never throws; `review/pain.ts`) and `computeLateByHours` (clamped ≥ 0,
+  2-decimal rounding, `RangeError` on an unparseable **or calendar-impossible** instant via
+  module-local month/day/leap/hour/minute/second bounds checked as written before `Date.parse`, no
+  clock) / `isLateReview` (strict `>`, custom config honoured; `review/late.ts`); the barrel is 19
+  relative re-exports (**97** runtime symbols, +4) and `packages/shared/src` is **49** files.
+  Round 1 was **SEND BACK** on `D-01-F08-1`; rework 1 (module-local component check, no F01 import,
+  no new export/file/signature) closed it with the delivered test flipping PASS **unedited**.
+  Evidence (round 2): F08 **114/114** Vitest ×3 + **26/26** `node --test` ×3, QA Phase 02
+  **1995/1995** ×3 + **186/186** `node --test`, colocated review **112/112**, `tests/f01` **75/75**,
+  `tests/f04` **121/121**, `pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8**
+  `Done`, `pnpm build` = pinned baseline; ML1/ML2/ML5 killed by the delivered test, ML3 by the
+  colocated rows, ML4/ML6/ML7 equivalent; accepted grammar not narrowed. QA guard adaptations
+  **DR-30 A**, dev flags **DR-30 B**, ACCEPT rulings **DR-31**; **`B-02-14` CLOSED**, **`B-02-15`
+  authorized** (F08 uncommitted → commit + fresh-clone re-check).
 
 ## Open Backlog
 
+**`B-02-15` (open, commit AUTHORIZED at the F08 gate round 2)** — Phase 02 F08 is uncommitted at
+gate time (all F08 evidence, both QA rounds, is working-tree evidence; QA Note N3). **The gate is
+now ACCEPT at rework loop 1**, so the orchestrator commit
+`phase-02: review config, pain and late helpers [F08]` is authorized — **explicit paths only**, never
+`git add -A` (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+modification must stay out): `packages/shared/src/review/{config,pain,late}{,.test}.ts`,
+`packages/shared/src/index.ts`, `tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+`tests/phase-02/f08-review-config-pain-late-helpers/**`, the F08 reports and the PM doc updates; then
+QA re-runs a fresh `git clone` re-check (`pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`,
+`pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75** with the 49-file
+`src` pin, `tests/f04` **121/121**, QA Phase 02 **1995** Vitest (f08 **114**) + **186** `node --test`,
+barrel pin **97**). Must close before the Phase 02 gate.
+**`B-02-14` (CLOSED at the F08 gate round 2 — DR-31)** — the F07 bundle-test leniency is now covered
+by an exact pin inside the F08 suite (`f08-barrel.acceptance.test.ts`: `REVIEW_ENUMS.feltStrength` is
+`FELT_STRENGTH_IDS` by identity, is not `FELT_STRENGTH_VALUES`, five §2.1 ids checked; mutant M28
+kills the alternative) and the F07 file was correctly left alone. No developer action.
 **New: `B-02-13` (open, must close before the Phase 02 gate)** — Phase 02 F07 is uncommitted at
 gate time (branch `phase-02-shared-schemas` + uncommitted F07 working tree; all F07 evidence is
 working-tree evidence). The orchestrator commit (`phase-02: review enums and English translation
@@ -356,12 +446,11 @@ re-runs a fresh `git clone` at that commit (`pnpm test` **42 files / 928 tests**
 727 tests** (derived), `tests/f01` **75/75**, `tests/f04` **121/121**, `tests/f02`…`tests/f07`,
 QA Phase 02 suites **1881** Vitest + **160** `node --test`). One clone covers `B-02-02`…`B-02-11`
 too if F01–F07 are committed together.
-**New: `B-02-14` (open, non-blocking)** — QA's F07 bundle test accepts **either** exported
-felt-strength list for `REVIEW_ENUMS.feltStrength` because REQ-F07-4 did not say which. PM ruled
-the contract at the F07 gate: `REVIEW_ENUMS.feltStrength === FELT_STRENGTH_IDS` (the bundle
-mirrors the translation map, which is keyed by ids; the two lists are index-aligned and
-`FELT_STRENGTH_VALUES` stays a top-level export). F08 QA may (QA-owned, optional) tighten that
-assertion to pin the ids list exactly; no developer action, nothing weakened today.
+**`B-02-14` — CLOSED at the F08 gate round 2 (see the entry above and DR-31)** — QA's F07 bundle
+test accepted **either** exported felt-strength list for `REVIEW_ENUMS.feltStrength` because
+REQ-F07-4 did not say which. PM ruled the contract at the F07 gate:
+`REVIEW_ENUMS.feltStrength === FELT_STRENGTH_IDS`, and F08 QA pinned it exactly inside the F08 suite
+(mutant M28 kills the alternative). No developer action, nothing weakened.
 **New: `B-02-11` (open, must close before the Phase 02 gate)** — Phase 02 F06 is uncommitted at
 gate time (branch `phase-02-shared-schemas` + uncommitted F06 working tree; all F06 evidence is
 working-tree evidence). The orchestrator commit (`phase-02: advice, adjustment and agent output
@@ -471,13 +560,17 @@ than those are closed.
   barrel; the `tests/f04` DR-14 adaptation closed `B-02-06`; **DR-27 A**), **and again at F06**
   (39-file set; 48-symbol barrel; the developer stopped and reported the two red point-in-time
   pins instead of touching `tests/**`; **DR-28 A**), **and again at F07** (43-file set — the
-  card's conditional "43/44" measured **43**; 93-symbol barrel; **DR-29 A**). **F08 QA repeats
+  card's conditional "43/44" measured **43**; 93-symbol barrel; **DR-29 A**). **F08 QA repeated
   both** for `review/{config,pain,late}.ts` + their colocated tests (43 → **49** files) and the
   four REQ-F08-6 runtime exports `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`,
-  `isLateReview` (93 → **97** symbols; the three F08 types are erased) — both files are named in
-  the F08 card's "QA-owned only" line amended at the F07 gate; F08 QA may additionally pin
-  `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` exactly (`B-02-14`, optional); no further
-  `tests/f04` action. Unknown-key
+  `isLateReview` (93 → **97** symbols; the three F08 types are erased) — confirmed in writing as
+  **DR-30 A**; the F08 rework (a module-local check inside `review/late.ts`) adds no file and no
+  export, so both pins stay **49 / 97**. F08 QA also pinned `REVIEW_ENUMS.feltStrength` =
+  `FELT_STRENGTH_IDS` exactly inside the F08 suite (**`B-02-14` CLOSED**); no further `tests/f04`
+  action. **F09 QA repeats the same extension** for `review/schemas{,.test}.ts` (49 → **51** files)
+  and the six REQ-F09-9 runtime schema values (97 → **103** symbols; the six types are erased) —
+  both guard files are now named in the F09 card's "QA-owned only" line (amended at the F08 gate,
+  **DR-31 D**), and PM confirms the measured set at the F09 gate. Unknown-key
   strict-object assertions use the parent path + `issue.keys` + `issue.message` convention
   (DR-25 B), never the key's own path.
 - The shared barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (F02,

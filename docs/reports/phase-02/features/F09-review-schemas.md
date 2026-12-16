@@ -122,7 +122,17 @@ so `derivePainLevel(review.pain)` type-checks without a cast.
 - colocated tests `packages/shared/src/review/schemas.test.ts` (and any `*.test.ts` beside it)
 - `docs/reports/phase-02/features/F09-review-schemas-dev-report.md`
 
-QA-owned only: `tests/phase-02/f09-*/**`, `docs/reports/phase-02/features/F09-*-test-report.md`.
+QA-owned only: `tests/phase-02/f09-*/**`, `docs/reports/phase-02/features/F09-*-test-report.md`,
+`tests/f01/workspace-contract.test.mjs` (F09 adds `review/schemas.ts` and its colocated
+`review/schemas.test.ts` under `packages/shared/src`, so the recursive exact `packages/shared/src`
+pin grows **49 → 51** files and the file-count floor follows — the exact set is the one the dev
+report lists; DR-14 item 3 / DR-24 A … / DR-30 A / DR-31 D, scoping-only, exact set, stricter),
+and `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exact barrel-symbol pin
+**97 → 103** with the six REQ-F09-9 runtime schema values `painEntrySchema`, `runReviewSchema`,
+`strengthExerciseReviewSchema`, `strengthReviewSchema`, `nextDayFollowUpSchema`,
+`weeklyReviewSchema`; the six `*` types are erased and must not appear in the runtime surface; QA
+confirms the measured exact set, PM re-confirms at the F09 gate). **No
+`tests/f04/dependency-contract.test.mjs` action** (`B-02-06` closed at the F05 gate).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

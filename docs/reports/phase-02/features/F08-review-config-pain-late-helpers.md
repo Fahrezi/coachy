@@ -48,6 +48,17 @@ stored `painLevel` against this function, so the table cannot drift.
   difference in hours rounded to 2 decimal places, clamped at `0` when `reviewedAt` is not
   after `sessionEnd`. It accepts a `Date` or a UTC ISO-8601 string, throws `RangeError` for
   an unparseable instant, and never reads the clock (`Date.now()` is not used).
+  **PM clarification at the F08 gate (rework 1, DR-30 B — no scope change, nothing weakened):**
+  an instant whose written components name a date or time of day that does not exist
+  (`2026-02-30T10:00:00Z`, `2026-02-29T10:00:00Z` in a non-leap year, `2026-04-31T10:00:00Z`,
+  `2026-12-06T24:00:00Z`, and the same with a numeric offset) is **not parseable** and throws
+  `RangeError`, consistent with the package's own `isoDateTimeSchema` (`isRealCalendarDate`).
+  An engine rollover (V8 accepts these and shifts the day) is not acceptable: the check is
+  module-local (no F01 import — REQ-F08-5 stands) and validates month `1-12`, day within the
+  month (Gregorian leap-year rule), `hour ≤ 23`, `minute ≤ 59`, `second ≤ 59` **as written**,
+  for both the `Z` and numeric-offset forms. The accepted grammar is otherwise confirmed as
+  implemented: `Date`, or an ISO-8601 instant with an explicit designator (`Z` or a numeric
+  offset); naive timestamps and date-only strings throw `RangeError`.
 - REQ-F08-4: `late.ts` exports `isLateReview(lateByHours: number, config: ReviewConfig =
   REVIEW_CONFIG): boolean` → `true` only when `lateByHours > config.lateAfterHours`
   (strictly after 12 hours; exactly 12 is **not** late). Returns `false` for negative or
@@ -124,7 +135,7 @@ F07 bundle assertion that accepts either felt-strength list to pin `REVIEW_ENUMS
 | AC-F08-3 | `derivePainLevel` reads its thresholds from `REVIEW_CONFIG` (no literal `4`, `'sharp'`, `'burning'`, `'slowed'`, `'stopped'` repeated outside `config.ts`/the documented character-effect sets) | QA source scan |
 | AC-F08-4 | `REVIEW_CONFIG` deep-equals the §6.3 object, has no extra or missing key, and is frozen (nested objects and the `reduceWeightPct` array included) | unit + QA structural test |
 | AC-F08-5 | `computeLateByHours` returns 0 for identical instants, `12` for 12 hours, `12.5` for 12 h 30 min, `168` for 7 days, and `0` when `reviewedAt` precedes `sessionEnd`; it accepts `Date` and UTC ISO strings; results are rounded to 2 decimals | unit + QA table |
-| AC-F08-6 | `computeLateByHours` throws `RangeError` for `'not-a-date'`, `''` and `new Date('x')`; it never calls `Date.now()` | unit + QA failure tests + source scan |
+| AC-F08-6 | `computeLateByHours` throws `RangeError` for `'not-a-date'`, `''` and `new Date('x')`, **and for an instant whose calendar date or time of day does not exist** (`2026-02-30T10:00:00Z`, `2026-02-29T10:00:00Z`, `2026-04-31T10:00:00Z`, `2026-12-06T24:00:00Z`, incl. numeric-offset forms) — PM clarification at the F08 gate, DR-30 B; it never calls `Date.now()` | unit + QA failure tests + source scan |
 | AC-F08-7 | `isLateReview(12) === false`, `isLateReview(12.01) === true`, `isLateReview(13) === true`, `isLateReview(0) === false`, `isLateReview(-1) === false`, `isLateReview(NaN) === false`; a custom config object is honoured | unit + QA boundary tests |
 | AC-F08-8 | Barrel exports all seven names (REQ-F08-6); root `pnpm lint`, `pnpm typecheck` (8 `Done`), `pnpm test` ×4 `NODE_ENV`, `pnpm format:check`, `pnpm build` pass | developer + QA command runs |
 
