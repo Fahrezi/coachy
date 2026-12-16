@@ -880,4 +880,89 @@ Phase 01 QA suite cannot be red at the phase gate.
   a suite failure; later QA reports reproduce with the explicit file glob
   (`tests/f01/*.test.mjs`).
 
+## DR-27: F05 QA guard extensions confirmed; `B-02-06` closed; F05 note rulings
+
+Raised at the F05 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs
+PASS, 349 QA tests = 326 Vitest + 23 `node --test`, 16 mutants / 17 kills). Three parts: the
+DR-10 written confirmation of the three F05 guard adaptations (including the authorized DR-26 B
+adaptation and the `B-02-06` closure), the rulings on the six QA notes, and the confirmed
+field-bound defaults.
+
+### A. F05 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-26 B)
+
+All three are QA-owned, named in the F05 card's "QA-owned only" line, measured **red before** the
+edit and green after, and **scoping-only with stricter pins**. No assertion was deleted, skipped,
+focused or loosened. PM read all three files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 29 → **33** files (`domain/{plan,template}{,.test}.ts` added); the "no cross-package
+   import / no node builtin" floor follows the set (29 → 33). `tests/f01` stays **75/75**.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F05_EXPORTS` block with
+   the six REQ-F05-8 runtime symbols (`TEMPLATE_SCHEMA_VERSION`, `templateSchema`,
+   `plannedTargetSchema`, `plannedSessionSchema`, `planWeekSchema`, `planSchema`) joins the exact
+   runtime-surface comparison, which stays `toEqual([...CONTRACTED_EXPORTS, ...F02_EXPORTS,
+   ...F03_EXPORTS, ...F04_EXPORTS, ...F05_EXPORTS, 'ULID_LENGTH'].sort())` = **40** symbols
+   (was 34). The five F05 types are erased at runtime; any extra export still fails.
+3. `tests/f04/dependency-contract.test.mjs` (`D-01-F04-1`, backlog `B-02-06`, DR-26 B) — the
+   `packages/*` arm of the lockfile importer check is now per-package: `packages/shared` must
+   declare exactly `zod`, the other five importers stay exactly `{}`, a newly added `packages/*`
+   importer is still required empty by default; the per-importer structure, the `blocks.size > 0`
+   guard, the `apps/web`/`apps/api` branches and the `FORBIDDEN` list are unchanged; QA added
+   the stricter "same resolved zod version as `apps/web`" assertion (DR-14 "one resolved copy").
+
+**`B-02-06` closure:** DR-26 B's closure condition was "`node --test tests/f04/*.test.mjs` →
+120/120 (7/7)". QA's result is **121/121 (8/8)** — the extra test is the stricter same-version
+pin, which DR-26 B explicitly allows, and no test was lost. PM rules the condition satisfied and
+exceeded → **`B-02-06` CLOSED**. Mutants M10 (extra `uuid` in the `packages/shared` importer) and
+M11 (`packages/fitness` importer made non-empty) prove the adapted guard still fails on a
+violation.
+
+**Rule restated for F06+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates the two pins — QA extends them (exact set, stricter), the card names them with the
+expected numbers, and PM confirms in writing at that gate. F06's expected numbers are fixed now:
+`src` 33 → **39** files, barrel 40 → **48** symbols (card amended at the F05 gate).
+
+### B. F05 note rulings (no code change, no rework)
+
+- **`Plan.version` has no upper bound** — accepted as-is: REQ-F05-6 says only "`version`
+  (integer ≥ 1)", so `.int().gte(1)` is the literal contract and QA pinned exactly that without
+  inventing a ceiling. A cap would be a new card line; the **Phase 4 planner card**
+  (`generatePlan`/`rebaselinePlan`) decides. Backlog **`B-02-10`** (non-blocking).
+- **`PlannedTarget` reaches the barrel as a type** — accepted as-is, no backlog. The card's
+  Interface Contract declares the type, it is erased at runtime, the exact 40-symbol runtime pin
+  is unaffected, and REQ-F05-8's ten-name list stays as written. Durability of the F05 types is
+  pinned by the QA source scan (QA suites are outside every package `tsconfig`, so a type-level
+  pin cannot be enforced by `pnpm typecheck` here).
+- **Free-text-looking fields are plain bounded strings** (template `name`/`author`/session
+  `kind`/`phase`/segment `type`/`pace`/`startKm`/test `label`, `PlannedSession.title`/`kind`/
+  `templateSessionId`, `Plan.templateId`/`inputHash`, `PlannedTarget.label`) — accepted as-is:
+  the literal card contract, same class as F04's `exerciseId`/`name`. Security is proven by the
+  verbatim round-trip tests (no execution path — mutant M6), not by escaping. The **Phase 4
+  `parseTemplate`** card and the **F09** review card decide whether an externally supplied
+  template string must go through `safeTextSchema`; the UI must render it as text regardless.
+  Backlog **`B-02-08`** extended to name these fields.
+- **Structure-only template validation is deliberate** — confirmed as the contract. REQ-F05-3
+  defers pace grammar, `distanceKm` tokens, expression strings, fraction sums, `phase`
+  cross-references and the 256 KB limit to Phase 4 `parseTemplate`; QA pinned the boundary from
+  both sides (an undeclared session `phase`, fractions ≠ 1 and off-grammar tokens are asserted
+  to be **accepted**, and the no-execution scan is separate). A parsed `Template` must never be
+  read as "safe to generate from".
+- Other dev assumptions accepted as-is, no backlog: the duplicate-strength-weekday `.refine` on
+  `['weekPattern','strength']` with a naming message; union fields yielding one `invalid_union`
+  issue on the field's own path; the cross-field rule as a `.superRefine` that still returns the
+  same `ZodObject`; optional template fields staying absent rather than `undefined`;
+  `template.ts` comments avoiding the words `eval`/`Function` so the literal AC-F05-3 grep stays
+  clean (mutant M6 proves the scan catches real code); no source scans inside the colocated tests
+  (`node:` imports are forbidden under `packages/shared/src` — QA owns those scans).
+
+### C. Confirmed field-bound defaults
+
+Where REQ-F05-1/2 are silent, the implemented PM defaults are **confirmed in force**:
+`progression.long.peakKm` and `progression.quality.peakKm` are `number > 0 ≤ 200`;
+`stepKm` is `number ≥ 0 ≤ 200` (0 = "hold the value"), required on `long` (the §4.1 example
+prints it) and optional on `quality` (the §4.1 example omits it); `constraints.maxLongRunKm`
+accepts `0` because the card's literal bound is `0-200`. QA correctly pinned only what the card
+states, so no PM default became a requirement. The Phase 4 planner card may narrow these with its
+own card line + record (backlog `B-02-10`).
+
 

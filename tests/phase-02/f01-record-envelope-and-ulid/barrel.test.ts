@@ -86,6 +86,26 @@ const F04_EXPORTS = [
   'activitySchema',
 ] as const;
 
+/**
+ * F05 extension (DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A pattern,
+ * scoping-only, no assertion lowered): the barrel is "edited by every feature"
+ * (Phase 02 plan layout table), so the exact runtime-surface pin grows by the
+ * six runtime symbols the F05 card's REQ-F05-8 puts in
+ * `packages/shared/src/index.ts`. The five F05 types (`Template`,
+ * `PlannedTarget`, `PlannedSession`, `PlanWeek`, `Plan`) are erased at runtime,
+ * like `Weekday` in F01. The assertion stays an exact set comparison — any
+ * export outside this list still fails, including any of the F05 module-private
+ * helper schemas (`templateSegmentSchema`, `weekPatternSchema`, …).
+ */
+const F05_EXPORTS = [
+  'TEMPLATE_SCHEMA_VERSION',
+  'templateSchema',
+  'plannedTargetSchema',
+  'plannedSessionSchema',
+  'planWeekSchema',
+  'planSchema',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -99,7 +119,14 @@ describe('AC-F01-10 — public barrel exports', () => {
 
   it('exports exactly the contracted runtime surface (plus ULID_LENGTH), nothing extra', () => {
     expect(Object.keys(barrel).sort()).toEqual(
-      [...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, ...F04_EXPORTS, 'ULID_LENGTH'].sort(),
+      [
+        ...CONTRACTED_EXPORTS,
+        ...F02_EXPORTS,
+        ...F03_EXPORTS,
+        ...F04_EXPORTS,
+        ...F05_EXPORTS,
+        'ULID_LENGTH',
+      ].sort(),
     );
     expect('recordBaseFields' in barrel).toBe(false);
   });

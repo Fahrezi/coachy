@@ -130,7 +130,18 @@ export type AgentOutput = z.infer<typeof agentOutputSchema>;
 - colocated tests `packages/shared/src/domain/*.test.ts`
 - `docs/reports/phase-02/features/F06-advice-adjustment-agent-schemas-dev-report.md`
 
-QA-owned only: `tests/phase-02/f06-*/**`, `docs/reports/phase-02/features/F06-*-test-report.md`.
+QA-owned only: `tests/phase-02/f06-*/**`, `docs/reports/phase-02/features/F06-*-test-report.md`,
+`tests/f01/workspace-contract.test.mjs` (F06 adds `domain/{advice,adjustment,agent}.ts` + their
+colocated tests, so the recursive exact `packages/shared/src` pin grows **33 → 39** files and the
+file-count floor follows — DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A, scoping-only,
+exact set, stricter), and `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend
+the exact barrel-symbol pin **40 → 48** with the eight REQ-F06-9 runtime symbols:
+`adviceSchema`, `adjustmentTypeSchema`, `adjustmentParamsSchema`, `adjustmentSchema`,
+`agentSnapshotSessionSchema`, `agentSnapshotSchema`, `proposedAdjustmentSchema`,
+`agentOutputSchema`; the six types `Advice`, `Adjustment`, `AdjustmentType`, `AgentSnapshot`,
+`ProposedAdjustment`, `AgentOutput` are erased at runtime). **No further
+`tests/f04/dependency-contract.test.mjs` action** — its DR-14 adaptation landed in F05 QA and
+`B-02-06` is closed (DR-27 A).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

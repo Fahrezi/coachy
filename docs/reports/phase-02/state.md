@@ -4,18 +4,20 @@
 - Title: shared-schemas
 - Branch: `phase-02-shared-schemas` (created from `integration` after Phase 01 owner approval)
 - Status: in_progress
-- Current feature: **F05**
+- Current feature: **F06**
 - Feature order: F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11
 - Rework loop: 0
 - Blocked: no
-- Next: **developer builds F05** — `Template`, `Plan` (+ `PlanWeek`), `PlannedSession` in
-  `packages/shared/src/domain/{template,plan}.ts` + the barrel per
-  `docs/reports/phase-02/features/F05-template-plan-session-schemas.md` → QA verifies
-  (`tests/phase-02/f05-*/**`, DR-21; F05 QA also extends the `tests/f01`
-  `packages/shared` `src` pin 29 → **33** files and the
-  `tests/phase-02/f01…/barrel.test.ts` exact-set pin 34 → **40** symbols, DR-14 item 3 /
-  DR-24 A / DR-25 A / DR-26 A — **and** applies the authorized QA-only DR-14 adaptation of
-  `tests/f04/dependency-contract.test.mjs` for `D-01-F04-1` / `B-02-06`, DR-26 B) → PM gate
+- Next: **developer builds F06** — `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` in
+  `packages/shared/src/domain/{advice,adjustment,agent}.ts` + the barrel per
+  `docs/reports/phase-02/features/F06-advice-adjustment-agent-schemas.md` → QA verifies
+  (`tests/phase-02/f06-*/**`, DR-21; F06 QA also extends the `tests/f01`
+  `packages/shared` `src` pin 33 → **39** files and the
+  `tests/phase-02/f01…/barrel.test.ts` exact-set pin 40 → **48** symbols, DR-14 item 3 /
+  DR-24 A / DR-25 A / DR-26 A / DR-27 A — both files are named in the F06 card's amended
+  QA-owned line; `tests/f04/dependency-contract.test.mjs` needs no further F06 action,
+  `B-02-06` closed) → PM gate
+
 
 ## Feature Status
 
@@ -25,8 +27,8 @@
 | F02 | Unit helpers (pace, duration) and date helpers | **ACCEPT** (`features/F02-units-and-date-helpers-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 defects; 11/11 ACs PASS; `tests/f01` **75/75**, QA suites **312 + 11** (`tests/phase-02` total 518), `pnpm test` **30 files / 530 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; two QA guard extensions confirmed in writing (**DR-24**); new **`B-02-03`** (F02 uncommitted → commit authorized + fresh-clone re-check) |
 | F03 | `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` schemas | **ACCEPT** (`features/F03-goal-profile-settings-schemas-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 defects; 9/9 ACs PASS; `tests/f01` **75/75**, QA suites **401 + 20** (`tests/phase-02` total **919** Vitest + 64 `node --test`), `pnpm test` **33 files / 607 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, 9/9 mutants killed; two QA guard extensions confirmed in writing (**DR-25**); 6 QA notes ruled; new **`B-02-04`** (F03 uncommitted → commit authorized + fresh-clone re-check) and **`B-02-05`** (later Settings/Phase 21 tightening) |
 | F04 | `Activity` (+ laps), `StrengthSession` schemas | **ACCEPT** (`features/F04-activity-and-strength-schemas-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor `D-01-F04-1` (stale Phase-01 `tests/f04` dependency guard, red since F01, outside F04 scope → `B-02-06`); 10/10 ACs PASS; 17/17 mutants killed; `tests/f01` **75/75**, QA suites **339 + 20** (`tests/phase-02` total **1258** Vitest + **84** `node --test`), `pnpm test` **35 files / 690 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; two QA guard extensions confirmed in writing (**DR-26 A**); `weightKg` ruling confirmed; new **`B-02-06`** (QA-only DR-14 adaptation, DR-26 B), **`B-02-07`** (F04 uncommitted → commit authorized + fresh-clone re-check), **`B-02-08`** (`exerciseId`/`name` plain strings) |
-| F05 | `Template`, `Plan`, `PlannedSession` schemas | **current** | 0 | card written: `features/F05-template-plan-session-schemas.md`; QA-owned line amended at the F04 gate (src pin 29 → 33 files, barrel 34 → 40 symbols, plus `tests/f04/dependency-contract.test.mjs` for `B-02-06`) |
-| F06 | `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` schemas | planned | 0 | card written |
+| F05 | `Template`, `Plan`, `PlannedSession` schemas | **ACCEPT** (`features/F05-template-plan-session-schemas-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor; 9/9 ACs PASS; card never amended; 16 mutants / 17 kills; `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **326 + 23** (`tests/phase-02` total **1584** Vitest + **107** `node --test`), `pnpm test` **37 files / 772 tests** ×4 `NODE_ENV`, `packages/shared` 17 files / 571 tests, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; three QA guard adaptations confirmed in writing (**DR-27 A**: 33-file `src` pin, 40-symbol barrel, the DR-26 B `tests/f04` adaptation); **`B-02-06` CLOSED**; six notes ruled (1-2 → `B-02-10`; 4 → `B-02-08` extended; 3/5/6 as-is); new **`B-02-09`** (F05 uncommitted → commit authorized + fresh-clone re-check) and **`B-02-10`**; F06 card QA-owned line amended (33 → 39 files, 40 → 48 symbols) |
+| F06 | `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` schemas | **current** | 0 | card written: `features/F06-advice-adjustment-agent-schemas.md`; QA-owned line amended at the F05 gate (src pin 33 → 39 files, barrel 40 → 48 symbols) |
 | F07 | Review enums (versioned) + English translation file | planned | 0 | card written |
 | F08 | `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours` | planned | 0 | card written |
 | F09 | Review schemas (`PainEntry`, `RunReview`, `StrengthReview`, …) | planned | 0 | card written |
@@ -70,8 +72,30 @@
   importers stay `{}`, no assertion lowered; `weightKg`/`plannedWeightKg` fractional kilograms
   confirmed correct per Review §5 + REQ-F04-2; `exerciseId`/`name` plain bounded strings →
   `B-02-08`)
+- DR-27 (F05 QA guard adaptations confirmed in writing — recursive exact **33**-file
+  `packages/shared/src` pin, exact barrel surface **40** symbols, and the DR-26 B
+  `tests/f04/dependency-contract.test.mjs` adaptation with **`B-02-06` closed** at
+  `tests/f04` **121/121**; the six F05 note rulings — `Plan.version` unbounded and the
+  `peakKm`/`stepKm` PM defaults confirmed in force → `B-02-10`, `PlannedTarget` type export
+  accepted, F05 free-text fields → `B-02-08` extended, structure-only template validation
+  confirmed with the Phase 4 boundary)
 
 ## Working Notes
+
+- **F05 gate (ACCEPT, rework loop 0):** all 9 acceptance criteria PASS, 0 blocker / 0 major /
+  0 minor; the card was never amended. `Template`/`Plan`/`PlannedSession` landed as strict
+  schema trees (`domain/{template,plan}.ts`), pure, with `...recordBaseShape` reuse, the
+  cross-field strength rule and no execution path; `packages/shared/src` 17 files / 571 tests
+  (+82), barrel 34 → 40 runtime symbols. All three guard adaptations are confirmed in writing
+  as **DR-27 A** (`src` 29 → 33 files; barrel 34 → 40 symbols; `tests/f04` DR-26 B adaptation)
+  and **`B-02-06` is CLOSED** (`tests/f04` 121/121, 8/8 in `dependency-contract.test.mjs` —
+  the DR-26 B closure condition of 120/120 was satisfied and exceeded by the allowed stricter
+  same-version test). Six notes ruled: 1-2 → `B-02-10`, 4 → `B-02-08` extended, 3/5/6 accepted
+  as-is. F05 is **uncommitted** → **`B-02-09`** (orchestrator commit
+  `phase-02: template, plan and planned session schemas [F05]`, explicit paths only, + QA
+  fresh-`git clone` re-check). **No red Phase 01 suite remains.** The F06 card's QA-owned line
+  was amended at this gate (`src` 33 → **39** files, barrel 40 → **48** symbols; no further
+  `tests/f04` action).
 
 - **F04 gate (ACCEPT, rework loop 0):** all 10 acceptance criteria PASS, 0 blocker / 0 major /
   1 minor `D-01-F04-1`; the card was never amended. `D-01-F04-1` is a **pre-existing** Phase-01
@@ -98,14 +122,18 @@
   **DR-25**; the six QA notes are ruled in `features/F03-goal-profile-settings-schemas-gate.md`
   (notes 1-2 → `B-02-05`; notes 3-6 accepted as-is, with the unknown-key assertion convention
   recorded for later QA suites).
-- **Carry-forward for F05+ (DR-24 A / DR-25 / DR-26 A):** every feature that adds files under
-  `packages/shared/src` or new barrel exports invalidates the `tests/f01` `src` pin and the
-  exact barrel-symbol pin — QA extends both (exact set, stricter) and PM confirms in writing
-  at that gate. **F05: `src` 29 → 33 files** (`domain/{template,plan}{,.test}.ts`), **barrel
-  34 → 40 symbols** (6 runtime: `TEMPLATE_SCHEMA_VERSION`, `templateSchema`,
-  `plannedTargetSchema`, `plannedSessionSchema`, `planWeekSchema`, `planSchema`). Both files
-  plus `tests/f04/dependency-contract.test.mjs` (`B-02-06`, DR-26 B) are named in the F05
-  card's QA-owned line (amended at the F04 gate).
+- **Carry-forward for F06+ (DR-24 A / DR-25 / DR-26 A / DR-27 A):** every feature that adds files
+  under `packages/shared/src` or new barrel exports invalidates the `tests/f01` `src` pin and the
+  exact barrel-symbol pin — QA extends both (exact set, stricter) and PM confirms in writing at
+  that gate. **F05 is done: `src` 29 → 33 files** (`domain/{template,plan}{,.test}.ts`), **barrel
+  34 → 40 symbols** (DR-27 A), and `tests/f04/dependency-contract.test.mjs` is adapted and green
+  (`B-02-06` closed). **F06: `src` 33 → 39 files**
+  (`domain/{advice,adjustment,agent}{,.test}.ts`), **barrel 40 → 48 symbols** (the eight
+  REQ-F06-9 runtime values: `adviceSchema`, `adjustmentTypeSchema`, `adjustmentParamsSchema`,
+  `adjustmentSchema`, `agentSnapshotSessionSchema`, `agentSnapshotSchema`,
+  `proposedAdjustmentSchema`, `agentOutputSchema`; the six types are erased). Both files are
+  named in the F06 card's "QA-owned only" line (amended at the F05 gate; no further
+  `tests/f04` action).
 - **F02 gate (ACCEPT, rework loop 0):** all 11 acceptance criteria PASS, 0 blocker / 0 major /
   0 minor; card never amended. F02 is **uncommitted**: `B-02-03` covers the orchestrator commit
   (`phase-02: unit helpers and date helpers [F02]`, explicit paths only, never `git add -A`)
@@ -131,9 +159,10 @@
 - **F02 QA note (from the F01 test report, Note 4) — DONE at F02:** F02 QA extended the
   `tests/f01` `packages/shared` `src` pin to the recursive exact 19-file set and the exact
   barrel-symbol pin (DR-14 "extended per feature", DR-24 A). **DONE again at F03** (25-file
-  set; 27-symbol barrel; DR-25) and **again at F04** (29-file set; 34-symbol barrel; DR-26 A).
-  F05 QA repeats the same extension for `domain/{template,plan}{,.test}.ts` (33 files) and the
-  six REQ-F05-8 runtime symbols (40) — both files are named in the F05 card.
+  set; 27-symbol barrel; DR-25), **again at F04** (29-file set; 34-symbol barrel; DR-26 A) and
+  **again at F05** (33-file set; 40-symbol barrel; DR-27 A). F06 QA repeats the same extension
+  for `domain/{advice,adjustment,agent}{,.test}.ts` (39 files) and the eight REQ-F06-9 runtime
+  symbols (48) — both files are named in the amended F06 card.
 - Every card lists the earlier-owned guards it invalidates — `tests/f01/**` for F01 and F10,
   `README.md` + `tests/f07/**` for F11. A missing guard file in Allowed Files is the
   `D-01-F06-1` class of defect.

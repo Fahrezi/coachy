@@ -22,20 +22,22 @@
   — `m1-ready` is only eligible after Phase 11 owner approval.
 - [ ] 2 Shared schemas + review schemas — **in_progress** (branch
   `phase-02-shared-schemas`): plan + state + eleven feature cards written (F01–F11);
-  **F01, F02, F03 and F04 accepted (rework loop 0)**, current feature **F05** (`Template`,
-  `Plan` + `PlanWeek`, `PlannedSession`), rework loop 0; DR-14…DR-26 recorded (DR-20 and DR-22
+  **F01–F05 accepted (rework loop 0)**, current feature **F06** (`Advice`, `Adjustment`,
+  `AgentSnapshot`, `AgentOutput`), rework loop 0; DR-14…DR-27 recorded (DR-20 and DR-22
   satisfied in F01, `B-01-01`/`B-02-01` closed; DR-23 = `recordBaseFields` not part of F01;
   DR-24 = F02 QA guard extensions confirmed + helper grammar bounds; DR-25 = F03 QA guard
   extensions confirmed + unknown-key assertion convention + `provider`/`model`/`timezone`
   tightening deferred; DR-26 = F04 QA guard extensions confirmed (29-file `src` pin,
-  34-symbol barrel) + **QA-only DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`
-  authorized** + `weightKg` fractional ruling). Open: `B-02-02` (F01 uncommitted), `B-02-03`
-  (F02 uncommitted), `B-02-04` (F03 uncommitted) and `B-02-07` (F04 uncommitted) → commits
-  authorized + QA fresh-clone re-check, all four must close before the Phase 02 gate;
-  **`B-02-06`** (`D-01-F04-1`, the stale Phase-01 `tests/f04` dependency guard — QA-only
-  adaptation authorized for the next QA pass, must close before the Phase 02 gate);
-  `B-02-05` and `B-02-08` (non-blocking: `UserSettings` leniencies for the Phase 9 / Phase 21
-  cards; `StrengthExercise.name` stripping for the F09 / Phase 4 cards).
+  34-symbol barrel) + QA-only DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`
+  authorized + `weightKg` fractional ruling; **DR-27** = F05 QA guard extensions confirmed
+  (33-file `src` pin, 40-symbol barrel) + **that adaptation landed and `B-02-06` is CLOSED**
+  (`tests/f04` **121/121**) + the F05 note rulings). Open: `B-02-02` (F01 uncommitted),
+  `B-02-03` (F02 uncommitted), `B-02-04` (F03 uncommitted), `B-02-07` (F04 uncommitted) and
+  **`B-02-09`** (F05 uncommitted) → commits authorized + QA fresh-clone re-check, all five must
+  close before the Phase 02 gate; `B-02-05` and `B-02-08`/`B-02-10` (non-blocking:
+  `UserSettings` leniencies for the Phase 9 / Phase 21 cards; plain-bounded free-text fields
+  for the F09 / Phase 4 cards; `Plan.version` ceiling / `peakKm`·`stepKm` bounds for the
+  Phase 4 planner card).
 - [ ] 3 Fitness model
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
@@ -62,9 +64,9 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 02 Features (in_progress — F01, F02, F03 and F04 accepted, F05 current)
+## Phase 02 Features (in_progress — F01–F05 accepted, F06 current)
 
-Cards written at phase start (one at a time; current feature **F05**, rework loop 0):
+Cards written at phase start (one at a time; current feature **F06**, rework loop 0):
 - [x] F01 record envelope, ULID, primitives, untrusted text (+ `zod ^4.6.7` in
   `packages/shared`, the `tests/f01` guard adaptation for `packages/shared`, the QA-owned
   workspace guard that closes `B-01-01`, and the DR-22 `.vite` ignores) — **ACCEPT at rework
@@ -127,8 +129,32 @@ Cards written at phase start (one at a time; current feature **F05**, rework loo
   QA-only DR-14 adaptation **authorized** for the next QA pass (**DR-26 B**); F05 card QA-owned
   line amended (29 → 33 files, 34 → 40 barrel symbols, plus the `tests/f04` file). New
   **`B-02-07`** (F04 uncommitted → commit authorized + fresh-clone re-check) and **`B-02-08`**.
-- [ ] F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession` — **current**
-- [ ] F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput`
+- [x] F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession` (+ `PlannedTarget`) — **ACCEPT at
+  rework loop 0** (`docs/reports/phase-02/features/F05-template-plan-session-schemas-gate.md`;
+  QA verdict **PASS WITH NOTES**, 0 blocker, 0 major, 0 minor; 9/9 ACs PASS; card never
+  amended). Delivered: `packages/shared/src/domain/template.ts` (`TEMPLATE_SCHEMA_VERSION = 1`,
+  `templateSchema` — the §4.1 document, structure only) and `domain/plan.ts`
+  (`plannedTargetSchema` / `PlannedTarget`, `plannedSessionSchema` / `PlannedSession`,
+  `planWeekSchema` / `PlanWeek`, `planSchema` / `Plan`) + 2 colocated test files (82 new tests;
+  package 489 → 571); the barrel is 15 relative re-exports (40 runtime symbols). Everything is
+  `z.strictObject`, `planSchema` spreads `recordBaseShape`, `strengthTemplateSchema` is imported
+  from `domain/strength.ts` (single A/B/C definition), no clock/randomness/I-O/`console.`/
+  `eval`/`Function(`; `Template` is a document with no timestamps and **no** grammar evaluation
+  (pace tokens, `distanceKm` tokens, expressions, fraction sums, `phase` cross-refs and the
+  256 KB limit are Phase 4 `parseTemplate`); `PlannedSession.id` is a ULID and
+  `strengthTemplate` is non-null exactly when `slot === 'strength'`; `Plan` stores no session
+  status and no planner warnings. Evidence: `pnpm test` **37 files / 772 tests** ×4 `NODE_ENV`,
+  `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`), `pnpm format:check` 0, `pnpm build` 0
+  matching the pinned baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites
+  **326 + 23** (`tests/phase-02` total **1584** Vitest + **107** `node --test`), **16 mutants /
+  17 kills**. Three QA guard adaptations confirmed in writing (**DR-27 A**: 33-file `src` pin,
+  40-symbol barrel, the DR-26 B `tests/f04` adaptation) and **`B-02-06` CLOSED**
+  (`tests/f04` 121/121, 8/8). Six QA notes ruled (`Plan.version` unbounded + `peakKm`/`stepKm`
+  defaults → `B-02-10`; `PlannedTarget` type accepted as-is; F05 free-text fields → `B-02-08`
+  extended; structure-only validation confirmed). New **`B-02-09`** (F05 uncommitted → commit
+  authorized + fresh-clone re-check) and **`B-02-10`**; F06 card QA-owned line amended
+  (33 → 39 files, 40 → 48 barrel symbols).
+- [ ] F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` — **current**
 - [ ] F07 review enums (versioned constants) + English translation file
 - [ ] F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
 - [ ] F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
@@ -160,12 +186,20 @@ recorded: `parsePace` `M:SS` 1-3 digit minutes, `parseDuration` `MM:SS` 1-2 digi
   pass — `packages/shared` importer must declare exactly `zod`, the other five `packages/*`
   importers stay `{}`, per-importer membership check kept, nothing lowered; `weightKg`/
   `plannedWeightKg` fractional kilograms ruled correct per Review §5 + REQ-F04-2; `exerciseId`/
-  `name` plain bounded strings → `B-02-08`).
+  `name` plain bounded strings → `B-02-08`), **DR-27** (F05 QA guard extensions confirmed in
+  writing — recursive exact **33**-file `packages/shared/src` pin + exact **40**-symbol barrel
+  surface; the DR-26 B adaptation of `tests/f04/dependency-contract.test.mjs` **landed**, so
+  **`B-02-06` is CLOSED** at `tests/f04` **121/121** (8/8 — the 120/120 closure condition
+  satisfied and exceeded by the allowed stricter same-version test); `Plan.version` unbounded and
+  the `peakKm`/`stepKm` progression bounds confirmed in force → `B-02-10`; the `PlannedTarget`
+  type export accepted as-is; the F05 plain-bounded free-text fields → `B-02-08` extended;
+  structure-only template validation confirmed with the Phase 4 `parseTemplate` boundary).
 Backlog item `B-02-01` (untracked `apps/web/.vite/` + `.openidea/`) is decided by DR-22.
 **F01 gate: `B-02-01` and `B-01-01` closed (DR-22 and DR-20 satisfied); `B-02-02` open (F01 uncommitted — commit authorized, QA fresh-clone re-check).**
 **F02 gate: no backlog change beyond the new `B-02-03` (F02 uncommitted — commit authorized, QA fresh-clone re-check); `B-02-02` still open; nothing reopened.**
 **F03 gate: new `B-02-04` (F03 uncommitted — commit authorized, QA fresh-clone re-check) and `B-02-05` (deferred `UserSettings` tightening, non-blocking); `B-02-02`/`B-02-03` still open; nothing reopened; F04 card QA-owned guard line amended (PM doc, no scope change).**
 **F04 gate: new `B-02-06` (`D-01-F04-1` — stale Phase-01 `tests/f04` dependency guard, pre-existing since F01; QA-only DR-14 adaptation AUTHORIZED for the next QA pass, must close before the Phase 02 gate), `B-02-07` (F04 uncommitted — commit authorized, QA fresh-clone re-check) and `B-02-08` (`exerciseId`/`name` plain bounded strings, non-blocking); `B-02-02`/`B-02-03`/`B-02-04`/`B-02-05` unchanged; nothing reopened; F05 card QA-owned guard line amended (PM doc, no scope change).**
+**F05 gate: `B-02-06` CLOSED (QA-only DR-14 adaptation landed, `tests/f04` 121/121); new `B-02-09` (F05 uncommitted — commit authorized, QA fresh-clone re-check, must close before the Phase 02 gate) and `B-02-10` (`Plan.version` ceiling / `peakKm`·`stepKm` bounds for the Phase 4 planner card, non-blocking); `B-02-08` extended to the F05 plain-bounded free-text fields; `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-05` unchanged; nothing reopened; F06 card QA-owned guard line amended (PM doc, no scope change).**
 
 ## Phase 01 Features
 

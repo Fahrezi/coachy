@@ -3,6 +3,14 @@
  * dependencies inside the DR-06 allowlist as amended by DR-09, and nothing
  * else (no TanStack Query, no Dexie, no HTTP client library).
  *
+ * Phase 02 QA adaptation (backlog `B-02-06`, DR-14 / DR-26 B — QA-only,
+ * scoping-only, no assertion lowered): the `packages/*` arm of the lockfile
+ * importer check is now per-package. `packages/shared` must declare exactly
+ * `zod` (the same range and the same resolved version as `apps/web`); the other
+ * five package importers stay exactly `{}`, any newly added package importer is
+ * still required empty, and the `apps/web`/`apps/api` branches, the
+ * `FORBIDDEN` list and every other test in the file are unchanged.
+ *
  * Run: node --test tests/f04/*.test.mjs
  */
 import assert from 'node:assert/strict';
@@ -47,6 +55,14 @@ const FORBIDDEN = [
   'playwright',
   '@playwright/test',
 ];
+
+/**
+ * DR-14 (Phase 02) / DR-26 B: `packages/shared` may declare exactly `zod` (the
+ * same range `apps/web` declares, so pnpm resolves one copy). Every other
+ * `packages/*` importer stays exactly `{}`, and any newly added package
+ * importer is still required empty by default.
+ */
+const PACKAGE_IMPORTER_DEPS = { 'packages/shared': ['zod'] };
 
 function installedVersion(packageName) {
   return readJson(path.join(webDir, 'node_modules', packageName, 'package.json')).version;
@@ -162,10 +178,44 @@ describe('REQ-F04-7 apps/web dependency allowlist (DR-06 + DR-09 + zod)', () => 
 
     for (const [importer, block] of blocks.entries()) {
       if (importer.startsWith('packages/')) {
+        const allowed = PACKAGE_IMPORTER_DEPS[importer] ?? [];
+        if (allowed.length === 0) {
+          assert.equal(
+            block.trim(),
+            `${importer}: {}`,
+            `lockfile importer ${importer} must be empty`,
+          );
+          continue;
+        }
+
+        // DR-26 B (QA-only adaptation of backlog B-02-06, scoping-only, no
+        // assertion lowered): DR-14 allows `zod` in `packages/shared` only, so
+        // that importer is checked per-package — exactly its allowlisted names,
+        // in `dependencies`, with no dev/optional dependencies. Every other
+        // `packages/*` importer is still required to be exactly `{}` above, and
+        // the per-importer structure and membership checks are unchanged.
+        assert.match(
+          block.trim().split('\n')[0],
+          new RegExp(`^${importer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:$`),
+          `lockfile importer ${importer} must list its dependencies, not be empty`,
+        );
         assert.equal(
-          block.trim(),
-          `${importer}: {}`,
-          `lockfile importer ${importer} must be empty`,
+          /^ {4}devDependencies:/m.test(block),
+          false,
+          `lockfile importer ${importer} must declare no devDependencies`,
+        );
+        assert.equal(
+          /^ {4}optionalDependencies:/m.test(block),
+          false,
+          `lockfile importer ${importer} must declare no optionalDependencies`,
+        );
+        const packageDeps = [...block.matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)].map(
+          (match) => match[1],
+        );
+        assert.deepEqual(
+          packageDeps.sort(),
+          [...allowed].sort(),
+          `lockfile importer ${importer} must declare exactly its DR-14 dependencies`,
         );
         continue;
       }
@@ -192,6 +242,42 @@ describe('REQ-F04-7 apps/web dependency allowlist (DR-06 + DR-09 + zod)', () => 
         }
       }
     }
+  });
+
+  it('packages/shared resolves exactly one zod: the same version as apps/web (DR-14)', () => {
+    const lock = readText(path.join(repoRoot, 'pnpm-lock.yaml'));
+    const importersSection = lock.split('\nimporters:\n')[1]?.split('\npackages:\n')[0] ?? '';
+    const blocks = new Map();
+    let current = null;
+    for (const line of importersSection.split('\n')) {
+      const header = line.match(/^ {2}(\S+):(?:\s*\{\})?\s*$/);
+      if (header) {
+        current = header[1];
+        blocks.set(current, line);
+        continue;
+      }
+      if (current && line.startsWith('    ')) {
+        blocks.set(current, `${blocks.get(current)}\n${line}`);
+      }
+    }
+
+    const zodBlock = (importer) => {
+      const block = blocks.get(importer);
+      assert.ok(block, `expected a lockfile importer for ${importer}`);
+      const match = block.match(/^ {6}zod:\n {8}specifier: (.+)\n {8}version: (.+)$/m);
+      assert.ok(match, `lockfile importer ${importer} must resolve zod`);
+      return { specifier: match[1].trim(), version: match[2].trim() };
+    };
+
+    const sharedZod = zodBlock('packages/shared');
+    const webZod = zodBlock('apps/web');
+    assert.equal(sharedZod.specifier, '^4.6.7', 'packages/shared zod range');
+    assert.equal(sharedZod.specifier, webZod.specifier, 'same zod range as apps/web');
+    assert.equal(
+      sharedZod.version,
+      webZod.version,
+      'one resolved zod version across the workspace',
+    );
   });
 
   it('root scripts and other manifests are untouched by F04', () => {
