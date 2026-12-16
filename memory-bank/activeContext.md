@@ -3,26 +3,28 @@
 - Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
   (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
   branch `phase-02-shared-schemas` was created from `integration` after that approval.
-- Current feature: **F02 — unit helpers (pace, duration) and date helpers.** Card:
-  `docs/reports/phase-02/features/F02-units-and-date-helpers.md`. Rework loop: 0.
-  **Next action: developer builds F02** (`packages/shared/src/units/pace.ts`,
-  `units/duration.ts`, `date/local-date.ts`, `date/week.ts` + the barrel) → QA verifies → PM
-  gate. **F01 is ACCEPT (rework loop 0)** — gate:
-  `docs/reports/phase-02/features/F01-record-envelope-and-ulid-gate.md`.
-  F01 evidence: QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 18/18 ACs PASS;
-  `tests/f01` **75/75**, QA suites **206 + 33**; `pnpm test` **25 files / 339 tests** ×4
-  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = Phase 01 baseline — working-tree
-  evidence only (F01 uncommitted → `B-02-02`).
+- Current feature: **F03 — `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` schemas.**
+  Card: `docs/reports/phase-02/features/F03-goal-profile-settings-schemas.md`. Rework loop: 0.
+  **Next action: developer builds F03** (`packages/shared/src/domain/{goal,profile,settings}.ts`
+  + the barrel) → QA verifies (`tests/phase-02/f03-*/**`, DR-21; F03 QA also extends the
+  `tests/f01` `packages/shared` `src` pin and the exact barrel-symbol pin, DR-14 / DR-24) → PM
+  gate. **F02 is ACCEPT (rework loop 0)** — gate:
+  `docs/reports/phase-02/features/F02-units-and-date-helpers-gate.md`. F02 evidence: QA
+  **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 11/11 ACs PASS; `tests/f01` **75/75**,
+  QA suites **312 + 11** (`tests/phase-02` total 518), `pnpm test` **30 files / 530 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline — working-tree
+  evidence only (F02 uncommitted → `B-02-03`).
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
-  cards written; **F01 accepted**, F02 current, the other nine planned. `state.md`:
+  cards written; **F01 and F02 accepted**, F03 current, the other eight planned. `state.md`:
   `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
   - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
     guard adaptation, `B-01-01` guard) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA
     suites 206 + 33, `B-01-01` and `B-02-01` closed
   - F02 unit helpers (`paceSecPerKm`, `formatPace`, `parsePace`, `formatDuration`,
     `parseDuration`) + date helpers (`isValidLocalDate`, `toLocalDate`, `mondayOfWeek`,
-    `weeksBetween`)
-  - F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings`
+    `weeksBetween`) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA suites 312 + 11,
+    `pnpm test` 30 files / 530 tests ×4 `NODE_ENV`, DR-24, `B-02-03` open
+  - F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` — current
   - F04 `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, the single
     `strengthTemplateSchema`)
   - F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession`
@@ -90,6 +92,16 @@
 - **DR-23** — `recordBaseFields` is **not** part of F01: `plan.md`'s file-layout row was a
   plan typo, the card is the contract, so `records.ts` exports only
   `RECORD_SCHEMA_VERSION` and `recordBaseShape`. Plan corrected; no code change, no rework.
+- **DR-24** — F02 QA guard extensions confirmed in writing (DR-10 / DR-14 items 2-3,
+  scoping-only and stricter): the `tests/f01/workspace-contract.test.mjs`
+  `packages/shared` `src` pin is now **recursive and exact (19 files**, `date`/`units` the only
+  subdirectories) and the `tests/phase-02/f01…/barrel.test.ts` exact barrel-symbol pin gains
+  the 9 F02 symbols. Helper grammar bounds recorded as DR-18 defaults: `parsePace` `M:SS`
+  1-3 digit minutes (so `formatPace` round-trips, `"65:00"` → 3900) and 1-3 digit hours;
+  `parseDuration` `MM:SS` **1-2** digit minutes (`"100:00"` → `null`) and 1-3 digit hours;
+  `toLocalDate` takes UTC-`Z` instants (F01 grammar) or a `Date` only — date-only, zone-less,
+  `+07:00`, lowercase-`z` throw `RangeError`; lowercase IANA ids accepted (`Intl`
+  canonicalizes); the barrel test lives at `packages/shared/src/units/barrel.test.ts`.
 
 ## What Exists (Phase 01, approved)
 
@@ -120,14 +132,33 @@
   `.prettierignore`. Evidence: `pnpm test` **25 files / 339 tests** ×4 `NODE_ENV`,
   `pnpm typecheck` **8** `Done`, `pnpm build` = Phase 01 baseline, `tests/f01` **75/75**, QA
   suites **206 + 33**. F01 is **uncommitted** → `B-02-02`.
+- **F02 — ACCEPT (rework loop 0).** `packages/shared` now also exports `paceSecPerKm`,
+  `formatPace`, `parsePace` (`units/pace.ts`), `formatDuration`, `parseDuration`
+  (`units/duration.ts`), `isValidLocalDate`, `toLocalDate` (`date/local-date.ts`),
+  `mondayOfWeek`, `weeksBetween` (`date/week.ts`); barrel = 8 relative re-exports; colocated
+  tests for the package 138 → 329 (+191: 65 pace, 49 duration, 5 barrel, 50 local-date,
+  22 week). Evidence:
+  `pnpm test` **30 files / 530 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+  `pnpm build` = pinned baseline, `tests/f01` **75/75**, QA suites **312 + 11** (518 across
+  `tests/phase-02`), 5/5 mutation controls killed, four host `TZ` values identical. F02 is
+  **uncommitted** → `B-02-03`.
 
 ## Open Backlog
 
-**New: `B-02-02` (open)** — Phase 02 F01 is uncommitted at gate time; the orchestrator commit
+**New: `B-02-03` (open)** — Phase 02 F02 is uncommitted at gate time (branch at `e1eae9e` +
+uncommitted F02 working tree); the orchestrator commit
+(`phase-02: unit helpers and date helpers [F02]`, **explicit paths only**, never
+`git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` 30 files / 530 tests ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
+pinned baseline, `tests/f01` **75/75**, `tests/f02`…`tests/f07` 435 (510 with `tests/f01`),
+QA Phase 02 suites **518** + 44 `node --test`, F02 suite 312 under four host `TZ` values).
+**Must close before the Phase 02 gate**; one clone covers `B-02-02` too if F01 and F02 are
+committed together.
+**`B-02-02` (open)** — Phase 02 F01 is uncommitted at gate time; the orchestrator commit
 (`phase-02: record envelope, ULID, primitives, untrusted text [F01]`, **explicit paths only**,
 never `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
 (`pnpm test` 25 files / 339 tests ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
-Phase 01 baseline, `tests/f01` **75/75**, `tests/f02`…`tests/f07` 506/506, QA suites 206 + 33).
+Phase 01 baseline, `tests/f01` **75/75**, QA suites 206 + 33).
 **Must close before the Phase 02 gate.**
 **Closed at the F01 gate:** `B-02-01` (DR-22 — three one-line ignores; `pnpm lint` and
 `pnpm format:check` exit 0 with the cache present; the cache was never deleted or edited;
@@ -148,9 +179,14 @@ than those are closed.
   F10, `README.md` + `tests/f07/**` for F11, and later `apps/web/src/source-scan.test.ts` /
   `routes/pages.test.tsx` per DR-10 / DR-12 B). A missing guard file in Allowed Files was the
   root cause of `D-01-F06-1`.
-- **F02 QA must extend the `tests/f01` `packages/shared` `src` file-set pin** (F01 test report
-  Note 4; DR-14 "extended per feature") with `units/pace.ts`, `units/duration.ts`,
-  `date/local-date.ts`, `date/week.ts` — plus the QA suites under `tests/phase-02/f02-*/**`.
+- **F02 QA must extend the `tests/f01` `packages/shared` `src` file-set pin** — DONE at F02
+  (recursive exact 19-file set) — and the **exact barrel-symbol pin** in
+  `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (DR-14 "extended per feature",
+  DR-24 A). **F03 QA repeats both extensions** for `domain/{goal,profile,settings}.ts` + their
+  colocated tests and the new barrel symbols; the F03 card's "QA-owned only" line authorizes it.
+- The shared barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (F02,
+  pinned by name). A feature that wants it edited must list it in Allowed Files explicitly
+  (`D-01-F06-1` class); F03 puts its own barrel assertions in a `domain/*.test.ts` file.
 - QA never weakens an assertion; PM confirms every guard adaptation in writing (DR-10).
 - Agents never deploy and never run `deploy:api`/`deploy:web`; the only wrangler subcommand
   allowed is `wrangler deploy --dry-run` (not needed in Phase 02).

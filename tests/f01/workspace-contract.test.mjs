@@ -26,6 +26,22 @@ import {
   run,
 } from './lib.mjs';
 
+/**
+ * Every file under `packages/shared/src`, relative to it, sorted — recursive
+ * so the F02 `date/` and `units/` subdirectories are covered (DR-14 item 3,
+ * "extended per feature").
+ */
+function listSharedSrcFiles(pkgDir) {
+  const srcDir = join(pkgDir, 'src');
+  const walk = (dir, prefix) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const relativePath = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
+      return entry.isDirectory() ? walk(join(dir, entry.name), relativePath) : [relativePath];
+    });
+
+  return walk(srcDir, '').sort();
+}
+
 describe('REQ-F01-1 workspace declaration', () => {
   it('declares apps/* and packages/* in pnpm-workspace.yaml', () => {
     const text = readText(join(REPO_ROOT, 'pnpm-workspace.yaml'));
@@ -305,8 +321,14 @@ describe('REQ-F01-7 placeholder packages', () => {
       assert.match(testSource, /toBe\(false\)/, 'the barrel test must assert the symbol is absent');
     });
 
-    it('src contains only .ts files in the Phase 02 plan layout (F01 set, extended per feature)', () => {
+    // F02 extension (DR-14 item 3, scoping-only, no assertion lowered): the
+    // F01 pin listed the flat F01 file set; F02 adds the `date/` and `units/`
+    // subdirectories from the Phase 02 plan layout. The pin is now recursive
+    // and still exact — every top-level entry and every file below it must be
+    // one of the listed paths, so a stray file or a renamed module still fails.
+    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 set, extended per feature)', () => {
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'date',
         'index.test.ts',
         'index.ts',
         'primitives.test.ts',
@@ -317,11 +339,39 @@ describe('REQ-F01-7 placeholder packages', () => {
         'text.ts',
         'ulid.test.ts',
         'ulid.ts',
+        'units',
+      ]);
+
+      assert.deepStrictEqual(listSharedSrcFiles(pkgDir), [
+        'date/local-date.test.ts',
+        'date/local-date.ts',
+        'date/week.test.ts',
+        'date/week.ts',
+        'index.test.ts',
+        'index.ts',
+        'primitives.test.ts',
+        'primitives.ts',
+        'records.test.ts',
+        'records.ts',
+        'text.test.ts',
+        'text.ts',
+        'ulid.test.ts',
+        'ulid.ts',
+        'units/barrel.test.ts',
+        'units/duration.test.ts',
+        'units/duration.ts',
+        'units/pace.test.ts',
+        'units/pace.ts',
       ]);
     });
 
     it('no module in src imports another workspace package or a node builtin', () => {
-      for (const file of readdirSync(join(pkgDir, 'src'))) {
+      // F02 extension: the walk is recursive so the new `date/` and `units/`
+      // modules get the same guard as the flat F01 modules (the F01 flat
+      // `readdirSync` list would have thrown EISDIR on the new directories).
+      const files = listSharedSrcFiles(pkgDir);
+      assert.ok(files.length >= 19, `expected the F01 + F02 modules, found ${files.length}`);
+      for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));
         assert.equal(
           /from\s+['"]@coach\//.test(source),

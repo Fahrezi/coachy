@@ -28,6 +28,25 @@ const CONTRACTED_EXPORTS = [
   'safeTextSchema',
 ] as const;
 
+/**
+ * F02 extension (DR-14 item 3, scoping-only, no assertion lowered): the barrel
+ * `packages/shared/src/index.ts` is "edited by every feature" (Phase 02 plan
+ * layout table), so the exact runtime-surface pin grows by the nine symbols the
+ * F02 card's Interface Contract puts in the barrel. The assertion stays an
+ * exact set comparison — any export outside this list still fails.
+ */
+const F02_EXPORTS = [
+  'isValidLocalDate',
+  'toLocalDate',
+  'mondayOfWeek',
+  'weeksBetween',
+  'paceSecPerKm',
+  'formatPace',
+  'parsePace',
+  'formatDuration',
+  'parseDuration',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -40,7 +59,9 @@ describe('AC-F01-10 — public barrel exports', () => {
   });
 
   it('exports exactly the contracted runtime surface (plus ULID_LENGTH), nothing extra', () => {
-    expect(Object.keys(barrel).sort()).toEqual([...CONTRACTED_EXPORTS, 'ULID_LENGTH'].sort());
+    expect(Object.keys(barrel).sort()).toEqual(
+      [...CONTRACTED_EXPORTS, ...F02_EXPORTS, 'ULID_LENGTH'].sort(),
+    );
     expect('recordBaseFields' in barrel).toBe(false);
   });
 

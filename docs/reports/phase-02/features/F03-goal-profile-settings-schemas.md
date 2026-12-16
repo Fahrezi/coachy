@@ -104,7 +104,16 @@ not name is camelCase (`bGoalTimeS`, `timezone`, `units`, `defaultSessionTimes`,
 - colocated tests `packages/shared/src/domain/*.test.ts`
 - `docs/reports/phase-02/features/F03-goal-profile-settings-schemas-dev-report.md`
 
-QA-owned only: `tests/phase-02/f03-*/**`, `docs/reports/phase-02/features/F03-*-test-report.md`.
+QA-owned only: `tests/phase-02/f03-*/**`, `tests/f01/workspace-contract.test.mjs` (F03 may
+extend the `packages/shared` `src` file-set pin with `domain/{goal,profile,settings}.ts` +
+their colocated tests — DR-14 item 3 / DR-24 A, scoping-only, exact set, stricter),
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exact barrel-symbol
+pin with the F03 exports), `docs/reports/phase-02/features/F03-*-test-report.md`.
+
+Note for the barrel test: the shared barrel/binding assertions currently live in
+`packages/shared/src/units/barrel.test.ts` (F02); that file is **not** in this card's Allowed
+Files. Put F03's own barrel assertions in a colocated `packages/shared/src/domain/*.test.ts`
+file (allowed) instead of editing it.
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

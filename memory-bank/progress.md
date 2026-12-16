@@ -22,10 +22,12 @@
   — `m1-ready` is only eligible after Phase 11 owner approval.
 - [ ] 2 Shared schemas + review schemas — **in_progress** (branch
   `phase-02-shared-schemas`): plan + state + eleven feature cards written (F01–F11);
-  **F01 accepted (rework loop 0)**, current feature **F02** (unit + date helpers), rework loop
-  0; DR-14…DR-23 recorded (DR-20 and DR-22 satisfied in F01, `B-01-01`/`B-02-01` closed;
-  DR-23 = `recordBaseFields` not part of F01). Open: `B-02-02` — F01 uncommitted → commit
-  authorized + QA fresh-clone re-check, must close before the Phase 02 gate.
+  **F01 and F02 accepted (rework loop 0)**, current feature **F03** (`Goal`, `FitnessProfile`,
+  `UserSettings`), rework loop 0; DR-14…DR-24 recorded (DR-20 and DR-22 satisfied in F01,
+  `B-01-01`/`B-02-01` closed; DR-23 = `recordBaseFields` not part of F01; DR-24 = F02 QA guard
+  extensions confirmed + helper grammar bounds). Open: `B-02-02` (F01 uncommitted) and
+  `B-02-03` (F02 uncommitted) → commits authorized + QA fresh-clone re-check, both must close
+  before the Phase 02 gate.
 - [ ] 3 Fitness model
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
@@ -52,9 +54,9 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 02 Features (in_progress — F01 accepted, F02 current)
+## Phase 02 Features (in_progress — F01 and F02 accepted, F03 current)
 
-Cards written at phase start (one at a time; current feature **F02**, rework loop 0):
+Cards written at phase start (one at a time; current feature **F03**, rework loop 0):
 - [x] F01 record envelope, ULID, primitives, untrusted text (+ `zod ^4.6.7` in
   `packages/shared`, the `tests/f01` guard adaptation for `packages/shared`, the QA-owned
   workspace guard that closes `B-01-01`, and the DR-22 `.vite` ignores) — **ACCEPT at rework
@@ -65,9 +67,22 @@ Cards written at phase start (one at a time; current feature **F02**, rework loo
   matching the Phase 01 baseline — all with `apps/web/.vite/` present. Closed: `B-01-01`
   (DR-20 guard), `B-02-01` (DR-22 three one-line ignores, cache never deleted); new
   `B-02-02` (F01 uncommitted → commit authorized + fresh-clone re-check).
-- [ ] F02 unit helpers (pace, duration) + date helpers (`isValidLocalDate`, `toLocalDate`,
-  `mondayOfWeek`, `weeksBetween`) — **current**
-- [ ] F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings`
+- [x] F02 unit helpers (pace, duration) + date helpers (`isValidLocalDate`, `toLocalDate`,
+  `mondayOfWeek`, `weeksBetween`) — **ACCEPT at rework loop 0**
+  (`docs/reports/phase-02/features/F02-units-and-date-helpers-gate.md`; QA verdict **PASS
+  WITH NOTES**, 0 defects; 11/11 ACs PASS; card never amended). Delivered:
+  `packages/shared/src/units/{pace,duration}.ts` (`paceSecPerKm`, `formatPace`, `parsePace`,
+  `formatDuration`, `parseDuration`), `date/{local-date,week}.ts` (`isValidLocalDate`,
+  `toLocalDate` via `Intl.DateTimeFormat` with an explicit IANA zone, `mondayOfWeek`,
+  `weeksBetween`), the barrel (8 relative re-exports) and 5 colocated test files (191 new
+  tests; package 138 → 329). Evidence: `pnpm test` **30 files / 530 tests** ×4 `NODE_ENV`,
+  `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`), `pnpm format:check` 0, `pnpm build` 0
+  matching the pinned baseline, `tests/f01` **75/75**, QA suites **312 + 11** (`tests/phase-02`
+  total 518 ×3, identical under `TZ=UTC`/`America/Adak`/`Pacific/Kiritimati`/`Asia/Jakarta`),
+  5/5 mutation controls killed. Two QA guard extensions confirmed in writing (**DR-24**:
+  recursive exact 19-file `src` pin + exact barrel-symbol pin; helper grammar bounds
+  recorded). New **`B-02-03`** (F02 uncommitted → commit authorized + fresh-clone re-check).
+- [ ] F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` — **current**
 - [ ] F04 `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, strength
   template enum)
 - [ ] F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession`
@@ -89,8 +104,13 @@ script change), DR-21 (`tests/phase-02/**` + QA-owned vitest config), **DR-22** 
 `.prettierignore` `.vite/` — three one-line root-config edits in F01; the cache is never
 deleted or edited by an agent; `B-02-01` closes when F01 is accepted with AC-F01-15..18
 green), **DR-23** (`recordBaseFields` is not part of F01 — card is the contract, `plan.md`
-corrected, no code change). Backlog item `B-02-01` (untracked `apps/web/.vite/` +
+corrected, no code change), **DR-24** (F02 QA guard extensions confirmed in writing — recursive
+exact 19-file `packages/shared/src` pin + exact barrel-symbol pin; helper grammar bounds
+recorded: `parsePace` `M:SS` 1-3 digit minutes, `parseDuration` `MM:SS` 1-2 digit minutes,
+`toLocalDate` UTC-`Z` instants only, lowercase IANA ids accepted, barrel test lives at
+`units/barrel.test.ts`). Backlog item `B-02-01` (untracked `apps/web/.vite/` +
 `.openidea/`) is decided by DR-22. **F01 gate: `B-02-01` and `B-01-01` closed (DR-22 and DR-20 satisfied); `B-02-02` open (F01 uncommitted — commit authorized, QA fresh-clone re-check).**
+**F02 gate: no backlog change beyond the new `B-02-03` (F02 uncommitted — commit authorized, QA fresh-clone re-check); `B-02-02` still open; nothing reopened.**
 
 ## Phase 01 Features
 

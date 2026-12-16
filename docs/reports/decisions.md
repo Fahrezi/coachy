@@ -664,4 +664,61 @@ re-export already noted at the F01 gate). No code change, no rework loop. A late
 wants a second envelope helper must request it in its own card with its own interface contract
 and acceptance criteria.
 
+## DR-24: F02 QA guard extensions confirmed (DR-10 / DR-14); helper grammar bounds recorded
+
+Raised at the F02 gate (QA verdict PASS WITH NOTES, 0 blocker, 0 major, 0 minor). Two parts:
+the DR-10 written confirmation of the QA-owned guard extensions QA made at F02 (the DR-14
+item 3 "extended per feature" terms), and the PM rulings on the two grammar bounds the
+developer disclosed as assumptions.
+
+### A. F02 QA guard extensions — PM confirmation in writing (DR-10 / DR-14 items 2-3)
+
+QA extended two point-in-time pins that the F02 modules legitimately invalidate (the cards
+that add F02's files and barrel exports). PM confirms both as **scoping-only, no weakening**
+(same class as the F01 adaptation, `B-01-07`, `B-01-08`, DR-11 B, DR-12 A, DR-13 A):
+
+1. `tests/f01/workspace-contract.test.mjs` — the `packages/shared` `src` file-set pin becomes
+   **recursive and exact**: the top-level entries must be exactly `date`, `units`,
+   `index.ts`, `index.test.ts`, `primitives*`, `records*`, `text*`, `ulid*`, and the
+   recursive listing must be exactly the **19 files** (the 10 F01 files +
+   `date/{local-date,week}{.ts,.test.ts}`, `units/{pace,duration}{.ts,.test.ts}`,
+   `units/barrel.test.ts`). The "no cross-package import / no node builtin" test now walks the
+   tree through a local `listSharedSrcFiles()` helper, so the F02 modules get the **same** two
+   regexes plus a `>= 19` file-count floor. Any extra, renamed or missing file fails.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — the exact runtime-surface
+   pin of `packages/shared/src/index.ts` now expects the 9 F02 symbols
+   (`paceSecPerKm`, `formatPace`, `parsePace`, `formatDuration`, `parseDuration`,
+   `isValidLocalDate`, `toLocalDate`, `mondayOfWeek`, `weeksBetween`) in addition to the F01
+   set + `ULID_LENGTH`. It stays an exact set comparison.
+
+No assertion was deleted, skipped, focused or loosened; `tests/f01` stayed **75/75** (×3) and
+`tests/phase-02/f01` **33/33**. The developer did not edit `tests/**` (DR-10 rule 1 / DR-14
+item 5). **Rule for every later Phase 2 feature:** adding files under `packages/shared/src`
+or adding barrel exports invalidates those two pins — QA extends them again with the same
+"exact set, made stricter" pattern, and PM confirms it in writing at that feature's gate.
+
+### B. Helper grammar bounds recorded (dev assumptions, no code change)
+
+The F02 card and DR-18 fixed the accepted text grammars but not the digit counts. PM accepts
+the implemented bounds as the DR-18 helper defaults:
+
+- `parsePace`: `M:SS` with **1-3** digit minutes and `H:MM:SS` with 1-3 digit hours;
+  minutes/seconds fields exactly two digits `00`-`59`. So every `formatPace` value round-trips
+  (`"65:00"` → 3900) and `"100:00"` → 6000.
+- `parseDuration`: `MM:SS` with **1-2** digit minutes (`"0:30"` → 30, `"100:00"` → `null`,
+  matching `formatDuration`, which only emits `mm:ss` below 3600 s) and `H:MM:SS` with 1-3
+  digit hours (`"100:00:00"` → 360 000).
+- Both stay **regex-only** (no `Date` parsing of user text), trim surrounding whitespace,
+  return `null` for anything invalid including non-string input, and never throw.
+- `toLocalDate` accepts UTC ISO-8601 `…Z` strings (the F01 `isoDateTimeSchema` grammar) or a
+  `Date`; date-only, zone-less, `+07:00` and lowercase-`z` strings throw `RangeError` —
+  rejecting non-`Z` text is what keeps parsing host-`TZ` independent. A later UI card that
+  holds offset strings must request it in its own card.
+- `Intl` canonicalizes lowercase IANA ids (`"asia/jakarta"`), so they are accepted; only
+  *unknown* zones throw. Year `0000`/BC stays out of range (pre-100 years are covered).
+- The F02 barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (the card's
+  Allowed Files did not include `src/index.test.ts`; the developer stopped and reported). It
+  is accepted and now pinned by name. A later card that wants to extend it must list that file
+  in Allowed Files explicitly (`D-01-F06-1` class).
+
 
