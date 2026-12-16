@@ -150,7 +150,8 @@ DR-28 A, scoping-only, exact set, stricter), and
 **48 → 93** with the 45 REQ-F07 runtime exports: `REVIEW_ENUMS_SCHEMA_VERSION`, the 20 id/range
 arrays, the 21 zod schemas incl. `oneToFiveSchema`, `describeRpe`, `REVIEW_ENUMS` and
 `REVIEW_TRANSLATION_EN`; the `type` aliases are erased at runtime. QA confirms the measured exact
-set; PM re-confirms at the F07 gate). **No further `tests/f04/dependency-contract.test.mjs`
+set; PM re-confirms at the F07 gate). **F07 gate confirmation (DR-29 A): the measured exact set
+is 43 files (the card's conditional "43/44" is 43) and 93 barrel symbols.** **No further `tests/f04/dependency-contract.test.mjs`
 action** — its DR-14 adaptation landed in F05 QA and `B-02-06` is closed (DR-27 A).
 
 ## Acceptance Criteria

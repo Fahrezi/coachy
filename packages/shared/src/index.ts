@@ -12,6 +12,8 @@ export * from './domain/strength';
 export * from './domain/template';
 export * from './primitives';
 export * from './records';
+export * from './review/enums';
+export * from './review/translation.en';
 export * from './text';
 export * from './units/duration';
 export * from './units/pace';

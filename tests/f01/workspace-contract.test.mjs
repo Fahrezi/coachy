@@ -347,7 +347,14 @@ describe('REQ-F01-7 placeholder packages', () => {
     // `domain/{advice,adjustment,agent}.ts` plus their colocated tests —
     // 33 -> 39 files. The pin stays an exact, recursive set; any extra,
     // renamed or missing file still fails.
-    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 + F04 + F05 + F06 set, extended per feature)', () => {
+    //
+    // F07 extension (DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
+    // DR-28 A pattern, scoping-only, no assertion lowered): the F07 card's
+    // "QA-owned only" section authorizes extending this pin with
+    // `review/{enums,translation.en}.ts` plus their colocated tests —
+    // 39 -> 43 files. The pin stays an exact, recursive set; any extra,
+    // renamed or missing file still fails.
+    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 + F04 + F05 + F06 + F07 set, extended per feature)', () => {
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'date',
         'domain',
@@ -357,6 +364,7 @@ describe('REQ-F01-7 placeholder packages', () => {
         'primitives.ts',
         'records.test.ts',
         'records.ts',
+        'review',
         'text.test.ts',
         'text.ts',
         'ulid.test.ts',
@@ -395,6 +403,10 @@ describe('REQ-F01-7 placeholder packages', () => {
         'primitives.ts',
         'records.test.ts',
         'records.ts',
+        'review/enums.test.ts',
+        'review/enums.ts',
+        'review/translation.en.test.ts',
+        'review/translation.en.ts',
         'text.test.ts',
         'text.ts',
         'ulid.test.ts',
@@ -415,10 +427,11 @@ describe('REQ-F01-7 placeholder packages', () => {
       // F04 extension: the floor follows the exact 29-file set above (25 -> 29).
       // F05 extension: the floor follows the exact 33-file set above (29 -> 33).
       // F06 extension: the floor follows the exact 39-file set above (33 -> 39).
+      // F07 extension: the floor follows the exact 43-file set above (39 -> 43).
       const files = listSharedSrcFiles(pkgDir);
       assert.ok(
-        files.length >= 39,
-        `expected the F01 + F02 + F03 + F04 + F05 + F06 modules, found ${files.length}`,
+        files.length >= 43,
+        `expected the F01 + F02 + F03 + F04 + F05 + F06 + F07 modules, found ${files.length}`,
       );
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));

@@ -129,6 +129,65 @@ const F06_EXPORTS = [
   'agentOutputSchema',
 ] as const;
 
+/**
+ * F07 extension (DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
+ * DR-28 A pattern, scoping-only, no assertion lowered): the barrel is "edited
+ * by every feature" (Phase 02 plan layout table), so the exact runtime-surface
+ * pin grows by the 45 REQ-F07 runtime symbols: the 21 constants
+ * (`REVIEW_ENUMS_SCHEMA_VERSION` + the 20 id/range arrays), the 21 zod schemas
+ * (incl. `oneToFiveSchema`), `describeRpe`, `REVIEW_ENUMS` and
+ * `REVIEW_TRANSLATION_EN`. The F07 type aliases are erased at runtime, like
+ * `Weekday` in F01. The assertion stays an exact set comparison — any export
+ * outside this list still fails (48 -> 93 symbols).
+ */
+const F07_EXPORTS = [
+  'REVIEW_ENUMS_SCHEMA_VERSION',
+  'FELT_STRENGTH_VALUES',
+  'FELT_STRENGTH_IDS',
+  'RPE_DESCRIPTORS',
+  'BODY_AREAS',
+  'PAIN_SIDES',
+  'PAIN_CHARACTERS',
+  'PAIN_WHEN',
+  'PAIN_EFFECTS',
+  'PAIN_LABELS',
+  'COMPLETION_VALUES',
+  'COMPLETION_REASONS',
+  'CHALLENGE_IDS',
+  'STRENGTH_CHALLENGE_IDS',
+  'TANK_VALUES',
+  'LEG_SORENESS_VALUES',
+  'STRENGTH_FORM_VALUES',
+  'STRENGTH_DIFFICULTY_VALUES',
+  'NEXT_DAY_AREAS',
+  'REPS_IN_RESERVE_VALUES',
+  'EXTRA_SETS_POSSIBLE_VALUES',
+  'bodyAreaSchema',
+  'painSideSchema',
+  'painCharacterSchema',
+  'painWhenSchema',
+  'painEffectSchema',
+  'painLabelSchema',
+  'completionValueSchema',
+  'completionReasonSchema',
+  'challengeIdSchema',
+  'strengthChallengeIdSchema',
+  'tankSchema',
+  'legSorenessSchema',
+  'strengthFormSchema',
+  'strengthDifficultySchema',
+  'nextDayAreaSchema',
+  'feltStrengthSchema',
+  'rpeSchema',
+  'repsInReserveSchema',
+  'extraSetsPossibleSchema',
+  'sleepQualitySchema',
+  'oneToFiveSchema',
+  'describeRpe',
+  'REVIEW_ENUMS',
+  'REVIEW_TRANSLATION_EN',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -149,6 +208,7 @@ describe('AC-F01-10 — public barrel exports', () => {
         ...F04_EXPORTS,
         ...F05_EXPORTS,
         ...F06_EXPORTS,
+        ...F07_EXPORTS,
         'ULID_LENGTH',
       ].sort(),
     );

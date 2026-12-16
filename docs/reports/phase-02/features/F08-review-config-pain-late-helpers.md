@@ -101,7 +101,20 @@ export function isLateReview(lateByHours: number, config?: ReviewConfig): boolea
 - colocated tests `packages/shared/src/review/*.test.ts`
 - `docs/reports/phase-02/features/F08-review-config-pain-late-helpers-dev-report.md`
 
-QA-owned only: `tests/phase-02/f08-*/**`, `docs/reports/phase-02/features/F08-*-test-report.md`.
+QA-owned only: `tests/phase-02/f08-*/**`, `docs/reports/phase-02/features/F08-*-test-report.md`,
+`tests/f01/workspace-contract.test.mjs` (F08 adds `review/config.ts`, `review/pain.ts`,
+`review/late.ts` and their colocated `review/*.test.ts` files under `packages/shared/src`, so
+the recursive exact `packages/shared/src` pin grows **43 → 49** files — the exact set is the one
+the dev report lists — and the file-count floor follows: DR-14 item 3 / DR-24 A / DR-25 A /
+DR-26 A / DR-27 A / DR-28 A / DR-29 A, scoping-only, exact set, stricter), and
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exact barrel-symbol pin
+**93 → 97** with the four REQ-F08-6 runtime exports `REVIEW_CONFIG`, `derivePainLevel`,
+`computeLateByHours`, `isLateReview`; `ReviewConfig`, `PainEntryLike` and `PainLevel` are erased
+types and must not appear in the runtime surface; QA confirms the measured exact set, PM
+re-confirms at the F08 gate). F08 QA may also (optional, QA-owned, backlog `B-02-14`) tighten the
+F07 bundle assertion that accepts either felt-strength list to pin `REVIEW_ENUMS.feltStrength` =
+`FELT_STRENGTH_IDS` exactly (PM ruling at the F07 gate, DR-29 B ruling 1). **No
+`tests/f04/dependency-contract.test.mjs` action** (`B-02-06` closed at the F05 gate).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

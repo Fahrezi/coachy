@@ -5,14 +5,33 @@
   (`in_progress`, branch `phase-02-shared-schemas`, created from `integration` after the
   Phase 01 owner approval). Plan: `docs/reports/phase-02/plan.md`; state:
   `docs/reports/phase-02/state.md`.
-- Current feature: **F07 — review enums (versioned constants) + English translation file**
-  (`packages/shared/src/review/{enums,translation.en}.ts` + the barrel) — card:
-  `docs/reports/phase-02/features/F07-review-enums-and-translation.md`. Rework loop: 0.
-  **Next: developer builds F07** → QA verifies (`tests/phase-02/f07-*/**`, DR-21; F07 QA also
-  extends the `tests/f01` `packages/shared` `src` pin 39 → **43/44** files and the exact
-  barrel-symbol pin 48 → **93** symbols, DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
-  DR-28 A; both files are named in the F07 card's amended QA-owned line; no further
+- Current feature: **F08 — `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`,
+  `isLateReview`** (`packages/shared/src/review/{config,pain,late}.ts` + the barrel) — card:
+  `docs/reports/phase-02/features/F08-review-config-pain-late-helpers.md`. Rework loop: 0.
+  **Next: developer builds F08** → QA verifies (`tests/phase-02/f08-*/**`, DR-21; F08 QA also
+  extends the `tests/f01` `packages/shared` `src` pin 43 → **49** files and the exact
+  barrel-symbol pin 93 → **97** symbols, DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
+  DR-28 A / **DR-29 A**; both files are named in the F08 card's amended QA-owned line; F08 QA
+  may optionally pin `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` exactly, `B-02-14`; no
   `tests/f04/dependency-contract.test.mjs` action — `B-02-06` closed) → PM gate.
+- **F07 — review enums (versioned constants) + English translation file**
+  (`packages/shared/src/review/{enums,translation.en}.ts` + barrel): **ACCEPT at rework loop 0**
+  — `docs/reports/phase-02/features/F07-review-enums-and-translation-gate.md` (QA verdict **PASS
+  WITH NOTES**, 0 blocker, 0 major, 0 minor; **9/9 ACs PASS**; card never amended). Evidence:
+  `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **165 + 23** (`tests/phase-02` total
+  **1881** Vitest + **160** `node --test`), `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`,
+  `packages/shared` review tests 47/47, `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`),
+  `pnpm format:check` 0, `pnpm build` 0 matching the pinned baseline, **18 mutants / 18 kills**,
+  red-first evidence recorded. Two QA guard adaptations confirmed in writing (**DR-29 A**:
+  43-file `src` pin — the card's conditional "43/44" measured 43 — and 93-symbol barrel pin; the
+  developer stopped and reported the two red point-in-time pins instead of touching `tests/**`).
+  Six notes ruled: `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` confirmed as the contract
+  (QA's either-list leniency → **`B-02-14`**, F08 QA may pin it exactly); the **17-map
+  translation contract confirmed** (no maps for `repsInReserve`/`extraSetsPossible`/
+  `sleepQuality`); the single `TankValue` alias, no numeric `z.infer` aliases and an unfrozen
+  `REVIEW_TRANSLATION_EN` accepted as-is. New **`B-02-13`** (F07 uncommitted → commit
+  authorized + fresh-clone re-check). F08 card QA-owned line amended (43 → 49 files, 93 → 97
+  barrel symbols).
 - **F06 — `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput`**
   (`packages/shared/src/domain/{advice,adjustment,agent}.ts` + barrel): **ACCEPT at rework loop
   0** — `docs/reports/phase-02/features/F06-advice-adjustment-agent-schemas-gate.md` (QA verdict
@@ -103,8 +122,8 @@
   JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB) — all **with `apps/web/.vite/`
   present**. **`B-01-01` and `B-02-01` closed.**
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — all
-  eleven cards written; **F01, F02, F03, F04, F05 and F06 accepted**, **F07 current**, the
-  other four planned.
+  eleven cards written; **F01, F02, F03, F04, F05, F06 and F07 accepted**, **F08 current**,
+  the other three planned.
   - F01 record envelope/ULID/primitives/text (+ `zod` in `packages/shared`, F01 guard
     adaptation, `B-01-01` guard); F02 unit + date helpers; F03 `Goal`/`FitnessProfile`/
     `UserSettings`; F04 `Activity` (+ laps)/`StrengthSession`; F05 `Template`/`Plan`/
@@ -152,7 +171,12 @@
   the extra erased `AgentSnapshotSession` type / `safeTextSchema` vs plain structural labels /
   guardrails-not-schema-rules accepted as-is, **duplicated module-private enums accepted for
   Phase 2** — a DR-17 deviation forced by the exact barrel pin → `B-02-12`, owned by the
-  Phase 8 rule-engine card).
+  Phase 8 rule-engine card), **DR-29** (F07 QA guard adaptations confirmed in writing —
+  recursive exact **43**-file `packages/shared/src` pin, exact barrel surface **93** symbols; the
+  six F07 note rulings — `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` confirmed as the
+  contract and the QA either-list leniency → `B-02-14`, the 17-map translation contract
+  confirmed, the single `TankValue` alias, no numeric `z.infer` aliases required, unfrozen
+  `REVIEW_TRANSLATION_EN` accepted, F07's uncommitted state → `B-02-13`).
 - Phase 02 open backlog: **`B-02-02`** (F01 uncommitted — commit authorized, explicit paths
   only), **`B-02-03`** (F02 uncommitted at gate time — commit
   `phase-02: unit helpers and date helpers [F02]` authorized; QA fresh-clone re-check at that
@@ -210,6 +234,15 @@
   **`B-02-08`** (extended again at the F06 gate): now also names `Adjustment.params` string
   values (`string ≤ 200`, no control-character stripping — literal REQ-F06-2); the Phase 8
   diff/undo UI must render `params` values as text.
+  **`B-02-13`** (new, must close before the Phase 02 gate): F07 is uncommitted — commit
+  `phase-02: review enums and English translation [F07]` authorized, explicit paths only, never
+  `git add -A`; QA fresh-clone re-check: `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `packages/shared` **22 files /
+  727 tests** (derived), `tests/f01` **75/75**, `tests/f04` **121/121**, `tests/f02`…`tests/f07`,
+  QA Phase 02 suites **1881** Vitest + **160** `node --test`.
+  **`B-02-14`** (new, non-blocking): QA's F07 bundle test accepts either felt-strength list for
+  `REVIEW_ENUMS.feltStrength`; PM ruled the contract = `FELT_STRENGTH_IDS` (DR-29 B ruling 1) and
+  F08 QA may pin it exactly (QA-owned, optional, no developer action).
   **Closed at the F01 gate:** `B-01-01` (DR-20 — QA-owned workspace guard in
   `tests/f01/workspace-contract.test.mjs`, no root script change) and `B-02-01` (DR-22 — the
   three one-line ignores; `pnpm lint` / `pnpm format:check` exit 0 with the cache present;
@@ -285,20 +318,20 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **Phase 02 — F07 builds**
-  (`docs/reports/phase-02/features/F07-review-enums-and-translation.md`): developer implements
-  `REVIEW_ENUMS_SCHEMA_VERSION`, the id/range constant arrays, the zod schemas (incl.
-  `oneToFiveSchema`), `describeRpe` and `REVIEW_ENUMS` in `packages/shared/src/review/enums.ts`
-  and `REVIEW_TRANSLATION_EN` in `packages/shared/src/review/translation.en.ts` + the barrel →
-  QA verifies under `tests/phase-02/f07-*/**` (DR-21; F07 QA also extends the `tests/f01`
-  `packages/shared` `src` pin 39 → **43/44** files and the exact barrel-symbol pin 48 → **93**
-  symbols, DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A; both files are named
-  in the amended F07 card; no further `tests/f04` action) → PM gate.
-  **F01–F06 are ACCEPT (rework loop 0)**; `B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`
-  and **`B-02-11`** (the F01–F06 commits + fresh-clone re-checks) are open and **must close
-  before the phase gate**. `B-02-06` is **closed** (F05 gate). Phase 01 is closed and approved;
-  Phase 02 has no `OWNER_APPROVED.md` (PM never writes one — only the owner after the phase
-  review).
+- Next step: **Phase 02 — F08 builds**
+  (`docs/reports/phase-02/features/F08-review-config-pain-late-helpers.md`): developer implements
+  `REVIEW_CONFIG`, `PainEntryLike`/`derivePainLevel`, `computeLateByHours`/`isLateReview` in
+  `packages/shared/src/review/{config,pain,late}.ts` + the barrel → QA verifies under
+  `tests/phase-02/f08-*/**` (DR-21; F08 QA also extends the `tests/f01` `packages/shared` `src`
+  pin 43 → **49** files and the exact barrel-symbol pin 93 → **97** symbols, DR-14 item 3 /
+  DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A / DR-29 A; both files are named in the amended
+  F08 card; F08 QA may optionally pin `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` exactly,
+  `B-02-14`; no further `tests/f04` action) → PM gate.
+  **F01–F07 are ACCEPT (rework loop 0)**; `B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`,
+  **`B-02-11`** and **`B-02-13`** (the F01–F07 commits + fresh-clone re-checks) are open and
+  **must close before the phase gate**. `B-02-06` is **closed** (F05 gate). Phase 01 is closed
+  and approved; Phase 02 has no `OWNER_APPROVED.md` (PM never writes one — only the owner after
+  the phase review).
 - Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
   usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
   approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays

@@ -1055,4 +1055,79 @@ F06 gate: `src` 39 → 43/44 files, barrel 48 → **93** symbols (the 45 REQ-F07
   scans inside the colocated tests (`node:` imports are forbidden under `packages/shared/src` —
   QA owns those scans).
 
+## DR-29: F07 QA guard adaptations confirmed; F07 note rulings
+
+Raised at the F07 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs
+PASS, 188 QA tests = 165 Vitest + 23 `node --test`, 18 mutants / 18 kills). Two parts: the DR-10
+written confirmation of the two F07 guard adaptations, and the rulings on the six QA notes.
+
+### A. F07 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A)
+
+Both are QA-owned, named in the F07 card's "QA-owned only" line amended at the F06 gate,
+measured **red before** the edit and green after, and **scoping-only with stricter pins**. No
+assertion was deleted, skipped, focused or loosened. PM read both files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 39 → **43** files (`review` top-level entry +
+   `review/{enums,translation.en}{,.test}.ts`); the "no cross-package import / no node builtin"
+   floor follows (39 → 43). The card's conditional "43/44" is **43** — the exact set the dev
+   report lists. Diff `+16/−3` (the superseded F06 title line and the two floor lines, each
+   replaced by the stricter F07 equivalent); test count unchanged (55), `tests/f01` stays
+   **75/75**.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F07_EXPORTS` block with
+   the 45 REQ-F07 runtime symbols (`REVIEW_ENUMS_SCHEMA_VERSION`, the 20 id/range arrays, the 21
+   zod schemas incl. `oneToFiveSchema`, `describeRpe`, `REVIEW_ENUMS`, `REVIEW_TRANSLATION_EN`)
+   joins the exact runtime-surface comparison, which stays `toEqual([...].sort())` = **93**
+   symbols (was 48). The 21 type aliases are erased at runtime; no private helper leaks (mutant
+   M17). Diff `+60/−0`; red before with a measured diff of exactly 45 new symbols.
+
+No `tests/f04/dependency-contract.test.mjs` action was needed (`B-02-06` closed at the F05 gate).
+
+**Rule restated for F08+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates the two pins — QA extends them (exact set, stricter), the card names them with the
+expected numbers, PM confirms in writing at that gate. F08's QA-owned line was amended at the
+F07 gate: `src` 43 → **49** files, barrel 93 → **97** symbols (the four REQ-F08-6 runtime
+exports `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`).
+
+### B. F07 note rulings (no code change, no rework)
+
+- **`REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS`** — the assumption is confirmed as the
+  contract. REQ-F07-4 names the key without saying which felt-strength list it holds; the ids are
+  correct because the bundle mirrors the translation map (keyed by ids, REQ-F07-5), the
+  requirement's own wording is "all id lists and ranges", and the ids are the stable value across
+  the 1-5 numbering. `FELT_STRENGTH_VALUES` stays a top-level export (REQ-F07-1) and the two
+  lists are index-aligned, so the UI pairs them by index. QA's bundle test accepts either list
+  because the card was silent; that leniency is no longer needed, so a later QA pass (F08 QA,
+  QA-owned, optional) may tighten it to pin the ids list exactly — backlog **`B-02-14`**
+  (non-blocking, no developer action).
+- **The translation contract is exactly the 17 maps printed in the Interface Contract** — no
+  `repsInReserve`, `extraSetsPossible` or `sleepQuality` maps. The card's Interface Contract and
+  REQ-F07-5 list the same 17 maps, and Review §2.1/§3.2 give no per-value text for those three
+  numeric scales (the UI prints the scales itself). QA correctly pinned the 17 maps and their
+  `Object.keys()` against the enum ids instead of inventing maps. The **Phase 7C / Phase 9 UI
+  card** may add a map additively (translation file only) with its own card line.
+- **`TankId` vs `TankValue`** — one erased alias `TankValue` (`z.infer<typeof tankSchema>`) is
+  exported and used in the translation interface; REQ-F07-5's `Record<TankId, string>` is a
+  naming slip against the card's Interface Contract (`Record<TankValue, string>`), which wins.
+  No duplicate definition.
+- **Numeric-scale schemas have no named `z.infer` aliases** — accepted. REQ-F07-2's "the
+  matching `type` aliases" is read as the 14 enum-id aliases plus `RpeDescriptor`,
+  `FeltStrengthId` and `RpeDescriptorId`; the numeric scales are plain integers. The aliases are
+  erased at runtime, so the exact 93-symbol barrel pin is unaffected. A later card that wants
+  named numeric aliases (F09 consumes those scales) may export them with the barrel widening
+  that card owns; DR-17's "one definition per enum" stays the standing rule.
+- **`REVIEW_TRANSLATION_EN` is not frozen** — accepted: AC-F07-6 and REQ-F07-4 require
+  `Object.freeze` for `REVIEW_ENUMS` only. The translation object is a plain object typed by a
+  module-private `Record<EnumId, …>` interface, so a missing or extra id fails `pnpm typecheck`
+  while the runtime barrel stays the 45 contracted symbols.
+- **F07 was uncommitted at gate time** — backlog **`B-02-13`** (orchestrator commit
+  `phase-02: review enums and English translation [F07]`, explicit paths only, + QA fresh-`git
+  clone` re-check at that commit; must close before the Phase 02 gate).
+- Other dev assumptions accepted as-is, no backlog: `REVIEW_TRANSLATION_EN`'s interface is
+  module-private so the barrel stays exact; the numeric schemas derive their bounds from the
+  exported value lists via a module-private `integerRangeSchema` (`rpeSchema` from the
+  `RPE_DESCRIPTORS` table); `feltStrength` is keyed by id while the stored field is the number
+  1-5; the DR-19 English labels for ids the spec prints without text are PM choices correctable
+  in one file; no source scan inside the colocated tests (QA owns those).
+
 

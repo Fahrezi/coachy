@@ -22,8 +22,8 @@
   — `m1-ready` is only eligible after Phase 11 owner approval.
 - [ ] 2 Shared schemas + review schemas — **in_progress** (branch
   `phase-02-shared-schemas`): plan + state + eleven feature cards written (F01–F11);
-  **F01–F06 accepted (rework loop 0)**, current feature **F07** (review enums + English
-  translation file), rework loop 0; DR-14…DR-28 recorded (DR-20 and DR-22
+  **F01–F07 accepted (rework loop 0)**, current feature **F08** (`REVIEW_CONFIG`,
+  `derivePainLevel`, `computeLateByHours`, `isLateReview`), rework loop 0; DR-14…DR-29 recorded (DR-20 and DR-22
   satisfied in F01, `B-01-01`/`B-02-01` closed; DR-23 = `recordBaseFields` not part of F01;
   DR-24 = F02 QA guard extensions confirmed + helper grammar bounds; DR-25 = F03 QA guard
   extensions confirmed + unknown-key assertion convention + `provider`/`model`/`timezone`
@@ -33,14 +33,19 @@
   (33-file `src` pin, 40-symbol barrel) + **that adaptation landed and `B-02-06` is CLOSED**
   (`tests/f04` **121/121**) + the F05 note rulings; **DR-28** = F06 QA guard extensions
   confirmed (39-file `src` pin, 48-symbol barrel) + the eight F06 note rulings incl. the
-  duplicated module-private enums accepted for Phase 2). Open: `B-02-02` (F01 uncommitted),
+  duplicated module-private enums accepted for Phase 2); **DR-29** = F07 QA guard adaptations
+  confirmed (43-file `src` pin — the card's conditional "43/44" measured 43 — and 93-symbol
+  barrel) + the six F07 note rulings (`REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS`, the
+  17-map translation contract confirmed, `TankValue` alias, no numeric `z.infer` aliases,
+  unfrozen translation accepted). Open: `B-02-02` (F01 uncommitted),
   `B-02-03` (F02 uncommitted), `B-02-04` (F03 uncommitted), `B-02-07` (F04 uncommitted),
-  **`B-02-09`** (F05 uncommitted) and **`B-02-11`** (F06 uncommitted) → commits authorized + QA
-  fresh-clone re-check, all six must close before the Phase 02 gate; `B-02-05`, `B-02-08` and
-  `B-02-10`/`B-02-12` (non-blocking: `UserSettings` leniencies for the Phase 9 / Phase 21 cards;
-  plain-bounded free-text fields incl. F06 `params` strings for the F09 / Phase 4 / Phase 8
-  cards; `Plan.version` ceiling / `peakKm`·`stepKm` bounds for the Phase 4 planner card;
-  duplicated private enums for the Phase 8 rule-engine card).
+  **`B-02-09`** (F05 uncommitted), **`B-02-11`** (F06 uncommitted) and **`B-02-13`** (F07
+  uncommitted) → commits authorized + QA fresh-clone re-check, all seven must close before the
+  Phase 02 gate; `B-02-05`, `B-02-08`, `B-02-10`, `B-02-12` and `B-02-14` (non-blocking:
+  `UserSettings` leniencies for the Phase 9 / Phase 21 cards; plain-bounded free-text fields
+  incl. F06 `params` strings for the F09 / Phase 4 / Phase 8 cards; `Plan.version` ceiling /
+  `peakKm`·`stepKm` bounds for the Phase 4 planner card; duplicated private enums for the Phase 8
+  rule-engine card; the felt-strength bundle pin for F08 QA).
 - [ ] 3 Fitness model
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
@@ -67,9 +72,9 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 02 Features (in_progress — F01–F06 accepted, F07 current)
+## Phase 02 Features (in_progress — F01–F07 accepted, F08 current)
 
-Cards written at phase start (one at a time; current feature **F07**, rework loop 0):
+Cards written at phase start (one at a time; current feature **F08**, rework loop 0):
 - [x] F01 record envelope, ULID, primitives, untrusted text (+ `zod ^4.6.7` in
   `packages/shared`, the `tests/f01` guard adaptation for `packages/shared`, the QA-owned
   workspace guard that closes `B-01-01`, and the DR-22 `.vite` ignores) — **ACCEPT at rework
@@ -187,8 +192,27 @@ Cards written at phase start (one at a time; current feature **F07**, rework loo
   **`B-02-12`** (Phase 8 rule-engine card owns the fix). New **`B-02-11`** (F06 uncommitted →
   commit authorized + fresh-clone re-check) and **`B-02-12`**; F07 card QA-owned line amended
   (39 → 43/44 files, 48 → 93 barrel symbols).
-- [ ] F07 review enums (versioned constants) + English translation file — **current**
-- [ ] F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
+- [x] F07 review enums (versioned constants) + English translation file — **ACCEPT at rework
+  loop 0** (`docs/reports/phase-02/features/F07-review-enums-and-translation-gate.md`; QA
+  verdict **PASS WITH NOTES**, 0 blocker, 0 major, 0 minor; **9/9 ACs PASS**; card never
+  amended). Delivered: `packages/shared/src/review/enums.ts` (`REVIEW_ENUMS_SCHEMA_VERSION = 1`,
+  the 20 id/range arrays, the 21 zod schemas incl. the shared `oneToFiveSchema`, the erased type
+  aliases, `describeRpe`, the frozen `REVIEW_ENUMS` bundle) and `review/translation.en.ts`
+  (`REVIEW_TRANSLATION_EN` — `schemaVersion: 1`, `locale: 'en'`, the **17** contracted maps typed
+  `Record<EnumId, …>`, §2.3 labels/tips verbatim, `other.tip === null`, no HTML/DOM sink) + 2
+  colocated test files (47 new tests: enums 31, translation 16; `packages/shared/src` **43**
+  files / 727 tests); the barrel is 19 relative re-exports (**93** runtime symbols, +45).
+  Evidence: `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`, `pnpm lint` 0, `pnpm typecheck` 0
+  (**8** `Done`), `pnpm format:check` 0, `pnpm build` 0 matching the pinned baseline, `tests/f01`
+  **75/75**, `tests/f04` **121/121**, QA suites **165 + 23** (`tests/phase-02` total **1881**
+  Vitest + **160** `node --test`), **18 mutants / 18 kills**, red-first evidence recorded. Two QA
+  guard adaptations confirmed in writing (**DR-29 A**: 43-file `src` pin — the card's conditional
+  "43/44" measured 43 — and 93-symbol barrel); six notes ruled (`feltStrength` =
+  `FELT_STRENGTH_IDS` → `B-02-14`; the 17-map translation contract confirmed; `TankValue` alias,
+  no numeric `z.infer` aliases and an unfrozen translation accepted as-is); F08 card QA-owned line
+  amended (43 → 49 files, 93 → 97 barrel symbols). New **`B-02-13`** (F07 uncommitted → commit
+  authorized + fresh-clone re-check) and **`B-02-14`**.
+- [ ] F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview` — **current**
 - [ ] F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
   `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`)
 - [ ] F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`
@@ -234,7 +258,12 @@ recorded: `parsePace` `M:SS` 1-3 digit minutes, `parseDuration` `MM:SS` 1-2 digi
   `AgentSnapshotSession` type / `safeTextSchema` vs plain structural labels /
   guardrails-not-schema-rules accepted as-is, **duplicated module-private enums accepted for
   Phase 2** — a DR-17 deviation forced by the exact barrel pin → `B-02-12`, owned by the
-  Phase 8 rule-engine card).
+  Phase 8 rule-engine card), **DR-29** (F07 QA guard adaptations confirmed in writing —
+  recursive exact **43**-file `packages/shared/src` pin + exact **93**-symbol barrel surface; the
+  six F07 note rulings — `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS` confirmed as the
+  contract and the QA either-list leniency → `B-02-14`, the 17-map translation contract
+  confirmed, one `TankValue` alias, no numeric `z.infer` aliases required, unfrozen
+  `REVIEW_TRANSLATION_EN` accepted, and F07 uncommitted → `B-02-13`).
 Backlog item `B-02-01` (untracked `apps/web/.vite/` + `.openidea/`) is decided by DR-22.
 **F01 gate: `B-02-01` and `B-01-01` closed (DR-22 and DR-20 satisfied); `B-02-02` open (F01 uncommitted — commit authorized, QA fresh-clone re-check).**
 **F02 gate: no backlog change beyond the new `B-02-03` (F02 uncommitted — commit authorized, QA fresh-clone re-check); `B-02-02` still open; nothing reopened.**
@@ -242,6 +271,7 @@ Backlog item `B-02-01` (untracked `apps/web/.vite/` + `.openidea/`) is decided b
 **F04 gate: new `B-02-06` (`D-01-F04-1` — stale Phase-01 `tests/f04` dependency guard, pre-existing since F01; QA-only DR-14 adaptation AUTHORIZED for the next QA pass, must close before the Phase 02 gate), `B-02-07` (F04 uncommitted — commit authorized, QA fresh-clone re-check) and `B-02-08` (`exerciseId`/`name` plain bounded strings, non-blocking); `B-02-02`/`B-02-03`/`B-02-04`/`B-02-05` unchanged; nothing reopened; F05 card QA-owned guard line amended (PM doc, no scope change).**
 **F05 gate: `B-02-06` CLOSED (QA-only DR-14 adaptation landed, `tests/f04` 121/121); new `B-02-09` (F05 uncommitted — commit authorized, QA fresh-clone re-check, must close before the Phase 02 gate) and `B-02-10` (`Plan.version` ceiling / `peakKm`·`stepKm` bounds for the Phase 4 planner card, non-blocking); `B-02-08` extended to the F05 plain-bounded free-text fields; `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-05` unchanged; nothing reopened; F06 card QA-owned guard line amended (PM doc, no scope change).**
 **F06 gate: new `B-02-11` (F06 uncommitted — commit authorized, QA fresh-clone re-check, must close before the Phase 02 gate) and `B-02-12` (duplicated module-private enum literals — DR-17 deviation forced by the exact barrel pin, owned by the Phase 8 rule-engine card, non-blocking); `B-02-08` extended to `Adjustment.params` string values; `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-05`/`B-02-10` unchanged; nothing reopened; F07 card QA-owned guard line amended (PM doc, no scope change).**
+**F07 gate: new `B-02-13` (F07 uncommitted — commit authorized, QA fresh-clone re-check, must close before the Phase 02 gate) and `B-02-14` (the QA bundle test accepting either felt-strength list — PM ruled `REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS`; F08 QA may pin it exactly, non-blocking); the 17-map translation contract, the single `TankValue` alias, the absent numeric `z.infer` aliases and the unfrozen `REVIEW_TRANSLATION_EN` accepted as-is; `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/`B-02-05`/`B-02-08`/`B-02-10`/`B-02-12` unchanged; nothing reopened; F08 card QA-owned guard line amended (PM doc, no scope change).**
 
 ## Phase 01 Features
 
