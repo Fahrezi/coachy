@@ -783,4 +783,101 @@ or transmits the value decides the tightening — the Settings UI card (Phase 9)
 and the Settings UI / AI-provider card (Phase 21) for `provider`/`model` (there `safeTextSchema`
 stripping plus a minimum length is the expected shape). No Phase 2 action, no code change.
 
+## DR-26: F04 QA guard extensions confirmed; QA-only DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`; F04 rulings
+
+Raised at the F04 gate (QA verdict **PASS WITH NOTES**, 0 blocker, 0 major, 1 minor
+`D-01-F04-1`, 10/10 ACs PASS, 17/17 mutation controls killed). Three parts: the DR-10 written
+confirmation of the two F04 guard extensions, the permission for a QA-only adaptation of a
+stale Phase-01 dependency guard, and the rulings on the dev/QA notes.
+
+### A. F04 QA guard extensions — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A)
+
+QA extended the same two point-in-time pins the F04 modules legitimately invalidate (the
+pattern DR-24 A / DR-25 A fixed for every later Phase 2 feature). PM read both files and
+confirms them as **scoping-only, no weakening**; the F04 card's "QA-owned only" line
+pre-authorized both:
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src`
+   file-set pin goes 25 → **29** files (`domain/{activity,strength}{,.test}.ts` added); the
+   "no cross-package import / no node builtin" floor follows the set (25 → 29). Any extra,
+   renamed or missing file fails.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F04_EXPORTS` block with
+   the seven REQ-F04-9 runtime symbols (`strengthTemplateSchema`, `strengthSkipReasonSchema`,
+   `strengthSetSchema`, `strengthExerciseSchema`, `strengthSessionSchema`,
+   `activityLapSchema`, `activitySchema`) joins the exact runtime-surface comparison, which
+   stays `toEqual([...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, ...F04_EXPORTS,
+   'ULID_LENGTH'].sort())` = **34** symbols (was 27). The four F04 types are erased at runtime.
+   Any extra export still fails (proven by mutant M11).
+
+No assertion was deleted, skipped, focused or loosened; QA measured both pins **red** against
+the pre-adaptation file versions before editing; `tests/f01` stayed **75/75** (×3) and
+`tests/phase-02` went 918 pass / 1 fail → **1258/1258**. The developer did not edit `tests/**`
+(it reported the two red pins as Known Gaps 1-2 — DR-10 rule 1 / DR-14 item 5). **Rule
+restated for F05+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates both pins — QA extends them (exact set, stricter, compressing F05's expected
+numbers: 29 → **33** files, 34 → **40** symbols), the card names them (F05 card amended at this
+gate), PM confirms in writing at that gate.
+
+### B. `tests/f04/dependency-contract.test.mjs` — QA-only adaptation to DR-14 authorized (`D-01-F04-1`)
+
+The Phase-01 **F04** suite (the web health client — a different feature from Phase 02 F04)
+fails one assertion, 3/3 runs:
+`it('lockfile importers stay per-importer and inside the allowlist')` requires every
+`packages/*` importer block in `pnpm-lock.yaml` to be exactly `${importer}: {}`
+(`tests/f04/dependency-contract.test.mjs:163-171`), but **DR-14** (Phase 02 decision, landed in
+F01) allows `zod ^4.6.7` in `packages/shared` only, so the lockfile carries
+`packages/shared: dependencies: zod (specifier ^4.6.7, version 4.6.7)` and the guard has been
+red since F01. The failure predates F04, is not caused by F04, and touches no F04 requirement
+or acceptance criterion; the file was outside F04's QA-owned list, so QA correctly left it
+alone (DR-10 rule 1).
+
+**Permission (QA only, scoping-only, no assertion lowered):** the `packages/*` branch of that
+one assertion becomes per-package —
+
+- `packages/shared` must declare **exactly `zod`** and nothing else (DR-14: same range as
+  `apps/web`, one resolved copy — at gate: `specifier: ^4.6.7`, `version: 4.6.7`).
+- the other five importers (`packages/agent`, `packages/coach-engine`, `packages/fitness`,
+  `packages/planner`, `packages/storage`) stay exactly `{}`; any newly added `packages/*`
+  importer is still required empty by default.
+- the per-importer structure, the `blocks.size > 0` parse guard, the `apps/web` and `apps/api`
+  branches, the `FORBIDDEN` list and every other test in the file stay byte-identical.
+- QA may additionally assert that `packages/shared` resolves the **same** zod version as
+  `apps/web` (DR-14 "one resolved copy") — stricter is always allowed.
+- No developer action, no manifest, lockfile, config or production change, no rework loop.
+  The F05 card's QA-owned line now names this file (`D-01-F06-1` class prevention).
+
+**Closure condition:** `node --test tests/f04/*.test.mjs` → **120/120** (7/7 in
+`dependency-contract.test.mjs`) in the next QA report with a PM diff review confirming the
+change is scoping-only. Backlog **`B-02-06`**; **must close before the Phase 02 gate** — a
+Phase 01 QA suite cannot be red at the phase gate.
+
+### C. F04 rulings (no code change, no rework)
+
+- **`weightKg` / `plannedWeightKg` accept fractional kilograms — confirmed correct.** Spec
+  precedence puts `COACH_APP_REVIEW_SPEC.md` above the build plan, and §5 prints
+  `StrengthSet = { setNo: number; plannedReps: number|null; plannedWeightKg: number|null;
+  reps: number; weightKg: number; done: boolean }` with no integer annotation (the same spec
+  annotates integers explicitly where it means them, e.g. `repsInReserve?: 0|1|2|3|4`,
+  `rpe: 1..10`). The card's field contract (REQ-F04-2) states "`reps` **integer** 0-100,
+  `weightKg` **number** 0-500" — a deliberate asymmetry matching §5 — and AC-F04-7's only
+  example (`reps: 8.5`) is a `reps` vector. AC-F04-7 is therefore read as "`reps`/
+  `plannedReps` reject non-integers; `weightKg`/`plannedWeightKg` reject negatives and
+  out-of-range values". Real fractional plates (2.5 / 7.5 / 1.25 kg) argue the same way, and
+  mutant M7 (`weightKg` → `.int()`) is killed, so the suite pins the requirement rather than a
+  lucky pass. Integer kilograms would need a new card and a decision record overriding §5.
+- **`exerciseId` / `name` are plain bounded strings** (literal REQ-F04-3) — accepted as-is,
+  backlog **`B-02-08`**: the card that first consumes `name` from an external template file
+  decides whether it must go through `safeTextSchema` — the **F09** review schema card
+  (`StrengthExerciseReview`) and the Phase 4 `parseTemplate` card. The UI must render it as
+  text regardless (AGENTS.md untrusted-free-text rule).
+- **`Activity.note` required-and-nullable vs `StrengthSession.note` optional-and-not-nullable**
+  — accepted as-is (literal REQ-F04-6 / REQ-F04-4; both forms pinned by tests).
+- **`rpe`/`avgHr`/`maxHr` integer vs `cadence`/`elevationGainM` number**, **array lower bounds
+  of 0**, **module-private helper schemas** (`activitySourceSchema`, the shared HR schema) —
+  accepted as-is, no backlog (literal REQ-F04-6 / the card's ceilings-only bounds / the
+  contract names no such export and the barrel pin is an exact set).
+- **`node --test <dir>` (bare directory) fails on Node v22.19.0** — a Node CLI behaviour, not
+  a suite failure; later QA reports reproduce with the explicit file glob
+  (`tests/f01/*.test.mjs`).
+
 

@@ -117,7 +117,19 @@ stores a template it wraps it in its own record.
 - colocated tests `packages/shared/src/domain/*.test.ts`
 - `docs/reports/phase-02/features/F05-template-plan-session-schemas-dev-report.md`
 
-QA-owned only: `tests/phase-02/f05-*/**`, `docs/reports/phase-02/features/F05-*-test-report.md`.
+QA-owned only: `tests/phase-02/f05-*/**`, `docs/reports/phase-02/features/F05-*-test-report.md`,
+`tests/f01/workspace-contract.test.mjs` (F05 adds `domain/{template,plan}.ts` + their colocated
+tests, so the recursive exact `packages/shared/src` pin grows **29 → 33** files and the
+file-count floor follows — DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A, scoping-only, exact set,
+stricter), `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exact
+barrel-symbol pin **34 → 40** with the six REQ-F05-8 runtime symbols:
+`TEMPLATE_SCHEMA_VERSION`, `templateSchema`, `plannedTargetSchema`, `plannedSessionSchema`,
+`planWeekSchema`, `planSchema`; the five types `Template`, `PlannedTarget`, `PlannedSession`,
+`PlanWeek`, `Plan` are erased at runtime), and `tests/f04/dependency-contract.test.mjs` — the
+authorized QA-only DR-14 adaptation for `D-01-F04-1` / `B-02-06` (backlog `B-02-06`, **DR-26
+B**: `packages/shared` importer must declare exactly `zod`; the other five `packages/*`
+importers stay empty; per-importer membership check kept, no assertion lowered; must close
+before the Phase 02 gate).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

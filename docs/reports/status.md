@@ -5,14 +5,34 @@
   (`in_progress`, branch `phase-02-shared-schemas`, created from `integration` after the
   Phase 01 owner approval). Plan: `docs/reports/phase-02/plan.md`; state:
   `docs/reports/phase-02/state.md`.
-- Current feature: **F04 — `Activity` (+ `ActivityLap`), `StrengthSession` (+ `StrengthSet`,
-  `StrengthExercise`, the single `strengthTemplateSchema` / `strengthSkipReasonSchema`)**
-  (`packages/shared/src/domain/{activity,strength}.ts` + the barrel) — card:
-  `docs/reports/phase-02/features/F04-activity-and-strength-schemas.md`. Rework loop: 0.
-  **Next: developer builds F04** → QA verifies (`tests/phase-02/f04-*/**`, DR-21; F04 QA also
-  extends the `tests/f01` `packages/shared` `src` pin 25 → **29** files and the exact
-  barrel-symbol pin 27 → **34** symbols, DR-14 item 3 / DR-24 A / DR-25; both files are named
-  in the F04 card's QA-owned line) → PM gate.
+- Current feature: **F05 — `Template`, `Plan` (+ `PlanWeek`), `PlannedSession`**
+  (`packages/shared/src/domain/{template,plan}.ts` + the barrel) — card:
+  `docs/reports/phase-02/features/F05-template-plan-session-schemas.md`. Rework loop: 0.
+  **Next: developer builds F05** → QA verifies (`tests/phase-02/f05-*/**`, DR-21; F05 QA also
+  extends the `tests/f01` `packages/shared` `src` pin 29 → **33** files and the exact
+  barrel-symbol pin 34 → **40** symbols, DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A, **and**
+  applies the authorized QA-only DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`
+  for `D-01-F04-1` / `B-02-06`, DR-26 B; all three files are named in the F05 card's
+  QA-owned line) → PM gate.
+- **F04 — `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, the single
+  `strengthTemplateSchema` / `strengthSkipReasonSchema`)**
+  (`packages/shared/src/domain/{activity,strength}.ts` + barrel): **ACCEPT at rework loop 0**
+  — `docs/reports/phase-02/features/F04-activity-and-strength-schemas-gate.md` (QA verdict
+  **PASS WITH NOTES**, 0 blocker, 0 major, 1 minor `D-01-F04-1`; 10/10 ACs PASS; card never
+  amended). Evidence: `tests/f01` **75/75**, QA suites **339 + 20** (`tests/phase-02` total
+  **1258** Vitest + **84** `node --test`), `pnpm test` **35 files / 690 tests** ×4 `NODE_ENV`,
+  `packages/shared` 15 files / 489 tests, `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`),
+  `pnpm format:check` 0, `pnpm build` 0 matching the pinned baseline, **17/17 mutation
+  controls killed**. Two QA guard extensions confirmed in writing (**DR-26 A**: 29-file `src`
+  pin, 34-symbol barrel); `weightKg`/`plannedWeightKg` fractional kilograms **ruled correct**
+  (Review §5 + REQ-F04-2); `exerciseId`/`name` plain bounded strings → `B-02-08`; the card was
+  never amended. `D-01-F04-1` is a **pre-existing** Phase-01 guard, red since F01
+  (`tests/f04/dependency-contract.test.mjs` expects `packages/shared` importer empty vs DR-14
+  `zod`), outside F04's QA-owned scope → **`B-02-06`** (QA-only, scoping-only adaptation
+  **authorized** for the next QA pass, DR-26 B; must close before the Phase 02 gate). New
+  **`B-02-07`** (F04 uncommitted → commit authorized + fresh-clone re-check) and **`B-02-08`**.
+  F05 card QA-owned line amended at this gate (29 → 33 files, 34 → 40 barrel symbols, plus the
+  `B-02-06` file).
 - **F03 — `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` schemas**
   (`packages/shared/src/domain/{goal,profile,settings}.ts` + barrel): **ACCEPT at rework loop
   0** — `docs/reports/phase-02/features/F03-goal-profile-settings-schemas-gate.md` (QA verdict
@@ -47,7 +67,8 @@
   JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB) — all **with `apps/web/.vite/`
   present**. **`B-01-01` and `B-02-01` closed.**
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — all
-  eleven cards written; **F01, F02 and F03 accepted**, **F04 current**, the other seven planned.
+  eleven cards written; **F01, F02, F03 and F04 accepted**, **F05 current**, the other six
+  planned.
   - F01 record envelope/ULID/primitives/text (+ `zod` in `packages/shared`, F01 guard
     adaptation, `B-01-01` guard); F02 unit + date helpers; F03 `Goal`/`FitnessProfile`/
     `UserSettings`; F04 `Activity` (+ laps)/`StrengthSession`; F05 `Template`/`Plan`/
@@ -74,7 +95,13 @@
   extensions confirmed in writing — recursive exact **25**-file `packages/shared/src` pin and
   exact barrel surface **27** symbols; strict-object unknown-key assertions on the parent path
   plus `issue.keys` + `issue.message`; `provider`/`model`/`timezone` tightening deferred to the
-  Phase 9 / Phase 21 cards).
+  Phase 9 / Phase 21 cards), **DR-26** (F04 QA guard extensions confirmed in writing — recursive
+  exact **29**-file `packages/shared/src` pin and exact barrel surface **34** symbols; a
+  **QA-only, scoping-only adaptation of `tests/f04/dependency-contract.test.mjs` to DR-14 is
+  authorized** for the next QA pass — `packages/shared` importer must declare exactly `zod`,
+  the other five `packages/*` importers stay `{}`, per-importer membership check kept, no
+  assertion lowered; `weightKg`/`plannedWeightKg` fractional kilograms ruled correct per Review
+  §5 + REQ-F04-2; `exerciseId`/`name` plain bounded strings → `B-02-08`).
 - Phase 02 open backlog: **`B-02-02`** (F01 uncommitted — commit authorized, explicit paths
   only), **`B-02-03`** (F02 uncommitted at gate time — commit
   `phase-02: unit helpers and date helpers [F02]` authorized; QA fresh-clone re-check at that
@@ -91,6 +118,19 @@
   control characters, and `UserSettings.timezone` is a bounded string without IANA validation
   — the literal F03/DR-18 contract; the Settings UI card (Phase 9) and the AI-provider card
   (Phase 21) decide the tightening.
+  **`B-02-06`** (new, **must close before the Phase 02 gate**): `D-01-F04-1` — the Phase-01
+  `tests/f04/dependency-contract.test.mjs` lockfile-importer guard still requires every
+  `packages/*` importer to be `{}`, red since F01 added `zod` to `packages/shared` (DR-14); the
+  QA-only, scoping-only adaptation is **authorized** (DR-26 B) for the next QA pass (F05 QA,
+  where the file is named in the card); closure = `node --test tests/f04/*.test.mjs`
+  **120/120**. **`B-02-07`** (new, must close before the Phase 02 gate): F04 is uncommitted —
+  commit `phase-02: activity and strength session schemas [F04]` authorized, explicit paths
+  only; QA fresh-clone re-check: `pnpm test` **35 files / 690 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75**,
+  `tests/f02`…`tests/f07`, QA Phase 02 suites **1258** Vitest + **84** `node --test`.
+  **`B-02-08`** (new, non-blocking): `StrengthExercise.exerciseId`/`name` are plain bounded
+  strings — the F09 review card and the Phase 4 `parseTemplate` card decide whether a
+  template-sourced name must go through `safeTextSchema`.
   **Closed at the F01 gate:** `B-01-01` (DR-20 — QA-owned workspace guard in
   `tests/f01/workspace-contract.test.mjs`, no root script change) and `B-02-01` (DR-22 — the
   three one-line ignores; `pnpm lint` / `pnpm format:check` exit 0 with the cache present;
@@ -166,16 +206,18 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **Phase 02 — F04 builds** (`docs/reports/phase-02/features/F04-activity-and-strength-schemas.md`):
-  developer implements `Activity` (+ `ActivityLap`) and `StrengthSession` (+ `strengthSetSchema`,
-  `strengthExerciseSchema`, the single `strengthTemplateSchema` / `strengthSkipReasonSchema`)
-  in `packages/shared/src/domain/{activity,strength}.ts` + the barrel → QA verifies under
-  `tests/phase-02/f04-*/**` (DR-21; F04 QA also extends the `tests/f01` `packages/shared` `src`
-  pin 25 → 29 files and the exact barrel-symbol pin 27 → 34, DR-14 item 3 / DR-24 A / DR-25) →
-  PM gate. **F01, F02 and F03 are ACCEPT (rework loop 0)**; `B-02-02`, `B-02-03` and
-  `B-02-04` (the F01/F02/F03 commits + fresh-clone re-checks) are open and must close before
-  the phase gate. Phase 01 is closed and approved; Phase 02 has no `OWNER_APPROVED.md` (PM
-  never writes one — only the owner after the phase review).
+- Next step: **Phase 02 — F05 builds** (`docs/reports/phase-02/features/F05-template-plan-session-schemas.md`):
+  developer implements `Template` (`TEMPLATE_SCHEMA_VERSION`, `templateSchema`) and
+  `PlannedTarget`/`PlannedSession`/`PlanWeek`/`Plan` in `packages/shared/src/domain/{template,plan}.ts`
+  + the barrel → QA verifies under `tests/phase-02/f05-*/**` (DR-21; F05 QA also extends the
+  `tests/f01` `packages/shared` `src` pin 29 → 33 files and the exact barrel-symbol pin 34 → 40,
+  DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A, **and** applies the authorized QA-only DR-14
+  adaptation of `tests/f04/dependency-contract.test.mjs` for `B-02-06`, DR-26 B) → PM gate.
+  **F01, F02, F03 and F04 are ACCEPT (rework loop 0)**; `B-02-02`, `B-02-03`, `B-02-04` and
+  `B-02-07` (the F01–F04 commits + fresh-clone re-checks) and `B-02-06` (the `tests/f04`
+  DR-14 adaptation) are open and **must close before the phase gate**. Phase 01 is closed and
+  approved; Phase 02 has no `OWNER_APPROVED.md` (PM never writes one — only the owner after the
+  phase review).
 - Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
   usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
   approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays

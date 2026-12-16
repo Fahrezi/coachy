@@ -330,8 +330,12 @@ describe('REQ-F01-7 placeholder packages', () => {
     // F03 extension (DR-14 item 3 / DR-24 A pattern, scoping-only, no assertion
     // lowered): the F03 card's "QA-owned only" section authorizes extending this
     // pin with `domain/{goal,profile,settings}.ts` plus their colocated tests.
-    // The pin stays an exact, recursive set — now 25 files.
-    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 set, extended per feature)', () => {
+    //
+    // F04 extension (DR-14 item 3 / DR-24 A / DR-25 A pattern, scoping-only, no
+    // assertion lowered): the F04 card's "QA-owned only" section authorizes
+    // extending this pin with `domain/{activity,strength}.ts` plus their
+    // colocated tests. The pin stays an exact, recursive set — now 29 files.
+    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 + F04 set, extended per feature)', () => {
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'date',
         'domain',
@@ -353,12 +357,16 @@ describe('REQ-F01-7 placeholder packages', () => {
         'date/local-date.ts',
         'date/week.test.ts',
         'date/week.ts',
+        'domain/activity.test.ts',
+        'domain/activity.ts',
         'domain/goal.test.ts',
         'domain/goal.ts',
         'domain/profile.test.ts',
         'domain/profile.ts',
         'domain/settings.test.ts',
         'domain/settings.ts',
+        'domain/strength.test.ts',
+        'domain/strength.ts',
         'index.test.ts',
         'index.ts',
         'primitives.test.ts',
@@ -382,8 +390,12 @@ describe('REQ-F01-7 placeholder packages', () => {
       // modules get the same guard as the flat F01 modules (the F01 flat
       // `readdirSync` list would have thrown EISDIR on the new directories).
       // F03 extension: the floor follows the exact 25-file set above (19 -> 25).
+      // F04 extension: the floor follows the exact 29-file set above (25 -> 29).
       const files = listSharedSrcFiles(pkgDir);
-      assert.ok(files.length >= 25, `expected the F01 + F02 + F03 modules, found ${files.length}`);
+      assert.ok(
+        files.length >= 29,
+        `expected the F01 + F02 + F03 + F04 modules, found ${files.length}`,
+      );
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));
         assert.equal(

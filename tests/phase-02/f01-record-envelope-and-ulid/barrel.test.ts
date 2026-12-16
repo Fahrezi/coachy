@@ -65,6 +65,27 @@ const F03_EXPORTS = [
   'DEFAULT_AI_MONTHLY_CALL_BUDGET',
 ] as const;
 
+/**
+ * F04 extension (DR-14 item 3 / DR-24 A / DR-25 A pattern, scoping-only, no
+ * assertion lowered): the barrel is "edited by every feature" (Phase 02 plan
+ * layout table), so the exact runtime-surface pin grows by the seven runtime
+ * symbols the F04 card's REQ-F04-9 puts in `packages/shared/src/index.ts`. The
+ * four F04 types (`Activity`, `ActivityLap`, `StrengthTemplate`,
+ * `StrengthSession`) are erased at runtime, like `Weekday` in F01. The
+ * assertion stays an exact set comparison — any export outside this list still
+ * fails, including the module-private `activitySourceSchema` or any helper
+ * schema.
+ */
+const F04_EXPORTS = [
+  'strengthTemplateSchema',
+  'strengthSkipReasonSchema',
+  'strengthSetSchema',
+  'strengthExerciseSchema',
+  'strengthSessionSchema',
+  'activityLapSchema',
+  'activitySchema',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -78,7 +99,7 @@ describe('AC-F01-10 — public barrel exports', () => {
 
   it('exports exactly the contracted runtime surface (plus ULID_LENGTH), nothing extra', () => {
     expect(Object.keys(barrel).sort()).toEqual(
-      [...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, 'ULID_LENGTH'].sort(),
+      [...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, ...F04_EXPORTS, 'ULID_LENGTH'].sort(),
     );
     expect('recordBaseFields' in barrel).toBe(false);
   });
