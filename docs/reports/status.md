@@ -1,8 +1,66 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: 01 — scaffold — **complete, pending owner approval** (`awaiting_owner`, branch
-  `phase-01-scaffold`, commit `dcc44045f2109d619d5d3d17d9bb422a748521b4`).
+- Current phase: **02 — shared schemas, units, storage contracts + review enums/schemas**
+  (`in_progress`, branch `phase-02-shared-schemas`, created from `integration` after the
+  Phase 01 owner approval). Plan: `docs/reports/phase-02/plan.md`; state:
+  `docs/reports/phase-02/state.md`.
+- Current feature: **F02 — unit helpers (pace, duration) and date helpers**
+  (`units/pace.ts`, `units/duration.ts`, `date/local-date.ts`, `date/week.ts`) — card:
+  `docs/reports/phase-02/features/F02-units-and-date-helpers.md`. Rework loop: 0. **Next: developer builds F02**
+  → QA verifies (`tests/phase-02/f02-*/**`, DR-21) → PM gate.
+- **F01 — record envelope, ULID, primitives, untrusted text** (`zod` in `packages/shared`,
+  the `tests/f01` guard adaptation, the `B-01-01` workspace guard, the DR-22 `.vite`
+  ignores): **ACCEPT at rework loop 0** — `docs/reports/phase-02/features/F01-record-envelope-and-ulid-gate.md`
+  (QA verdict **PASS WITH NOTES**, 0 blocker, 0 major, 0 minor; card amended once after the
+  round-0 dev report for REQ-F01-12 / AC-F01-15..18, DR-22; plan typo `recordBaseFields`
+  resolved by DR-23). Evidence: all 18 ACs PASS; `tests/f01` **75/75**; QA suites **206 + 33**
+  (×3 deterministic, 206 in all four `NODE_ENV`); `pnpm install --frozen-lockfile` 0, `pnpm lint`
+  0, `pnpm typecheck` 0 (**8** `Done`), `pnpm test` **25 files / 339 tests** ×4 `NODE_ENV`,
+  `pnpm format:check` 0, `pnpm build` 0 matching the Phase 01 baseline (CSS 7.22 kB,
+  JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB) — all **with `apps/web/.vite/`
+  present**. **`B-01-01` and `B-02-01` closed.**
+- Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — all
+  eleven cards written; F01 accepted, F02 current, the other nine planned.
+  - F01 record envelope/ULID/primitives/text (+ `zod` in `packages/shared`, F01 guard
+    adaptation, `B-01-01` guard); F02 unit + date helpers; F03 `Goal`/`FitnessProfile`/
+    `UserSettings`; F04 `Activity` (+ laps)/`StrengthSession`; F05 `Template`/`Plan`/
+    `PlannedSession`; F06 `Advice`/`Adjustment`/`AgentSnapshot`/`AgentOutput`; F07 review
+    enums + English translation; F08 `REVIEW_CONFIG`/`derivePainLevel`/`computeLateByHours`;
+    F09 review schemas; F10 `StorageAdapter` + `mergeRecords`; F11 `README.md` refresh.
+- Phase 02 decisions added: **DR-14** (Phase 2 dependency allowlist amendment: `zod ^4.6.7`
+  in `packages/shared` only; `tests/f01` guard terms, scoping-only), **DR-15** (in-house pure
+  ULID, no library), **DR-16** (`packages/storage` dependency-free; nine collection names),
+  **DR-17** (record envelope + strict-schema conventions), **DR-18** (PM field-level contract
+  defaults where the build plan is silent, incl. `AgentOutput.schemaVersion` required),
+  **DR-19** (review constant/translation split, `REVIEW_CONFIG`, pain/late rules, the
+  skipped-review tension resolved with nullable `feltStrength`/`rpe`), **DR-20** (`B-01-01`
+  closed by a QA-owned workspace guard; root `typecheck` script unchanged), **DR-21**
+  (Phase 2 QA suites under `tests/phase-02/**` with a QA-owned vitest config), **DR-22**
+  (generated Vite cache ignored by `.gitignore` `.vite/`, `eslint.config.js`
+  `'**/.vite/**'` and `.prettierignore` `.vite/` — three one-line root-config edits in F01;
+  the cache is never deleted by an agent), **DR-23** (`recordBaseFields` is not part of F01 —
+  the card is the contract, `plan.md` corrected).
+- Phase 02 open backlog: **`B-02-02`** (new, open) — Phase 02 F01 is uncommitted at gate
+  time; the orchestrator commit (`phase-02: record envelope, ULID, primitives, untrusted text
+  [F01]`, explicit paths only, never `git add -A`) is **authorized**, and QA re-runs from a
+  fresh `git clone` at that commit (`pnpm test` 25 files / 339 tests ×4 `NODE_ENV`;
+  `pnpm typecheck` **8** `Done`; `pnpm build` = Phase 01 baseline; `tests/f01` **75/75**;
+  `tests/f02`…`tests/f07` 506/506; QA Phase 02 suites 206 + 33). **Must close before the
+  Phase 02 gate.**
+  **Closed at the F01 gate:** `B-01-01` (DR-20 — QA-owned workspace guard in
+  `tests/f01/workspace-contract.test.mjs`, no root script change) and `B-02-01` (DR-22 — the
+  three one-line ignores; `pnpm lint` / `pnpm format:check` exit 0 with the cache present;
+  the cache was never deleted or edited; `.openidea/` untouched).
+  Standing gate checks still apply (`pnpm typecheck` prints **8** `Done` lines; `pnpm test`
+  runs with `NODE_ENV` unset, `development`, `test`, `production`).
+
+## Phase 01 record (approved 2026-12-15)
+
+- Owner approval: `docs/reports/phase-01/OWNER_APPROVED.md` (APPROVED, authorized phase 02).
+- Phase 01 status: **approved** (`awaiting_owner` → approved; branch `phase-01-scaffold`, final
+  commit `dcc44045f2109d619d5d3d17d9bb422a748521b4`, no milestone tag — `m1-ready` is only
+  eligible after Phase 11 owner approval).
 - Current feature: **none — all seven Phase 01 features ACCEPTED** (F01–F05 rework loop 0,
   F06 rework loop 1, F07 rework loop 0); phase completion is **done** — phase report
   `docs/reports/phase-01/phase-report.md`, phase gate `docs/reports/phase-01/phase-gate.md`,
@@ -34,7 +92,8 @@
   owner-only deploy boundary, root `package.json` `test:e2e` unchanged since F01; gate ACCEPT,
   rework loop 0; QA verdict PASS WITH NOTES, 0 blocker, 0 major, 0 minor — 56/56 tests)**.
 - Open backlog: `B-01-01` (`pnpm typecheck` silently skips a package with no `typecheck`
-  script; needs a later PM script-contract decision), `B-01-03` (pnpm ignored build script
+  script; **decided in DR-20** — a QA-owned workspace guard added by Phase 02 F01, root
+  script unchanged; the entry closes when F01 is accepted), `B-01-03` (pnpm ignored build script
   `esbuild`/`workerd`; observation), `B-01-05` (pnpm unmet peer `vitest@^4.1.0 || ^5.0.0`
   from `@cloudflare/workers-utils`; observation, no Phase 1 action per DR-08), `B-01-09`
   (health client does not check `content-type`; observation, later API card), `B-01-10`
@@ -64,19 +123,20 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **owner review — hard stop.** Phase 01 is complete pending owner approval; no
-  `OWNER_APPROVED.md` exists and PM never creates one. Owner instructions:
-  `docs/reports/owner-actions.md` §"Phase 01 owner review"; gate: `phase-gate.md`. On approval
-  the owner writes `docs/reports/phase-01/OWNER_APPROVED.md`; the orchestrator then merges
-  `phase-01-scaffold` into `integration` (**no tag** — `m1-ready` is only eligible after
-  Phase 11 owner approval) and `/phase 2` becomes allowed. On rejection: notes in
-  `docs/reports/owner-feedback.md`, stay on the branch, PM opens a rework loop.
-- Owner actions: none blocking; manual browser checks in `docs/reports/owner-actions.md` are
-  due **before Phase 01 approval** — `OA-01` (health visible in the browser), `OA-02` (375 px
-  usability) and **`OA-03` (offline app shell — `AC-F05-11`, the only F05 criterion not
-  automated)** are all actionable now; `OA-04` (hosting target / real D1 id) is the one owner
-  clarification pending at this review. Optional: `WRANGLER_SEND_METRICS=false` silences the
-  wrangler CLI telemetry notice.
+- Next step: **Phase 02 — F02 builds** (`docs/reports/phase-02/features/F02-units-and-date-helpers.md`):
+  developer implements the unit helpers (`paceSecPerKm`, `formatPace`, `parsePace`,
+  `formatDuration`, `parseDuration`) and the date helpers (`isValidLocalDate`, `toLocalDate`,
+  `mondayOfWeek`, `weeksBetween`) in `packages/shared/src/units/**` + `src/date/**` → QA verifies
+  under `tests/phase-02/f02-*/**` (DR-21; F02 QA must extend the `tests/f01` `packages/shared`
+  `src` file-set pin, DR-14 "extended per feature") → PM gate. **F01 is ACCEPT (rework loop 0)**;
+  `B-02-02` (F01 commit + fresh-clone re-check) is open and must close before the phase gate.
+  Phase 01 is closed and approved; Phase 02 has no `OWNER_APPROVED.md` (PM never writes one —
+  only the owner after the phase review).
+- Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
+  usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
+  approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays
+  open for Phase 12. Optional: `WRANGLER_SEND_METRICS=false` silences the wrangler CLI
+  telemetry notice.
 - Phase 1 plan: `docs/reports/phase-01/plan.md`; state: `docs/reports/phase-01/state.md`;
   phase report: `docs/reports/phase-01/phase-report.md`; phase gate:
   `docs/reports/phase-01/phase-gate.md`; QA phase regression:

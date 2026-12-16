@@ -1,135 +1,160 @@
 # Active Context
 
-- Stage: Phase 1 (roadmap phase 1 of 23) — **complete, pending owner approval**.
-- Current phase: 01 — scaffold, status **`awaiting_owner`**, branch `phase-01-scaffold`,
-  commit `dcc44045f2109d619d5d3d17d9bb422a748521b4` (`phase-01: test:e2e placeholder and README
-  setup commands [F07]`). Not merged into `integration`/`main`; **no tag** (`m1-ready` is only
-  eligible after Phase 11 owner approval).
-- Current feature: **none — all seven Phase 01 features ACCEPTED** (F01–F05 rework loop 0,
-  **F06 rework loop 1**, F07 rework loop 0). No open defect anywhere: 0 blocker, 0 major,
-  0 minor across the features and the phase regression.
-- Next action: **owner review — hard stop** (`docs/workflow/WORKFLOW.md` §3-4). Owner reads
-  `docs/reports/phase-01/phase-report.md` + `phase-gate.md`, runs the manual checks `OA-01`
-  (health visible in the browser), `OA-02` (375 px usability) and `OA-03` (offline app shell —
-  `AC-F05-11`, the only F05 criterion not automated), answers `OA-04` (hosting target / real D1
-  id), records results in `docs/reports/owner-feedback.md`, and then writes
-  `docs/reports/phase-01/OWNER_APPROVED.md` to approve (or notes to reject). Instructions:
-  `docs/reports/owner-actions.md` §"Phase 01 owner review". After approval the orchestrator
-  merges `phase-01-scaffold` → `integration` and `/phase 2` becomes allowed. **PM never writes
-  `OWNER_APPROVED.md`; no Phase 02 work may start until it exists.**
-- Blocker: **none.** The only owner clarification pending is `OA-04` (non-blocking).
+- Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
+  (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
+  branch `phase-02-shared-schemas` was created from `integration` after that approval.
+- Current feature: **F02 — unit helpers (pace, duration) and date helpers.** Card:
+  `docs/reports/phase-02/features/F02-units-and-date-helpers.md`. Rework loop: 0.
+  **Next action: developer builds F02** (`packages/shared/src/units/pace.ts`,
+  `units/duration.ts`, `date/local-date.ts`, `date/week.ts` + the barrel) → QA verifies → PM
+  gate. **F01 is ACCEPT (rework loop 0)** — gate:
+  `docs/reports/phase-02/features/F01-record-envelope-and-ulid-gate.md`.
+  F01 evidence: QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 18/18 ACs PASS;
+  `tests/f01` **75/75**, QA suites **206 + 33**; `pnpm test` **25 files / 339 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = Phase 01 baseline — working-tree
+  evidence only (F01 uncommitted → `B-02-02`).
+- Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
+  cards written; **F01 accepted**, F02 current, the other nine planned. `state.md`:
+  `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
+  - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
+    guard adaptation, `B-01-01` guard) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA
+    suites 206 + 33, `B-01-01` and `B-02-01` closed
+  - F02 unit helpers (`paceSecPerKm`, `formatPace`, `parsePace`, `formatDuration`,
+    `parseDuration`) + date helpers (`isValidLocalDate`, `toLocalDate`, `mondayOfWeek`,
+    `weeksBetween`)
+  - F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings`
+  - F04 `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, the single
+    `strengthTemplateSchema`)
+  - F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession`
+  - F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput`
+  - F07 review enums (versioned constants) + English translation file
+  - F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
+  - F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
+    `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`)
+  - F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`
+  - F11 `README.md` Phase 2 refresh (layout + what-exists lists only)
+- Blocker: **none.** No open escalation: the build plan is silent on some field-level shapes
+  and on two review details, and those are recorded as PM contract defaults (DR-18/DR-19),
+  not behavior-changing contradictions. The owner-awareness items are in
+  `docs/reports/phase-02/plan.md` §"Owner Decisions Needed" (DR-18 defaults, incl. a
+  **required `AgentOutput.schemaVersion`**; DR-20 `B-01-01` disposition; DR-22 three-line
+  root-config ignore amendment).
 
-## Phase 01 Acceptance Record
+## Phase 02 Decisions In Force
 
-- Feature gates: **all 7 ACCEPT** — F01 workspace + root tooling (loop 0), F02 API worker health
-  (loop 0), F03 web app shell (loop 0), F04 web calls `/api/health` (loop 0), F05 PWA (loop 0),
-  **F06 dev-only demo stub (rework loop 1** — round-0 QA FAIL on 1 major `D-01-F06-1`, closed
-  in rework 1 with no product/config change), F07 `test:e2e` placeholder + README (loop 0).
-- Phase regression (QA, `docs/reports/phase-01/phase-regression-report.md`, verdict **PASS**,
-  0 defects) from a **fresh `git clone`** at `dcc4404`, clone `git status --porcelain` empty
-  before and after:
-  - QA suites **f01 71/71 · f02 38/38 · f03 76/76 · f04 120/120 · f05 89/89 · f06 56/56 ·
-    f07 56/56 = 506/506**, zero failed/skipped/cancelled.
-  - Root commands: `pnpm install --frozen-lockfile` 0 (`Packages: +588` … `Done in 4s`),
-    `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done` lines), `pnpm test` **21 files / 202 tests**
-    with `NODE_ENV` unset, `development`, `test` **and** `production`, `pnpm format:check` 0,
-    `pnpm build` 0, `pnpm test:e2e` 0 (one-line Phase 9 notice), `pnpm --filter @coach/api exec
-    wrangler deploy --dry-run` 0 (`Total Upload: 63.35 KiB / gzip: 16.08 KiB`, `env.DB
-    (coach-app-db)      D1 Database`, `--dry-run: exiting now.`).
-  - Build (PWA build evidence): `dist/index.html` **0.57 kB**, `dist/assets/index-*.css`
-    7.22 kB, `dist/assets/index-*.js` 348.14 kB │ gzip 108.18 kB, `dist/manifest.webmanifest`
-    0.43 kB, `dist/registerSW.js` 0.13 kB, `dist/sw.js` (1312 B), `dist/workbox-abeb32eb.js`,
-    `dist/icons/icon-{192,512}.png`; `PWA v2.0.0`, `precache 7 entries (347.71 KiB)` with no
-    `/api/` URL.
-  - Dev-only stub absent from production: grep for `Load demo profile` /
-    `coach.dev.demoProfileStub` / `LoadDemoProfileStub` / `Demo profile stub loaded` over all 9
-    `dist` files → exit 1 (no match).
-  - No deploy, secret, production-credential, or real-deploy command was ever run; the only
-    wrangler subcommand used was `deploy --dry-run`. No paid/third-party hosted service, no
-    `.env` file, no secret, no training or health data.
+- **DR-14** — Phase 2 dependency amendment: `zod ^4.6.7` allowed in **`packages/shared`
+  only** (same range as `apps/web`, one resolved copy); `packages/storage` and the other four
+  packages stay dependency-free. QA `tests/f01` guard adaptation terms (scoping-only): per-
+  package allowlist incl. the lockfile importers, placeholder-package assertions retired per
+  package with positive pinning (F01 for `packages/shared`, F10 for `packages/storage`).
+- **DR-15** — ULID is in-house and pure: `ulidSchema`, `isUlid`, `createUlid(nowMs,
+  randomBytes)`; no `ulid`/`uuid` library, no clock or `crypto` inside the package.
+- **DR-16** — `packages/storage` stays dependency-free (no `@coach/shared` link): local
+  structural `SyncableRecord`/`MergeableRecord`; `CollectionName` = the nine v2 Phase 4
+  collections (review collections arrive in Phase 5, DR-03); `mergeRecords` pure and
+  deterministic (tie → tombstone, then `local`; output sorted by `id`; inputs not mutated).
+- **DR-17** — envelope + schema conventions: `RECORD_SCHEMA_VERSION = 1`, `id` ULID,
+  `schemaVersion: z.literal(1)`, `createdAt`/`updatedAt` UTC ISO-8601, `deletedAt: string |
+  null` (required); strict objects everywhere; one definition per enum; documents without an
+  envelope (`Template`, `AgentSnapshot`, `AgentOutput`).
+- **DR-18** — PM field-level contract defaults where the build plan is silent (key-naming
+  rule, `bGoalTimeS`, sanity bounds, `UserSettings` without any secret field, structure-only
+  `Template` validation, `PlannedSession`/`PlanWeek`/`Plan` shapes with `targets` and no
+  status, `Activity` with denormalized `localDate` + embedded `laps`, the four v2 §5.4
+  adjustment types only, `AgentSnapshot` compact session shape, `AgentOutput` with a required
+  `schemaVersion: 1`, `WeeklyReview.topChallenge` restricted to challenge ids, helper
+  grammars/rounding).
+- **DR-19** — review constants/translation split (`review/enums.ts` ids + version,
+  `review/translation.en.ts` labels/tips verbatim, typed `Record<EnumId, …>`),
+  `REVIEW_CONFIG` verbatim from Review §6.3 (frozen), `derivePainLevel` per §2.2 taking a
+  structural `PainEntryLike`, `computeLateByHours` clamped ≥ 0 and `isLateReview` strictly
+  `> 12 h`, plus the skipped-review resolution (nullable `feltStrength`/`rpe` when
+  `completion === 'skipped'`).
+- **DR-20** — `B-01-01`: no root script change; closed by a QA-owned guard in
+  `tests/f01/workspace-contract.test.mjs` (every `apps/*`/`packages/*` manifest declares
+  `scripts.typecheck === 'tsc --noEmit'`; root `typecheck` stays `pnpm -r run typecheck`).
+  **Satisfied in F01 — `B-01-01` closed.**
+- **DR-21** — Phase 2 QA suites live in `tests/phase-02/fNN-<slug>/` (Phase 01's `tests/f01…f07`
+  untouched); behavioural tests run through a QA-owned `tests/phase-02/vitest.config.ts`
+  (`pnpm vitest run --config tests/phase-02/vitest.config.ts`); file/registry guards stay
+  `node --test`; QA imports modules by relative path (`@coach/*` is not a root dependency).
+- **DR-22** — the generated Vite dependency cache (`apps/web/.vite/`) is ignored by all three
+  gates through **three one-line root-config edits in F01**: `.gitignore` `.vite/`,
+  `eslint.config.js` `'**/.vite/**'`, `.prettierignore` `.vite/`. Nothing else in those files
+  changes (no rule, script or existing ignore entry). No agent deletes or edits the cache;
+  deletion is an owner/orchestrator cosmetic option only. Because the cache is now
+  gitignored, `B-02-01`'s "never `git add -A`" hazard is retired. QA owns `tests/f01/**` (the
+  three clean-copy command assertions pass unedited; adding `.vite` to `COPY_EXCLUDES` in
+  `tests/f01/lib.mjs` is optional) and re-verifies `pnpm lint` / `pnpm format:check` from a
+  fresh `git clone`. **Landed in F01 — AC-F01-15..18 green, `B-02-01` closed.**
+- **DR-23** — `recordBaseFields` is **not** part of F01: `plan.md`'s file-layout row was a
+  plan typo, the card is the contract, so `records.ts` exports only
+  `RECORD_SCHEMA_VERSION` and `recordBaseShape`. Plan corrected; no code change, no rework.
 
-## What Exists (Phase 01 delivered)
+## What Exists (Phase 01, approved)
 
-- Root pnpm workspace: root `package.json` (11 contracted scripts: `dev`, `dev:web`, `dev:api`,
-  `build`, `test`, `lint`, `typecheck`, `format:check`, `deploy:api`, `deploy:web`,
-  `test:e2e`), `pnpm-workspace.yaml`, `tsconfig.base.json`, `eslint.config.js`, prettier config
-  + ignore, root `vitest.config.ts` (`apps/*` + `packages/*` projects, `apps/web` → jsdom with
-  `test.env.NODE_ENV = 'test'`), `.gitignore`, `pnpm-lock.yaml`.
-- `packages/{shared,fitness,planner,coach-engine,agent,storage}` placeholder packages (typed
-  stub + one test each) and `db/migrations/README.md` (three-table rule, no SQL migrations).
-- `apps/api` (`@coach/api`): Hono 4.x Worker, route table exactly `['GET /api/health']` → 200
-  `content-type: application/json; charset=UTF-8`, body byte-exact
-  `{"status":"ok","service":"coach-api"}`; default 404 for other paths/methods (`HEAD` → 200 by
-  RFC 9110 GET⇒HEAD, `B-01-04`); no logging, no CORS, no auth, no assets, health never touches
-  the D1 binding; `wrangler.toml` with placeholder `database_id` and the single `env.DB`
-  (`coach-app-db`) binding.
-- `apps/web` (`@coach/web`): Vite + React 19 + Tailwind v4 + react-router 7; routes `/`,
-  `/plan`, `/reviews`, `/settings`, `*`; `AppShell` (header, `<nav aria-label="Primary">` with 4
-  links, `<main>`); fluid 375 px layout, no external origin; colocated component/route tests plus
-  `src/source-scan.test.ts` guards (DR-10 scoping); zod health client
-  (`apps/web/src/api/health.ts`: `HEALTH_ENDPOINT '/api/health'`, 5000 ms `AbortController`,
-  four reason codes, never throws, never logs) behind the Vite `/api` → `127.0.0.1:8787` dev
-  proxy; Home states `Checking API…` / `API: ok` / `API: unreachable (<reason>)`; PWA
-  (`src/pwa/pwaConfig.ts`, manifest, 192/512 icons, `devOptions.enabled: false`,
-  `navigateFallback '/index.html'` + `/^\/api\//` denylist, `/api/` `NetworkOnly`);
-  `src/dev/LoadDemoProfileStub.tsx` mounted in `SettingsPage.tsx` behind
-  `import.meta.env.DEV`.
-- `scripts/test-e2e-placeholder.mjs` (dependency-free, one-line Phase 9 notice, exit 0) and root
-  `README.md` (prerequisites, install, `pnpm dev` 5173/8787, checks, the placeholder warning, the
-  sanctioned dry-run, owner-only `deploy:api`/`deploy:web`, the 11-key script inventory,
-  workspace layout, what does not exist yet).
+- Root pnpm workspace (11 root scripts, exact texts fixed by the Phase 01 plan), eslint,
+  prettier, root `vitest.config.ts` (`apps/*` + `packages/*` projects), `db/migrations/README.md`.
+- Six `packages/*` placeholder packages (`PACKAGE_NAME` stub + one test each) — Phase 02
+  replaces the `packages/shared` and `packages/storage` stubs.
+- `apps/api` (`@coach/api`): Hono Worker, only `GET /api/health` →
+  `{"status":"ok","service":"coach-api"}`, D1 binding `env.DB` with placeholder id, no
+  logging/CORS/auth.
+- `apps/web` (`@coach/web`): Vite + React 19 + Tailwind v4 + react-router 7, routes `/`,
+  `/plan`, `/reviews`, `/settings`, `*`; `AppShell` nav; zod health client + `/api` dev
+  proxy; PWA (manifest, 192/512 icons, `sw.js`, `/api/` `NetworkOnly`, precache 7 entries /
+  347.71 KiB); dev-only `LoadDemoProfileStub` (absent from `dist/**`).
+- `scripts/test-e2e-placeholder.mjs` + root `README.md` (the F07 contract: 11 documented
+  root scripts, ordering, prerequisites wording, owner-only deploy boundary, Phase 9 e2e
+  statement).
+- Phase 01 QA regression: **506/506** (`tests/f01` 71, f02 38, f03 76, f04 120, f05 89, f06
+  56, f07 56) from a fresh clone at `dcc4404`; `pnpm test` 21 files / 202 tests ×4 `NODE_ENV`.
 
-## Open Backlog (all minor / observation — none blocks the phase)
+## Phase 02 (in_progress)
 
-`B-01-01` (`pnpm typecheck` silently skips a package with no `typecheck` script; needs a **Phase 2
-tooling card** — F07 landed without it), `B-01-03` (pnpm `Ignored build scripts: esbuild,
-workerd`), `B-01-05` (unmet peer `vitest@^4.1.0 || ^5.0.0` from `@cloudflare/workers-utils`; no
-Phase 1 action per DR-08), `B-01-09` (health client does not check `content-type`; decide when an
-API route returns another content type), `B-01-10` (bundle 348.14 kB JS / 7.22 kB CSS, the bulk
-of the 347.71 KiB precache — later size review, e.g. narrower `zod` import or `zod/mini`), `B-01-13`
-(F05 icon generator is a throwaway script outside the repo — candidate later card with
-`apps/web/scripts/**`), `B-01-15` (Vitest resolves `import.meta.env.DEV` from the ambient shell
-`NODE_ENV` — observation + standing four-environment gate check; F06 fix landed in rework 1 and
-`tests/f06/node-env-invariance.test.mjs` guards it).
+- **F01 — ACCEPT (rework loop 0).** `packages/shared` now exports `RECORD_SCHEMA_VERSION` /
+  `recordBaseShape`, `ulidSchema` / `isUlid` / `createUlid`, `isoDateTimeSchema` /
+  `localDateSchema` / `weekdaySchema` / `hhmmSchema`, `stripControlChars` / `safeTextSchema`
+  (`ULID_LENGTH` also exported), declares `zod ^4.6.7`, and `src/index.ts` is a pure barrel of
+  the four modules; the DR-22 ignore lines are in `.gitignore`, `eslint.config.js` and
+  `.prettierignore`. Evidence: `pnpm test` **25 files / 339 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = Phase 01 baseline, `tests/f01` **75/75**, QA
+  suites **206 + 33**. F01 is **uncommitted** → `B-02-02`.
 
-Closed: `B-01-02`, `B-01-04`, `B-01-06` (nav active state, `tests/f03` 75/75), `B-01-07`
-(`tests/f01` 71/71 with DR-06 as amended by DR-09), `B-01-08` (`D-01-F04-1` scoping adaptation,
-DR-10), `B-01-11`, `B-01-12`, `B-01-14`, `B-01-16`, **`B-01-17`** (F07 committed at `dcc4404`;
-fresh-clone regression matched every number — closed at the Phase 01 gate), **`B-01-18`** (QA
-`N-R-01` stale `dist/index.html` size in PM docs — corrected here, in `status.md` and
-`progress.md`).
+## Open Backlog
 
-## Phase 01 Files
+**New: `B-02-02` (open)** — Phase 02 F01 is uncommitted at gate time; the orchestrator commit
+(`phase-02: record envelope, ULID, primitives, untrusted text [F01]`, **explicit paths only**,
+never `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` 25 files / 339 tests ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
+Phase 01 baseline, `tests/f01` **75/75**, `tests/f02`…`tests/f07` 506/506, QA suites 206 + 33).
+**Must close before the Phase 02 gate.**
+**Closed at the F01 gate:** `B-02-01` (DR-22 — three one-line ignores; `pnpm lint` and
+`pnpm format:check` exit 0 with the cache present; the cache was never deleted or edited;
+`.openidea/` untouched) and `B-01-01` (DR-20 — QA-owned workspace guard in
+`tests/f01/workspace-contract.test.mjs`; `pnpm typecheck` prints **8** `Done`).
+`B-01-03`/`B-01-05`/`B-01-09`/`B-01-10`/`B-01-15`
+(observations), `B-01-13` (icon generator script — later card). All `B-01-*` items other
+than those are closed.
 
-`docs/reports/phase-01/plan.md`, `state.md` (`awaiting_owner`), `phase-report.md`,
-`phase-gate.md`, `phase-regression-report.md`, `features/F01-…` … `features/F07-…` cards, dev
-reports, test reports and gates (F06: SEND BACK round 0 kept in `## Gate History`, ACCEPT at
-rework loop 1, plus `F06-web-demo-profile-stub-rework-1.md`); `docs/reports/status.md`,
-`backlog.md`, `decisions.md`, `owner-actions.md`, `owner-feedback.md`.
-
-## Decisions in Force (docs/reports/decisions.md)
-
-DR-06 (Phase 1 dependency allowlist, amended by DR-09), DR-07 (Phase 1 defaults),
-DR-08 (`hono` 4.x line, `wrangler` 4.173.1 / `@cloudflare/workers-types` 5.20261208.1 pins,
-vitest peer disposition), DR-09 (`apps/web` dev allowlist: `@types/react ^19.3.4`,
-`@types/react-dom ^19.3.0`, `wrangler ^4.173.1`), DR-10 (card-decides source-scan scoping rule),
-DR-11 (A: `vite-plugin-pwa ^2.0.0` record; B: F03 QA adaptation confirmation), DR-12 (A: F06 QA
-adaptation confirmation; B: DEV-aware page-contract rule + four-environment gate check), DR-13
-(A: F07 QA adaptation confirmation; B: `.env` documentation ruling; C: real browser e2e arrives
-in Phase 9).
-
-## Rules to Carry Forward (Phase 2 onward)
+## Rules to Carry Forward
 
 - Standing gate checks: `pnpm typecheck` must print **8** `Done` lines (`B-01-01`), and
   `pnpm test` from the repo root must pass with **`NODE_ENV` unset, `development`, `test` and
   `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5).
-- Dependency rule: nothing outside the DR-06/DR-09 allowlist without a new PM record. Playwright
-  arrives in Phase 9 (DR-13 C); `vite-plugin-pwa` bump rules in DR-11 A.
-- Feature cards must list every earlier-owned guard they invalidate (`apps/web/src/source-scan.test.ts`
-  per DR-10; `apps/web/src/routes/pages.test.tsx` per DR-12 B) — a missing file in Allowed Files
-  was the root cause of `D-01-F06-1`.
-- README drift is a later-card duty: the README documents the Phase 1 state only, so Phase 2
-  cards must update the workspace layout, script table and "what exists" lists.
+- Dependency rule: nothing outside DR-06/DR-09 **as amended by DR-14** without a new PM
+  record. Playwright arrives in Phase 9 (DR-13 C); `zod/mini` is not approved.
+- Feature cards list every earlier-owned guard they invalidate (`tests/f01/**` for F01 and
+  F10, `README.md` + `tests/f07/**` for F11, and later `apps/web/src/source-scan.test.ts` /
+  `routes/pages.test.tsx` per DR-10 / DR-12 B). A missing guard file in Allowed Files was the
+  root cause of `D-01-F06-1`.
+- **F02 QA must extend the `tests/f01` `packages/shared` `src` file-set pin** (F01 test report
+  Note 4; DR-14 "extended per feature") with `units/pace.ts`, `units/duration.ts`,
+  `date/local-date.ts`, `date/week.ts` — plus the QA suites under `tests/phase-02/f02-*/**`.
+- QA never weakens an assertion; PM confirms every guard adaptation in writing (DR-10).
 - Agents never deploy and never run `deploy:api`/`deploy:web`; the only wrangler subcommand
-  allowed is `wrangler deploy --dry-run`. No `OWNER_APPROVED.md` exists for Phase 01 — only
-  explicit owner approval creates it.
+  allowed is `wrangler deploy --dry-run` (not needed in Phase 02).
+- `OWNER_APPROVED.md` is written only by the owner. Phase 02 has none; the phase stops at
+  `awaiting_owner` after F11 and the phase report.
+- Phase 02 is pure data code: no network, no UI, no Dexie, no secrets, no training data
+  leaving the device.

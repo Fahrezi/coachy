@@ -1,0 +1,75 @@
+/**
+ * F01 — Barrel acceptance tests (REQ-F01-10, AC-F01-10).
+ *
+ * `packages/shared/src/index.ts` must re-export every F01 module symbol and no
+ * longer export `PACKAGE_NAME`. The barrel is imported through its relative
+ * path (DR-21) and its module identity is pinned against the source modules.
+ */
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
+import * as barrel from '../../../packages/shared/src/index';
+import * as primitives from '../../../packages/shared/src/primitives';
+import * as records from '../../../packages/shared/src/records';
+import * as text from '../../../packages/shared/src/text';
+import * as ulid from '../../../packages/shared/src/ulid';
+
+const CONTRACTED_EXPORTS = [
+  'RECORD_SCHEMA_VERSION',
+  'recordBaseShape',
+  'ulidSchema',
+  'isUlid',
+  'createUlid',
+  'isoDateTimeSchema',
+  'localDateSchema',
+  'weekdaySchema',
+  'hhmmSchema',
+  'stripControlChars',
+  'safeTextSchema',
+] as const;
+
+describe('AC-F01-10 — public barrel exports', () => {
+  it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
+    expect(name in barrel, name).toBe(true);
+    expect(barrel[name], name).toBeDefined();
+  });
+
+  it('no longer exports PACKAGE_NAME (retired placeholder symbol)', () => {
+    expect('PACKAGE_NAME' in barrel).toBe(false);
+    expect((barrel as Record<string, unknown>).PACKAGE_NAME).toBeUndefined();
+  });
+
+  it('exports exactly the contracted runtime surface (plus ULID_LENGTH), nothing extra', () => {
+    expect(Object.keys(barrel).sort()).toEqual([...CONTRACTED_EXPORTS, 'ULID_LENGTH'].sort());
+    expect('recordBaseFields' in barrel).toBe(false);
+  });
+
+  it('preserves module identity (barrel re-exports, does not re-implement)', () => {
+    expect(barrel.recordBaseShape).toBe(records.recordBaseShape);
+    expect(barrel.RECORD_SCHEMA_VERSION).toBe(records.RECORD_SCHEMA_VERSION);
+    expect(barrel.ulidSchema).toBe(ulid.ulidSchema);
+    expect(barrel.isUlid).toBe(ulid.isUlid);
+    expect(barrel.createUlid).toBe(ulid.createUlid);
+    expect(barrel.isoDateTimeSchema).toBe(primitives.isoDateTimeSchema);
+    expect(barrel.localDateSchema).toBe(primitives.localDateSchema);
+    expect(barrel.weekdaySchema).toBe(primitives.weekdaySchema);
+    expect(barrel.hhmmSchema).toBe(primitives.hhmmSchema);
+    expect(barrel.stripControlChars).toBe(text.stripControlChars);
+    expect(barrel.safeTextSchema).toBe(text.safeTextSchema);
+  });
+
+  it('behaves as the same validated API through the barrel', () => {
+    const envelope = z.strictObject(barrel.recordBaseShape);
+    const result = envelope.safeParse({
+      id: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      schemaVersion: 1,
+      createdAt: '2026-12-06T05:30:00.000Z',
+      updatedAt: '2026-12-06T05:30:00.000Z',
+      deletedAt: null,
+    });
+    expect(result.success).toBe(true);
+    expect(barrel.isUlid('01ARZ3NDEKTSV4RRFFQ69G5FAV')).toBe(true);
+    expect(barrel.safeTextSchema(10).safeParse('hello\u0000').data).toBe('hello');
+    expect(barrel.weekdaySchema.safeParse('mon').success).toBe(true);
+  });
+});

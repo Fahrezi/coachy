@@ -9,16 +9,23 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 1 Scaffold + app shell — **complete, pending owner approval** (`awaiting_owner`, branch
-  `phase-01-scaffold` at `dcc4404`): all seven features ACCEPT (F01–F05 rework loop 0, F06
+- [x] 1 Scaffold + app shell — **approved by owner 2026-12-15**
+  (`docs/reports/phase-01/OWNER_APPROVED.md`, authorized phase 02; branch `phase-01-scaffold`
+  at `dcc4404`): all seven features ACCEPT (F01–F05 rework loop 0, F06
   rework loop 1, F07 rework loop 0); QA phase regression **PASS**, fresh `git clone` at
   `dcc4404`, QA suites **506/506** (71/38/76/120/89/56/56), root `install --frozen-lockfile`/
   `lint`/`typecheck` (8 `Done`)/`test` (21 files, 202 tests ×4 `NODE_ENV`)/`format:check`/
   `build` (PWA artifacts, precache 7 entries 347.71 KiB)/`test:e2e`/`wrangler deploy --dry-run`
-  all exit 0, dev stub absent from `dist/**`. Phase report + phase gate written; owner review
-  outstanding (`OA-01`/`OA-02`/`OA-03` manual checks, `OA-04` hosting/D1 clarification). No
-  `OWNER_APPROVED.md`; not merged, not tagged.
-- [ ] 2 Shared schemas + review schemas
+  all exit 0, dev stub absent from `dist/**`. Phase report + phase gate written; the owner
+  approved on 2026-12-15 (`OWNER_APPROVED.md`; `OA-01`/`OA-02`/`OA-03` manual checks were due
+  before approval, `OA-04` hosting/D1 clarification stays open for Phase 12). No milestone tag
+  — `m1-ready` is only eligible after Phase 11 owner approval.
+- [ ] 2 Shared schemas + review schemas — **in_progress** (branch
+  `phase-02-shared-schemas`): plan + state + eleven feature cards written (F01–F11);
+  **F01 accepted (rework loop 0)**, current feature **F02** (unit + date helpers), rework loop
+  0; DR-14…DR-23 recorded (DR-20 and DR-22 satisfied in F01, `B-01-01`/`B-02-01` closed;
+  DR-23 = `recordBaseFields` not part of F01). Open: `B-02-02` — F01 uncommitted → commit
+  authorized + QA fresh-clone re-check, must close before the Phase 02 gate.
 - [ ] 3 Fitness model
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
@@ -44,6 +51,46 @@
 - [ ] 21 AI validation + client + Coach tab
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
+
+## Phase 02 Features (in_progress — F01 accepted, F02 current)
+
+Cards written at phase start (one at a time; current feature **F02**, rework loop 0):
+- [x] F01 record envelope, ULID, primitives, untrusted text (+ `zod ^4.6.7` in
+  `packages/shared`, the `tests/f01` guard adaptation for `packages/shared`, the QA-owned
+  workspace guard that closes `B-01-01`, and the DR-22 `.vite` ignores) — **ACCEPT at rework
+  loop 0** (`docs/reports/phase-02/features/F01-record-envelope-and-ulid-gate.md`; QA verdict
+  **PASS WITH NOTES**, 0 defects; 18/18 ACs PASS). Evidence: `tests/f01` **75/75**, QA suites
+  **206 + 33** (×3; 206 ×4 `NODE_ENV`), `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done`),
+  `pnpm test` **25 files / 339 tests** ×4 `NODE_ENV`, `pnpm format:check` 0, `pnpm build` 0
+  matching the Phase 01 baseline — all with `apps/web/.vite/` present. Closed: `B-01-01`
+  (DR-20 guard), `B-02-01` (DR-22 three one-line ignores, cache never deleted); new
+  `B-02-02` (F01 uncommitted → commit authorized + fresh-clone re-check).
+- [ ] F02 unit helpers (pace, duration) + date helpers (`isValidLocalDate`, `toLocalDate`,
+  `mondayOfWeek`, `weeksBetween`) — **current**
+- [ ] F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings`
+- [ ] F04 `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, strength
+  template enum)
+- [ ] F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession`
+- [ ] F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput`
+- [ ] F07 review enums (versioned constants) + English translation file
+- [ ] F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
+- [ ] F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
+  `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`)
+- [ ] F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`
+- [ ] F11 `README.md` Phase 2 refresh (layout + what-exists lists only)
+
+Phase 02 records: DR-14 (dependency amendment + `tests/f01` guard terms), DR-15 (in-house
+pure ULID), DR-16 (`packages/storage` dependency-free; nine collection names), DR-17
+(envelope + strict-schema conventions), DR-18 (PM field-level defaults, incl. required
+`AgentOutput.schemaVersion`), DR-19 (review constants/translation split, `REVIEW_CONFIG`,
+pain/late rules, skipped-review nullable fields), DR-20 (`B-01-01` → QA-owned guard, no root
+script change), DR-21 (`tests/phase-02/**` + QA-owned vitest config), **DR-22** (generated
+`apps/web/.vite/` cache ignored by `.gitignore` `.vite/`, `eslint.config.js` `'**/.vite/**'`,
+`.prettierignore` `.vite/` — three one-line root-config edits in F01; the cache is never
+deleted or edited by an agent; `B-02-01` closes when F01 is accepted with AC-F01-15..18
+green), **DR-23** (`recordBaseFields` is not part of F01 — card is the contract, `plan.md`
+corrected, no code change). Backlog item `B-02-01` (untracked `apps/web/.vite/` +
+`.openidea/`) is decided by DR-22. **F01 gate: `B-02-01` and `B-01-01` closed (DR-22 and DR-20 satisfied); `B-02-02` open (F01 uncommitted — commit authorized, QA fresh-clone re-check).**
 
 ## Phase 01 Features
 
@@ -175,17 +222,19 @@
   `docs/reports/phase-01/phase-report.md` + `phase-gate.md` (owner gate **REQUIRED**, milestone
   tag **not yet**), set `state.md` to **`awaiting_owner`**, and updated `status.md`,
   `backlog.md` (`B-01-18` opened and closed), `owner-actions.md`, `memory-bank/activeContext.md`
-  and this file. **No `OWNER_APPROVED.md` exists; no merge, no tag. Phase 02 stays blocked until
-  the owner approves.**
-- Owner review checklist pending at the phase gate: `OA-01` (health visible in the browser),
-  `OA-02` (375 px manual check) and `OA-03` (offline app shell — `AC-F05-11`) are all
-  actionable and due **before approval**; `OA-04` (hosting target / real D1 id) is the one owner
-  clarification pending at this review; results go to `docs/reports/owner-feedback.md`. See
-  `docs/reports/owner-actions.md` §"Phase 01 owner review".
-- Open backlog carried into Phase 2 planning (none blocking): `B-01-01` (later PM
-  script-contract decision — F07 landed without it, candidate **Phase 2 tooling card**),
-  `B-01-03`/`B-01-05`/`B-01-09`/`B-01-10`/`B-01-15` (observations), `B-01-13` (candidate later
-  card). README drift is a later-card duty; real browser e2e arrives in **Phase 9** (DR-13 C).
+  and this file. **The owner then approved Phase 01 on 2026-12-15**
+  (`docs/reports/phase-01/OWNER_APPROVED.md` — "Approved. Continue to next phase.",
+  authorized phase 02), which unblocked branch `phase-02-shared-schemas`; no milestone tag
+  (`m1-ready` is only eligible after Phase 11 owner approval).
+- Owner review checklist at the Phase 01 gate (`docs/reports/owner-actions.md` §"Phase 01
+  owner review"): `OA-01` (health visible in the browser), `OA-02` (375 px manual check) and
+  `OA-03` (offline app shell — `AC-F05-11`) were due before approval and the owner approved;
+  `OA-04` (hosting target / real D1 id) stays open for Phase 12.
+- Open backlog carried into Phase 2 planning (none blocking): `B-01-01` — **closed at the
+  Phase 02 F01 gate** (DR-20 satisfied: no root script change, QA-owned workspace guard in
+  `tests/f01/workspace-contract.test.mjs`, `pnpm typecheck` 8 `Done`), `B-01-03`/`B-01-05`/
+  `B-01-09`/`B-01-10`/`B-01-15` (observations), `B-01-13` (candidate later card). README drift
+  is a later-card duty (Phase 02 F11); real browser e2e arrives in **Phase 9** (DR-13 C).
   `B-01-11`, `B-01-12`, `B-01-16`, **`B-01-17`** and **`B-01-18`** are **closed**.
 - Build evidence: gate-accepted at F03, updated at F04, F05 and F06, confirmed in the phase
   regression — `pnpm build` runs

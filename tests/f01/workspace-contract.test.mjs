@@ -17,6 +17,7 @@ import * as prettier from 'prettier';
 import {
   DR06_APP_DEPS,
   DR06_ROOT_DEV,
+  DR14_PACKAGE_DEPS,
   PACKAGES,
   REPO_ROOT,
   ROOT_SCRIPTS,
@@ -189,7 +190,13 @@ describe('REQ-F01-6 root vitest config', () => {
 });
 
 describe('REQ-F01-7 placeholder packages', () => {
-  for (const [dir, name] of PACKAGES) {
+  // DR-14 item 3: the placeholder assertions retire per package, one feature at
+  // a time. F01 retires them for `packages/shared` only (replaced by the
+  // positive pinning block below); the other five keep the exact Phase 01
+  // placeholder assertions unchanged until their own phase touches them.
+  const PLACEHOLDER_PACKAGES = PACKAGES.filter(([dir]) => dir !== 'shared');
+
+  for (const [dir, name] of PLACEHOLDER_PACKAGES) {
     describe(`packages/${dir}`, () => {
       const pkgDir = join(REPO_ROOT, 'packages', dir);
       const pkg = readJson(join(pkgDir, 'package.json'));
@@ -231,6 +238,104 @@ describe('REQ-F01-7 placeholder packages', () => {
       });
     });
   }
+
+  // DR-14 items 2-3 (F01, scoping-only, PM-confirmed in DR-14): the
+  // `packages/shared` placeholder assertions are retired and replaced by
+  // positive pinning of the real barrel, the F01 src layout and the single
+  // DR-14 dependency. No assertion was dropped without a stricter replacement.
+  describe('packages/shared — DR-14 positive pinning (F01)', () => {
+    const pkgDir = join(REPO_ROOT, 'packages', 'shared');
+    const pkg = readJson(join(pkgDir, 'package.json'));
+
+    it('package.json keeps the interface contract and declares only the DR-14 zod dependency', () => {
+      assert.equal(pkg.name, '@coach/shared');
+      assert.equal(pkg.private, true);
+      assert.equal(pkg.type, 'module');
+      assert.equal(pkg.scripts?.typecheck, 'tsc --noEmit');
+      assert.equal(pkg.devDependencies, undefined);
+
+      const declared = Object.keys(pkg.dependencies ?? {});
+      assert.ok(declared.length > 0, 'packages/shared must declare its zod dependency');
+      for (const name of declared) {
+        assert.ok(
+          DR14_PACKAGE_DEPS.shared.includes(name),
+          `packages/shared: ${name} not on the DR-14 allowlist`,
+        );
+      }
+      assert.deepStrictEqual(declared, ['zod']);
+      assert.equal(
+        pkg.dependencies.zod,
+        readJson(join(REPO_ROOT, 'apps', 'web', 'package.json')).dependencies.zod,
+        'packages/shared must declare the same zod range as apps/web',
+      );
+    });
+
+    it('tsconfig.json extends the base config with noEmit', () => {
+      const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
+      assert.equal(tsconfig.extends, '../../tsconfig.base.json');
+      assert.equal(tsconfig.compilerOptions?.noEmit, true);
+      assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('src'));
+    });
+
+    it('src/index.ts is a public barrel of relative re-exports only', () => {
+      const source = readText(join(pkgDir, 'src', 'index.ts'));
+      const lines = source
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0 && !line.startsWith('//'));
+
+      assert.ok(lines.length > 0, 'the barrel must re-export the package modules');
+      for (const line of lines) {
+        assert.match(
+          line,
+          /^export\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"];?$/,
+          `index.ts must only re-export relative modules, found: ${line}`,
+        );
+      }
+      assert.equal(/PACKAGE_NAME/.test(source), false, 'PACKAGE_NAME must be retired');
+      assert.equal(/^\s*import\s/m.test(source), false, 'the barrel must not import anything');
+    });
+
+    it('index.test.ts exists as the barrel test', () => {
+      const testSource = readText(join(pkgDir, 'src', 'index.test.ts'));
+      assert.match(testSource, /from '\.\/index'/, 'index.test.ts must test the barrel');
+      assert.match(testSource, /expect\(/);
+      // Positive pin: the barrel test still names the retired symbol and asserts it is absent.
+      assert.match(testSource, /PACKAGE_NAME/, 'the barrel test must pin the retired symbol');
+      assert.match(testSource, /toBe\(false\)/, 'the barrel test must assert the symbol is absent');
+    });
+
+    it('src contains only .ts files in the Phase 02 plan layout (F01 set, extended per feature)', () => {
+      assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'index.test.ts',
+        'index.ts',
+        'primitives.test.ts',
+        'primitives.ts',
+        'records.test.ts',
+        'records.ts',
+        'text.test.ts',
+        'text.ts',
+        'ulid.test.ts',
+        'ulid.ts',
+      ]);
+    });
+
+    it('no module in src imports another workspace package or a node builtin', () => {
+      for (const file of readdirSync(join(pkgDir, 'src'))) {
+        const source = readText(join(pkgDir, 'src', file));
+        assert.equal(
+          /from\s+['"]@coach\//.test(source),
+          false,
+          `${file} must not import another workspace package`,
+        );
+        assert.equal(
+          /from\s+['"]node:/.test(source),
+          false,
+          `${file} must not import a node builtin`,
+        );
+      }
+    });
+  });
 
   it('packages/ contains exactly the six contracted packages', () => {
     const dirs = readdirSync(join(REPO_ROOT, 'packages'), { withFileTypes: true })
@@ -350,7 +455,17 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
           );
         }
       } else {
-        assert.deepStrictEqual(declared, [], `${manifest} must not declare dependencies`);
+        const dir = manifest.split('/')[1];
+        const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
+        for (const name of declared) {
+          assert.ok(
+            allowed.includes(name),
+            `${manifest}: ${name} not allowlisted for packages/${dir}`,
+          );
+        }
+        if (allowed.length === 0) {
+          assert.deepStrictEqual(declared, [], `${manifest} must not declare dependencies`);
+        }
       }
     }
   });
@@ -378,10 +493,41 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
 
     for (const [importer, block] of blocks.entries()) {
       if (importer.startsWith('packages/')) {
+        const dir = importer.split('/')[1];
+        const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
+
+        if (allowed.length === 0) {
+          assert.equal(
+            block.trim(),
+            `${importer}: {}`,
+            `lockfile importer ${importer} must be empty`,
+          );
+          continue;
+        }
+
+        // DR-14 item 2: the `packages/shared` importer may list only its
+        // allowlisted dependency (zod), in `dependencies`, with no devDependencies.
+        const declared = [...block.matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)]
+          .map((match) => match[1])
+          .filter(
+            (name) => !['devDependencies', 'dependencies', 'optionalDependencies'].includes(name),
+          );
+        assert.ok(declared.length > 0, `expected dependencies for importer ${importer}`);
+        for (const name of declared) {
+          assert.ok(
+            allowed.includes(name),
+            `lockfile dependency ${name} in ${importer} not allowlisted`,
+          );
+        }
         assert.equal(
-          block.trim(),
-          `${importer}: {}`,
-          `lockfile importer ${importer} must be empty`,
+          /^ {4}devDependencies:/m.test(block),
+          false,
+          `lockfile importer ${importer} must declare no devDependencies`,
+        );
+        assert.equal(
+          /^ {4}optionalDependencies:/m.test(block),
+          false,
+          `lockfile importer ${importer} must declare no optionalDependencies`,
         );
         continue;
       }
@@ -413,12 +559,70 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
     }
 
     for (const [dir] of PACKAGES) {
-      assert.match(
+      const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
+      if (allowed.length === 0) {
+        assert.match(
+          importersSection,
+          new RegExp(`packages/${dir}: \\{\\}`),
+          `lockfile importer packages/${dir} must be empty`,
+        );
+        continue;
+      }
+
+      assert.doesNotMatch(
         importersSection,
         new RegExp(`packages/${dir}: \\{\\}`),
-        `lockfile importer packages/${dir} must be empty`,
+        `lockfile importer packages/${dir} must list its ${allowed.join(', ')} dependency`,
+      );
+      for (const name of allowed) {
+        assert.ok(
+          blocks.get(`packages/${dir}`)?.includes(`      ${name}:`),
+          `lockfile importer packages/${dir} must list ${name}`,
+        );
+      }
+    }
+  });
+});
+
+describe('B-01-01 / DR-20 — every workspace project declares a typecheck script (F01)', () => {
+  const appDirs = readdirSync(join(REPO_ROOT, 'apps'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+
+  const workspaceManifests = [
+    ...PACKAGES.map(([dir]) => `packages/${dir}/package.json`),
+    ...appDirs.map((app) => `apps/${app}/package.json`),
+  ];
+
+  it('every manifest under apps/* and packages/* declares scripts.typecheck === "tsc --noEmit"', () => {
+    assert.ok(appDirs.length > 0, 'expected apps/* manifests to check');
+    for (const manifest of workspaceManifests) {
+      const pkg = readJson(join(REPO_ROOT, manifest));
+      assert.equal(
+        pkg.scripts?.typecheck,
+        'tsc --noEmit',
+        `${manifest} must declare scripts.typecheck === 'tsc --noEmit' (pnpm -r run typecheck skips it silently otherwise)`,
       );
     }
+  });
+
+  it('the typecheck script exists on every manifest as a non-empty string (no other value accepted)', () => {
+    for (const manifest of workspaceManifests) {
+      const pkg = readJson(join(REPO_ROOT, manifest));
+      assert.equal(typeof pkg.scripts?.typecheck, 'string', `${manifest} typecheck type`);
+      assert.equal(
+        pkg.scripts.typecheck.trim(),
+        'tsc --noEmit',
+        `${manifest} typecheck body (no flags or wrappers)`,
+      );
+    }
+  });
+
+  it('the root typecheck script stays exactly "pnpm -r run typecheck" (DR-20: no root script change)', () => {
+    const root = readJson(join(REPO_ROOT, 'package.json'));
+    assert.equal(root.scripts.typecheck, 'pnpm -r run typecheck');
+    assert.deepStrictEqual(root.scripts, ROOT_SCRIPTS);
   });
 });
 

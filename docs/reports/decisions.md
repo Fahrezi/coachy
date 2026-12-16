@@ -387,3 +387,281 @@ demo generator inside Playwright tests. Phase 9 is therefore the first phase tha
 real browser e2e, which is what the F07 script and README say. No change; the README and the
 script are updated by the Phase 9 card that installs Playwright.
 
+## DR-14: Phase 2 dependency allowlist amendment and the `tests/f01` guard terms
+
+Raised at Phase 2 planning. `packages/shared` cannot import `zod` without declaring it
+(pnpm's isolated `node_modules`), so the DR-06 row "`packages/*` none in Phase 1" needs an
+amendment, and the Phase 01 guard `tests/f01/workspace-contract.test.mjs` encodes exactly
+that row (`packages/*` manifests and lockfile importers must be empty).
+
+Decision:
+
+1. **`zod` allowed in `packages/shared` only** — `"zod": "^4.6.7"`, the same range `apps/web`
+   declares, so pnpm resolves one copy (4.6.7) in the store. MIT, free, no account, no
+   paid service, no new tool: `zod` has been on the allowlist since DR-06. No other
+   dependency is added to any package in Phase 2 (no `uuid`/`ulid` library — DR-15; no
+   `dexie`/`@coach/shared` link in `packages/storage` — DR-16; `zod/mini` is not approved).
+   `packages/agent`, `packages/coach-engine`, `packages/fitness`, `packages/planner` and
+   `packages/storage` stay dependency-free in Phase 2; each package that later needs a
+   dependency gets its own record.
+2. **QA guard adaptation (DR-10 class, scoping-only, PM-confirmed in writing here):**
+   `tests/f01/workspace-contract.test.mjs` keeps its per-importer **membership** check and
+   its "no dependency outside the allowlist" rule; the `packages/*` arm becomes a per-package
+   allowlist where only `packages/shared → zod` is permitted and the other five stay empty,
+   in `package.json` **and** in the lockfile importer blocks. No assertion is deleted,
+   skipped, focused or loosened.
+3. **Placeholder-package assertions retire per package**, one feature at a time, with
+   positive pinning: F01 for `packages/shared`, F10 for `packages/storage` (the other four
+   keep the exact Phase 01 assertions until their own phase touches them). Retired for those
+   two only: "`dependencies`/`devDependencies` are `undefined`", "`src/index.ts` is exactly
+   `export const PACKAGE_NAME = '<name>';\n` and imports nothing", "`src` contains exactly
+   `index.ts` and `index.test.ts`". Replacements pin: `src/index.ts` exists and contains
+   only re-exports of relative modules (plus `zod` in `packages/shared`); `src/` contains
+   only `.ts` files matching the layout in `docs/reports/phase-02/plan.md`; `index.test.ts`
+   exists as the barrel test; no cross-package import.
+4. The QA-owned new-workspace guard closing `B-01-01` (DR-20) lives in the same file.
+5. The developer never edits `tests/**`; a guard that blocks the work is a stop-and-report
+   (DR-10 rule 1).
+
+## DR-15: ULID handling is in-house and pure (`packages/shared`)
+
+`COACH_APP_BUILD_PLAN_V2.md` requires every record `id` to be a ULID but names no library,
+and the packages are pure (no `Date.now()`, no unseeded randomness). Adding a `ulid`/`uuid`
+package would also import its own clock/`crypto` calls into a pure package.
+
+Decision: no dependency. `packages/shared/src/ulid.ts` implements `ulidSchema` +
+`isUlid` (canonical 26-char Crockford base32, first character `0-7`) and
+`createUlid(nowMs, randomBytes)` where the clock and the randomness are **parameters**; the
+browser/orchestrator supplies `crypto.getRandomValues` at the call site when the first
+record-writing feature arrives (Phase 5/7). Rationale: zero new dependencies, deterministic
+tests, and the purity invariant stays intact. A later use of a library needs a new record.
+
+## DR-16: `packages/storage` stays dependency-free in Phase 2
+
+`StorageAdapter` and `mergeRecords` only need `id`, `updatedAt` and `deletedAt`, so
+`packages/storage` defines its own structural `MergeableRecord`/`SyncableRecord` types and
+does not declare `@coach/shared` (which would be a workspace link plus another
+`tests/f01` dependency-guard change). Any `SyncableRecord` from `packages/shared` is
+structurally assignable, so no cast is needed at the call sites.
+
+Also fixed here:
+- `CollectionName` is the nine collections the build plan's Phase 4 prompt names (`profile`,
+  `plans`, `activities`, `laps`, `strength`, `advice`, `adjustments`, `settings`,
+  `syncQueue`). The review tables (`runReviews`, `strengthReviews`, `followUps`,
+  `weeklyReviews`, `drafts`) are **not** added — DR-03 puts them in Phase 5, whose card
+  extends the union together with the Dexie tables.
+- `mergeRecords` is pure and deterministic: union by `id` including tombstones,
+  later `updatedAt` (compared as instants) wins, tie → tombstone, then `local`; output sorted
+  by `id` (code-unit); inputs never mutated; an unparseable `updatedAt` throws
+  `RangeError` naming the id (callers validate records with the shared zod schemas first).
+
+## DR-17: Record envelope and strict-schema conventions (`packages/shared`)
+
+- `RECORD_SCHEMA_VERSION = 1`; every record schema embeds `recordBaseShape` with
+  `id` (ULID), `schemaVersion: z.literal(1)`, `createdAt` and `updatedAt` (UTC ISO-8601
+  with a `Z` suffix) and `deletedAt` (nullable, required — `undefined` is rejected).
+- Every schema is a **strict** object (`z.strictObject`) at every level: unknown keys are
+  rejected (AGENTS.md: validate all external input). `deletedAt`/`undefined` hygiene and
+  "optional per spec → `.optional()`" are the only variations.
+- Naming: `xxxSchema` for the zod value, `type Xxx = z.infer<typeof xxxSchema>`. One
+  definition per enum: `strengthTemplateSchema`/`strengthSkipReasonSchema` live in
+  `domain/strength.ts` (F04), `injuryHistorySchema` in `domain/profile.ts` (F03),
+  `oneToFiveSchema` in `review/enums.ts` (F07); importers reuse them and never repeat a
+  literal.
+- Documents that are **not** stored records carry no envelope: `Template` (slug `id`,
+  `schemaVersion: 1`), `AgentSnapshot` (`snapshotVersion: 1`), `AgentOutput`
+  (`schemaVersion: 1`). `PlannedSession` has a ULID `id` but no timestamps.
+- `zod` full entry only (no `zod/mini`), no `any`, no `.passthrough()`.
+
+## DR-18: PM contract defaults where the build plan is silent on field-level shapes
+
+The phase prompt names the schemas but not every field. The PM fixed the following and
+declares them revisitable: a later card (Phase 4 planner, Phase 5 storage, Phase 18 context
+builder) may tighten a shape with its own card + record; nothing here changes behavior the
+spec does define.
+
+- **Key naming rule**: keys the spec prints in a JSON example keep the spec's exact spelling
+  (`distance_m`, `time_s`, `raceDate`, `results[].{distance_m,time_s,date,allOut}`, template
+  keys, snapshot/output keys); everything the spec never names is camelCase (`bGoalTimeS`,
+  `timezone`, `units`, `defaultSessionTimes`, `ai`, `plannedDistanceM`, `targets`, …).
+- **`Goal`**: `distance_m`, `time_s`, `raceDate`, optional `bGoalTimeS` (the "B goal" time the
+  spec names without a key).
+- **Numeric sanity bounds** everywhere (e.g. distance ≤ 200 km, time ≤ 7 days, HR 25-120 /
+  60-250, age 5-120, `lateByHours` ≤ 8760). They reject nonsense; they do not judge
+  plausibility.
+- **`UserSettings`**: `timezone` (bounded string, IANA validity checked by `toLocalDate`),
+  `units: 'metric' | 'imperial'`, `defaultSessionTimes: { quality, long, strength }` (from
+  the Phase 10 prompt examples), `ai: { enabled, monthlyCallBudget, provider?, model? }`.
+  **No secret field** — the API key is device-only (Phase 21). Only
+  `DEFAULT_AI_MONTHLY_CALL_BUDGET = 20` is exported as a default (§5.6); no zod `.default()`.
+- **`Template`** is a document (DR-17). Phase 2 validates **structure only**; pace grammar,
+  `distanceKm` tokens, expression strings, fraction sums, phase cross-references and the
+  256 KB file limit belong to the Phase 4 `parseTemplate` card.
+- **`PlannedSession`**: `id`, `weekNo`, `day`, `date`, `slot: 'quality'|'long'|'strength'`,
+  `kind`, `title` (for the "Review: <session title>" card), `plannedDistanceM`,
+  `targets: [{ label, paceSecPerKm | null }]` (the spec's "target paces"),
+  `strengthTemplate | null` (non-null exactly for `slot: 'strength'`), `templateSessionId |
+  null`. **`PlanWeek`**: `weekNo`, `phase: 'base'|'build'|'peak'|'taper'` (the four names
+  Review §6.2 uses), `startDate`, `plannedKm`, `isRecovery`, `sessions`. **`Plan`**: envelope
+  + `templateId`, `version`, `inputHash`, `weeks` — no session status (derived from
+  activities) and no planner warnings (returned by `generatePlan`).
+- **`Activity`**: `source`, `startTime` (UTC), denormalized `localDate` (same-local-date
+  matching), `distanceM`, `movingTimeS`, optional `elapsedTimeS`, `avgHr|maxHr|cadence|
+  elevationGainM|rpe|note|plannedSessionId|fileSha256` nullable, `painFlag`, embedded
+  `laps: ActivityLap[]` (`index`, `distanceM`, `durationS`, `avgHr | null`). The Phase 5
+  `laps` collection indexes the same shape.
+- **`StrengthSession`** is the logged session (`date`, `template`, `plannedSessionId`,
+  `exercises[{ exerciseId, name, skipped, skipReason, sets }]`, optional `note`) and reuses
+  the Review §5 `StrengthSet` shape verbatim; the post-session `StrengthReview` is F09.
+- **`Advice`**: `source: 'engine'|'ai'`, `ruleId | null` (engine requires a rule id, AI
+  requires `null`), `severity: 'info'|'warn'|'alert'`, `message` ≤ 400 chars, `date`,
+  `plannedSessionId | null`, `activityId | null`.
+- **`Adjustment`**: the four v2 §5.4 types only (`repeat_week`, `adjust_pace`, `swap_days`,
+  `reduce_volume`); `params` is a flat record of ≤ 20 keys with string (≤ 200) / number /
+  boolean / null values; `status: 'proposed'|'accepted'|'rejected'`; `appliedAt | null`;
+  `targetWeekNo | null`; `targetSessionId | null`. Review 6.2's extra types
+  (`swap_quality_for_easy`, `extend_recovery`, `strength_*`, `strength_move_earlier`) arrive
+  with Phase 8 (7D, DR-02).
+- **`AgentSnapshot`**: mirrors §5.3, `snapshotVersion: 1`, `confidence: 'measured' | 'stale'`,
+  `feasibility: 'realistic' | 'ambitious' | 'unlikely'`, compact
+  `currentWeek.sessions[{ day, date, slot, kind, plannedDistanceM, done }]` (the piece §5.3
+  elides), `engine.proposedAdjustments` reuses the §5.4 proposal shape, arrays bounded
+  (advice ≤ 20, proposals ≤ 10, `last4Weeks` ≤ 12).
+- **`AgentOutput`**: §5.4 exactly plus a **required `schemaVersion: 1`** — the Phase 1
+  prompt says every schema carries `schemaVersion` while §5.4's example omits it. Phase 21
+  must include the field in the system prompt; the owner may override this at the phase
+  review.
+- **`WeeklyReview.topChallenge`** is restricted to the known challenge ids (§1.2 "structured
+  over free text"), not an arbitrary string.
+- **Helpers (F02)**: `parsePace`/`parseDuration` accept `M:SS` and `H:MM:SS` (trimmed) and
+  return `null` on invalid text; `formatPace`/`formatDuration` throw `RangeError` on
+  negative/non-finite input; `paceSecPerKm` rounds to the nearest second; `weeksBetween` is
+  `Math.floor(days / 7)` and may be negative.
+
+## DR-19: Review constants, `REVIEW_CONFIG`, and the derived pain / late rules
+
+- **Constant/translation split**: `review/enums.ts` holds ids, numeric ranges, zod schemas
+  and `REVIEW_ENUMS_SCHEMA_VERSION = 1` (frozen bundle `REVIEW_ENUMS`); all user-facing
+  English text (labels, RPE descriptors, the §2.3 challenge tips verbatim, `tip: null` for
+  `other`) lives in `review/translation.en.ts` (`REVIEW_TRANSLATION_EN`, `locale: 'en'`,
+  same `schemaVersion`), typed `Record<EnumId, …>` so a missing or extra id fails the
+  typecheck. English labels for ids the spec gives without text (body areas, completion
+  reasons, pain character/effect/side/when, strength challenges, next-day areas) are PM
+  choices, correctable in one file. A future Indonesian file adds beside it; no i18n library.
+- **`REVIEW_CONFIG`** is the Review §6.3 object verbatim in `review/config.ts`, frozen, with
+  no added key; `derivePainLevel` and `isLateReview` read their thresholds from it.
+- **`derivePainLevel(entries)`** implements §2.2 exactly: `pain` if any entry has
+  `severity >= pain.painSeverityMin`, or `character` `'sharp'`/`'burning'`, or `effect`
+  `'slowed'`/`'stopped'`; else `niggle` when there is at least one entry; else `none`. It
+  takes a structural `PainEntryLike` (no import of the F09 record — no cycle) and never
+  throws.
+- **`computeLateByHours(sessionEnd, reviewedAt)`** = hours rounded to 2 decimals, clamped at
+  `0` when `reviewedAt <= sessionEnd`, no clock; **`isLateReview`** is strictly `>` 12 hours
+  (exactly 12 is not late). The 7-day pending window (`lateReviewMaxDays`) is exported as
+  config only; its enforcement is Phase 7B/8.
+- **Review schema tension resolved**: §5 lists `feltStrength`/`rpe` as required while §2.1
+  says a `skipped` review asks only `completionReason`, `pain`, `note`. F09 therefore makes
+  both **nullable** with a conditional refine: non-null unless `completion === 'skipped'`.
+  A skipped review saves with `feltStrength: null` and `rpe: null`.
+- Further F09 rules from the spec: `completion` present and not `as_planned` requires
+  `completionReason`; `painLabel` `niggle`/`pain` requires ≥ 1 pain entry; the stored
+  `painLevel` must equal `derivePainLevel(pain)`; `repsInReserve`/`extraSetsPossible` require
+  a completed set; `skipped: true` requires `skipReason`; challenge/area lists reject
+  duplicates.
+
+## DR-20: Backlog `B-01-01` — a QA-owned workspace guard, root script unchanged
+
+`pnpm -r run typecheck` exits 0 and silently skips a workspace package that has no
+`typecheck` script (pnpm 10.18 has no inverse of `--if-present`). The alternative fixes
+(replace the root `typecheck` body with a script in `scripts/`, or a `tsc -b` project
+reference build) would change the root script contract fixed by the Phase 01 plan, the
+11-script README inventory (`tests/f07`) and the `scripts/` scope guard
+(`tests/f01/scope-boundary.test.mjs`) — a large blast radius for a tooling nit in a phase
+about schemas.
+
+Decision: **no root script change in Phase 2.** `B-01-01` is closed by a QA-owned guard in
+`tests/f01/workspace-contract.test.mjs` (added in F01): every manifest under `apps/*` and
+`packages/*` must declare `scripts.typecheck === 'tsc --noEmit'`, and the root `typecheck`
+script must stay exactly `pnpm -r run typecheck`. A future package without the script now
+fails the suite loudly instead of being skipped quietly; the standing "8 `Done` lines" gate
+check stays. The backlog entry moves to "closed" only when F01 is accepted with the guard
+green.
+
+## DR-21: Phase 2 test layout and QA runner
+
+Phase 01 named its QA suites `tests/f01` … `tests/f07` after that phase's feature ids, so
+Phase 2 (also F01…F11) would collide.
+
+Decision: from Phase 02 on, QA acceptance suites live under `tests/phase-NN/fNN-<slug>/`
+(this phase: `tests/phase-02/f01-record-envelope-and-ulid/`, …). Phase 01's `tests/f01…f07`
+stay where they are and are the durable regression suites.
+
+- Behavioural acceptance tests are TypeScript Vitest files run through a **QA-owned**
+  `tests/phase-02/vitest.config.ts`: `pnpm vitest run --config tests/phase-02/vitest.config.ts`.
+  The root `vitest.config.ts`, the root `test` script and the 11-script inventory are not
+  touched; root `pnpm test` continues to cover `apps/*` and `packages/*` only.
+- File/registry-level guards (manifests, lockfile, README, source scans) stay
+  `node --test` `.mjs` files, as in Phase 01.
+- QA imports the modules under test by relative path (`packages/shared/src/...`); `@coach/*`
+  is not a root dependency and adding it would need its own record.
+- `tests/` is linted by ESLint and formatted by Prettier (`pnpm format:check`), so QA files
+  must satisfy both.
+
+## DR-22: Generated Vite cache is ignored by git, ESLint and Prettier (root config)
+
+At the start of Phase 02 the working tree carried a pre-existing untracked `apps/web/.vite/`
+directory — the Vite dependency cache generated by QA dev-server probes in Phase 01 (9 files
+under `.vite/deps/`, directory mtime long before F01). It is **generated, not source**, and no
+card owns it. Because it was neither gitignored, ESLint-ignored nor Prettier-ignored, it made
+`pnpm lint` fail (2711 problems, every reported file under `apps/web/.vite/deps/`) and
+`pnpm format:check` fail (9 files) in the F01 working tree, and it broke the three
+`tests/f01/clean-clone.test.mjs` command assertions (`copyTree` copies the working tree, so
+the "clean" copy carried the cache too).
+
+Decision: fix it **in config, permanently**, inside the Phase 02 **F01** card (the feature that
+already carries the shared-toolchain work). Deleting the cache was rejected as the fix: it
+leaves the repo red the next time any dev server runs, and it is an agent deleting
+owner-machine files for a tooling problem.
+
+- `.gitignore`: add the single line `.vite/` (unprefixed, so it covers `apps/web/.vite/` and
+  any future nested cache).
+- `eslint.config.js`: add `'**/.vite/**'` to the flat-config `ignores` array (ESLint v9 flat
+  config does lint dot-directories by default — that is why the cache was reported).
+- `.prettierignore`: add `.vite/` (same style as the existing `dist/`, `.wrangler/`,
+  `coverage/` entries).
+
+Constraints recorded:
+- Each of the three files changes by **one added line only**. Every existing ignore entry,
+  rule and script stays byte-identical (root `lint` = `eslint .`, `format:check` =
+  `prettier --check .`, and the 11-script inventory are unchanged).
+- `apps/web/.vite/` is **not deleted** by any agent and no file inside it is edited. Deletion
+  stays an owner/orchestrator cosmetic option, never a requirement: with the three ignores in
+  place both gates pass whether the cache is present or absent.
+- `.openidea/` is already ignored (`.gitignore`-adjacent `.prettierignore` entry) and stays
+  untouched.
+- Valued side effect: once `.vite/` is gitignored, the "never `git add -A`" hazard recorded as
+  `B-02-01` is retired — a feature commit can no longer sweep the cache into git.
+- The developer never edits `tests/**`. QA owns the `tests/f01` side: with the config change
+  the three clean-copy command assertions pass unedited; QA may additionally add `.vite` to
+  `COPY_EXCLUDES` in `tests/f01/lib.mjs` so the copy mirrors a fresh clone more closely
+  (scoping-only, no assertion lowered — DR-10), and must re-verify `pnpm lint` and
+  `pnpm format:check` from a fresh `git clone` (where the cache never exists).
+- One new QA guard pins the scope: a probe file **inside** a `.vite/` directory is ignored by
+  ESLint and by Prettier, while a probe file under `packages/shared/src` is still checked — the
+  ignore must not widen to dotfiles or to generated-looking names elsewhere.
+
+## DR-23: `recordBaseFields` is not part of F01 — the card is the contract
+
+`docs/reports/phase-02/plan.md` §"File layout in `packages/shared/src`" listed
+`recordBaseFields` beside `RECORD_SCHEMA_VERSION` and `recordBaseShape` in `records.ts`, while
+the F01 card (REQ-F01-2, its Interface Contract, and AC-F01-10's pinned barrel export list)
+names only the first two. No other Phase 2 card (F02-F11) references `recordBaseFields`, and
+the developer correctly implemented the card and flagged the gap instead of inventing a symbol.
+
+Decision: **the card rules.** `plan.md` is corrected to drop `recordBaseFields`; `records.ts`
+exports only `RECORD_SCHEMA_VERSION` and `recordBaseShape` (plus the barrel's `ULID_LENGTH`
+re-export already noted at the F01 gate). No code change, no rework loop. A later feature that
+wants a second envelope helper must request it in its own card with its own interface contract
+and acceptance criteria.
+
+
