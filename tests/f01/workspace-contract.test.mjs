@@ -326,9 +326,15 @@ describe('REQ-F01-7 placeholder packages', () => {
     // subdirectories from the Phase 02 plan layout. The pin is now recursive
     // and still exact — every top-level entry and every file below it must be
     // one of the listed paths, so a stray file or a renamed module still fails.
-    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 set, extended per feature)', () => {
+    //
+    // F03 extension (DR-14 item 3 / DR-24 A pattern, scoping-only, no assertion
+    // lowered): the F03 card's "QA-owned only" section authorizes extending this
+    // pin with `domain/{goal,profile,settings}.ts` plus their colocated tests.
+    // The pin stays an exact, recursive set — now 25 files.
+    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 set, extended per feature)', () => {
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'date',
+        'domain',
         'index.test.ts',
         'index.ts',
         'primitives.test.ts',
@@ -347,6 +353,12 @@ describe('REQ-F01-7 placeholder packages', () => {
         'date/local-date.ts',
         'date/week.test.ts',
         'date/week.ts',
+        'domain/goal.test.ts',
+        'domain/goal.ts',
+        'domain/profile.test.ts',
+        'domain/profile.ts',
+        'domain/settings.test.ts',
+        'domain/settings.ts',
         'index.test.ts',
         'index.ts',
         'primitives.test.ts',
@@ -369,8 +381,9 @@ describe('REQ-F01-7 placeholder packages', () => {
       // F02 extension: the walk is recursive so the new `date/` and `units/`
       // modules get the same guard as the flat F01 modules (the F01 flat
       // `readdirSync` list would have thrown EISDIR on the new directories).
+      // F03 extension: the floor follows the exact 25-file set above (19 -> 25).
       const files = listSharedSrcFiles(pkgDir);
-      assert.ok(files.length >= 19, `expected the F01 + F02 modules, found ${files.length}`);
+      assert.ok(files.length >= 25, `expected the F01 + F02 + F03 modules, found ${files.length}`);
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));
         assert.equal(

@@ -721,4 +721,66 @@ the implemented bounds as the DR-18 helper defaults:
   is accepted and now pinned by name. A later card that wants to extend it must list that file
   in Allowed Files explicitly (`D-01-F06-1` class).
 
+## DR-25: F03 QA guard extensions confirmed (DR-10 / DR-14 / DR-24); unknown-key assertion convention
+
+Raised at the F03 gate (QA verdict PASS WITH NOTES, 0 blocker, 0 major, 0 minor, 9/9 ACs
+PASS, 9/9 mutation controls killed). Two parts: the DR-10 written confirmation of the two
+QA-owned guard extensions QA made at F03, and the assertion convention for strict-object
+unknown-key failures that F03's zod 4.6.7 behaviour forces.
+
+### A. F03 QA guard extensions — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A)
+
+QA extended the same two point-in-time pins the F03 modules legitimately invalidate (the
+pattern DR-24 A fixed for every later Phase 2 feature). PM confirms both as **scoping-only,
+no weakening** (same class as the F01 adaptation, `B-01-07`, `B-01-08`, DR-11 B, DR-12 A,
+DR-13 A, DR-24 A); the F03 card's "QA-owned only" line pre-authorized both, and PM read both
+files:
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src`
+   file-set pin goes 19 → **25** files: `domain` is a top-level entry and the six
+   `domain/{goal,profile,settings}{,.test}.ts` files are listed; the "no cross-package import /
+   no node builtin" floor follows the set (19 → 25). Any extra, renamed or missing file fails.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — a `F03_EXPORTS` block (the
+   six runtime symbols of REQ-F03-8: `goalSchema`, `runResultSchema`, `injuryHistorySchema`,
+   `fitnessProfileSchema`, `userSettingsSchema`, `DEFAULT_AI_MONTHLY_CALL_BUDGET`) joins the
+   exact runtime-surface comparison, which stays
+   `toEqual([...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, 'ULID_LENGTH'].sort())` =
+   **27** symbols. The four F03 types are erased at runtime, like `Weekday` in F01.
+
+No assertion was deleted, skipped, focused or loosened; QA proved both pins **red** against
+the pre-adaptation file versions in a throwaway copy outside the repo; `tests/f01` stayed
+**75/75** (×3) and `tests/phase-02` went 517 pass / 1 fail → **919/919**. The developer did
+not edit `tests/**` (it reported the two red pins as Known Gaps 1-2 — DR-10 rule 1 / DR-14
+item 5). `packages/shared/src/units/barrel.test.ts` was **not** edited: F03's own barrel
+assertions live in the QA suite, per the card's barrel note. **Rule unchanged and restated for
+F04+:** adding files under `packages/shared/src` or adding barrel exports invalidates both
+pins — QA extends them (exact set, stricter), the card names them, PM confirms in writing at
+that gate.
+
+### B. Strict-object unknown-key failures are asserted on the parent path (zod 4.6.7)
+
+zod 4.6.7 reports a strict-object violation as an `unrecognized_keys` issue on the **parent**
+object's path (`[]` at the root, `['ai']`, `['defaultSessionTimes']`, `['results', 0]`) with
+the offending key in `issue.keys` and in `issue.message` (`Unrecognized key: "<key>"`). Every
+field-level violation (bounds, type, enum, duplicate weekday, envelope) still reports the
+field's own path (`results.0.distance_m`, `injuryHistory`, `runDays`,
+`defaultSessionTimes.quality`).
+
+Rule for Phase 2 QA suites: a strict-object unknown-key test asserts the **parent path** plus
+the **key name in `issue.keys` and in `issue.message`** — never the key's own path, and never
+just "some message". That is stricter than a path string and matches the F01 precedent
+(`records.test.ts`). The F03 developer's first-draft assertion was corrected **upward** to
+this form; no assertion was lowered. AC examples that name a field path
+(`results.0.distance_m`, `injuryHistory`, …) are all field-level violations and are unaffected.
+
+### C. `ai.provider` / `ai.model` and `timezone` tightening deferred (QA notes 1-2)
+
+`ai.provider`/`ai.model` are `string ≤ 100` with no minimum and no control-character
+stripping, and `UserSettings.timezone` is a bounded string with no IANA validation
+(`toLocalDate` throws `RangeError` on an unknown zone). Both are the literal F03/DR-18
+contract, so they are accepted as-is and recorded as backlog `B-02-05`: the card that renders
+or transmits the value decides the tightening — the Settings UI card (Phase 9) for `timezone`,
+and the Settings UI / AI-provider card (Phase 21) for `provider`/`model` (there `safeTextSchema`
+stripping plus a minimum length is the expected shape). No Phase 2 action, no code change.
+
 

@@ -3,20 +3,23 @@
 - Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
   (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
   branch `phase-02-shared-schemas` was created from `integration` after that approval.
-- Current feature: **F03 — `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` schemas.**
-  Card: `docs/reports/phase-02/features/F03-goal-profile-settings-schemas.md`. Rework loop: 0.
-  **Next action: developer builds F03** (`packages/shared/src/domain/{goal,profile,settings}.ts`
-  + the barrel) → QA verifies (`tests/phase-02/f03-*/**`, DR-21; F03 QA also extends the
-  `tests/f01` `packages/shared` `src` pin and the exact barrel-symbol pin, DR-14 / DR-24) → PM
-  gate. **F02 is ACCEPT (rework loop 0)** — gate:
-  `docs/reports/phase-02/features/F02-units-and-date-helpers-gate.md`. F02 evidence: QA
-  **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 11/11 ACs PASS; `tests/f01` **75/75**,
-  QA suites **312 + 11** (`tests/phase-02` total 518), `pnpm test` **30 files / 530 tests** ×4
-  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline — working-tree
-  evidence only (F02 uncommitted → `B-02-03`).
+- Current feature: **F04 — `Activity` (+ `ActivityLap`), `StrengthSession` (+ `StrengthSet`,
+  `StrengthExercise`, the single `strengthTemplateSchema` / `strengthSkipReasonSchema`).**
+  Card: `docs/reports/phase-02/features/F04-activity-and-strength-schemas.md`. Rework loop: 0.
+  **Next action: developer builds F04** (`packages/shared/src/domain/{activity,strength}.ts`
+  + the barrel) → QA verifies (`tests/phase-02/f04-*/**`, DR-21; F04 QA also extends the
+  `tests/f01` `packages/shared` `src` pin 25 → **29** files and the exact barrel-symbol pin
+  27 → **34** symbols, DR-14 / DR-24 / DR-25 — both files are named in the card) → PM gate.
+  **F03 is ACCEPT (rework loop 0)** — gate:
+  `docs/reports/phase-02/features/F03-goal-profile-settings-schemas-gate.md`. F03 evidence: QA
+  **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs PASS; `tests/f01` **75/75**, QA
+  suites **401 + 20** (`tests/phase-02` total **919** Vitest + 64 `node --test`), `pnpm test`
+  **33 files / 607 tests** ×4 `NODE_ENV`, `packages/shared` 13 files / 406 tests,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, 9/9 mutation controls killed —
+  working-tree evidence only (F03 uncommitted → `B-02-04`).
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
-  cards written; **F01 and F02 accepted**, F03 current, the other eight planned. `state.md`:
-  `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
+  cards written; **F01, F02 and F03 accepted**, F04 current, the other seven planned.
+  `state.md`: `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
   - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
     guard adaptation, `B-01-01` guard) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA
     suites 206 + 33, `B-01-01` and `B-02-01` closed
@@ -24,9 +27,11 @@
     `parseDuration`) + date helpers (`isValidLocalDate`, `toLocalDate`, `mondayOfWeek`,
     `weeksBetween`) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA suites 312 + 11,
     `pnpm test` 30 files / 530 tests ×4 `NODE_ENV`, DR-24, `B-02-03` open
-  - F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` — current
+  - F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` — **ACCEPT (rework loop 0)**,
+    `tests/f01` 75/75, QA suites 401 + 20 (`tests/phase-02` 919 Vitest + 64 `node --test`),
+    DR-25, `B-02-04` and `B-02-05` open
   - F04 `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, the single
-    `strengthTemplateSchema`)
+    `strengthTemplateSchema`) — current
   - F05 `Template`, `Plan` (+ `PlanWeek`), `PlannedSession`
   - F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput`
   - F07 review enums (versioned constants) + English translation file
@@ -102,6 +107,16 @@
   `toLocalDate` takes UTC-`Z` instants (F01 grammar) or a `Date` only — date-only, zone-less,
   `+07:00`, lowercase-`z` throw `RangeError`; lowercase IANA ids accepted (`Intl`
   canonicalizes); the barrel test lives at `packages/shared/src/units/barrel.test.ts`.
+- **DR-25** — F03 QA guard extensions confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A,
+  scoping-only, exact set, stricter): the `tests/f01/workspace-contract.test.mjs`
+  `packages/shared/src` pin is now the recursive exact **25**-file set (`domain/*` added,
+  floor 19 → 25) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is **27** symbols
+  (`F03_EXPORTS` block added; still `toEqual(...)`). Plus the strict-object unknown-key
+  assertion convention: assert the **parent** path + the key in `issue.keys` + the key in
+  `issue.message` (zod 4.6.7 `unrecognized_keys`), never the key's own path. Plus the ruling
+  that `ai.provider`/`ai.model` (empty string, control chars) and `UserSettings.timezone`
+  (no IANA validation) stay as the literal F03/DR-18 contract — tightening is decided by the
+  Settings UI card (Phase 9) and the AI-provider card (Phase 21), backlog `B-02-05`.
 
 ## What Exists (Phase 01, approved)
 
@@ -142,10 +157,38 @@
   `pnpm build` = pinned baseline, `tests/f01` **75/75**, QA suites **312 + 11** (518 across
   `tests/phase-02`), 5/5 mutation controls killed, four host `TZ` values identical. F02 is
   **uncommitted** → `B-02-03`.
+- **F03 — ACCEPT (rework loop 0).** `packages/shared` now also exports `goalSchema` / `Goal`,
+  `runResultSchema` / `RunResult`, **`injuryHistorySchema`** (the single
+  `none|minor|recurring` enum F06 reuses), `fitnessProfileSchema` / `FitnessProfile`
+  (`domain/profile.ts`), `userSettingsSchema` / `UserSettings` and
+  `DEFAULT_AI_MONTHLY_CALL_BUDGET = 20` (`domain/settings.ts`); the barrel is 11 relative
+  re-exports. All three are `z.strictObject` at every level, spread `recordBaseShape` where a
+  record is required, import only `zod` + relative F01 modules, and carry no `.default()`, no
+  credential field, no clock/randomness/I-O. `RunResult` has **no** envelope; `UserSettings`
+  stores no secret (the device-only AI key arrives in Phase 21). Colocated tests: 77 new
+  (goal 20, profile 30, settings 27; package 329 → 406). Evidence: `pnpm test` **33 files /
+  607 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline,
+  `tests/f01` **75/75**, QA suites **401 + 20** (`tests/phase-02` **919** Vitest + 64
+  `node --test`), 9/9 mutation controls killed. QA guard extensions confirmed (**DR-25**); six
+  QA notes ruled (1-2 → `B-02-05`, 3-6 as-is); F04 card QA-owned guard line amended
+  (25 → 29 files, 27 → 34 barrel symbols). F03 is **uncommitted** → `B-02-04`.
 
 ## Open Backlog
 
-**New: `B-02-03` (open)** — Phase 02 F02 is uncommitted at gate time (branch at `e1eae9e` +
+**New: `B-02-04` (open)** — Phase 02 F03 is uncommitted at gate time (branch at `716c708` +
+uncommitted F03 working tree); the orchestrator commit
+(`phase-02: goal, fitness profile and user settings schemas [F03]`, **explicit paths only**,
+never `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` **33 files / 607 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build`
+= pinned baseline, `tests/f01` **75/75**, `tests/f02`…`tests/f07` 435 (510 with `tests/f01`),
+QA Phase 02 suites **919** Vitest + **64** `node --test`). **Must close before the Phase 02
+gate**; one clone covers `B-02-02`/`B-02-03` too if F01/F02/F03 are committed together.
+**`B-02-05` (open, non-blocking)** — `ai.provider`/`ai.model` accept `''` and control
+characters; `UserSettings.timezone` is a bounded string with no IANA validation (both the
+literal F03/DR-18 contract, DR-25 C). The Settings UI card (Phase 9) must trim/validate
+`timezone`; the Settings UI / AI-provider card (Phase 21) decides `safeTextSchema`-style
+stripping + a minimum length. No Phase 2 action.
+**`B-02-03` (open)** — Phase 02 F02 is uncommitted at gate time (branch at `e1eae9e` +
 uncommitted F02 working tree); the orchestrator commit
 (`phase-02: unit helpers and date helpers [F02]`, **explicit paths only**, never
 `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
@@ -182,8 +225,11 @@ than those are closed.
 - **F02 QA must extend the `tests/f01` `packages/shared` `src` file-set pin** — DONE at F02
   (recursive exact 19-file set) — and the **exact barrel-symbol pin** in
   `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (DR-14 "extended per feature",
-  DR-24 A). **F03 QA repeats both extensions** for `domain/{goal,profile,settings}.ts` + their
-  colocated tests and the new barrel symbols; the F03 card's "QA-owned only" line authorizes it.
+  DR-24 A). **DONE again at F03** (25-file set; 27-symbol barrel; **DR-25**). **F04 QA repeats
+  both** for `domain/{activity,strength}{,.test}.ts` (25 → **29** files) and the seven
+  REQ-F04-9 runtime symbols (27 → **34**); both files are named in the F04 card's "QA-owned
+  only" line. Unknown-key strict-object assertions use the parent path + `issue.keys` +
+  `issue.message` convention (DR-25 B), never the key's own path.
 - The shared barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (F02,
   pinned by name). A feature that wants it edited must list it in Allowed Files explicitly
   (`D-01-F06-1` class); F03 puts its own barrel assertions in a `domain/*.test.ts` file.

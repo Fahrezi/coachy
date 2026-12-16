@@ -107,7 +107,14 @@ export type Activity = z.infer<typeof activitySchema>;
 - colocated tests `packages/shared/src/domain/*.test.ts`
 - `docs/reports/phase-02/features/F04-activity-and-strength-schemas-dev-report.md`
 
-QA-owned only: `tests/phase-02/f04-*/**`, `docs/reports/phase-02/features/F04-*-test-report.md`.
+QA-owned only: `tests/phase-02/f04-*/**`, `docs/reports/phase-02/features/F04-*-test-report.md`,
+`tests/f01/workspace-contract.test.mjs` (F04 adds `domain/{activity,strength}.ts` + their
+colocated tests, so the recursive exact `packages/shared/src` pin grows **25 → 29** files and
+the file-count floor follows — DR-14 item 3 / DR-24 A / DR-25, scoping-only, exact set,
+stricter), `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exact
+barrel-symbol pin **27 → 34** with the seven REQ-F04-9 runtime symbols:
+`strengthTemplateSchema`, `strengthSkipReasonSchema`, `strengthSetSchema`,
+`strengthExerciseSchema`, `strengthSessionSchema`, `activityLapSchema`, `activitySchema`).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |
