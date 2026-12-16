@@ -106,6 +106,29 @@ const F05_EXPORTS = [
   'planSchema',
 ] as const;
 
+/**
+ * F06 extension (DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A pattern,
+ * scoping-only, no assertion lowered): the barrel is "edited by every feature"
+ * (Phase 02 plan layout table), so the exact runtime-surface pin grows by the
+ * eight runtime symbols the F06 card's REQ-F06-9 puts in
+ * `packages/shared/src/index.ts`. The six F06 types (`Advice`, `Adjustment`,
+ * `AdjustmentType`, `AgentSnapshot`, `ProposedAdjustment`, `AgentOutput`) are
+ * erased at runtime, like `Weekday` in F01. The assertion stays an exact set
+ * comparison — any export outside this list still fails, including the
+ * module-private F06 helper schemas (`engineAdviceSchema`,
+ * `snapshotFitnessSchema`, `recommendationSchema`, …).
+ */
+const F06_EXPORTS = [
+  'adviceSchema',
+  'adjustmentTypeSchema',
+  'adjustmentParamsSchema',
+  'adjustmentSchema',
+  'agentSnapshotSessionSchema',
+  'agentSnapshotSchema',
+  'proposedAdjustmentSchema',
+  'agentOutputSchema',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -125,6 +148,7 @@ describe('AC-F01-10 — public barrel exports', () => {
         ...F03_EXPORTS,
         ...F04_EXPORTS,
         ...F05_EXPORTS,
+        ...F06_EXPORTS,
         'ULID_LENGTH',
       ].sort(),
     );

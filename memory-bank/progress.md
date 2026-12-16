@@ -22,8 +22,8 @@
   — `m1-ready` is only eligible after Phase 11 owner approval.
 - [ ] 2 Shared schemas + review schemas — **in_progress** (branch
   `phase-02-shared-schemas`): plan + state + eleven feature cards written (F01–F11);
-  **F01–F05 accepted (rework loop 0)**, current feature **F06** (`Advice`, `Adjustment`,
-  `AgentSnapshot`, `AgentOutput`), rework loop 0; DR-14…DR-27 recorded (DR-20 and DR-22
+  **F01–F06 accepted (rework loop 0)**, current feature **F07** (review enums + English
+  translation file), rework loop 0; DR-14…DR-28 recorded (DR-20 and DR-22
   satisfied in F01, `B-01-01`/`B-02-01` closed; DR-23 = `recordBaseFields` not part of F01;
   DR-24 = F02 QA guard extensions confirmed + helper grammar bounds; DR-25 = F03 QA guard
   extensions confirmed + unknown-key assertion convention + `provider`/`model`/`timezone`
@@ -31,13 +31,16 @@
   34-symbol barrel) + QA-only DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`
   authorized + `weightKg` fractional ruling; **DR-27** = F05 QA guard extensions confirmed
   (33-file `src` pin, 40-symbol barrel) + **that adaptation landed and `B-02-06` is CLOSED**
-  (`tests/f04` **121/121**) + the F05 note rulings). Open: `B-02-02` (F01 uncommitted),
-  `B-02-03` (F02 uncommitted), `B-02-04` (F03 uncommitted), `B-02-07` (F04 uncommitted) and
-  **`B-02-09`** (F05 uncommitted) → commits authorized + QA fresh-clone re-check, all five must
-  close before the Phase 02 gate; `B-02-05` and `B-02-08`/`B-02-10` (non-blocking:
-  `UserSettings` leniencies for the Phase 9 / Phase 21 cards; plain-bounded free-text fields
-  for the F09 / Phase 4 cards; `Plan.version` ceiling / `peakKm`·`stepKm` bounds for the
-  Phase 4 planner card).
+  (`tests/f04` **121/121**) + the F05 note rulings; **DR-28** = F06 QA guard extensions
+  confirmed (39-file `src` pin, 48-symbol barrel) + the eight F06 note rulings incl. the
+  duplicated module-private enums accepted for Phase 2). Open: `B-02-02` (F01 uncommitted),
+  `B-02-03` (F02 uncommitted), `B-02-04` (F03 uncommitted), `B-02-07` (F04 uncommitted),
+  **`B-02-09`** (F05 uncommitted) and **`B-02-11`** (F06 uncommitted) → commits authorized + QA
+  fresh-clone re-check, all six must close before the Phase 02 gate; `B-02-05`, `B-02-08` and
+  `B-02-10`/`B-02-12` (non-blocking: `UserSettings` leniencies for the Phase 9 / Phase 21 cards;
+  plain-bounded free-text fields incl. F06 `params` strings for the F09 / Phase 4 / Phase 8
+  cards; `Plan.version` ceiling / `peakKm`·`stepKm` bounds for the Phase 4 planner card;
+  duplicated private enums for the Phase 8 rule-engine card).
 - [ ] 3 Fitness model
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
@@ -64,9 +67,9 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 02 Features (in_progress — F01–F05 accepted, F06 current)
+## Phase 02 Features (in_progress — F01–F06 accepted, F07 current)
 
-Cards written at phase start (one at a time; current feature **F06**, rework loop 0):
+Cards written at phase start (one at a time; current feature **F07**, rework loop 0):
 - [x] F01 record envelope, ULID, primitives, untrusted text (+ `zod ^4.6.7` in
   `packages/shared`, the `tests/f01` guard adaptation for `packages/shared`, the QA-owned
   workspace guard that closes `B-01-01`, and the DR-22 `.vite` ignores) — **ACCEPT at rework
@@ -154,8 +157,37 @@ Cards written at phase start (one at a time; current feature **F06**, rework loo
   extended; structure-only validation confirmed). New **`B-02-09`** (F05 uncommitted → commit
   authorized + fresh-clone re-check) and **`B-02-10`**; F06 card QA-owned line amended
   (33 → 39 files, 40 → 48 barrel symbols).
-- [ ] F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` — **current**
-- [ ] F07 review enums (versioned constants) + English translation file
+- [x] F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` — **ACCEPT at rework loop 0**
+  (`docs/reports/phase-02/features/F06-advice-adjustment-agent-schemas-gate.md`; QA verdict
+  **PASS WITH NOTES**, 0 blocker, 0 major, 0 minor; **10/10 ACs PASS**; card never amended).
+  Delivered: `packages/shared/src/domain/{advice,adjustment,agent}.ts` (`adviceSchema` /
+  `Advice`, `adjustmentTypeSchema` / `AdjustmentType`, `adjustmentParamsSchema`,
+  `adjustmentSchema` / `Adjustment`, `agentSnapshotSessionSchema` / `AgentSnapshotSession`,
+  `agentSnapshotSchema` / `AgentSnapshot`, `proposedAdjustmentSchema` / `ProposedAdjustment`,
+  `agentOutputSchema` / `AgentOutput`) + 3 colocated test files (109 new tests; package
+  571 → 680); the barrel is 17 relative re-exports (48 runtime symbols, +8). Everything is
+  `z.strictObject`, the two records spread `recordBaseShape` and carry the two-direction
+  `ruleId` cross-field rule, `proposedAdjustmentSchema` is defined **once** and reused by the
+  snapshot engine block and the AI output, `AgentOutput.schemaVersion: 1` is required,
+  `adjustmentParamsSchema` is a flat ≤ 20-key record (keys 1-50 chars, values string ≤ 200 /
+  number / boolean / null), neither document carries an envelope, and every AI-facing string
+  goes through `safeTextSchema`; no clock/randomness/I-O/network/`console.`/`eval`/`Function(`.
+  Evidence: `pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`, `pnpm lint` 0, `pnpm typecheck` 0
+  (**8** `Done`), `pnpm format:check` 0, `pnpm build` 0 matching the pinned baseline, `tests/f01`
+  **75/75**, `tests/f04` **121/121**, QA suites **132 + 30** (`tests/phase-02` total **1716**
+  Vitest + **137** `node --test`), **21 mutants / 21 kills**, red-first evidence recorded. Two QA
+  guard adaptations confirmed in writing (**DR-28 A**: 39-file `src` pin, 48-symbol barrel) — the
+  developer stopped and reported the two red point-in-time pins instead of touching `tests/**`.
+  Eight notes ruled: the dev bounds the card does not state **confirmed as PM defaults in
+  force**; the `z.record` `__proto__` skip **accepted** (no-pollution / primitives-only / ≤ 20
+  keys invariant pinned); `Adjustment.params` strings → **`B-02-08`** extended; duplicate
+  `allowedAdjustmentTypes`, the extra erased `AgentSnapshotSession` type, `safeTextSchema` vs
+  plain structural labels and guardrails-not-schema-rules accepted as-is; **duplicated
+  module-private enums accepted for Phase 2** (DR-17 deviation forced by the exact barrel pin) →
+  **`B-02-12`** (Phase 8 rule-engine card owns the fix). New **`B-02-11`** (F06 uncommitted →
+  commit authorized + fresh-clone re-check) and **`B-02-12`**; F07 card QA-owned line amended
+  (39 → 43/44 files, 48 → 93 barrel symbols).
+- [ ] F07 review enums (versioned constants) + English translation file — **current**
 - [ ] F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
 - [ ] F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
   `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`)
@@ -193,13 +225,23 @@ recorded: `parsePace` `M:SS` 1-3 digit minutes, `parseDuration` `MM:SS` 1-2 digi
   satisfied and exceeded by the allowed stricter same-version test); `Plan.version` unbounded and
   the `peakKm`/`stepKm` progression bounds confirmed in force → `B-02-10`; the `PlannedTarget`
   type export accepted as-is; the F05 plain-bounded free-text fields → `B-02-08` extended;
-  structure-only template validation confirmed with the Phase 4 `parseTemplate` boundary).
+  structure-only template validation confirmed with the Phase 4 `parseTemplate` boundary),
+  **DR-28** (F06 QA guard extensions confirmed in writing — recursive exact **39**-file
+  `packages/shared/src` pin + exact **48**-symbol barrel surface; the eight F06 note rulings —
+  the dev bounds the card does not state confirmed as PM defaults in force, the `z.record`
+  `__proto__` skip accepted with the no-pollution invariant pinned, `Adjustment.params` string
+  values → `B-02-08` extended, duplicate `allowedAdjustmentTypes` / the extra erased
+  `AgentSnapshotSession` type / `safeTextSchema` vs plain structural labels /
+  guardrails-not-schema-rules accepted as-is, **duplicated module-private enums accepted for
+  Phase 2** — a DR-17 deviation forced by the exact barrel pin → `B-02-12`, owned by the
+  Phase 8 rule-engine card).
 Backlog item `B-02-01` (untracked `apps/web/.vite/` + `.openidea/`) is decided by DR-22.
 **F01 gate: `B-02-01` and `B-01-01` closed (DR-22 and DR-20 satisfied); `B-02-02` open (F01 uncommitted — commit authorized, QA fresh-clone re-check).**
 **F02 gate: no backlog change beyond the new `B-02-03` (F02 uncommitted — commit authorized, QA fresh-clone re-check); `B-02-02` still open; nothing reopened.**
 **F03 gate: new `B-02-04` (F03 uncommitted — commit authorized, QA fresh-clone re-check) and `B-02-05` (deferred `UserSettings` tightening, non-blocking); `B-02-02`/`B-02-03` still open; nothing reopened; F04 card QA-owned guard line amended (PM doc, no scope change).**
 **F04 gate: new `B-02-06` (`D-01-F04-1` — stale Phase-01 `tests/f04` dependency guard, pre-existing since F01; QA-only DR-14 adaptation AUTHORIZED for the next QA pass, must close before the Phase 02 gate), `B-02-07` (F04 uncommitted — commit authorized, QA fresh-clone re-check) and `B-02-08` (`exerciseId`/`name` plain bounded strings, non-blocking); `B-02-02`/`B-02-03`/`B-02-04`/`B-02-05` unchanged; nothing reopened; F05 card QA-owned guard line amended (PM doc, no scope change).**
 **F05 gate: `B-02-06` CLOSED (QA-only DR-14 adaptation landed, `tests/f04` 121/121); new `B-02-09` (F05 uncommitted — commit authorized, QA fresh-clone re-check, must close before the Phase 02 gate) and `B-02-10` (`Plan.version` ceiling / `peakKm`·`stepKm` bounds for the Phase 4 planner card, non-blocking); `B-02-08` extended to the F05 plain-bounded free-text fields; `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-05` unchanged; nothing reopened; F06 card QA-owned guard line amended (PM doc, no scope change).**
+**F06 gate: new `B-02-11` (F06 uncommitted — commit authorized, QA fresh-clone re-check, must close before the Phase 02 gate) and `B-02-12` (duplicated module-private enum literals — DR-17 deviation forced by the exact barrel pin, owned by the Phase 8 rule-engine card, non-blocking); `B-02-08` extended to `Adjustment.params` string values; `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-05`/`B-02-10` unchanged; nothing reopened; F07 card QA-owned guard line amended (PM doc, no scope change).**
 
 ## Phase 01 Features
 

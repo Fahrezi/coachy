@@ -3,24 +3,24 @@
 - Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
   (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
   branch `phase-02-shared-schemas` was created from `integration` after that approval.
-- Current feature: **F06 — `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput`.**
-  Card: `docs/reports/phase-02/features/F06-advice-adjustment-agent-schemas.md`. Rework loop: 0.
-  **Next action: developer builds F06** (`packages/shared/src/domain/{advice,adjustment,agent}.ts`
-  + the barrel) → QA verifies (`tests/phase-02/f06-*/**`, DR-21; F06 QA also extends the
-  `tests/f01` `packages/shared` `src` pin 33 → **39** files and the exact barrel-symbol pin
-  40 → **48** symbols, DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / **DR-27 A** — both files are
-  named in the F06 card's amended QA-owned line; **no** further `tests/f04` action, `B-02-06`
-  is closed) → PM gate.
-  **F05 is ACCEPT (rework loop 0)** — gate:
-  `docs/reports/phase-02/features/F05-template-plan-session-schemas-gate.md`. F05 evidence: QA
-  **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs PASS, **16 mutants / 17 kills**;
-  `tests/f01` **75/75**, `tests/f04` **121/121** (`B-02-06` closed), QA suites **326 + 23**
-  (`tests/phase-02` total **1584** Vitest + **107** `node --test`), `pnpm test` **37 files /
-  772 tests** ×4 `NODE_ENV`, `packages/shared` 17 files / 571 tests, `pnpm typecheck` **8**
-  `Done`, `pnpm build` = pinned baseline — working-tree evidence only (F05 uncommitted →
-  `B-02-09`).
+- Current feature: **F07 — review enums (versioned constants) + English translation file.**
+  Card: `docs/reports/phase-02/features/F07-review-enums-and-translation.md`. Rework loop: 0.
+  **Next action: developer builds F07** (`packages/shared/src/review/{enums,translation.en}.ts`
+  + the barrel) → QA verifies (`tests/phase-02/f07-*/**`, DR-21; F07 QA also extends the
+  `tests/f01` `packages/shared` `src` pin 39 → **43/44** files and the exact barrel-symbol pin
+  48 → **93** symbols, DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A / **DR-28 A** — both
+  files are named in the F07 card's QA-owned line amended at the F06 gate; **no** further
+  `tests/f04` action, `B-02-06` is closed) → PM gate.
+  **F06 is ACCEPT (rework loop 0)** — gate:
+  `docs/reports/phase-02/features/F06-advice-adjustment-agent-schemas-gate.md`. F06 evidence: QA
+  **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 10/10 ACs PASS, **21 mutants / 21 kills**;
+  `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **132 + 30** (`tests/phase-02` total
+  **1716** Vitest + **137** `node --test`), `pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+  `packages/shared` 20 files / 680 tests, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
+  baseline — working-tree evidence only (F06 uncommitted → `B-02-11`).
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
-  cards written; **F01, F02, F03, F04 and F05 accepted**, F06 current, the other five planned.
+  cards written; **F01, F02, F03, F04, F05 and F06 accepted**, F07 current, the other four
+  planned.
   `state.md`: `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
   - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
     guard adaptation, `B-01-01` guard) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA
@@ -43,8 +43,13 @@
     `pnpm test` 37 files / 772 tests ×4 `NODE_ENV`, **DR-27**, **`B-02-06` CLOSED**, `B-02-09`
     (F05 uncommitted) and `B-02-10` (`Plan.version` unbounded / `peakKm`·`stepKm` defaults,
     non-blocking) open, `B-02-08` extended
-  - F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` — current
-  - F07 review enums (versioned constants) + English translation file
+  - F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` — **ACCEPT (rework loop 0)**,
+    `tests/f01` 75/75, `tests/f04` 121/121, QA suites **132 + 30** (`tests/phase-02` 1716
+    Vitest + 137 `node --test`), `pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+    `packages/shared` 20 files / 680 tests, **21 mutants / 21 kills**, **DR-28**, new
+    **`B-02-11`** (F06 uncommitted) and **`B-02-12`** (duplicated private enums), `B-02-08`
+    extended
+  - F07 review enums (versioned constants) + English translation file — current
   - F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`
   - F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
     `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`)
@@ -158,6 +163,24 @@
   `PlannedTarget` reaching the barrel as a type accepted as-is; the F05 plain-bounded free-text
   fields → `B-02-08` extended; structure-only template validation confirmed with the Phase 4
   `parseTemplate` boundary pinned from both sides.
+- **DR-28** — F06 QA guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A / DR-26 A / DR-27 A, scoping-only, stricter): the
+  `tests/f01/workspace-contract.test.mjs` `packages/shared/src` pin is the recursive exact
+  **39**-file set (floor 33 → 39) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is
+  **48** symbols (`F06_EXPORTS`, the eight REQ-F06-9 runtime symbols); the four F06 modules'
+  types are erased. Plus the eight F06 note rulings: the dev bounds the card does not state
+  **confirmed as PM defaults in force** (Phase 18 / Phase 8 cards may tighten them with their
+  own line + record); the `z.record` **`__proto__` skip accepted** (the pinned invariant is no
+  prototype pollution, primitives only, ≤ 20 keys, and `constructor`/root `__proto__` are
+  rejected); **`Adjustment.params` string values not control-character-stripped → `B-02-08`
+  extended** (the Phase 8 diff/undo UI renders them as text); duplicate
+  `allowedAdjustmentTypes` entries, the extra erased `AgentSnapshotSession` type,
+  `safeTextSchema` vs plain structural labels (`*.kind`), and guardrails-not-schema-rules
+  accepted as-is; **duplicated module-private enums (`engine|ai`, `info|warn|alert`,
+  `quality|long|strength`, `base|build|peak|taper`, the `ruleId` 1-20 bound) accepted for Phase
+  2 — a DR-17 deviation forced by the exact barrel pin → `B-02-12`**, owned by the Phase 8
+  rule-engine card (which may export shared definitions with its own barrel widening); DR-17
+  stays the standing rule for new enums.
 
 ## What Exists (Phase 01, approved)
 
@@ -253,9 +276,50 @@
   `B-02-10`, 4 → `B-02-08` extended, 3/5/6 as-is); F06 card QA-owned line amended (33 → 39
   files, 40 → 48 barrel symbols). F05 is **uncommitted** → `B-02-09`; `B-02-10` open
   (non-blocking).
+- **F06 — ACCEPT (rework loop 0).** `packages/shared` now also exports `adviceSchema` / `Advice`
+  (`domain/advice.ts`), `adjustmentTypeSchema` / `AdjustmentType` / `adjustmentParamsSchema` /
+  `adjustmentSchema` / `Adjustment` (`domain/adjustment.ts`) and `agentSnapshotSessionSchema` /
+  `agentSnapshotSchema` / `AgentSnapshot` / `proposedAdjustmentSchema` / `ProposedAdjustment` /
+  `agentOutputSchema` / `AgentOutput` (`domain/agent.ts`); the barrel is 17 relative re-exports
+  (48 runtime symbols, +8). All three modules are `z.strictObject` at every level,
+  `adviceSchema`/`adjustmentSchema` spread `recordBaseShape`, both carry the two-direction
+  `ruleId` cross-field rule, `proposedAdjustmentSchema` is defined **once** and used by both
+  `agentSnapshotSchema.engine.proposedAdjustments` and `agentOutputSchema.proposedAdjustments`,
+  `AgentOutput.schemaVersion: 1` is required (DR-18), neither document carries a record
+  envelope, and every AI-facing string goes through `safeTextSchema` (control characters
+  stripped, HTML kept as plain text, 400/200-char bounds); imports are `zod` + relative modules
+  only and there is no clock, randomness, `console.`, I/O, network, `eval` or `Function(`.
+  `adjustmentParamsSchema` is a flat record (≤ 20 keys, keys 1-50 chars, values string ≤ 200 /
+  number / boolean / null, no nesting). Colocated tests: 109 new (advice 22, adjustment 35,
+  agent 52; package 571 → 680). Evidence: `pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75**,
+  `tests/f04` **121/121**, QA suites **132 + 30** (`tests/phase-02` **1716** Vitest + **137**
+  `node --test`), **21 mutants / 21 kills**, red-first evidence recorded. QA guard adaptations
+  confirmed (**DR-28 A**: 39-file `src` pin, 48-symbol barrel) — the developer stopped and
+  reported the two red point-in-time pins instead of touching `tests/**`; eight notes ruled
+  (PM defaults confirmed in force, `__proto__` skip accepted, `params` strings → `B-02-08`
+  extended, duplicated private enums accepted → `B-02-12`); F07 card QA-owned line amended
+  (39 → 43/44 files, 48 → 93 barrel symbols). F06 is **uncommitted** → `B-02-11`; `B-02-12`
+  open (non-blocking).
 
 ## Open Backlog
 
+**New: `B-02-11` (open, must close before the Phase 02 gate)** — Phase 02 F06 is uncommitted at
+gate time (branch `phase-02-shared-schemas` + uncommitted F06 working tree; all F06 evidence is
+working-tree evidence). The orchestrator commit (`phase-02: advice, adjustment and agent output
+schemas [F06]`, **explicit paths only**, never `git add -A`) is authorized, then QA re-runs a
+fresh `git clone` at that commit (`pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+`pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75**, `tests/f04`
+**121/121**, `tests/f02`…`tests/f07`, QA Phase 02 suites **1716** Vitest + **137**
+`node --test`). One clone covers `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09` too if
+F01–F06 are committed together.
+**New: `B-02-12` (open, non-blocking)** — duplicated module-private enum literals in the F06
+modules (`engine|ai`, `info|warn|alert`, `quality|long|strength`, `base|build|peak|taper`, the
+`ruleId` 1-20 bound): a **DR-17 deviation forced by the exact 48-symbol barrel pin** (a shared
+export would widen the public surface). Everything exportable is reused and
+`proposedAdjustmentSchema` is defined once. The **Phase 8 rule-engine card** (first multi-module
+consumer) decides whether to export single shared definitions with its own barrel widening;
+DR-17 stays the standing rule for new enums.
 **`B-02-06` — CLOSED at the F05 gate** — `D-01-F04-1`: the Phase-01
 `tests/f04/dependency-contract.test.mjs` lockfile-importer guard required every `packages/*`
 importer to be `{}` and was red since F01 added `zod` to `packages/shared` (DR-14). The
@@ -284,14 +348,15 @@ gate time (branch at `95731a9` + uncommitted F04 working tree); the orchestrator
 baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, `tests/f02`…`tests/f07`, QA Phase 02
 suites **1258** Vitest + **84** `node --test`). One clone covers `B-02-02`/`B-02-03`/`B-02-04`
 too if F01–F04 are committed together.
-**`B-02-08` (open, non-blocking; extended at the F05 gate)** — `StrengthExercise.exerciseId`/
-`name` **and** the F05 plain-bounded free-text fields (`Template.name`/`author`, session
+**`B-02-08` (open, non-blocking; extended at the F05 and F06 gates)** — `StrengthExercise.exerciseId`/
+`name`, the F05 plain-bounded free-text fields (`Template.name`/`author`, session
 `kind`/`phase`, segment `type`/`pace`/`startKm`, test `label`, `PlannedSession.title`/`kind`/
-`templateSessionId`, `Plan.templateId`/`inputHash`, `PlannedTarget.label`) carry no
-control-character stripping (literal card contracts); the **F09** review schema card and the
-Phase 4 `parseTemplate` card decide whether a template-sourced string must go through
-`safeTextSchema`. Security is proven by the verbatim round-trip tests, not escaping. The UI must
-render all of it as text regardless.
+`templateSessionId`, `Plan.templateId`/`inputHash`, `PlannedTarget.label`) **and** the F06
+`Adjustment.params` string values (`string ≤ 200`) carry no control-character stripping (literal
+card contracts); the **F09** review schema card, the **Phase 4 `parseTemplate`** card and the
+**Phase 8 rule-engine** card decide whether such a string must go through `safeTextSchema`.
+Security is proven by the verbatim round-trip tests, not escaping. The UI (incl. the Phase 8
+diff/undo view for `params` values) must render all of it as text regardless.
 
 **New: `B-02-04` (open)** — Phase 02 F03 is uncommitted at gate time (branch at `716c708` +
 uncommitted F03 working tree); the orchestrator commit
@@ -345,12 +410,14 @@ than those are closed.
   `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (DR-14 "extended per feature",
   DR-24 A). **DONE again at F03** (25-file set; 27-symbol barrel; **DR-25**), **again at F04**
   (29-file set; 34-symbol barrel; **DR-26 A**) and **again at F05** (33-file set; 40-symbol
-  barrel; the `tests/f04` DR-14 adaptation closed `B-02-06`; **DR-27 A**). **F06 QA repeats
-  both** for `domain/{advice,adjustment,agent}{,.test}.ts` (33 → **39** files) and the eight
-  REQ-F06-9 runtime symbols (40 → **48**) — both files are named in the F06 card's amended
-  "QA-owned only" line; no further `tests/f04` action. Unknown-key strict-object assertions use
-  the parent path + `issue.keys` + `issue.message` convention (DR-25 B), never the key's own
-  path.
+  barrel; the `tests/f04` DR-14 adaptation closed `B-02-06`; **DR-27 A**), **and again at F06**
+  (39-file set; 48-symbol barrel; the developer stopped and reported the two red point-in-time
+  pins instead of touching `tests/**`; **DR-28 A**). **F07 QA repeats both** for
+  `review/{enums,translation.en}.ts` + their colocated tests (39 → **43/44** files) and the 45
+  REQ-F07 runtime exports (48 → **93** symbols) — both files are named in the F07 card's
+  "QA-owned only" line amended at the F06 gate; no further `tests/f04` action. Unknown-key
+  strict-object assertions use the parent path + `issue.keys` + `issue.message` convention
+  (DR-25 B), never the key's own path.
 - The shared barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (F02,
   pinned by name). A feature that wants it edited must list it in Allowed Files explicitly
   (`D-01-F06-1` class); F03 puts its own barrel assertions in a `domain/*.test.ts` file.

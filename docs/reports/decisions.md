@@ -965,4 +965,94 @@ accepts `0` because the card's literal bound is `0-200`. QA correctly pinned onl
 states, so no PM default became a requirement. The Phase 4 planner card may narrow these with its
 own card line + record (backlog `B-02-10`).
 
+## DR-28: F06 QA guard adaptations confirmed; F06 note rulings
+
+Raised at the F06 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 10/10 ACs
+PASS, 162 QA tests = 132 Vitest + 30 `node --test`, 21 mutants / 21 kills). Two parts: the DR-10
+written confirmation of the two F06 guard adaptations, and the rulings on the eight QA notes.
+
+### A. F06 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A)
+
+Both are QA-owned, named in the F06 card's "QA-owned only" line with these exact numbers,
+measured **red before** the edit and green after, and **scoping-only with stricter pins**. No
+assertion was deleted, skipped, focused or loosened. PM read both files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 33 → **39** files (`domain/{advice,adjustment,agent}{,.test}.ts`); the "no
+   cross-package import / no node builtin" floor follows (33 → 39). Diff `+18/−5`, test count
+   unchanged (55), `tests/f01` stays **75/75**; mutant M21 (stray source file) proves the pin
+   still fails on a violation.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F06_EXPORTS` block with
+   the eight REQ-F06-9 runtime symbols (`adviceSchema`, `adjustmentTypeSchema`,
+   `adjustmentParamsSchema`, `adjustmentSchema`, `agentSnapshotSessionSchema`,
+   `agentSnapshotSchema`, `proposedAdjustmentSchema`, `agentOutputSchema`) joins the exact
+   runtime-surface comparison, which stays `toEqual([...].sort())` = **48** symbols (was 40).
+   The six F06 types are erased at runtime; module-private helpers stay out (mutant M20). Diff
+   `+24/−0`; red before with a measured diff of exactly the eight contracted symbols.
+
+No `tests/f04/dependency-contract.test.mjs` action was needed (`B-02-06` closed at the F05
+gate, DR-27 A).
+
+**Rule restated for F07+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates the two pins — QA extends them (exact set, stricter), the card names them with the
+expected numbers, PM confirms in writing at that gate. F07's QA-owned line was amended at the
+F06 gate: `src` 39 → 43/44 files, barrel 48 → **93** symbols (the 45 REQ-F07 runtime exports).
+
+### B. F06 note rulings (no code change, no rework)
+
+- **Dev bounds the card does not state are deliberately not pinned** (`weeksLeft` 0-104,
+  `vdot`/`goalVdot` > 0 ≤ 100, `plannedKm`/`doneKm` 0-500, `lastActivity.kind` 1-50,
+  `avgPace_s_per_km` ≥ 0, `avgHr` 25-250, `maxWeeklyIncreasePct` 0-100,
+  `currentWeek.sessions` ≤ 14, `allowedAdjustmentTypes` ≤ 4) — the implemented PM defaults are
+  **confirmed in force**; QA correctly pinned only what the card states and did not turn a DR-18
+  default into a requirement. The Phase 18 context-builder card and the Phase 8 rule-engine card
+  may tighten any of them with their own card line + record.
+- **`__proto__` inside `params` is skipped by zod's `z.record`, not rejected** — accepted as-is,
+  no code change, no backlog. The pinned invariant is what matters: no `Object.prototype`
+  pollution, prototype of the parsed record unchanged, only JSON-stable primitives materialized,
+  ≤ 20 keys; a nested object under `constructor` **is** rejected and an own `__proto__` key on
+  `AgentOutput` **is** rejected (`unrecognized_keys` on the root path). A later card may add an
+  explicit rejection; the boundary is safe either way because the schema never recurses into
+  untrusted structure.
+- **`params` string values are not control-character-stripped** — accepted as-is (literal
+  REQ-F06-2: plain `string ≤ 200`); backlog **`B-02-08` extended** to name
+  `Adjustment.params` string values. `reason`, `message`, `userNote` and every other AI-facing
+  text field do go through `safeTextSchema`. The **Phase 8 diff/undo UI** must render `params`
+  values as text (AGENTS.md untrusted-free-text rule); the Phase 8 rule-engine card may decide
+  whether `params` values must be stripped.
+- **Duplicate entries in `limits.allowedAdjustmentTypes` are accepted** — accepted as-is, no
+  backlog (only `safetyFlags` bans duplicates, exactly as REQ-F06-7 states; the array is capped
+  at 4).
+- **One extra erased type export, `AgentSnapshotSession`** — accepted as-is, no backlog (same
+  class as the accepted F05 `PlannedTarget`); erased at runtime, the exact 48-symbol runtime pin
+  is unaffected.
+- **Duplicated module-private enums** (`engine|ai`, `info|warn|alert`,
+  `quality|long|strength`, `base|build|peak|taper`, the `ruleId` 1-20 bound) — accepted for
+  Phase 2; a **DR-17 deviation recorded**, backlog **`B-02-12`** (non-blocking). The exact
+  48-symbol barrel pin leaves no option inside this card: a shared export would widen the public
+  surface and break the DR-27 A pin. Everything exportable **is** reused (F03
+  `injuryHistorySchema`, `fitnessProfileSchema.shape.*`, `goalSchema.shape.*`,
+  `adjustmentTypeSchema`/`adjustmentParamsSchema`, `recordBaseShape`, `ulidSchema`,
+  `localDateSchema`, `weekdaySchema`, `isoDateTimeSchema`, `safeTextSchema`) and
+  `proposedAdjustmentSchema` is defined once (AC-F06-8). The **Phase 8 rule-engine card** (first
+  multi-module consumer) decides whether to export single shared definitions with its own barrel
+  widening; DR-17 stays the standing rule for new enums.
+- **`safeTextSchema` vs plain bounded structural labels** — accepted as-is: every AI-facing text
+  field is `safeTextSchema`; `lastActivity.kind` and `agentSnapshotSession.kind` are plain
+  `1-50` labels, the same class as `PlannedSession.kind`/template session `kind` (F05 →
+  `B-02-08`).
+- **Guardrails are deliberately not schema rules** ("never harder after pain", "AI never
+  proposes harder training") — confirmed as the contract: they are `validateAdjustment`
+  (Phase 8) and `validateAgentOutput` (Phase 21) logic. A parsed `AgentOutput` must never be
+  read as "safe to apply".
+- Other dev assumptions accepted as-is, no backlog: `adjustmentParamsSchema` reporting the
+  21-key rule on the record path and a bad value on the value's own path; `z.number()` already
+  rejecting `NaN`/`Infinity` in zod 4.6.7 (no `.finite()` needed); `lastActivity`
+  required-and-nullable while `last4Weeks: []`/`sessions: []` are accepted;
+  `neededRatePerWeek` a plain finite number (it may be negative); the `ruleId` cross-field rules
+  as a `.superRefine` that still returns the same `ZodObject`; `agentSnapshotSessionSchema` not
+  cross-checking `done` against a derived session status (F05/DR-18 stores no status); no source
+  scans inside the colocated tests (`node:` imports are forbidden under `packages/shared/src` —
+  QA owns those scans).
+
 

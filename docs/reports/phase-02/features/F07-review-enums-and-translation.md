@@ -140,7 +140,18 @@ export const REVIEW_TRANSLATION_EN: {
 - colocated tests `packages/shared/src/review/*.test.ts`
 - `docs/reports/phase-02/features/F07-review-enums-and-translation-dev-report.md`
 
-QA-owned only: `tests/phase-02/f07-*/**`, `docs/reports/phase-02/features/F07-*-test-report.md`.
+QA-owned only: `tests/phase-02/f07-*/**`, `docs/reports/phase-02/features/F07-*-test-report.md`,
+`tests/f01/workspace-contract.test.mjs` (F07 adds `review/enums.ts`, `review/translation.en.ts`
+and their colocated `review/*.test.ts` files under `packages/shared/src`, so the recursive exact
+`packages/shared/src` pin grows **39 → 43/44** files — the exact set is the one the dev report
+lists — and the file-count floor follows: DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
+DR-28 A, scoping-only, exact set, stricter), and
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exact barrel-symbol pin
+**48 → 93** with the 45 REQ-F07 runtime exports: `REVIEW_ENUMS_SCHEMA_VERSION`, the 20 id/range
+arrays, the 21 zod schemas incl. `oneToFiveSchema`, `describeRpe`, `REVIEW_ENUMS` and
+`REVIEW_TRANSLATION_EN`; the `type` aliases are erased at runtime. QA confirms the measured exact
+set; PM re-confirms at the F07 gate). **No further `tests/f04/dependency-contract.test.mjs`
+action** — its DR-14 adaptation landed in F05 QA and `B-02-06` is closed (DR-27 A).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |
