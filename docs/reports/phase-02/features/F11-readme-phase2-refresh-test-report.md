@@ -222,3 +222,50 @@ commit can close these together provided it also covers the F11 README/`tests/f1
 - Every `node --test` claim above was checked for `not ok` lines: `tests/f07` 0, `tests/f01…f07`
   0, F11 suite 0 (×3), phase-02 guard run in the working tree 0 (264/264); the fresh clone has
   **1** (`f01-vite-ignore-config`, `D-01-F11-1`).
+
+## B-02-20 Closure Addendum — `D-01-F11-1` fixed (QA-only, authorized by DR-35 B)
+
+- **Status: FIXED / VERIFIED.** One QA-owned file edited; no production, config, `.gitignore`,
+  root-script, `tests/f07` or F11-suite change. This addendum supersedes the D-01-F11-1 /
+  Note N3 closure status above.
+- **File**: `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`
+  (`git diff --numstat` → `58 17`). `git diff --quiet -- .gitignore eslint.config.js
+  .prettierignore package.json` → exit 0 (all untouched; `.gitignore` line 10 still `.vite/`).
+- **Fix 1 — cache-presence test is working-tree-aware.** `cachePresent = existsSync(cacheDir)`:
+  - **present (working tree)**: every previous assertion is kept (`existsSync`, `isDirectory()`,
+    non-empty walk, `deps/_metadata.json`, at least one generated `.js` bundle);
+  - **absent (clean clone)**: the test still runs and passes — no `skip`/`todo`, no vacuous
+    early return — asserting the real invariant `git ls-files apps/web/.vite` is empty plus
+    `existsSync(cacheDir) === false`;
+  - the branch taken is visible in the dynamic test name and a `t.diagnostic` line.
+- **Fix 2 — ignore probe is path-existence-independent.** The directory probe is
+  `apps/web/.vite/` (trailing-slash directory form); the nested child
+  (`apps/web/.vite/deps/zod.js`) and root-level (`.vite/x`) probes are unchanged; all three still
+  assert exit 0 and a line matching `^\.gitignore:\d+:\.vite/`. The sibling "nine Phase 01
+  gitignore patterns still match, and source does not" test and the `.openidea` pin are
+  byte-identical, as are the `AC-F01-15` / `AC-F01-17` describes (`assertSingleAddedLine`, the
+  `os.tmpdir()` probe copy).
+- **Evidence (reproduced):**
+  - Working tree, cache present:
+    `node --test tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`
+    → exit 0, `# tests 14 / # pass 14 / # fail 0`, **0 `not ok`**; branch line
+    `# AC-F01-18 cache branch: present (working tree)`.
+  - Scratch clone at `874aa7a` (F11 committed) **with the fixed file copied in** and no
+    `.vite` (the post-fix-HEAD equivalent; the orchestrator commit is `B-02-21`'s remaining
+    step): same command → exit 0, `# tests 14 / # pass 14 / # fail 0`, **0 `not ok`**; branch
+    line `# AC-F01-18 cache branch: absent (clean clone)`, test name
+    `the cache directory is absent in a clean clone (clean-clone branch: git ls-files
+    apps/web/.vite is empty)`.
+  - Phase 02 node guards `node --test tests/phase-02/f*/*.test.mjs`: working tree **264/264**
+    and scratch clone **264/264**, `# fail 0`, **0 `not ok`**, exit 0 both.
+  - **Bite proof** in the scratch clone: removing the `.vite/` line from `.gitignore` makes the
+    suite exit 1 with `# tests 14 / # pass 12 / # fail 2` — `not ok 1` (`.gitignore`
+    one-added-line, AC-F01-15) and `not ok 3`
+    (`git check-ignore matches apps/web/.vite/ through the .vite/ .gitignore line`, AC-F01-18);
+    the clone-path probe alone exits 1 for all three probes. `.gitignore` restored
+    byte-identically (sha256 before = after).
+  - `node --test tests/f01/*.test.mjs` → `# tests 76 / # pass 76 / # fail 0`, **0 `not ok`**;
+    `pnpm lint` exit 0; `pnpm format:check` exit 0.
+- **Closure**: `D-01-F11-1` is fixed and verified; F11 ACs, the F11 suite and `tests/f07` are
+  unaffected. Remaining for `B-02-21`: orchestrator commit of this one file (explicit path) and
+  the fresh-clone re-check at that final HEAD.
