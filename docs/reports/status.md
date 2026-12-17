@@ -5,14 +5,38 @@
   (`in_progress`, branch `phase-02-shared-schemas`, created from `integration` after the
   Phase 01 owner approval). Plan: `docs/reports/phase-02/plan.md`; state:
   `docs/reports/phase-02/state.md`.
-- Current feature: **F11 — `README.md` Phase 2 refresh** (card
-  `docs/reports/phase-02/features/F11-readme-phase2-refresh.md`, rework loop 0).
-  **Developer builds next** (`README.md` only — summary paragraph, `## Workspace layout` block,
-  "what exists" section; `tests/f07/**` must not be edited and the 11 root scripts stay exactly
-  11), then QA verifies F11 (`tests/f07` **56/56 with no edit**, root gauntlet incl.
-  `pnpm typecheck` **8** `Done` and four-environment `pnpm test`, zero `not ok` lines on every
-  `node --test` claim) → PM gate → **phase completion** (QA full regression, `phase-report.md`,
-  `phase-gate.md`, then `awaiting_owner`).
+- Current feature: **none — F11 `README.md` Phase 2 refresh is ACCEPT at rework loop 0**
+  (`docs/reports/phase-02/features/F11-readme-phase2-refresh-gate.md`). **All eleven Phase 02
+  features are ACCEPT** (F01–F07, F09, F10, F11 at rework loop 0; F08 at rework loop 1).
+  Next: **phase completion** — orchestrator commits F11 (`B-02-21` AUTHORIZED), QA applies the
+  authorized **`D-01-F11-1`** fix (**`B-02-20`**, QA-only, scoping-only, one file), orchestrator
+  commits the fix, **QA fresh-clone re-check at that HEAD** (one clone closes `B-02-20`,
+  `B-02-21` and the ten outstanding `B-02-02`…`B-02-19` items), then the **QA full phase
+  regression** → `phase-report.md` + `phase-gate.md` → **`awaiting_owner`**.
+- **F11 — `README.md` Phase 2 refresh (layout + what-exists lists only)** — **ACCEPT at rework
+  loop 0** — `docs/reports/phase-02/features/F11-readme-phase2-refresh-gate.md` (QA verdict
+  **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F11-1`**). Delivered: only the
+  three permitted README regions (`git diff --numstat -- README.md` → `21 11`): the opening
+  summary paragraph ("four placeholder packages", no training-logic/UI claim), the two
+  `packages/shared/` + `packages/storage/` layout lines, and the "what exists /
+  what does not exist yet" section (2 added bullets, workspace bullet, training-logic bullet
+  with `Phases 3–11`); every unchanged section (Prerequisites `.env` sentence, Install, dev
+  commands, Checks, manual browser checks, End-to-end tests, Worker dry-run, Deploy (owner
+  only), the 11-row Root scripts table) is byte-identical, the `pnpm` inventory stays exactly
+  **11**, URLs stay localhost-only, the owner-only deploy boundary and the Phase 9 e2e notice
+  are intact, and the Phase 2 QA runner stays undocumented (REQ-F11-3 / DR-21). Evidence: F11
+  QA **19/19** `node --test` ×3 with 0 `not ok` (7 acceptance tests + 12 negative controls, the
+  guard failing on the committed Phase 01 README fixture), `tests/f07` **56/56 with `tests/**`
+  untouched**, `tests/f01` **76/76**, `tests/f02`…`f07` (**512/512**), Phase 02 QA Vitest
+  **2371/2371** (47 files), Phase 02 `node --test` **264/264** in the working tree, root
+  `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+  `pnpm lint` / `format:check` 0, `pnpm build` = pinned baseline, `test:e2e` 0 — and a fresh
+  clone at `5db4d7e` matching every number **except** the Phase 02 node guard run (**243/245**,
+  `D-01-F11-1`). Notes N1-N4 ruled (**DR-35 C**); **`B-02-20`** (QA-only fix of
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`, AUTHORIZED),
+  **`B-02-21`** (F11 commit + fresh-clone re-check, AUTHORIZED) and **`B-02-22`**
+  (property-suite timeout headroom, non-blocking, phase regression runs the phase-02 runner
+  **isolated**) opened. The F11 card's QA-owned line was amended to name the authorized file.
 - **F10 — `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`** —
   **ACCEPT at rework loop 0** — `docs/reports/phase-02/features/F10-storage-adapter-and-merge-gate.md`
   (QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **10/10 ACs PASS**).
@@ -199,8 +223,10 @@
   JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB) — all **with `apps/web/.vite/`
   present**. **`B-01-01` and `B-02-01` closed.**
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — all
-  eleven cards written; **F01–F10 accepted** (F08 at rework loop 1, F09 and F10 at rework loop
-  0), **F11 current**.
+  eleven cards written and **all eleven accepted** (F08 at rework loop 1; F01–F07, F09, F10 and
+  **F11** at rework loop 0). **No feature in progress — the phase is at completion** (commits,
+  the authorized `D-01-F11-1` QA fix, the fresh-clone re-check, the full phase regression, then
+  `phase-report.md` + `phase-gate.md` and `awaiting_owner`).
   - F01 record envelope/ULID/primitives/text (+ `zod` in `packages/shared`, F01 guard
     adaptation, `B-01-01` guard); F02 unit + date helpers; F03 `Goal`/`FitnessProfile`/
     `UserSettings`; F04 `Activity` (+ laps)/`StrengthSession`; F05 `Template`/`Plan`/
@@ -293,7 +319,27 @@
   as-is → **`B-02-18`** non-blocking; N4 within-input duplicate ties without tombstone
   preference, N5 literal `isTombstone` and N6 three QA-side test-expectation errors accepted);
   D: **`B-02-19` (F10 commit + fresh-clone re-check) AUTHORIZED**; E: F11 re-checked — no card
-  amendment, `B-02-08`/`B-02-12` gain no new member)
+  amendment, `B-02-08`/`B-02-12` gain no new member), **DR-35** (F11 **ACCEPT at rework loop
+  0** — A: F11 accepted on 6/6 ACs, the QA 19-test guard (7 acceptance + 12 negative controls)
+  biting on the Phase 01 README fixture, `tests/f07` **56/56 with `tests/**` untouched**, README
+  diff `21 11` in the three permitted regions, root gauntlet green in the working tree and in a
+  fresh clone at `5db4d7e`; B: **`D-01-F11-1` fixed now, QA-only, not a rework and not
+  backlogged** — one file `tests/phase-02/f01-record-envelope-and-ulid/
+  f01-vite-ignore-config.test.mjs`: cache-presence test working-tree-aware (present → every
+  assertion verbatim; absent in a clone → the test still runs and passes on a real invariant,
+  recommended `git ls-files apps/web/.vite` empty), `git check-ignore` probe
+  path-existence-independent (trailing-slash directory form and/or `--no-index`, keeping the
+  three probes and the `.gitignore:\d+:\.vite/` pin), a bite proof in the clone, closure =
+  fresh clone **264/264 with zero `not ok`** and the working tree the same, per-file count as
+  measured (default **14**) → **`B-02-20`**; C: notes N1-N4 ruled (N1 concurrent-load
+  property-suite timeouts accepted, **the phase regression runs the phase-02 Vitest runner
+  isolated** → **`B-02-22`**; N2 F11 uncommitted → **`B-02-21`**; N3 QA-owned test defect,
+  correctly not edited mid-pass; N4 dev-report claims reproduced); D: **`B-02-21` (F11 commit
+  `phase-02: README Phase 2 refresh [F11]`, explicit paths only, then the fix commit
+  `phase-02: clone-safe f01 vite-ignore guard [gate]`, then QA fresh-clone re-check at that
+  HEAD) AUTHORIZED** — one clone closes `B-02-20`, `B-02-21` and the ten outstanding
+  `B-02-02`…`B-02-19` items; **F11 card QA-owned line amended** to name the authorized file;
+  `B-02-05`/`B-02-08`/`B-02-10`/`B-02-12`/`B-02-18` unchanged)
 - Phase 02 open backlog: **`B-02-02`** (F01 uncommitted — commit authorized, explicit paths
   only), **`B-02-03`** (F02 uncommitted at gate time — commit
   `phase-02: unit helpers and date helpers [F02]` authorized; QA fresh-clone re-check at that
@@ -427,6 +473,50 @@
   **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **76/76**, `tests/f04`
   **121/121**, QA Phase 02 Vitest **2371/2371** (f10 **80**), QA Phase 02 `node --test`
   **245/245 with zero `not ok`**, barrel pin **103**.
+  **`B-02-20`** (new at the F11 gate, QA-only, **AUTHORIZED**, must close before the Phase 02
+  gate): `D-01-F11-1` — a `node:test` guard that fails **only in a fresh clone**,
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` **12/14**
+  (Phase 02 guard run **243/245**, 1 `not ok`; 14/14 in the working tree with the cache present;
+  pre-existing since `e1eae9e [F01]`, **not F11 code**). (a) the cache-presence test asserts
+  `existsSync(apps/web/.vite)` — an untracked git-ignored Vite cache cannot exist in a clone;
+  (b) `git check-ignore -v apps/web/.vite` (no trailing slash) exits 1 for a non-existent path
+  against a directory-only pattern while `apps/web/.vite/` exits 0 → `.gitignore:10:.vite/`, so
+  **the config is correct and the probe form is wrong**. Fix terms (DR-35 B): cache-presence
+  test **working-tree-aware** (present → every current assertion verbatim; absent in a clone →
+  the test still runs and passes on a real invariant, recommended `git ls-files apps/web/.vite`
+  empty, branch visible in the name/message); ignore-rule probe **path-existence-independent**
+  (trailing-slash directory form and/or `--no-index`), keeping the three probes and the
+  `.gitignore:\d+:\.vite/` pin; the sibling "nine Phase 01 patterns" test, the `.openidea` pin
+  and the `AC-F01-15`/`AC-F01-17` describes stay **byte-identical**; a **bite proof in the
+  clone** (still fails if `.vite/` is removed from `.gitignore`); closure = fresh clone
+  `f01-vite-ignore-config` exits 0 / **0 `not ok`**, Phase 02 guard run **264/264 with zero
+  `not ok`**, working tree the same, per-file count reported as measured (default **14**). No
+  developer action, no production/config/`.gitignore` change, no F11 rework; F11 does not
+  reopen. **A QA suite cannot be red at the phase gate.**
+  **`B-02-21`** (new at the F11 gate, must close before the Phase 02 gate — **commit
+  AUTHORIZED**): F11 is uncommitted (all F11 evidence is working-tree evidence; the clone at
+  `5db4d7e` carries the **Phase 1** README and no `tests/phase-02/f11-*`). Order: (1) commit
+  `phase-02: README Phase 2 refresh [F11]` — explicit paths only, never `git add -A`:
+  `README.md`, `tests/phase-02/f11-readme-phase2-refresh/**`, the F11 reports and the PM doc
+  updates (`apps/web/.vite/`, `.openidea/`, `.commandcode/taste/taste.md` stay out); (2) QA
+  applies the `B-02-20` fix; (3) commit `phase-02: clone-safe f01 vite-ignore guard [gate]`:
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`, the QA
+  test-report addendum and the PM doc updates; (4) QA fresh-clone re-check at that HEAD —
+  expect clone clean, install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **49 files /
+  1140 tests** ×4 `NODE_ENV`, `pnpm format:check` 0, `pnpm build` = pinned baseline,
+  `pnpm test:e2e` 0, `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04`
+  **121/121**, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56, QA Phase 02 Vitest
+  **2371/2371** (47 files, **isolated**), QA Phase 02 `node --test` **264/264 with zero
+  `not ok`** (`f01-vite-ignore-config` **14/14**, `f02-source-scan` **14/14**), F11 suite
+  **19/19**, barrel pin **103**, `packages/shared/src` **51** files, `packages/storage` 4 files
+  / 51 tests. **That one clone also closes the ten outstanding `B-02-02`…`B-02-19` items**
+  (they are blocked only by `D-01-F11-1`).
+  **`B-02-22`** (new at the F11 gate, non-blocking): two 10,000-case property suites
+  (`f09-property.test.ts`, `f10-merge-property.test.ts`) can time out at the Vitest 5 s default
+  when `pnpm build`, the Phase 01 regression and the phase-02 runner run concurrently
+  (2369/2371 once; isolated ×3 → **2371/2371**, durations 3.6–4.0 s / 2.4–2.8 s). No Phase 2
+  test edit; **the Phase 02 regression runs the phase-02 Vitest runner isolated**; a QA-owned
+  `testTimeout` bump is a candidate later card.
   **`D-01-F08-1`** (F08, minor) is **not** backlogged — it was **fixed in rework 1** (**DR-30 B**,
   rework instruction R-01 in the F08 gate file) and **CLOSED** by QA round 2 (DR-31): the delivered
   test flips PASS unedited, 0 open defects.
@@ -505,23 +595,22 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **Phase 02 — F11 `README.md` Phase 2 refresh, developer builds** per
-  `docs/reports/phase-02/features/F11-readme-phase2-refresh.md` (`README.md` only — the summary
-  paragraph, the `## Workspace layout` block and the "what exists" section; `tests/f07/**` must
-  not be edited and the 11 root scripts stay exactly 11); then QA verifies F11 (`tests/f07`
-  **56/56 with no edit**, root gauntlet, zero `not ok` lines on every `node --test` claim),
-  PM gates, and the phase completes (QA full regression, `phase-report.md`, `phase-gate.md`,
-  `awaiting_owner`). **F01–F10 are ACCEPT** (F08 at **rework loop 1**, round 2,
-  `D-01-F08-1` **CLOSED**; F09 and F10 at **rework loop 0**, 0 open defects);
-  **`B-02-15`** (the F08 commit + QA fresh-clone re-check), **`B-02-16`** (the F09 commit +
-  fresh-clone re-check — the commit exists at `45161f2`, the clone re-check is still
-  outstanding) and **`B-02-19`** (the F10 commit + fresh-clone re-check) are **AUTHORIZED**,
-  `B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11` and `B-02-13` (the F01–F07
-  commits + fresh-clone re-checks) are open — all **ten** (`B-02-02`, `B-02-03`, `B-02-04`,
-  `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19`) must close before
-  the phase gate. `B-02-06`, `B-02-14` (F05/F08 gates) and **`B-02-17` (F10 gate)** are
-  **closed**; **`B-02-18`** is open non-blocking. Phase 01 is closed and approved; Phase 02 has
-  no `OWNER_APPROVED.md` (PM never writes one — only the owner after the phase review).
+- Next step: **Phase 02 completion — all eleven features ACCEPT** (F08 at **rework loop 1**,
+  round 2, `D-01-F08-1` **CLOSED**; F01–F07, F09, F10 and **F11 at rework loop 0**; F11's one
+  minor `D-01-F11-1` is a pre-existing QA-owned F01 guard, fixed QA-only → `B-02-20`). Order:
+  (1) orchestrator commits **F11** (`phase-02: README Phase 2 refresh [F11]`, explicit paths
+  only — `B-02-21`), (2) QA applies the authorized `D-01-F11-1` fix (`B-02-20`), (3) orchestrator
+  commits it (`phase-02: clone-safe f01 vite-ignore guard [gate]`), (4) **QA fresh-clone re-check
+  at that HEAD** — closes `B-02-20`, `B-02-21` and the ten outstanding `B-02-02`, `B-02-03`,
+  `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19` items
+  (they are blocked only by `D-01-F11-1`), (5) **QA full phase regression** (phase-02 Vitest
+  runner **isolated** — `B-02-22`), (6) PM writes `docs/reports/phase-02/phase-report.md` +
+  `phase-gate.md`, updates `status.md`/`memory-bank/**`, sets `state.md` to **`awaiting_owner`**
+  and stops for owner review. `B-02-06`, `B-02-14` (F05/F08 gates), **`B-02-17`** (F10 gate) are
+  **closed**; **`B-02-18`** (F10) and **`B-02-22`** (F11) are open non-blocking; **`B-02-05`**,
+  **`B-02-08`**, **`B-02-10`**, **`B-02-12`** stay open non-blocking for later phase cards. Phase
+  01 is closed and approved; Phase 02 has no `OWNER_APPROVED.md` (PM never writes one — only the
+  owner after the phase review).
 - Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
   usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
   approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays
@@ -577,4 +666,6 @@
   the F06 ACCEPT gate), **plus (added at the F09 gate, DR-33 C) every `node --test` claim reports
   zero `not ok` lines** — `node:test` does not count a suite-definition error in `# fail`, so the
   exit code and the `# tests / # pass / # fail` summary alone can hide a `describe` that never
-  registered (`D-01-F09-1`).
+  registered (`D-01-F09-1`). **Added at the F11 gate (DR-35 C): the phase-02 Vitest runner is
+  run isolated** — the two 10,000-case property suites can time out at the 5 s default under
+  concurrent load (`B-02-22`; isolated ×3 → 2371/2371).

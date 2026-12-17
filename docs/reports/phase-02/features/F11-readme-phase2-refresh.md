@@ -79,6 +79,12 @@ workspace-layout block and the "what exists" section.
 QA-owned only: `tests/phase-02/f11-*/**`, `docs/reports/phase-02/features/F11-*-test-report.md`.
 The developer must not edit `tests/**` (including `tests/f07/**`).
 
+**Amended at the F11 gate (PM doc, DR-35 B — no requirement, AC or scope change):** the
+authorized `D-01-F11-1` fix (backlog `B-02-20`) is a **QA-only, scoping-only** edit of
+`tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` (the two
+clone-fragile `AC-F01-18` assertions). The file is QA-owned; the developer must not edit it and
+no production, config or `.gitignore` change results from it.
+
 ## Acceptance Criteria
 | Id | Criterion | Planned test |
 |---|---|---|

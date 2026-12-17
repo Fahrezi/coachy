@@ -3,27 +3,45 @@
 - Phase: 02
 - Title: shared-schemas
 - Branch: `phase-02-shared-schemas` (created from `integration` after Phase 01 owner approval)
-- Status: in_progress
-- Current feature: **F11** (`README.md` Phase 2 refresh — card
-  `features/F11-readme-phase2-refresh.md`, rework loop 0; **developer builds next**)
+- Status: in_progress (all eleven features ACCEPT — phase completion pending)
+- Current feature: **none — F11 ACCEPT (rework loop 0)**, the last Phase 02 feature. Gate:
+  `features/F11-readme-phase2-refresh-gate.md`. **All eleven features are ACCEPT** (F01–F07,
+  F09, F10 at rework loop 0; F08 at rework loop 1).
 - Feature order: F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11
-- Rework loop: **0** (F08 accepted at rework loop 1 of 3; `D-01-F08-1` closed; F09 and F10
+- Rework loop: **0** (F08 accepted at rework loop 1 of 3; `D-01-F08-1` closed; F09, F10 and F11
   accepted at rework loop 0)
 - Blocked: no
-- Next: **developer builds F11** per `features/F11-readme-phase2-refresh.md` — `README.md`
-  only (the summary paragraph, the `## Workspace layout` block and the "what exists" section;
-  `tests/f07/**` must not be edited and the 11 root scripts stay exactly 11). Then **QA
-  verifies F11** (`tests/phase-02/f11-*/**`; `tests/f07` **56/56 with no edit**; root
-  gauntlet incl. `pnpm typecheck` **8** `Done` and four-environment `pnpm test`, zero `not ok`
-  lines on every `node --test` claim) → PM gate → **phase completion** (QA full regression,
-  `phase-report.md`, `phase-gate.md`, then `awaiting_owner`).
-  **Separately (orchestrator):** **`B-02-19` AUTHORIZED** — commit F10
-  (`phase-02: storage adapter and merge [F10]`, explicit paths only, never `git add -A`;
-  `packages/storage/package.json` and `pnpm-lock.yaml` unchanged and must stay out) then QA's
-  fresh-clone re-check; **`B-02-16`'s fresh-clone re-check is still outstanding** (the F09
-  commit exists at `45161f2`). **`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`,
-  `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19` must close before the Phase 02 gate
-  (one clone may cover several).**
+- Next: **phase completion, in this order** —
+  1. **Orchestrator commits F11** (`phase-02: README Phase 2 refresh [F11]`, **explicit paths
+     only**, never `git add -A`: `README.md`,
+     `tests/phase-02/f11-readme-phase2-refresh/**`, the F11 reports and the PM doc updates;
+     `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+     modification stay out) — **`B-02-21`, AUTHORIZED**;
+  2. **QA applies the authorized `D-01-F11-1` fix** (**`B-02-20`**, QA-only, scoping-only, one
+     file `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`: the
+     cache-presence test becomes working-tree-aware, the `git check-ignore` probe becomes
+     path-existence-independent via the trailing-slash form / `--no-index`, plus a bite proof in
+     the clone; nothing deleted or loosened; no production/config/`.gitignore` change, no
+     developer action, no F11 rework);
+  3. **Orchestrator commits the fix** (`phase-02: clone-safe f01 vite-ignore guard [gate]`:
+     that test file, the QA test-report addendum and the PM doc updates);
+  4. **QA fresh-clone re-check at that HEAD** — expected: clone clean, install 0, lint 0,
+     typecheck **8** `Done`, `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, build =
+     pinned baseline, `test:e2e` 0, `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03`
+     76/76, `tests/f04` **121/121**, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56,
+     Phase 02 Vitest **2371/2371** (47 files, **isolated** — note N1 / `B-02-22`), Phase 02
+     `node --test` **264/264 with zero `not ok`** (`f01-vite-ignore-config` **14/14**,
+     `f02-source-scan` **14/14**), F11 suite **19/19**, barrel pin **103**,
+     `packages/shared/src` **51** files. **This one clone closes `B-02-20`, `B-02-21` and the ten
+     outstanding `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/`B-02-13`/`B-02-15`/
+     `B-02-16`/`B-02-19` items** (they are blocked **only** by `D-01-F11-1` — every other
+     cumulative number matched at `5db4d7e`);
+  5. **QA full phase regression**, then **PM writes `docs/reports/phase-02/phase-report.md` +
+     `phase-gate.md`**, updates `status.md` / `memory-bank/**`, sets this file's status to
+     **`awaiting_owner`** and stops for owner review. PM never writes `OWNER_APPROVED.md`.
+  **`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
+  `B-02-16`, `B-02-19`, `B-02-20`, `B-02-21` must all close before the Phase 02 gate** (one
+  clone covers them together).
 
 
 ## Feature Status
@@ -40,7 +58,7 @@
 | F08 | `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview` | **ACCEPT** round 2 (`features/F08-review-config-pain-late-helpers-gate.md`) | **1** | Round 1 **SEND BACK** on `D-01-F08-1` (calendar-impossible instants accepted via `Date.parse` rollover) → rework instruction R-01 → **round 2 ACCEPT**: QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, `D-01-F08-1` **CLOSED** (delivered test flips PASS **unedited**, 3/3), 8/8 ACs PASS, F08 **114/114** Vitest ×3 + **26/26** `node --test` ×3, QA Phase 02 **1995/1995** ×3 + **186/186** `node --test`, colocated review **112/112**, `tests/f01` **75/75**, `tests/f04` **121/121**, root `pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; new mutation controls ML1/ML2/ML5 killed by the delivered test (+ML3 by colocated rows), ML4/ML6/ML7 equivalent; accepted grammar **not narrowed** (0 of 7,704 schema-valid instants lost); guard pins unchanged **49 / 97**; QA guard adaptations (**DR-30 A**), dev flags (**DR-30 B**), round-2 notes N1-N4 ruled (**DR-31**); **`B-02-14` CLOSED**, **`B-02-15` (F08 commit + fresh-clone re-check) AUTHORIZED** |
 | F09 | Review schemas (`PainEntry`, `RunReview`, `StrengthReview`, …) | **ACCEPT** (`features/F09-review-schemas-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F09-1`** (pre-existing F02 guard: `it.each` in a `node:test` file → suite-definition error, 4 assertions never ran; **not F09 code** → fix **authorized now**, QA-only one-line class, `B-02-17`; does not reopen F09); **14/14 ACs PASS**; F09 **296/296** Vitest ×3 + **20/20** `node --test` ×3, QA Phase 02 **2291/2291** (43 files), **9/9 mutants killed** (incl. guard mutants G1/G2/G3), `tests/f01` **75/75** (`src` pin **51**), `tests/f04` **121/121**, barrel pin **103**, root `pnpm test` **46 files / 1090 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; three guard adaptations confirmed in writing (**DR-33 A**, incl. the DR-32 F04-scan form); notes N1-N7 ruled (**DR-33**); **new standing rule: zero `not ok` lines in every `node --test` claim** (**DR-33 C**); **`B-02-16` (F09 commit + fresh-clone re-check) AUTHORIZED** |
 | F10 | `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords` | **ACCEPT** (`features/F10-storage-adapter-and-merge-gate.md`) | 0 | QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, 10/10 ACs PASS; F10 QA **80** Vitest ×3 + **33** `node --test` ×3, Phase 02 QA Vitest **2371/2371** (47 files), Phase 02 guard run **245/245** with 0 `not ok`, **14 mutants / 14 killed**, `tests/f01` **76/76**, `tests/f04` **121/121**, root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; the DR-14 `packages/storage` guard adaptation and the **`B-02-17` fix** confirmed in writing (**DR-34 A**), notes N1-N6 ruled (**DR-34 C**); **`B-02-17` CLOSED**; new **`B-02-18`** (non-blocking, `mergeRecords` grammar/ms notes) and **`B-02-19`** (F10 commit + fresh-clone re-check, **AUTHORIZED**) |
-| F11 | `README.md` Phase 2 refresh | **current** (card issued, developer next) | 0 | card `features/F11-readme-phase2-refresh.md`; `README.md` only; `tests/f07` **56/56 with no edit** is the guard |
+| F11 | `README.md` Phase 2 refresh | **ACCEPT** (`features/F11-readme-phase2-refresh-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F11-1`** (pre-existing QA-owned F01 guard, **not F11 code** → fix **authorized now**, QA-only scoping, `B-02-20`; does not reopen F11); **6/6 ACs PASS**; F11 QA **19/19** `node --test` ×3 with 0 `not ok` (7 acceptance + 12 negative controls, biting on the Phase 01 README fixture); `tests/f07` **56/56 with `tests/**` untouched**; README diff `21 11` in the three permitted regions; root gauntlet green (install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, `pnpm build` = pinned baseline, `test:e2e` 0, `tests/f01`…`f07` **512/512**, Phase 02 Vitest **2371/2371**, Phase 02 `node --test` **264/264** in the working tree) and in a fresh clone at `5db4d7e` **except** that one guard (`f01-vite-ignore-config` 12/14, 243/245); notes N1-N4 ruled (**DR-35**); **`B-02-20`** (fix, AUTHORIZED), **`B-02-21`** (F11 commit + fresh-clone re-check, **AUTHORIZED**), **`B-02-22`** (property-suite timeout headroom, non-blocking); F11 card QA-owned line amended |
 
 ## Open Escalations
 
@@ -121,8 +139,41 @@
   exists at `45161f2` and the `B-02-17` fix shipped with F10, **`B-02-16`'s fresh-clone
   re-check still outstanding**, F11 re-checked — no card amendment, `B-02-08`/`B-02-12` gain no
   new member)
+- DR-35 (F11 **ACCEPT at rework loop 0** — A: F11 accepted on 6/6 ACs, the QA 19-test guard
+  (7 acceptance + 12 negative controls) biting on the Phase 01 README fixture, `tests/f07`
+  **56/56 with `tests/**` untouched**, README diff `21 11` in the three permitted regions, the
+  root gauntlet green in the working tree and in a fresh clone at `5db4d7e`; B: **`D-01-F11-1`
+  fixed now, QA-only, not a rework and not backlogged** — one file
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`: cache-presence
+  test working-tree-aware (present → every assertion verbatim; absent in a clone → the test
+  still runs and passes on a real invariant, recommended `git ls-files apps/web/.vite` empty),
+  `git check-ignore` probe path-existence-independent (trailing-slash directory form and/or
+  `--no-index`, keeping the three probes and the `.gitignore:\d+:\.vite/` pin), a bite proof in
+  the clone, closure = fresh clone **264/264 with zero `not ok`** and the working tree the same,
+  per-file count reported as measured (default **14**) → **`B-02-20`**; C: notes N1-N4 ruled
+  (N1 = concurrent-load property-suite timeouts accepted, **the phase regression runs the
+  phase-02 Vitest runner isolated** → **`B-02-22`**; N2 = F11 uncommitted → **`B-02-21`**;
+  N3 = QA-owned test defect, correctly not edited mid-pass; N4 = dev-report claims reproduced);
+  D: **`B-02-21` (F11 commit `phase-02: README Phase 2 refresh [F11]`, explicit paths only, then
+  the fix commit `phase-02: clone-safe f01 vite-ignore guard [gate]`, then QA fresh-clone
+  re-check at that HEAD) AUTHORIZED** — that one clone closes `B-02-20`, `B-02-21` and the ten
+  outstanding `B-02-02`…`B-02-19` items; **F11 card QA-owned line amended** to name the
+  authorized file; `B-02-05`/`B-02-08`/`B-02-10`/`B-02-12`/`B-02-18` unchanged)
 
 ## Working Notes
+
+- **F11 gate (ACCEPT, rework loop 0) — `features/F11-readme-phase2-refresh-gate.md`:** QA
+  verdict **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F11-1`** (pre-existing
+  QA-owned F01 guard, not F11 code → fixed now, QA-only scoping, **`B-02-20`**), **6/6 ACs
+  PASS**. Evidence: F11 QA **19/19** ×3 with 0 `not ok` (the guard fails on the Phase 01 README
+  fixture; 12 negative controls), `tests/f07` **56/56 with no edit**, README diff `21 11` in the
+  three permitted regions only, `tests/f01` **76/76**, `tests/f02`…`f07` 512/512, Phase 02
+  Vitest **2371/2371** (47 files), Phase 02 `node --test` **264/264** (working tree) and
+  **243/245** in a fresh clone at `5db4d7e` (the one guard), root `pnpm test` **49 files / 1140
+  tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline.
+  **`B-02-20` (fix) and `B-02-21` (F11 commit + clone re-check) AUTHORIZED; `B-02-22` opened
+  non-blocking.** Notes N1-N4 ruled (**DR-35 C**). **All eleven features ACCEPT — next is phase
+  completion.**
 
 - **F10 gate (ACCEPT, rework loop 0) — `features/F10-storage-adapter-and-merge-gate.md`:** QA
   verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **10/10 ACs PASS**; F10 QA
@@ -137,7 +188,7 @@
   rollover). **`B-02-17` CLOSED** (fix landed, `f02-source-scan.test.mjs` **14/14** with 0
   `not ok`, PM count confirmed by measurement); **`B-02-19` AUTHORIZED** (F10 commit, explicit
   paths, `package.json`/`pnpm-lock.yaml` out); **`B-02-18`** opened non-blocking. Notes N1-N6
-  ruled (**DR-34 C**). **F11 is the current feature.**
+  ruled (**DR-34 C**). **F11 was the last feature — now ACCEPT at rework loop 0.**
 
 - **F09 gate (ACCEPT, rework loop 0) — `features/F09-review-schemas-gate.md`:** QA verdict **PASS
   WITH NOTES** (0 blocker / 0 major / **1 minor `D-01-F09-1`**), **14/14 ACs PASS**; F09 **296/296**
@@ -240,4 +291,12 @@
   `NODE_ENV` unset, `development`, `test` and `production` (DR-12 B rule 5).
 - Every card lists the earlier-owned guards it invalidates — `tests/f01/**` for F01 and F10,
   `README.md` + `tests/f07/**` for F11. A missing guard file in Allowed Files is the `D-01-F06-1`
-  class of defect (prevented for F09 at this gate).
+  class of defect (prevented for F09 at this gate). **F11 invalidated no guard by measurement**
+  (`tests/**` untouched before QA's own F11 files; `tests/f07` 56/56 unedited, no `tests/f01` or
+  `tests/phase-02` scan red) — the F11 card's QA-owned line was amended at the F11 gate only to
+  name `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` for the
+  authorized `D-01-F11-1` fix (`B-02-20`).
+- **Standing rule added at the F11 gate (DR-35 C, for the phase regression):** run the phase-02
+  Vitest runner **isolated** — the two 10,000-case property suites (`f09-property.test.ts`,
+  `f10-merge-property.test.ts`) can time out at the 5 s default when `pnpm build` and the
+  phase-01 suites run concurrently (`B-02-22`, non-blocking; isolated ×3 → 2371/2371).
