@@ -3,15 +3,62 @@
 - Workflow setup: complete.
 - Current phase: **03 — fitness model (VDOT, training paces, feasibility, volume readiness,
   Appendix C vectors)** — **`in_progress`**: plan, state and six feature cards written; **F01 ACCEPT
-  (rework loop 0, committed at `59dbb3a`)** and **F02 ACCEPT (rework loop 0)**, current feature
-  **F03** (`trainingPaces`), rework loop **0**, not blocked. Branch `phase-03-fitness-model`, created
-  from `integration` after the Phase 02 owner approval (`docs/reports/phase-02/OWNER_APPROVED.md`,
-  2026-12-17). Plan: `docs/reports/phase-03/plan.md`; state: `docs/reports/phase-03/state.md`;
-  features: `docs/reports/phase-03/features/F01…F06-*.md`; decisions **DR-37 … DR-42**; backlog
-  **`B-03-01`** (README drift deferred to the Phase 4 card), **`B-03-02`** (F01 commit **landed at
-  `59dbb3a`**; fresh-clone re-check outstanding), **`B-03-03`** (48 h bracket reachability,
-  non-blocking), **`B-03-04`** (F02 commit + fresh-clone re-check, AUTHORIZED) and **`B-03-05`**
-  (build-bearing suites run sequentially, non-blocking).
+  (rework loop 0, committed at `59dbb3a`)**, **F02 ACCEPT (rework loop 0)** and **F03 ACCEPT (rework
+  loop 0)**, current feature **F04** (`selectBaselineVdot` + `smoothVdot`), rework loop **0**, not
+  blocked. Branch `phase-03-fitness-model`, created from `integration` after the Phase 02 owner
+  approval (`docs/reports/phase-02/OWNER_APPROVED.md`, 2026-12-17). Plan:
+  `docs/reports/phase-03/plan.md`; state: `docs/reports/phase-03/state.md`; features:
+  `docs/reports/phase-03/features/F01…F06-*.md`; decisions **DR-37 … DR-43**; backlog **`B-03-01`**
+  (README drift deferred to the Phase 4 card), **`B-03-02`** (F01 commit **landed at `59dbb3a`**;
+  fresh-clone re-check outstanding), **`B-03-03`** (48 h bracket reachability, non-blocking),
+  **`B-03-04`** (F02 commit + fresh-clone re-check, AUTHORIZED), **`B-03-05`** (build-bearing suites
+  run sequentially, non-blocking), **`B-03-06`** (F03 `D-03-F03-1` — `trainingPaces(Symbol())` →
+  `TypeError` instead of `RangeError`; minor, outside the card's enumerated list, backlogged not
+  reworked, non-blocking) and **`B-03-07`** (F03 commit + fresh-clone re-check, AUTHORIZED — one
+  clone is recommended to close `B-03-02`, `B-03-04` and `B-03-07`).
+- **F03 — `trainingPaces(vdot)` (six paces, s/km)** — **ACCEPT at rework loop 0** —
+  `docs/reports/phase-03/features/F03-training-paces-gate.md` (QA verdict **PASS WITH NOTES**, **0
+  blocker / 0 major / 1 minor `D-03-F03-1`**, **8/8 ACs PASS**, **10/10 mutation controls killed**).
+  Delivered `packages/fitness/src/paces.ts` (`TrainingPaces` + `trainingPaces` — the four fraction
+  paces from §3.2's quadratic with all fractions read only from `FITNESS_CONFIG`, one
+  `paceFromVelocity` helper owning `1000 / v * 60`, one `roundHalfUp` (`Math.floor(x + 0.5)`),
+  `marathon = roundHalfUp(equivalentTime(vdot, 42_195) / 42.195)` reusing F02 without a second
+  bisection, module-private `assertVdot` / `assertWholePace` throwing `RangeError`),
+  `src/paces.test.ts` (28 colocated tests), two barrel lines (value + `TrainingPaces` type) and the
+  **DR-41 A** additive name in `src/index.test.ts` (`'trainingPaces'`; runtime surface exactly
+  `['FITNESS_CONFIG','equivalentTime','trainingPaces','vdotFromResult']`); `packages/fitness/src` =
+  exactly **10** files; `package.json`/`tsconfig.json`/`pnpm-lock.yaml` unchanged. Evidence
+  (QA-run): `trainingPaces(29.7)` = **526 / 443 / 415 / 387 / 356 / 337** — deviations 0/0/0/0/+1/+1
+  vs printed Appendix C row 3, all inside **±2 s/km** (the mandated half-up rounding, never tuned to
+  printed strings); `trainingPaces(37.9)` = **437 / 366 / 341 / 319 / 293 / 277** **exact**; the
+  §3.3b composition from `vdotFromResult(21097.5, 8542)` = 29.72 ±0.05 (easy 7:23-8:46, marathon
+  6:55, threshold 6:27, `easyFast < easySlow`); strict `easySlow > easyFast > marathon > threshold >
+  interval > repetition` on the `{15,20,29.7,37.9,50,70}` grid **and** 10 000 seeded VDOTs;
+  monotonicity 40 vs 30 plus 10 000 `vdot → vdot+0.25` pairs; the full AC-F03-6 `RangeError` matrix
+  plus 10 non-number casts, script payloads and extreme finite VDOTs (`1e21`, `Number.MAX_VALUE`);
+  `NODE_ENV` × `TZ` **8**-combination byte-identity with the child echoing its own zone; Phase 3 QA
+  **22 files / 365 tests** ×3 isolated + F03 `node --test` **31/31** ×3 (F01+F02 **66/66**), zero
+  `not ok`; `tests/f01` **77/77**, `tests/f02` 38/38, `tests/f03…f07` **398/398**
+  (`--test-concurrency=1`), `tests/phase-02` **264/264**; `pnpm test` **53 files / 1275 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm lint` / `format:check` 0, build = pinned baseline.
+  PM confirmations in writing (**DR-43**): the five QA-owned guard adaptations (exact `src` **8 →
+  10** in `tests/f01/workspace-contract.test.mjs`; `F01_SRC_FILES` **8 → 10**;
+  `f01-barrel.acceptance.test.ts:21` gains `trainingPaces` (four names); `F02_SRC_FILES` **8 → 10**
+  incl. `length === 10`; `f02-barrel.acceptance.test.ts:20` gains `trainingPaces`), and the
+  **barrel-line regex extension** (`(?:type\s+)?` in three QA files) as **scoping, not weakening**
+  (the card mandates the `export type` line; relative-only, `PACKAGE_NAME` and identity pins
+  unchanged — all four QA barrel-line regexes are now type-aware, so F04 needs no regex edit);
+  `D-03-F03-2` … `D-03-F03-5` are QA's own test corrections, accepted with nothing lowered; notes
+  N1-N6 ruled (tiny-VDOT plateau accepted, no minimum-VDOT guard invented; extreme finite VDOTs
+  throw rather than clamp; marathon-pace bracket propagation correct; `MARATHON_DISTANCE_M` as a
+  named constant; the concurrent Phase 02 property-suite timeouts covered by the isolated-runner
+  rule; 10/10 mutants). **`D-03-F03-1` is BACKLOGGED as `B-03-06`, not reworked** — outside
+  REQ-F03-5 / AC-F03-6 as written, unreachable through the typed `(vdot: number)` signature,
+  fail-closed, and a `paces.ts`-only fix would patch the wrong scope (the same hazard is latent in
+  `vdot.ts` / `equivalent-time.ts`); owner: the Phase 3 phase-regression card / a later hardening
+  card. **F03 is uncommitted → `B-03-07`** (commit `phase-03: training paces from VDOT [F03]`,
+  explicit paths only, **AUTHORIZED**; expected fresh-clone numbers in the gate §8 and `state.md`).
+  **F03 does not reopen.**
 - **F02 — `equivalentTime(vdot, distance_m)` (bisection, 200 iterations)** — **ACCEPT at rework loop
   0** — `docs/reports/phase-03/features/F02-equivalent-time-gate.md` (QA verdict **PASS WITH
   NOTES**, **0 blocker / 0 major / 0 minor**, **8/8 ACs PASS**, **21 mutants / 20 killed / 1
@@ -68,16 +115,20 @@
   [F01]` + fresh-clone re-check **AUTHORIZED**; the **commit landed at `59dbb3a`** — DR-42 C — the
   fresh-clone re-check is outstanding and is discharged by the clone in `B-03-04`). **F01 does not
   reopen.**
-- **Next action:** **developer builds F03** — `packages/fitness/src/paces.ts` + `src/paces.test.ts`,
-  two barrel lines (value + `TrainingPaces` type), and the single additive name `'trainingPaces'` in
-  the developer-owned `packages/fitness/src/index.test.ts` exact array (already pre-authorized by
-  DR-41 A; the card's QA-owned line was amended at the F02 gate, DR-42 D). Then **QA verifies F03**
-  against `features/F03-training-paces.md` — its own `tests/phase-03/f03-training-paces/**` plus the
-  four earlier point-in-time pin extensions (`F01_SRC_FILES` 8 → 10, `F02_SRC_FILES` 8 → 10, the two
-  barrel arrays gaining `trainingPaces`, and `tests/f01/workspace-contract.test.mjs` 8 → 10) — then
-  PM gates. Separately (orchestrator): commit `phase-03: equivalent race times by bisection [F02]`
-  (**explicit paths only**, never `git add -A`) and QA's fresh-clone re-check (`B-03-04`, which also
-  closes `B-03-02`). One feature at a time, rework loop 0, not blocked; no escalation open.
+- **Next action:** **developer builds F04** — `packages/fitness/src/baseline.ts` +
+  `src/baseline.test.ts`, the four barrel lines (`selectBaselineVdot`, `smoothVdot` + the three
+  `RunResultLike` / `BaselineConfidence` / `BaselineVdot` types), and the two additive names in the
+  developer-owned `packages/fitness/src/index.test.ts` exact array (pre-authorized by DR-41 A; the
+  card's QA-owned line carries the DR-42 D standing form, and all four QA barrel-line regexes are
+  already type-aware per DR-43 C). Then **QA verifies F04** against
+  `features/F04-baseline-vdot.md` — its own `tests/phase-03/f04-baseline-vdot/**` plus the additive
+  pin extensions (`src` set **10 → 12** in `tests/f01/workspace-contract.test.mjs` and in each
+  earlier `fNN-package-contract.test.mjs`; each earlier barrel array gaining `selectBaselineVdot`
+  and `smoothVdot`, **six** names) — then PM gates. Separately (orchestrator): commit
+  `phase-03: equivalent race times by bisection [F02]` (**`B-03-04`**) and
+  `phase-03: training paces from VDOT [F03]` (**`B-03-07`**), **explicit paths only**, never
+  `git add -A`, then QA's fresh-clone re-check — **one clone recommended, closing `B-03-02`,
+  `B-03-04` and `B-03-07`**. One feature at a time, rework loop 0, not blocked; no escalation open.
 
 - **Phase 03 scope (contracted at phase start):** `packages/fitness` becomes a real,
   **dependency-free** pure package — one frozen `FITNESS_CONFIG` threshold object plus
@@ -86,16 +137,19 @@
   0.10…0.30) and `volumeReadiness` (+10 % weekly rule, long-run ramp, long-run share flag).
   Feature order **F01 → F02 → F03 → F04 → F05 → F06**, one at a time; no rework loop, not blocked.
   Guard watch: `tests/f01/workspace-contract.test.mjs` (placeholder retirement in F01 +
-  exact `src` file set 6 → 8 → 10 → 12 → 14 → 16), the point-in-time pins in
-  `tests/phase-03/f01-package-skeleton-and-vdot/**` (extended additively at F02, DR-42) **and in every
-  later `tests/phase-03/fNN-*/**` contract/barrel suite** (each `F0N_SRC_FILES` array and each exact
-  runtime-surface array — all named in the F03–F06 cards at the F02 gate, DR-42 D), and — **added by
+  exact `src` file set 6 → 8 → **10** → 12 → 14 → 16 — 6/8/10 done in F01/F02/F03), the point-in-time
+  pins in `tests/phase-03/f01-package-skeleton-and-vdot/**` (extended additively at F02, DR-42, and
+  at F03, DR-43) **and in every later `tests/phase-03/fNN-*/**` contract/barrel suite** (each
+  `F0N_SRC_FILES` array and each exact runtime-surface array — all named in the F03–F06 cards via the
+  DR-42 D standing form; measured runtime surface 3 → **4** → 6 → 7 → 8), and — **added by
   DR-41 A's forward rule** — the **developer-owned** barrel pin
   `packages/fitness/src/index.test.ts:28`, which every later card extends **additively** in its
-  Allowed Files (F02 `equivalentTime` delivered `+5 / −1`; F03…F06 pre-authorized for their own
-  runtime names); the two Phase 02 package-wide scans, the `tests/f04` lockfile guard and the
-  README/root-script guards are **not** invalidated (DR-39). Standing procedure from the F02 gate
-  (DR-42 C, note N4): build-bearing earlier-phase suites run **sequentially**
+  Allowed Files (F02 `equivalentTime` delivered `+5 / −1`; F03 delivered `'trainingPaces'`; F04–F06
+  pre-authorized for their own runtime names); **all four QA-owned barrel-line regexes are now
+  type-aware** (DR-43 C: only an optional `(?:type\s+)?` was added, scoping-only), so F04's three
+  typed exports need no regex edit; the two Phase 02 package-wide scans, the `tests/f04` lockfile
+  guard and the README/root-script guards are **not** invalidated (DR-39). Standing procedure from
+  the F02 gate (DR-42 C, note N4): build-bearing earlier-phase suites run **sequentially**
   (`--test-concurrency=1`, 398/398, `tests/f05` alone 15/15) — `B-03-05`.
   Owner awareness (non-blocking, defaults recorded in DR-37/DR-38): Appendix C vector composition,
   the 0.15/0.30 label boundaries, `now` as a local date, the `volumeReadiness` constraint keys and

@@ -2174,5 +2174,113 @@ git or config change by PM. **F02 does not reopen; F01 does not reopen.** No esc
 behavior-changing spec contradiction surfaced (N1 is the required rounding's own limit, already
 grid-scoped by the AC wording).
 
+## DR-43: Phase 3 F03 gate — ACCEPT at rework loop 0, `D-03-F03-1` backlogged (not reworked), the five confirmed QA-owned adaptations, the four accepted QA-test corrections, and `B-03-07`
+
+F03 QA round: **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-03-F03-1`**, **8/8 ACs
+PASS**, **10/10 mutation controls killed** (scratch mirror only). Gate:
+`docs/reports/phase-03/features/F03-training-paces-gate.md`. Rework loop stays **0**; F03 does not
+reopen.
+
+### A. ACCEPT — decisive evidence (QA-produced)
+
+- Appendix C row 6 **exact** (`trainingPaces(37.9)` = 437 / 366 / 341 / 319 / 293 / 277); row 3
+  within ±2 s/km (`trainingPaces(29.7)` = 526 / 443 / 415 / 387 / **356** / **337**, deviations
+  0/0/0/0/+1/+1 — the mandated half-up rounding, card §Risks, never tuned to printed strings).
+- §3.3b composition from the measured `vdotFromResult(21097.5, 8542)` = 29.72 ±0.05 → easy
+  7:23-8:46, marathon 6:55, threshold 6:27 (±2 s/km), `easyFast < easySlow`.
+- Strict ordering `easySlow > easyFast > marathon > threshold > interval > repetition` on the
+  `{15,20,29.7,37.9,50,70}` grid **and** all 10 000 seeded VDOTs; monotonicity 40 vs 30 plus 10 000
+  `vdot → vdot+0.25` pairs; six exact keys in contract order.
+- AC-F03-6: full enumerated matrix (`0`, `-0`, `-0.5`, `-1`, `-1000`, `NaN`, `±Infinity`) →
+  `RangeError` naming `vdot` and the value; plus 10 non-number casts, script payloads and extreme
+  finite VDOTs (`1e21`, `Number.MAX_VALUE`) → `RangeError`; dense 15…80 sweep clean.
+- Determinism/purity: 8 `NODE_ENV` × `TZ` child-process combinations byte-identical (child echoes
+  its own zone + `NODE_ENV`); imports only `./config` + `./equivalent-time`; all five fractions and
+  no fraction literal; no `for`/`while`/`do`/`break`, no `vdotFromResult`, no pct/`Math.exp`;
+  `42.195` and `1000/60` in named top-level constants; no clock/random/I-O/storage/`console`/`any`.
+- Barrel exactly `['FITNESS_CONFIG','equivalentTime','trainingPaces','vdotFromResult']`;
+  `packages/fitness/src` exactly **10** files, flat, dependency-free; lockfile importer `{}`;
+  `tsc --strict` type probe for `TrainingPaces` passes, negative string probe fails.
+- Root gates: install 0, lint 0, format 0, `pnpm typecheck` **8** `Done`, `pnpm test` **53 files /
+  1275 tests** ×4 `NODE_ENV` (was 52 / 1247; +1 file / +28 tests), `pnpm build` = pinned baseline;
+  Phase 3 QA **22 files / 365 tests** ×3 isolated (was 15 / 277), F03 `node --test` **31/31** ×3 and
+  F01+F02 **66/66**, `tests/f01` **77/77**, `tests/f03…f07` **398/398** sequential, `tests/phase-02`
+  **264/264**, every `node --test` claim with **zero `not ok`**.
+- The developer stopped and reported the red QA-owned point-in-time pins instead of touching
+  `tests/**` (Known Gaps 1-2) — the `D-01-F06-1` class did not recur.
+
+### B. `D-03-F03-1` — RULED: backlog **`B-03-06`**, not rework
+
+`trainingPaces(Symbol('x'))` throws `TypeError: Cannot convert a Symbol value to a string` from the
+`` `${vdot}` `` interpolation in the module-private `assertVdot`, where the dev report claims
+non-number casts produce `RangeError`. **Not a rework, five reasons:** (1) outside the card as
+written — REQ-F03-5 binds `RangeError` on non-finite / `vdot <= 0`, AC-F03-6 enumerates the invalid
+table, and QA's Symbol probe was extra coverage beyond it, so accepting weakens nothing;
+(2) unreachable through the typed `(vdot: number)` signature, and `packages/fitness` has no untyped
+entry point (DR-37; Phase 4 `parseTemplate` is the validation boundary) — contrast `D-01-F08-1`,
+which was SEND BACK because a *typed* input was accepted against the package's own schema;
+(3) fail-closed — the call throws, never a wrong/clamped/`NaN` pace; (4) a per-feature fix would
+patch the wrong scope — the same interpolation-before-type-check hazard is latent in `vdot.ts` and
+`equivalent-time.ts`, so this wants one class-wide decision, and the QA source scan (`String(`/
+`toString`/`JSON.stringify` banned; templates only inside `throw new RangeError(...)`) must stay
+intact; (5) no QA suite is red, so nothing blocks the gate, and a rework cycle would hold back the
+F03 commit and the two outstanding fresh-clone re-checks for a statically impossible call.
+**`B-03-06`** owner: the Phase 3 phase-regression card / a later hardening card — recommended form
+is a `typeof vdot !== 'number'` early guard naming `typeof value` (never interpolating the value),
+applied to all three guard sites or explicitly declined; closing it as "typed boundary sufficient,
+no code change" is acceptable. Any future card feeding untyped input into `packages/fitness` must
+convert or reject before calling.
+
+### C. QA-owned guard adaptations — CONFIRMED in writing (DR-10 / DR-42 D)
+
+Five files, all named in the card; all pins stay exact `deepStrictEqual`/`toEqual` sets, additive
+only: `tests/f01/workspace-contract.test.mjs` exact `src` set **8 → 10**; `f01-package-contract`
+`F01_SRC_FILES` **8 → 10**; `f01-barrel.acceptance.test.ts:21` gains `trainingPaces` (four names);
+`f02-package-contract` `F02_SRC_FILES` **8 → 10** incl. `length === 10`;
+`f02-barrel.acceptance.test.ts:20` gains `trainingPaces`. Measured `tests/f01` **77/77**, zero
+`not ok` (same count — the red pins flip green, no test added). **The barrel-line regex extension is
+confirmed as scoping, not weakening** (dev Known Gap 2 ruled): the card's Interface Contract
+mandates `export type { TrainingPaces } from './paces';`, and the three QA-owned assertions gained
+**only** an optional `(?:type\s+)?` alternative before the `{…}` re-export set — relative-only
+specifiers, no `* as` relaxation, all `PACKAGE_NAME`/private-leak/identity pins unchanged, still an
+`assert.match` per barrel line. **Forward note:** all four QA-owned barrel-line regexes are now
+type-aware, so F04's three typed exports need no further regex edit.
+
+### D. QA-test corrections `D-03-F03-2` … `D-03-F03-5` — accepted as informational
+
+QA's own new F03 tests: the `TZ` assertion now accepts ICU canonical aliases (`UTC`|`Etc/UTC`,
+`Asia/Kolkata`|`Asia/Calcutta`) with the **anti-vacuity assertion preserved**; the blanket "no
+template literal" check became a scanner allowing templates **only** inside
+`throw new RangeError(...)` with a negative control (mandated by REQ-F03-5 — a QA-owned scoping
+adaptation, confirmed, nothing loosened); the vectors negative control now checks the raw ≈355.67
+pre-rounding pace; 7 QA files Prettier-formatted. No acceptance tolerance and no delivered assertion
+lowered.
+
+### E. Notes ruled
+
+**N1** tiny-VDOT rounding plateau (six equal `2411` s/km paces at `1e-12` / `Number.MIN_VALUE`)
+accepted as-is — the ordering invariant is pinned on the contracted grid, the plateau is the half-up
+rounding's own behaviour at an unphysical input, no `NaN`/`Infinity`, and a minimum-VDOT guard
+would be an invented requirement · **N2** extreme finite VDOTs throw `RangeError` instead of
+clamping — confirmed as the contract (REQ-F03-1 `>= 1`, DR-37 no-silent-clamp) · **N3** marathon
+pace's propagation of F02's bracket `RangeError` confirmed correct (`B-03-03`) · **N4**
+`MARATHON_DISTANCE_M = 42_195` as a named constant instead of an array index confirmed (REQ-F03-6)
+· **N5** six 5 s timeouts in one concurrent run of the pre-existing Phase 02 10 000-case property
+suites (alone twice → 2371/2371) — the standing rule covers it: the phase-02 Vitest runner runs
+**isolated** (`B-02-22` unchanged, no test edit) · **N6** 10/10 mutation controls killed, scratch
+mirror only, repo never mutated.
+
+### F. Disposition
+
+**`B-03-07`** opened (F03 uncommitted at gate time — commit `phase-03: training paces from VDOT
+[F03]` **AUTHORIZED**, explicit paths only, never `git add -A`, `package.json`/`tsconfig.json`/
+`pnpm-lock.yaml` unchanged and out; then QA's fresh-clone re-check with the numbers in the gate §8,
+**recommended as one clone covering `B-03-02`, `B-03-04` and `B-03-07`**). **`B-03-06`** opened
+non-blocking. Unchanged: `B-03-01`, `B-03-03`, `B-03-02`, `B-03-04`, `B-03-05`, `B-02-22`.
+`state.md` (F03 **ACCEPT**, current **F04**, rework loop 0, not blocked, F03 fresh-clone note),
+`backlog.md`, `status.md`, `memory-bank/activeContext.md` and `memory-bank/progress.md` updated. No
+code, test, git or config change by PM. **F03 does not reopen; F02 and F01 do not reopen.** No
+escalation: no behavior-changing spec contradiction surfaced.
+
 
 

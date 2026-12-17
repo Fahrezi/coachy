@@ -28,6 +28,7 @@ describe('@coach/fitness public barrel (REQ-F01-5)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'trainingPaces',
       'vdotFromResult',
     ]);
     expect('PACKAGE_NAME' in barrel).toBe(false);

@@ -22,7 +22,7 @@ const SRC_DIR = join(PKG_DIR, 'src');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F02 `src` set: `index.ts` + `index.test.ts` + two files per module. */
+/** The F01 + F02 + F03 `src` set: `index.ts` + `index.test.ts` + two files per module. */
 const F02_SRC_FILES = [
   'config.test.ts',
   'config.ts',
@@ -30,6 +30,8 @@ const F02_SRC_FILES = [
   'equivalent-time.ts',
   'index.test.ts',
   'index.ts',
+  'paces.test.ts',
+  'paces.ts',
   'vdot.test.ts',
   'vdot.ts',
 ];
@@ -93,18 +95,18 @@ describe('AC-F02-8 — tsconfig.json is unchanged', () => {
   });
 });
 
-describe('AC-F02-8 — src contains exactly the eight F02 files, flat', () => {
+describe('AC-F02-8 — src contains exactly the ten F02 + F03 files, flat', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
 
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat at F02',
+      'packages/fitness/src must stay flat at F03',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F02_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F02_SRC_FILES);
-    assert.equal(F02_SRC_FILES.length, 8);
+    assert.equal(F02_SRC_FILES.length, 10);
   });
 
   it('includes the colocated equivalent-time test', () => {
@@ -124,9 +126,12 @@ describe('AC-F02-8 — src/index.ts is a barrel of relative re-exports including
   it('only re-exports relative modules', () => {
     assert.ok(lines.length > 0, 'the barrel must re-export the package modules');
     for (const line of lines) {
+      // F03 additive extension (DR-42 D / F03 card §"QA-owned only"): the card
+      // mandates `export type { TrainingPaces } from './paces';`, so the
+      // relative-re-export pattern admits an optional `type` qualifier.
       assert.match(
         line,
-        /^export\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"];?$/,
+        /^export\s+(?:\*(?:\s+as\s+\w+)?|(?:type\s+)?\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"];?$/,
         `index.ts must only re-export relative modules, found: ${line}`,
       );
     }
