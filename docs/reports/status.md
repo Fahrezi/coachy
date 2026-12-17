@@ -1,21 +1,72 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **02 — shared schemas, units, storage contracts + review enums/schemas** —
-  **`awaiting_owner`** (phase complete, full regression PASS; owner review pending). Branch
-  `phase-02-shared-schemas` at `1984cef`, created from `integration` after the Phase 01 owner
-  approval. Plan: `docs/reports/phase-02/plan.md`; state: `docs/reports/phase-02/state.md`;
-  report: `docs/reports/phase-02/phase-report.md`; gate: `docs/reports/phase-02/phase-gate.md`;
-  QA regression: `docs/reports/phase-02/phase-regression-report.md` (**PASS**, 0 defects).
-- Current feature: **none — all eleven Phase 02 features are ACCEPT** (F01–F07, F09, F10, F11 at
+- Current phase: **03 — fitness model (VDOT, training paces, feasibility, volume readiness,
+  Appendix C vectors)** — **`in_progress`**: plan, state and six feature cards written; **F01 ACCEPT
+  (rework loop 0)**, current feature **F02**. Branch `phase-03-fitness-model`, created from
+  `integration` after the Phase 02 owner approval (`docs/reports/phase-02/OWNER_APPROVED.md`,
+  2026-12-17). Plan: `docs/reports/phase-03/plan.md`; state: `docs/reports/phase-03/state.md`;
+  features: `docs/reports/phase-03/features/F01…F06-*.md`; decisions **DR-37 … DR-40**; backlog
+  **`B-03-01`** (README drift deferred to the Phase 4 card) and **`B-03-02`** (F01 commit +
+  fresh-clone re-check, AUTHORIZED).
+- **F01 — `packages/fitness` skeleton, `FITNESS_CONFIG`, `vdotFromResult`, placeholder retirement** —
+  **ACCEPT at rework loop 0** — `docs/reports/phase-03/features/F01-package-skeleton-and-vdot-gate.md`
+  (QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **9/9 ACs PASS**, **19 mutants /
+  19 killed**). Delivered: `src/config.ts` (`FitnessConfig` + the single deep-frozen `FITNESS_CONFIG`
+  with the 15 contracted keys, types widened per DR-37), `src/vdot.ts` (`vdotFromResult` §3.2 exactly,
+  module-private `vo2OfVelocity`/`percentOfMax`, DR-18 guards: `RangeError` naming argument and value,
+  inclusive `200 000 m` / `604 800 s` ceilings, no clamp, never `NaN`/`Infinity`), `src/index.ts`
+  (barrel of two relative re-exports, `PACKAGE_NAME` retired) + 3 colocated test files (51 tests;
+  `packages/fitness/src` = exactly **6** files, dependency-free, `package.json`/`tsconfig.json`/
+  `pnpm-lock.yaml` unchanged). Evidence (QA-run): Appendix C row 1 `29.72477198378049` (delta 0.0048)
+  and row 4 `37.904316180851566` (delta 0.0043) within ±0.05; 8-row independent §3.2 recomputation;
+  monotonicity both directions; deep freeze + 10-token threshold scan; 15-row `RangeError` matrix with
+  `-0`, `±Infinity`, ceiling+1 and non-numeric casts, `not TypeError`; 23-pattern purity scan;
+  `NODE_ENV` × `TZ` **8**-combination byte-identity; Phase 3 QA **7 files / 99 tests** ×3 isolated +
+  **3 files / 39 tests** `node --test` with **zero `not ok`**; `tests/f01` **77/77**, `tests/f02` 38/38,
+  `f03` 76/76, `f04` 121/121, `f05` 89/89, `f06` 56/56, `f07` 56/56; `pnpm test` **51 files / 1190
+  tests** ×4 `NODE_ENV`; `pnpm typecheck` **8** `Done`; `pnpm lint` / `format:check` 0; `pnpm build` =
+  pinned baseline. PM confirmations in writing (**DR-40**): the `tests/f01` adaptation (5 placeholder
+  `it`s retired → 6 positive pins, `+117/−4`, measured **77** = 76 − 5 + 6), the AC-F01-5 **`0.8`
+  scoping rule** (a spec formula constant is not a threshold; digit-aware boundaries + 12 positive /
+  7 negative bite controls, no pattern removed), notes N1-N6 ruled (N2: the DR-18 bounds stay
+  module-private and are **not** config-overridable; N4: the **F02 card was amended** to name
+  `tests/phase-03/f01-…/**` for the additive exact-set/barrel extensions), and **`B-03-02`**
+  (F01 uncommitted → commit `phase-03: fitness package skeleton, FITNESS_CONFIG and vdotFromResult
+  [F01]` + fresh-clone re-check **AUTHORIZED**, expected numbers in `state.md`). **F01 does not
+  reopen.**
+- **Next action:** developer builds **F02** — `equivalentTime(vdot, distance_m)` (bisection, 200
+  iterations; card `features/F02-equivalent-time.md`, QA-owned line amended at the F01 gate) → QA
+  verifies → PM gates. One feature at a time, rework loop 0, not blocked; no escalation open.
+- **Phase 03 scope (contracted at phase start):** `packages/fitness` becomes a real,
+  **dependency-free** pure package — one frozen `FITNESS_CONFIG` threshold object plus
+  `vdotFromResult`, `equivalentTime`, `trainingPaces`, `selectBaselineVdot`, `smoothVdot`,
+  `feasibility` (goal VDOT, needed rate, `realistic|ambitious|unlikely`, B-goal table at
+  0.10…0.30) and `volumeReadiness` (+10 % weekly rule, long-run ramp, long-run share flag).
+  Feature order **F01 → F02 → F03 → F04 → F05 → F06**, one at a time; no rework loop, not blocked.
+  Guard watch: `tests/f01/workspace-contract.test.mjs` only (placeholder retirement in F01 +
+  exact `src` file set 6 → 8 → 10 → 12 → 14 → 16); the two Phase 02 package-wide scans, the
+  `tests/f04` lockfile guard and the README/root-script guards are **not** invalidated (DR-39).
+  Owner awareness (non-blocking, defaults recorded in DR-37/DR-38): Appendix C vector composition,
+  the 0.15/0.30 label boundaries, `now` as a local date, the `volumeReadiness` constraint keys and
+  `B-03-01`.
+- **Phase 02: approved by the owner 2026-12-17** — `docs/reports/phase-02/OWNER_APPROVED.md`
+  ("Approved. Continue to next phase. Recorded defaults accepted as documented.", authorized next
+  phase 03). Branch `phase-02-shared-schemas` at `1984cef`, created from `integration` after the
+  Phase 01 owner approval. Plan: `docs/reports/phase-02/plan.md`; state:
+  `docs/reports/phase-02/state.md`; report: `docs/reports/phase-02/phase-report.md`; gate:
+  `docs/reports/phase-02/phase-gate.md`; QA regression:
+  `docs/reports/phase-02/phase-regression-report.md` (**PASS**, 0 defects). Historical record
+  below.
+- Phase 02 final feature state: **all eleven Phase 02 features ACCEPT** (F01–F07, F09, F10, F11 at
   rework loop 0; **F08 at rework loop 1**). Feature gates: 11/11 ACCEPT, 0 blocker / 0 major / 0
   minor open. Phase gate written; **12 backlog items closed** on the regression evidence
   (`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
-  `B-02-16`, `B-02-19`, `B-02-20`, `B-02-21`); decisions **DR-36**; **no `OWNER_APPROVED.md`, no
-  merge, no tag** (`m1-ready` only after Phase 11). Next: **stop for owner review** — read
-  `phase-gate.md` + `phase-report.md`, answer **`OA-05`** (confirm the recorded DR-18/DR-20/DR-22/
-  DR-14 defaults), then write `docs/reports/phase-02/OWNER_APPROVED.md` or reject with notes in
-  `docs/reports/owner-feedback.md`. Phase 03 may not start until that file exists.
+  `B-02-16`, `B-02-19`, `B-02-20`, `B-02-21`); decisions **DR-36**; **owner-approved 2026-12-17**
+  (`docs/reports/phase-02/OWNER_APPROVED.md`, authorized next phase 03), no merge into
+  `integration` was performed by an agent and no tag exists (`m1-ready` only after Phase 11).
+  **`OA-05` is discharged with that approval** ("Recorded defaults accepted as documented") —
+  Phase 02 is closed; the six non-blocking items stayed open with their later-phase owners.
 - **Phase 02 regression (QA, clean clone at `1984cef`, verdict PASS, 0 defects):** install 0,
   lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`,
   format 0, `pnpm build` = pinned baseline, `test:e2e` 0, `wrangler deploy --dry-run` 0 (no
@@ -607,8 +658,12 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **stop for owner review — Phase 02 is complete** (`state.md` status
-  `awaiting_owner`, branch `phase-02-shared-schemas` at `1984cef`). All eleven features were
+- Next step (historical — **discharged**): Phase 02 was completed and **approved by the owner on
+  2026-12-17** (`docs/reports/phase-02/OWNER_APPROVED.md`, "Approved. Continue to next phase.
+  Recorded defaults accepted as documented.", authorized next phase 03), so **`OA-05` is closed**
+  and **Phase 03 is the current phase** (`in_progress`; see the top of this file). At the time of
+  the Phase 02 gate the state was `awaiting_owner` on branch `phase-02-shared-schemas` at
+  `1984cef`. All eleven features were
   ACCEPT (F08 at rework loop 1; F01–F07, F09, F10, F11 at rework loop 0), QA's full phase
   regression is **PASS** (0 defects, clean clone), and PM wrote `phase-report.md` + `phase-gate.md`
   (**DR-36**). **The twelve previously outstanding items are CLOSED** — `B-02-02`, `B-02-03`,
@@ -618,13 +673,10 @@
   closures `B-01-01`, `B-02-01`, `B-02-06`, `B-02-14`, `B-02-17` stand. Still open,
   **non-blocking**, each owned by a later card: `B-02-05` (Phase 9 / 21), `B-02-08` (Phase 4 / 8),
   `B-02-10` (Phase 4), `B-02-12` (Phase 8), `B-02-18` (Phase 5 / 13), `B-02-22` (run the phase-02
-  Vitest runner isolated; candidate later QA `testTimeout` card). Owner review: read
-  `phase-gate.md`/`phase-report.md`/`phase-regression-report.md`, answer **`OA-05`** (confirm the
-  recorded DR-18/DR-20/DR-22/DR-14 defaults), then approve by writing
-  `docs/reports/phase-02/OWNER_APPROVED.md` or reject with notes in
-  `docs/reports/owner-feedback.md`. No manual browser/375 px/offline check applies (Phase 02 is
-  pure data code). Phase 01 is closed and approved; **Phase 02 has no `OWNER_APPROVED.md`** (PM
-  never writes one — only the owner after the phase review), nothing merged, nothing tagged.
+  Vitest runner isolated; candidate later QA `testTimeout` card). **Owner review is done**:
+  `docs/reports/phase-02/OWNER_APPROVED.md` exists (2026-12-17), `OA-05` is discharged with it, and
+  no manual browser/375 px/offline check applied (Phase 02 is pure data code). Phase 01 and Phase
+  02 are closed and approved; **no tag exists** — `m1-ready` needs the Phase 11 approval.
 - Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
   usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
   approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays

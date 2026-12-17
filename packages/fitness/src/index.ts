@@ -1,1 +1,2 @@
-export const PACKAGE_NAME = '@coach/fitness';
+export * from './config';
+export * from './vdot';

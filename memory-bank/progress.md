@@ -20,8 +20,10 @@
   approved on 2026-12-15 (`OWNER_APPROVED.md`; `OA-01`/`OA-02`/`OA-03` manual checks were due
   before approval, `OA-04` hosting/D1 clarification stays open for Phase 12). No milestone tag
   — `m1-ready` is only eligible after Phase 11 owner approval.
-- [ ] 2 Shared schemas + review schemas — **`awaiting_owner` (phase complete, full regression
-  PASS; owner review pending)** (branch `phase-02-shared-schemas` at **`1984cef`**): plan + state
+- [x] 2 Shared schemas + review schemas — **approved by the owner 2026-12-17**
+  (`docs/reports/phase-02/OWNER_APPROVED.md`, "Approved. Continue to next phase. Recorded defaults
+  accepted as documented.", authorized phase 03; **`OA-05` discharged with it**) (branch
+  `phase-02-shared-schemas` at **`1984cef`**): plan + state
   + eleven feature cards written (F01–F11);
   **all eleven accepted** (F08 at rework loop 1; F01–F07, F09, F10 and **F11 at rework loop 0**),
   11/11 feature gates ACCEPT with **0 blocker / 0 major / 0 minor open**; QA's full phase
@@ -33,9 +35,9 @@
   **103**); `phase-report.md` + `phase-gate.md` written (**DR-36**); **twelve backlog items
   CLOSED** (`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
   `B-02-16`, `B-02-19`, `B-02-20`, `B-02-21`); six non-blocking items carried to later cards
-  (`B-02-05`, `B-02-08`, `B-02-10`, `B-02-12`, `B-02-18`, `B-02-22`); **next: owner review**
-  (`docs/reports/owner-actions.md` §"Phase 02 owner review", answer `OA-05`, then
-  `OWNER_APPROVED.md`). **No `OWNER_APPROVED.md` exists, nothing merged, nothing tagged**;
+  (`B-02-05`, `B-02-08`, `B-02-10`, `B-02-12`, `B-02-18`, `B-02-22`); **owner review done** —
+  approved 2026-12-17 (`docs/reports/phase-02/OWNER_APPROVED.md`), `OA-05` discharged;
+  **no tag exists** (`m1-ready` only after Phase 11);
   DR-14…**DR-36** (**DR-36** = the Phase 02 gate: regression PASS at `1984cef`, the twelve backlog
   closures, regression notes N-R-01…N-R-08 ruled, owner gate REQUIRED)
   recorded (DR-20 and DR-22
@@ -94,7 +96,22 @@
   `peakKm`·`stepKm` bounds for the Phase 4 planner card; duplicated private enums for the Phase 8
   rule-engine card; `mergeRecords` instant-grammar leniency / ms resolution for the Phase 5 / Phase
   13 cards) — `B-02-06`, `B-02-14` and **`B-02-17`** are **closed**.
-- [ ] 3 Fitness model
+- [ ] 3 Fitness model — **`in_progress`** (branch `phase-03-fitness-model`, created from
+  `integration` after the Phase 02 approval of 2026-12-17): `docs/reports/phase-03/plan.md` +
+  `state.md` + **six feature cards** written (F01 skeleton/`FITNESS_CONFIG`/`vdotFromResult`,
+  F02 `equivalentTime`, F03 `trainingPaces`, F04 `selectBaselineVdot` + `smoothVdot`,
+  F05 `feasibility`, F06 `volumeReadiness`); **F01 ACCEPT at rework loop 0**
+  (`features/F01-package-skeleton-and-vdot-gate.md`; QA **PASS WITH NOTES**, 0/0/0, 9/9 ACs,
+  19/19 mutants, Phase 3 QA **99** Vitest ×3 isolated + **39** `node --test`, `tests/f01`
+  **77/77**, `pnpm test` **51 files / 1190 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+  build = pinned baseline, `packages/fitness/src` = exactly **6** files, dependency-free);
+  **current feature F02, rework loop 0, not blocked**; decisions **DR-37 … DR-40**; backlog
+  **`B-03-01`** (README drift deferred to Phase 4) and **`B-03-02`** (F01 commit + fresh-clone
+  re-check, **AUTHORIZED**, expected numbers in `docs/reports/phase-03/state.md`);
+  acceptance = the Appendix C vectors (1 s / 0.05 / 2 s/km) + `ambitious` for the owner +
+  deterministic output; the only invalidated guard is `tests/f01/workspace-contract.test.mjs`
+  (placeholder retirement done in F01; exact `src` set 6 → 8 → 10 → 12 → 14 → 16, next **6 → 8**
+  in F02); no dependency, no UI, no storage, no network, no secrets.
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
 - [ ] 6 Activity import + backfill
@@ -120,9 +137,35 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 02 Features (complete — all eleven ACCEPT: F01–F07, F09, F10, F11 at rework loop 0, F08 at rework loop 1; regression PASS at `1984cef`; `awaiting_owner`)
+## Phase 03 Features (in progress — six cards written, none built; current feature F01)
 
-Cards written at phase start (one at a time; **phase complete — awaiting owner review**;
+- [ ] F01 `packages/fitness` skeleton: `FITNESS_CONFIG` (one frozen threshold object) +
+  `vdotFromResult`; `PACKAGE_NAME` retired, barrel + barrel test rewritten; the five
+  `packages/fitness` placeholder assertions in `tests/f01/workspace-contract.test.mjs` retire and
+  become positive pinning (QA-owned, DR-39); exact `src` set **6** files. Evidence to come:
+  `vdotFromResult(21097.5, 8542)` 29.72 ±0.05, `vdotFromResult(42195, 14400)` 37.90 ±0.05,
+  `RangeError` on invalid input, frozen config, purity/determinism source scan.
+- [ ] F02 `equivalentTime(vdot, distance_m)`: bisection `[1 s, 172 800 s]`, exactly 200
+  iterations, whole seconds, `RangeError` outside the bracket; Appendix C rows 2 and 5 (±1 s,
+  composed from the measured VDOT, DR-38 item 1) + the inverse-property grid; `src` set **8**.
+- [ ] F03 `trainingPaces(vdot)`: `{easySlow, easyFast, marathon, threshold, interval, repetition}`
+  integer s/km (59/74/88/98/105 % + marathon equivalent time / 42.195); Appendix C rows 3 and 6
+  (±2 s/km) + the §3.3b composition + the strict ordering invariant; `src` set **10**.
+- [ ] F04 `selectBaselineVdot(results, now)` (8-week all-out rule, inclusive 56-day window,
+  `stale` fallback, `null` on empty, future-dated results ignored, component-checked local dates)
+  and `smoothVdot(old, measured, isRace)` (0.7/0.3, race replaces); owner result → `stale`;
+  `src` set **12**.
+- [ ] F05 `feasibility(currentVdot, goalDistance, goalTime, weeksAvailable, config)`:
+  `{goalVdot, neededGain, neededRate, label, bGoalTable}` with `<= 0.15` / `<= 0.30` labels and the
+  five-rate table (4:30:23 … 3:55:49 ±1 s); owner → `ambitious`, neededRate ≈ 0.2727; `src` set
+  **14**.
+- [ ] F06 `volumeReadiness(profile, templateConstraints, weeksAvailable)`: +10 % weekly rule,
+  long-run `stepKm` ramp, `missingWeeks`, `peakLongRunShare` (3 dp) and the template share flag
+  (reported, never applied); owner readiness 9 / 18 weeks, share 0.682; `src` set **16**.
+
+## Phase 02 Features (complete — all eleven ACCEPT: F01–F07, F09, F10, F11 at rework loop 0, F08 at rework loop 1; regression PASS at `1984cef`; owner-approved 2026-12-17)
+
+Cards written at phase start (one at a time; **phase complete, owner-approved 2026-12-17**;
 last feature **F11**, rework loop **0**):
 - [x] F01 record envelope, ULID, primitives, untrusted text (+ `zod ^4.6.7` in
   `packages/shared`, the `tests/f01` guard adaptation for `packages/shared`, the QA-owned
