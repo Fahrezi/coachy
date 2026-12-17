@@ -387,3 +387,1385 @@ demo generator inside Playwright tests. Phase 9 is therefore the first phase tha
 real browser e2e, which is what the F07 script and README say. No change; the README and the
 script are updated by the Phase 9 card that installs Playwright.
 
+## DR-14: Phase 2 dependency allowlist amendment and the `tests/f01` guard terms
+
+Raised at Phase 2 planning. `packages/shared` cannot import `zod` without declaring it
+(pnpm's isolated `node_modules`), so the DR-06 row "`packages/*` none in Phase 1" needs an
+amendment, and the Phase 01 guard `tests/f01/workspace-contract.test.mjs` encodes exactly
+that row (`packages/*` manifests and lockfile importers must be empty).
+
+Decision:
+
+1. **`zod` allowed in `packages/shared` only** — `"zod": "^4.6.7"`, the same range `apps/web`
+   declares, so pnpm resolves one copy (4.6.7) in the store. MIT, free, no account, no
+   paid service, no new tool: `zod` has been on the allowlist since DR-06. No other
+   dependency is added to any package in Phase 2 (no `uuid`/`ulid` library — DR-15; no
+   `dexie`/`@coach/shared` link in `packages/storage` — DR-16; `zod/mini` is not approved).
+   `packages/agent`, `packages/coach-engine`, `packages/fitness`, `packages/planner` and
+   `packages/storage` stay dependency-free in Phase 2; each package that later needs a
+   dependency gets its own record.
+2. **QA guard adaptation (DR-10 class, scoping-only, PM-confirmed in writing here):**
+   `tests/f01/workspace-contract.test.mjs` keeps its per-importer **membership** check and
+   its "no dependency outside the allowlist" rule; the `packages/*` arm becomes a per-package
+   allowlist where only `packages/shared → zod` is permitted and the other five stay empty,
+   in `package.json` **and** in the lockfile importer blocks. No assertion is deleted,
+   skipped, focused or loosened.
+3. **Placeholder-package assertions retire per package**, one feature at a time, with
+   positive pinning: F01 for `packages/shared`, F10 for `packages/storage` (the other four
+   keep the exact Phase 01 assertions until their own phase touches them). Retired for those
+   two only: "`dependencies`/`devDependencies` are `undefined`", "`src/index.ts` is exactly
+   `export const PACKAGE_NAME = '<name>';\n` and imports nothing", "`src` contains exactly
+   `index.ts` and `index.test.ts`". Replacements pin: `src/index.ts` exists and contains
+   only re-exports of relative modules (plus `zod` in `packages/shared`); `src/` contains
+   only `.ts` files matching the layout in `docs/reports/phase-02/plan.md`; `index.test.ts`
+   exists as the barrel test; no cross-package import.
+4. The QA-owned new-workspace guard closing `B-01-01` (DR-20) lives in the same file.
+5. The developer never edits `tests/**`; a guard that blocks the work is a stop-and-report
+   (DR-10 rule 1).
+
+## DR-15: ULID handling is in-house and pure (`packages/shared`)
+
+`COACH_APP_BUILD_PLAN_V2.md` requires every record `id` to be a ULID but names no library,
+and the packages are pure (no `Date.now()`, no unseeded randomness). Adding a `ulid`/`uuid`
+package would also import its own clock/`crypto` calls into a pure package.
+
+Decision: no dependency. `packages/shared/src/ulid.ts` implements `ulidSchema` +
+`isUlid` (canonical 26-char Crockford base32, first character `0-7`) and
+`createUlid(nowMs, randomBytes)` where the clock and the randomness are **parameters**; the
+browser/orchestrator supplies `crypto.getRandomValues` at the call site when the first
+record-writing feature arrives (Phase 5/7). Rationale: zero new dependencies, deterministic
+tests, and the purity invariant stays intact. A later use of a library needs a new record.
+
+## DR-16: `packages/storage` stays dependency-free in Phase 2
+
+`StorageAdapter` and `mergeRecords` only need `id`, `updatedAt` and `deletedAt`, so
+`packages/storage` defines its own structural `MergeableRecord`/`SyncableRecord` types and
+does not declare `@coach/shared` (which would be a workspace link plus another
+`tests/f01` dependency-guard change). Any `SyncableRecord` from `packages/shared` is
+structurally assignable, so no cast is needed at the call sites.
+
+Also fixed here:
+- `CollectionName` is the nine collections the build plan's Phase 4 prompt names (`profile`,
+  `plans`, `activities`, `laps`, `strength`, `advice`, `adjustments`, `settings`,
+  `syncQueue`). The review tables (`runReviews`, `strengthReviews`, `followUps`,
+  `weeklyReviews`, `drafts`) are **not** added — DR-03 puts them in Phase 5, whose card
+  extends the union together with the Dexie tables.
+- `mergeRecords` is pure and deterministic: union by `id` including tombstones,
+  later `updatedAt` (compared as instants) wins, tie → tombstone, then `local`; output sorted
+  by `id` (code-unit); inputs never mutated; an unparseable `updatedAt` throws
+  `RangeError` naming the id (callers validate records with the shared zod schemas first).
+
+## DR-17: Record envelope and strict-schema conventions (`packages/shared`)
+
+- `RECORD_SCHEMA_VERSION = 1`; every record schema embeds `recordBaseShape` with
+  `id` (ULID), `schemaVersion: z.literal(1)`, `createdAt` and `updatedAt` (UTC ISO-8601
+  with a `Z` suffix) and `deletedAt` (nullable, required — `undefined` is rejected).
+- Every schema is a **strict** object (`z.strictObject`) at every level: unknown keys are
+  rejected (AGENTS.md: validate all external input). `deletedAt`/`undefined` hygiene and
+  "optional per spec → `.optional()`" are the only variations.
+- Naming: `xxxSchema` for the zod value, `type Xxx = z.infer<typeof xxxSchema>`. One
+  definition per enum: `strengthTemplateSchema`/`strengthSkipReasonSchema` live in
+  `domain/strength.ts` (F04), `injuryHistorySchema` in `domain/profile.ts` (F03),
+  `oneToFiveSchema` in `review/enums.ts` (F07); importers reuse them and never repeat a
+  literal.
+- Documents that are **not** stored records carry no envelope: `Template` (slug `id`,
+  `schemaVersion: 1`), `AgentSnapshot` (`snapshotVersion: 1`), `AgentOutput`
+  (`schemaVersion: 1`). `PlannedSession` has a ULID `id` but no timestamps.
+- `zod` full entry only (no `zod/mini`), no `any`, no `.passthrough()`.
+
+## DR-18: PM contract defaults where the build plan is silent on field-level shapes
+
+The phase prompt names the schemas but not every field. The PM fixed the following and
+declares them revisitable: a later card (Phase 4 planner, Phase 5 storage, Phase 18 context
+builder) may tighten a shape with its own card + record; nothing here changes behavior the
+spec does define.
+
+- **Key naming rule**: keys the spec prints in a JSON example keep the spec's exact spelling
+  (`distance_m`, `time_s`, `raceDate`, `results[].{distance_m,time_s,date,allOut}`, template
+  keys, snapshot/output keys); everything the spec never names is camelCase (`bGoalTimeS`,
+  `timezone`, `units`, `defaultSessionTimes`, `ai`, `plannedDistanceM`, `targets`, …).
+- **`Goal`**: `distance_m`, `time_s`, `raceDate`, optional `bGoalTimeS` (the "B goal" time the
+  spec names without a key).
+- **Numeric sanity bounds** everywhere (e.g. distance ≤ 200 km, time ≤ 7 days, HR 25-120 /
+  60-250, age 5-120, `lateByHours` ≤ 8760). They reject nonsense; they do not judge
+  plausibility.
+- **`UserSettings`**: `timezone` (bounded string, IANA validity checked by `toLocalDate`),
+  `units: 'metric' | 'imperial'`, `defaultSessionTimes: { quality, long, strength }` (from
+  the Phase 10 prompt examples), `ai: { enabled, monthlyCallBudget, provider?, model? }`.
+  **No secret field** — the API key is device-only (Phase 21). Only
+  `DEFAULT_AI_MONTHLY_CALL_BUDGET = 20` is exported as a default (§5.6); no zod `.default()`.
+- **`Template`** is a document (DR-17). Phase 2 validates **structure only**; pace grammar,
+  `distanceKm` tokens, expression strings, fraction sums, phase cross-references and the
+  256 KB file limit belong to the Phase 4 `parseTemplate` card.
+- **`PlannedSession`**: `id`, `weekNo`, `day`, `date`, `slot: 'quality'|'long'|'strength'`,
+  `kind`, `title` (for the "Review: <session title>" card), `plannedDistanceM`,
+  `targets: [{ label, paceSecPerKm | null }]` (the spec's "target paces"),
+  `strengthTemplate | null` (non-null exactly for `slot: 'strength'`), `templateSessionId |
+  null`. **`PlanWeek`**: `weekNo`, `phase: 'base'|'build'|'peak'|'taper'` (the four names
+  Review §6.2 uses), `startDate`, `plannedKm`, `isRecovery`, `sessions`. **`Plan`**: envelope
+  + `templateId`, `version`, `inputHash`, `weeks` — no session status (derived from
+  activities) and no planner warnings (returned by `generatePlan`).
+- **`Activity`**: `source`, `startTime` (UTC), denormalized `localDate` (same-local-date
+  matching), `distanceM`, `movingTimeS`, optional `elapsedTimeS`, `avgHr|maxHr|cadence|
+  elevationGainM|rpe|note|plannedSessionId|fileSha256` nullable, `painFlag`, embedded
+  `laps: ActivityLap[]` (`index`, `distanceM`, `durationS`, `avgHr | null`). The Phase 5
+  `laps` collection indexes the same shape.
+- **`StrengthSession`** is the logged session (`date`, `template`, `plannedSessionId`,
+  `exercises[{ exerciseId, name, skipped, skipReason, sets }]`, optional `note`) and reuses
+  the Review §5 `StrengthSet` shape verbatim; the post-session `StrengthReview` is F09.
+- **`Advice`**: `source: 'engine'|'ai'`, `ruleId | null` (engine requires a rule id, AI
+  requires `null`), `severity: 'info'|'warn'|'alert'`, `message` ≤ 400 chars, `date`,
+  `plannedSessionId | null`, `activityId | null`.
+- **`Adjustment`**: the four v2 §5.4 types only (`repeat_week`, `adjust_pace`, `swap_days`,
+  `reduce_volume`); `params` is a flat record of ≤ 20 keys with string (≤ 200) / number /
+  boolean / null values; `status: 'proposed'|'accepted'|'rejected'`; `appliedAt | null`;
+  `targetWeekNo | null`; `targetSessionId | null`. Review 6.2's extra types
+  (`swap_quality_for_easy`, `extend_recovery`, `strength_*`, `strength_move_earlier`) arrive
+  with Phase 8 (7D, DR-02).
+- **`AgentSnapshot`**: mirrors §5.3, `snapshotVersion: 1`, `confidence: 'measured' | 'stale'`,
+  `feasibility: 'realistic' | 'ambitious' | 'unlikely'`, compact
+  `currentWeek.sessions[{ day, date, slot, kind, plannedDistanceM, done }]` (the piece §5.3
+  elides), `engine.proposedAdjustments` reuses the §5.4 proposal shape, arrays bounded
+  (advice ≤ 20, proposals ≤ 10, `last4Weeks` ≤ 12).
+- **`AgentOutput`**: §5.4 exactly plus a **required `schemaVersion: 1`** — the Phase 1
+  prompt says every schema carries `schemaVersion` while §5.4's example omits it. Phase 21
+  must include the field in the system prompt; the owner may override this at the phase
+  review.
+- **`WeeklyReview.topChallenge`** is restricted to the known challenge ids (§1.2 "structured
+  over free text"), not an arbitrary string.
+- **Helpers (F02)**: `parsePace`/`parseDuration` accept `M:SS` and `H:MM:SS` (trimmed) and
+  return `null` on invalid text; `formatPace`/`formatDuration` throw `RangeError` on
+  negative/non-finite input; `paceSecPerKm` rounds to the nearest second; `weeksBetween` is
+  `Math.floor(days / 7)` and may be negative.
+
+## DR-19: Review constants, `REVIEW_CONFIG`, and the derived pain / late rules
+
+- **Constant/translation split**: `review/enums.ts` holds ids, numeric ranges, zod schemas
+  and `REVIEW_ENUMS_SCHEMA_VERSION = 1` (frozen bundle `REVIEW_ENUMS`); all user-facing
+  English text (labels, RPE descriptors, the §2.3 challenge tips verbatim, `tip: null` for
+  `other`) lives in `review/translation.en.ts` (`REVIEW_TRANSLATION_EN`, `locale: 'en'`,
+  same `schemaVersion`), typed `Record<EnumId, …>` so a missing or extra id fails the
+  typecheck. English labels for ids the spec gives without text (body areas, completion
+  reasons, pain character/effect/side/when, strength challenges, next-day areas) are PM
+  choices, correctable in one file. A future Indonesian file adds beside it; no i18n library.
+- **`REVIEW_CONFIG`** is the Review §6.3 object verbatim in `review/config.ts`, frozen, with
+  no added key; `derivePainLevel` and `isLateReview` read their thresholds from it.
+- **`derivePainLevel(entries)`** implements §2.2 exactly: `pain` if any entry has
+  `severity >= pain.painSeverityMin`, or `character` `'sharp'`/`'burning'`, or `effect`
+  `'slowed'`/`'stopped'`; else `niggle` when there is at least one entry; else `none`. It
+  takes a structural `PainEntryLike` (no import of the F09 record — no cycle) and never
+  throws.
+- **`computeLateByHours(sessionEnd, reviewedAt)`** = hours rounded to 2 decimals, clamped at
+  `0` when `reviewedAt <= sessionEnd`, no clock; **`isLateReview`** is strictly `>` 12 hours
+  (exactly 12 is not late). The 7-day pending window (`lateReviewMaxDays`) is exported as
+  config only; its enforcement is Phase 7B/8.
+- **Review schema tension resolved**: §5 lists `feltStrength`/`rpe` as required while §2.1
+  says a `skipped` review asks only `completionReason`, `pain`, `note`. F09 therefore makes
+  both **nullable** with a conditional refine: non-null unless `completion === 'skipped'`.
+  A skipped review saves with `feltStrength: null` and `rpe: null`.
+- Further F09 rules from the spec: `completion` present and not `as_planned` requires
+  `completionReason`; `painLabel` `niggle`/`pain` requires ≥ 1 pain entry; the stored
+  `painLevel` must equal `derivePainLevel(pain)`; `repsInReserve`/`extraSetsPossible` require
+  a completed set; `skipped: true` requires `skipReason`; challenge/area lists reject
+  duplicates.
+
+## DR-20: Backlog `B-01-01` — a QA-owned workspace guard, root script unchanged
+
+`pnpm -r run typecheck` exits 0 and silently skips a workspace package that has no
+`typecheck` script (pnpm 10.18 has no inverse of `--if-present`). The alternative fixes
+(replace the root `typecheck` body with a script in `scripts/`, or a `tsc -b` project
+reference build) would change the root script contract fixed by the Phase 01 plan, the
+11-script README inventory (`tests/f07`) and the `scripts/` scope guard
+(`tests/f01/scope-boundary.test.mjs`) — a large blast radius for a tooling nit in a phase
+about schemas.
+
+Decision: **no root script change in Phase 2.** `B-01-01` is closed by a QA-owned guard in
+`tests/f01/workspace-contract.test.mjs` (added in F01): every manifest under `apps/*` and
+`packages/*` must declare `scripts.typecheck === 'tsc --noEmit'`, and the root `typecheck`
+script must stay exactly `pnpm -r run typecheck`. A future package without the script now
+fails the suite loudly instead of being skipped quietly; the standing "8 `Done` lines" gate
+check stays. The backlog entry moves to "closed" only when F01 is accepted with the guard
+green.
+
+## DR-21: Phase 2 test layout and QA runner
+
+Phase 01 named its QA suites `tests/f01` … `tests/f07` after that phase's feature ids, so
+Phase 2 (also F01…F11) would collide.
+
+Decision: from Phase 02 on, QA acceptance suites live under `tests/phase-NN/fNN-<slug>/`
+(this phase: `tests/phase-02/f01-record-envelope-and-ulid/`, …). Phase 01's `tests/f01…f07`
+stay where they are and are the durable regression suites.
+
+- Behavioural acceptance tests are TypeScript Vitest files run through a **QA-owned**
+  `tests/phase-02/vitest.config.ts`: `pnpm vitest run --config tests/phase-02/vitest.config.ts`.
+  The root `vitest.config.ts`, the root `test` script and the 11-script inventory are not
+  touched; root `pnpm test` continues to cover `apps/*` and `packages/*` only.
+- File/registry-level guards (manifests, lockfile, README, source scans) stay
+  `node --test` `.mjs` files, as in Phase 01.
+- QA imports the modules under test by relative path (`packages/shared/src/...`); `@coach/*`
+  is not a root dependency and adding it would need its own record.
+- `tests/` is linted by ESLint and formatted by Prettier (`pnpm format:check`), so QA files
+  must satisfy both.
+
+## DR-22: Generated Vite cache is ignored by git, ESLint and Prettier (root config)
+
+At the start of Phase 02 the working tree carried a pre-existing untracked `apps/web/.vite/`
+directory — the Vite dependency cache generated by QA dev-server probes in Phase 01 (9 files
+under `.vite/deps/`, directory mtime long before F01). It is **generated, not source**, and no
+card owns it. Because it was neither gitignored, ESLint-ignored nor Prettier-ignored, it made
+`pnpm lint` fail (2711 problems, every reported file under `apps/web/.vite/deps/`) and
+`pnpm format:check` fail (9 files) in the F01 working tree, and it broke the three
+`tests/f01/clean-clone.test.mjs` command assertions (`copyTree` copies the working tree, so
+the "clean" copy carried the cache too).
+
+Decision: fix it **in config, permanently**, inside the Phase 02 **F01** card (the feature that
+already carries the shared-toolchain work). Deleting the cache was rejected as the fix: it
+leaves the repo red the next time any dev server runs, and it is an agent deleting
+owner-machine files for a tooling problem.
+
+- `.gitignore`: add the single line `.vite/` (unprefixed, so it covers `apps/web/.vite/` and
+  any future nested cache).
+- `eslint.config.js`: add `'**/.vite/**'` to the flat-config `ignores` array (ESLint v9 flat
+  config does lint dot-directories by default — that is why the cache was reported).
+- `.prettierignore`: add `.vite/` (same style as the existing `dist/`, `.wrangler/`,
+  `coverage/` entries).
+
+Constraints recorded:
+- Each of the three files changes by **one added line only**. Every existing ignore entry,
+  rule and script stays byte-identical (root `lint` = `eslint .`, `format:check` =
+  `prettier --check .`, and the 11-script inventory are unchanged).
+- `apps/web/.vite/` is **not deleted** by any agent and no file inside it is edited. Deletion
+  stays an owner/orchestrator cosmetic option, never a requirement: with the three ignores in
+  place both gates pass whether the cache is present or absent.
+- `.openidea/` is already ignored (`.gitignore`-adjacent `.prettierignore` entry) and stays
+  untouched.
+- Valued side effect: once `.vite/` is gitignored, the "never `git add -A`" hazard recorded as
+  `B-02-01` is retired — a feature commit can no longer sweep the cache into git.
+- The developer never edits `tests/**`. QA owns the `tests/f01` side: with the config change
+  the three clean-copy command assertions pass unedited; QA may additionally add `.vite` to
+  `COPY_EXCLUDES` in `tests/f01/lib.mjs` so the copy mirrors a fresh clone more closely
+  (scoping-only, no assertion lowered — DR-10), and must re-verify `pnpm lint` and
+  `pnpm format:check` from a fresh `git clone` (where the cache never exists).
+- One new QA guard pins the scope: a probe file **inside** a `.vite/` directory is ignored by
+  ESLint and by Prettier, while a probe file under `packages/shared/src` is still checked — the
+  ignore must not widen to dotfiles or to generated-looking names elsewhere.
+
+## DR-23: `recordBaseFields` is not part of F01 — the card is the contract
+
+`docs/reports/phase-02/plan.md` §"File layout in `packages/shared/src`" listed
+`recordBaseFields` beside `RECORD_SCHEMA_VERSION` and `recordBaseShape` in `records.ts`, while
+the F01 card (REQ-F01-2, its Interface Contract, and AC-F01-10's pinned barrel export list)
+names only the first two. No other Phase 2 card (F02-F11) references `recordBaseFields`, and
+the developer correctly implemented the card and flagged the gap instead of inventing a symbol.
+
+Decision: **the card rules.** `plan.md` is corrected to drop `recordBaseFields`; `records.ts`
+exports only `RECORD_SCHEMA_VERSION` and `recordBaseShape` (plus the barrel's `ULID_LENGTH`
+re-export already noted at the F01 gate). No code change, no rework loop. A later feature that
+wants a second envelope helper must request it in its own card with its own interface contract
+and acceptance criteria.
+
+## DR-24: F02 QA guard extensions confirmed (DR-10 / DR-14); helper grammar bounds recorded
+
+Raised at the F02 gate (QA verdict PASS WITH NOTES, 0 blocker, 0 major, 0 minor). Two parts:
+the DR-10 written confirmation of the QA-owned guard extensions QA made at F02 (the DR-14
+item 3 "extended per feature" terms), and the PM rulings on the two grammar bounds the
+developer disclosed as assumptions.
+
+### A. F02 QA guard extensions — PM confirmation in writing (DR-10 / DR-14 items 2-3)
+
+QA extended two point-in-time pins that the F02 modules legitimately invalidate (the cards
+that add F02's files and barrel exports). PM confirms both as **scoping-only, no weakening**
+(same class as the F01 adaptation, `B-01-07`, `B-01-08`, DR-11 B, DR-12 A, DR-13 A):
+
+1. `tests/f01/workspace-contract.test.mjs` — the `packages/shared` `src` file-set pin becomes
+   **recursive and exact**: the top-level entries must be exactly `date`, `units`,
+   `index.ts`, `index.test.ts`, `primitives*`, `records*`, `text*`, `ulid*`, and the
+   recursive listing must be exactly the **19 files** (the 10 F01 files +
+   `date/{local-date,week}{.ts,.test.ts}`, `units/{pace,duration}{.ts,.test.ts}`,
+   `units/barrel.test.ts`). The "no cross-package import / no node builtin" test now walks the
+   tree through a local `listSharedSrcFiles()` helper, so the F02 modules get the **same** two
+   regexes plus a `>= 19` file-count floor. Any extra, renamed or missing file fails.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — the exact runtime-surface
+   pin of `packages/shared/src/index.ts` now expects the 9 F02 symbols
+   (`paceSecPerKm`, `formatPace`, `parsePace`, `formatDuration`, `parseDuration`,
+   `isValidLocalDate`, `toLocalDate`, `mondayOfWeek`, `weeksBetween`) in addition to the F01
+   set + `ULID_LENGTH`. It stays an exact set comparison.
+
+No assertion was deleted, skipped, focused or loosened; `tests/f01` stayed **75/75** (×3) and
+`tests/phase-02/f01` **33/33**. The developer did not edit `tests/**` (DR-10 rule 1 / DR-14
+item 5). **Rule for every later Phase 2 feature:** adding files under `packages/shared/src`
+or adding barrel exports invalidates those two pins — QA extends them again with the same
+"exact set, made stricter" pattern, and PM confirms it in writing at that feature's gate.
+
+### B. Helper grammar bounds recorded (dev assumptions, no code change)
+
+The F02 card and DR-18 fixed the accepted text grammars but not the digit counts. PM accepts
+the implemented bounds as the DR-18 helper defaults:
+
+- `parsePace`: `M:SS` with **1-3** digit minutes and `H:MM:SS` with 1-3 digit hours;
+  minutes/seconds fields exactly two digits `00`-`59`. So every `formatPace` value round-trips
+  (`"65:00"` → 3900) and `"100:00"` → 6000.
+- `parseDuration`: `MM:SS` with **1-2** digit minutes (`"0:30"` → 30, `"100:00"` → `null`,
+  matching `formatDuration`, which only emits `mm:ss` below 3600 s) and `H:MM:SS` with 1-3
+  digit hours (`"100:00:00"` → 360 000).
+- Both stay **regex-only** (no `Date` parsing of user text), trim surrounding whitespace,
+  return `null` for anything invalid including non-string input, and never throw.
+- `toLocalDate` accepts UTC ISO-8601 `…Z` strings (the F01 `isoDateTimeSchema` grammar) or a
+  `Date`; date-only, zone-less, `+07:00` and lowercase-`z` strings throw `RangeError` —
+  rejecting non-`Z` text is what keeps parsing host-`TZ` independent. A later UI card that
+  holds offset strings must request it in its own card.
+- `Intl` canonicalizes lowercase IANA ids (`"asia/jakarta"`), so they are accepted; only
+  *unknown* zones throw. Year `0000`/BC stays out of range (pre-100 years are covered).
+- The F02 barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (the card's
+  Allowed Files did not include `src/index.test.ts`; the developer stopped and reported). It
+  is accepted and now pinned by name. A later card that wants to extend it must list that file
+  in Allowed Files explicitly (`D-01-F06-1` class).
+
+## DR-25: F03 QA guard extensions confirmed (DR-10 / DR-14 / DR-24); unknown-key assertion convention
+
+Raised at the F03 gate (QA verdict PASS WITH NOTES, 0 blocker, 0 major, 0 minor, 9/9 ACs
+PASS, 9/9 mutation controls killed). Two parts: the DR-10 written confirmation of the two
+QA-owned guard extensions QA made at F03, and the assertion convention for strict-object
+unknown-key failures that F03's zod 4.6.7 behaviour forces.
+
+### A. F03 QA guard extensions — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A)
+
+QA extended the same two point-in-time pins the F03 modules legitimately invalidate (the
+pattern DR-24 A fixed for every later Phase 2 feature). PM confirms both as **scoping-only,
+no weakening** (same class as the F01 adaptation, `B-01-07`, `B-01-08`, DR-11 B, DR-12 A,
+DR-13 A, DR-24 A); the F03 card's "QA-owned only" line pre-authorized both, and PM read both
+files:
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src`
+   file-set pin goes 19 → **25** files: `domain` is a top-level entry and the six
+   `domain/{goal,profile,settings}{,.test}.ts` files are listed; the "no cross-package import /
+   no node builtin" floor follows the set (19 → 25). Any extra, renamed or missing file fails.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — a `F03_EXPORTS` block (the
+   six runtime symbols of REQ-F03-8: `goalSchema`, `runResultSchema`, `injuryHistorySchema`,
+   `fitnessProfileSchema`, `userSettingsSchema`, `DEFAULT_AI_MONTHLY_CALL_BUDGET`) joins the
+   exact runtime-surface comparison, which stays
+   `toEqual([...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, 'ULID_LENGTH'].sort())` =
+   **27** symbols. The four F03 types are erased at runtime, like `Weekday` in F01.
+
+No assertion was deleted, skipped, focused or loosened; QA proved both pins **red** against
+the pre-adaptation file versions in a throwaway copy outside the repo; `tests/f01` stayed
+**75/75** (×3) and `tests/phase-02` went 517 pass / 1 fail → **919/919**. The developer did
+not edit `tests/**` (it reported the two red pins as Known Gaps 1-2 — DR-10 rule 1 / DR-14
+item 5). `packages/shared/src/units/barrel.test.ts` was **not** edited: F03's own barrel
+assertions live in the QA suite, per the card's barrel note. **Rule unchanged and restated for
+F04+:** adding files under `packages/shared/src` or adding barrel exports invalidates both
+pins — QA extends them (exact set, stricter), the card names them, PM confirms in writing at
+that gate.
+
+### B. Strict-object unknown-key failures are asserted on the parent path (zod 4.6.7)
+
+zod 4.6.7 reports a strict-object violation as an `unrecognized_keys` issue on the **parent**
+object's path (`[]` at the root, `['ai']`, `['defaultSessionTimes']`, `['results', 0]`) with
+the offending key in `issue.keys` and in `issue.message` (`Unrecognized key: "<key>"`). Every
+field-level violation (bounds, type, enum, duplicate weekday, envelope) still reports the
+field's own path (`results.0.distance_m`, `injuryHistory`, `runDays`,
+`defaultSessionTimes.quality`).
+
+Rule for Phase 2 QA suites: a strict-object unknown-key test asserts the **parent path** plus
+the **key name in `issue.keys` and in `issue.message`** — never the key's own path, and never
+just "some message". That is stricter than a path string and matches the F01 precedent
+(`records.test.ts`). The F03 developer's first-draft assertion was corrected **upward** to
+this form; no assertion was lowered. AC examples that name a field path
+(`results.0.distance_m`, `injuryHistory`, …) are all field-level violations and are unaffected.
+
+### C. `ai.provider` / `ai.model` and `timezone` tightening deferred (QA notes 1-2)
+
+`ai.provider`/`ai.model` are `string ≤ 100` with no minimum and no control-character
+stripping, and `UserSettings.timezone` is a bounded string with no IANA validation
+(`toLocalDate` throws `RangeError` on an unknown zone). Both are the literal F03/DR-18
+contract, so they are accepted as-is and recorded as backlog `B-02-05`: the card that renders
+or transmits the value decides the tightening — the Settings UI card (Phase 9) for `timezone`,
+and the Settings UI / AI-provider card (Phase 21) for `provider`/`model` (there `safeTextSchema`
+stripping plus a minimum length is the expected shape). No Phase 2 action, no code change.
+
+## DR-26: F04 QA guard extensions confirmed; QA-only DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`; F04 rulings
+
+Raised at the F04 gate (QA verdict **PASS WITH NOTES**, 0 blocker, 0 major, 1 minor
+`D-01-F04-1`, 10/10 ACs PASS, 17/17 mutation controls killed). Three parts: the DR-10 written
+confirmation of the two F04 guard extensions, the permission for a QA-only adaptation of a
+stale Phase-01 dependency guard, and the rulings on the dev/QA notes.
+
+### A. F04 QA guard extensions — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A)
+
+QA extended the same two point-in-time pins the F04 modules legitimately invalidate (the
+pattern DR-24 A / DR-25 A fixed for every later Phase 2 feature). PM read both files and
+confirms them as **scoping-only, no weakening**; the F04 card's "QA-owned only" line
+pre-authorized both:
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src`
+   file-set pin goes 25 → **29** files (`domain/{activity,strength}{,.test}.ts` added); the
+   "no cross-package import / no node builtin" floor follows the set (25 → 29). Any extra,
+   renamed or missing file fails.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F04_EXPORTS` block with
+   the seven REQ-F04-9 runtime symbols (`strengthTemplateSchema`, `strengthSkipReasonSchema`,
+   `strengthSetSchema`, `strengthExerciseSchema`, `strengthSessionSchema`,
+   `activityLapSchema`, `activitySchema`) joins the exact runtime-surface comparison, which
+   stays `toEqual([...CONTRACTED_EXPORTS, ...F02_EXPORTS, ...F03_EXPORTS, ...F04_EXPORTS,
+   'ULID_LENGTH'].sort())` = **34** symbols (was 27). The four F04 types are erased at runtime.
+   Any extra export still fails (proven by mutant M11).
+
+No assertion was deleted, skipped, focused or loosened; QA measured both pins **red** against
+the pre-adaptation file versions before editing; `tests/f01` stayed **75/75** (×3) and
+`tests/phase-02` went 918 pass / 1 fail → **1258/1258**. The developer did not edit `tests/**`
+(it reported the two red pins as Known Gaps 1-2 — DR-10 rule 1 / DR-14 item 5). **Rule
+restated for F05+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates both pins — QA extends them (exact set, stricter, compressing F05's expected
+numbers: 29 → **33** files, 34 → **40** symbols), the card names them (F05 card amended at this
+gate), PM confirms in writing at that gate.
+
+### B. `tests/f04/dependency-contract.test.mjs` — QA-only adaptation to DR-14 authorized (`D-01-F04-1`)
+
+The Phase-01 **F04** suite (the web health client — a different feature from Phase 02 F04)
+fails one assertion, 3/3 runs:
+`it('lockfile importers stay per-importer and inside the allowlist')` requires every
+`packages/*` importer block in `pnpm-lock.yaml` to be exactly `${importer}: {}`
+(`tests/f04/dependency-contract.test.mjs:163-171`), but **DR-14** (Phase 02 decision, landed in
+F01) allows `zod ^4.6.7` in `packages/shared` only, so the lockfile carries
+`packages/shared: dependencies: zod (specifier ^4.6.7, version 4.6.7)` and the guard has been
+red since F01. The failure predates F04, is not caused by F04, and touches no F04 requirement
+or acceptance criterion; the file was outside F04's QA-owned list, so QA correctly left it
+alone (DR-10 rule 1).
+
+**Permission (QA only, scoping-only, no assertion lowered):** the `packages/*` branch of that
+one assertion becomes per-package —
+
+- `packages/shared` must declare **exactly `zod`** and nothing else (DR-14: same range as
+  `apps/web`, one resolved copy — at gate: `specifier: ^4.6.7`, `version: 4.6.7`).
+- the other five importers (`packages/agent`, `packages/coach-engine`, `packages/fitness`,
+  `packages/planner`, `packages/storage`) stay exactly `{}`; any newly added `packages/*`
+  importer is still required empty by default.
+- the per-importer structure, the `blocks.size > 0` parse guard, the `apps/web` and `apps/api`
+  branches, the `FORBIDDEN` list and every other test in the file stay byte-identical.
+- QA may additionally assert that `packages/shared` resolves the **same** zod version as
+  `apps/web` (DR-14 "one resolved copy") — stricter is always allowed.
+- No developer action, no manifest, lockfile, config or production change, no rework loop.
+  The F05 card's QA-owned line now names this file (`D-01-F06-1` class prevention).
+
+**Closure condition:** `node --test tests/f04/*.test.mjs` → **120/120** (7/7 in
+`dependency-contract.test.mjs`) in the next QA report with a PM diff review confirming the
+change is scoping-only. Backlog **`B-02-06`**; **must close before the Phase 02 gate** — a
+Phase 01 QA suite cannot be red at the phase gate.
+
+### C. F04 rulings (no code change, no rework)
+
+- **`weightKg` / `plannedWeightKg` accept fractional kilograms — confirmed correct.** Spec
+  precedence puts `COACH_APP_REVIEW_SPEC.md` above the build plan, and §5 prints
+  `StrengthSet = { setNo: number; plannedReps: number|null; plannedWeightKg: number|null;
+  reps: number; weightKg: number; done: boolean }` with no integer annotation (the same spec
+  annotates integers explicitly where it means them, e.g. `repsInReserve?: 0|1|2|3|4`,
+  `rpe: 1..10`). The card's field contract (REQ-F04-2) states "`reps` **integer** 0-100,
+  `weightKg` **number** 0-500" — a deliberate asymmetry matching §5 — and AC-F04-7's only
+  example (`reps: 8.5`) is a `reps` vector. AC-F04-7 is therefore read as "`reps`/
+  `plannedReps` reject non-integers; `weightKg`/`plannedWeightKg` reject negatives and
+  out-of-range values". Real fractional plates (2.5 / 7.5 / 1.25 kg) argue the same way, and
+  mutant M7 (`weightKg` → `.int()`) is killed, so the suite pins the requirement rather than a
+  lucky pass. Integer kilograms would need a new card and a decision record overriding §5.
+- **`exerciseId` / `name` are plain bounded strings** (literal REQ-F04-3) — accepted as-is,
+  backlog **`B-02-08`**: the card that first consumes `name` from an external template file
+  decides whether it must go through `safeTextSchema` — the **F09** review schema card
+  (`StrengthExerciseReview`) and the Phase 4 `parseTemplate` card. The UI must render it as
+  text regardless (AGENTS.md untrusted-free-text rule).
+- **`Activity.note` required-and-nullable vs `StrengthSession.note` optional-and-not-nullable**
+  — accepted as-is (literal REQ-F04-6 / REQ-F04-4; both forms pinned by tests).
+- **`rpe`/`avgHr`/`maxHr` integer vs `cadence`/`elevationGainM` number**, **array lower bounds
+  of 0**, **module-private helper schemas** (`activitySourceSchema`, the shared HR schema) —
+  accepted as-is, no backlog (literal REQ-F04-6 / the card's ceilings-only bounds / the
+  contract names no such export and the barrel pin is an exact set).
+- **`node --test <dir>` (bare directory) fails on Node v22.19.0** — a Node CLI behaviour, not
+  a suite failure; later QA reports reproduce with the explicit file glob
+  (`tests/f01/*.test.mjs`).
+
+## DR-27: F05 QA guard extensions confirmed; `B-02-06` closed; F05 note rulings
+
+Raised at the F05 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs
+PASS, 349 QA tests = 326 Vitest + 23 `node --test`, 16 mutants / 17 kills). Three parts: the
+DR-10 written confirmation of the three F05 guard adaptations (including the authorized DR-26 B
+adaptation and the `B-02-06` closure), the rulings on the six QA notes, and the confirmed
+field-bound defaults.
+
+### A. F05 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-26 B)
+
+All three are QA-owned, named in the F05 card's "QA-owned only" line, measured **red before** the
+edit and green after, and **scoping-only with stricter pins**. No assertion was deleted, skipped,
+focused or loosened. PM read all three files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 29 → **33** files (`domain/{plan,template}{,.test}.ts` added); the "no cross-package
+   import / no node builtin" floor follows the set (29 → 33). `tests/f01` stays **75/75**.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F05_EXPORTS` block with
+   the six REQ-F05-8 runtime symbols (`TEMPLATE_SCHEMA_VERSION`, `templateSchema`,
+   `plannedTargetSchema`, `plannedSessionSchema`, `planWeekSchema`, `planSchema`) joins the exact
+   runtime-surface comparison, which stays `toEqual([...CONTRACTED_EXPORTS, ...F02_EXPORTS,
+   ...F03_EXPORTS, ...F04_EXPORTS, ...F05_EXPORTS, 'ULID_LENGTH'].sort())` = **40** symbols
+   (was 34). The five F05 types are erased at runtime; any extra export still fails.
+3. `tests/f04/dependency-contract.test.mjs` (`D-01-F04-1`, backlog `B-02-06`, DR-26 B) — the
+   `packages/*` arm of the lockfile importer check is now per-package: `packages/shared` must
+   declare exactly `zod`, the other five importers stay exactly `{}`, a newly added `packages/*`
+   importer is still required empty by default; the per-importer structure, the `blocks.size > 0`
+   guard, the `apps/web`/`apps/api` branches and the `FORBIDDEN` list are unchanged; QA added
+   the stricter "same resolved zod version as `apps/web`" assertion (DR-14 "one resolved copy").
+
+**`B-02-06` closure:** DR-26 B's closure condition was "`node --test tests/f04/*.test.mjs` →
+120/120 (7/7)". QA's result is **121/121 (8/8)** — the extra test is the stricter same-version
+pin, which DR-26 B explicitly allows, and no test was lost. PM rules the condition satisfied and
+exceeded → **`B-02-06` CLOSED**. Mutants M10 (extra `uuid` in the `packages/shared` importer) and
+M11 (`packages/fitness` importer made non-empty) prove the adapted guard still fails on a
+violation.
+
+**Rule restated for F06+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates the two pins — QA extends them (exact set, stricter), the card names them with the
+expected numbers, and PM confirms in writing at that gate. F06's expected numbers are fixed now:
+`src` 33 → **39** files, barrel 40 → **48** symbols (card amended at the F05 gate).
+
+### B. F05 note rulings (no code change, no rework)
+
+- **`Plan.version` has no upper bound** — accepted as-is: REQ-F05-6 says only "`version`
+  (integer ≥ 1)", so `.int().gte(1)` is the literal contract and QA pinned exactly that without
+  inventing a ceiling. A cap would be a new card line; the **Phase 4 planner card**
+  (`generatePlan`/`rebaselinePlan`) decides. Backlog **`B-02-10`** (non-blocking).
+- **`PlannedTarget` reaches the barrel as a type** — accepted as-is, no backlog. The card's
+  Interface Contract declares the type, it is erased at runtime, the exact 40-symbol runtime pin
+  is unaffected, and REQ-F05-8's ten-name list stays as written. Durability of the F05 types is
+  pinned by the QA source scan (QA suites are outside every package `tsconfig`, so a type-level
+  pin cannot be enforced by `pnpm typecheck` here).
+- **Free-text-looking fields are plain bounded strings** (template `name`/`author`/session
+  `kind`/`phase`/segment `type`/`pace`/`startKm`/test `label`, `PlannedSession.title`/`kind`/
+  `templateSessionId`, `Plan.templateId`/`inputHash`, `PlannedTarget.label`) — accepted as-is:
+  the literal card contract, same class as F04's `exerciseId`/`name`. Security is proven by the
+  verbatim round-trip tests (no execution path — mutant M6), not by escaping. The **Phase 4
+  `parseTemplate`** card and the **F09** review card decide whether an externally supplied
+  template string must go through `safeTextSchema`; the UI must render it as text regardless.
+  Backlog **`B-02-08`** extended to name these fields.
+- **Structure-only template validation is deliberate** — confirmed as the contract. REQ-F05-3
+  defers pace grammar, `distanceKm` tokens, expression strings, fraction sums, `phase`
+  cross-references and the 256 KB limit to Phase 4 `parseTemplate`; QA pinned the boundary from
+  both sides (an undeclared session `phase`, fractions ≠ 1 and off-grammar tokens are asserted
+  to be **accepted**, and the no-execution scan is separate). A parsed `Template` must never be
+  read as "safe to generate from".
+- Other dev assumptions accepted as-is, no backlog: the duplicate-strength-weekday `.refine` on
+  `['weekPattern','strength']` with a naming message; union fields yielding one `invalid_union`
+  issue on the field's own path; the cross-field rule as a `.superRefine` that still returns the
+  same `ZodObject`; optional template fields staying absent rather than `undefined`;
+  `template.ts` comments avoiding the words `eval`/`Function` so the literal AC-F05-3 grep stays
+  clean (mutant M6 proves the scan catches real code); no source scans inside the colocated tests
+  (`node:` imports are forbidden under `packages/shared/src` — QA owns those scans).
+
+### C. Confirmed field-bound defaults
+
+Where REQ-F05-1/2 are silent, the implemented PM defaults are **confirmed in force**:
+`progression.long.peakKm` and `progression.quality.peakKm` are `number > 0 ≤ 200`;
+`stepKm` is `number ≥ 0 ≤ 200` (0 = "hold the value"), required on `long` (the §4.1 example
+prints it) and optional on `quality` (the §4.1 example omits it); `constraints.maxLongRunKm`
+accepts `0` because the card's literal bound is `0-200`. QA correctly pinned only what the card
+states, so no PM default became a requirement. The Phase 4 planner card may narrow these with its
+own card line + record (backlog `B-02-10`).
+
+## DR-28: F06 QA guard adaptations confirmed; F06 note rulings
+
+Raised at the F06 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 10/10 ACs
+PASS, 162 QA tests = 132 Vitest + 30 `node --test`, 21 mutants / 21 kills). Two parts: the DR-10
+written confirmation of the two F06 guard adaptations, and the rulings on the eight QA notes.
+
+### A. F06 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A)
+
+Both are QA-owned, named in the F06 card's "QA-owned only" line with these exact numbers,
+measured **red before** the edit and green after, and **scoping-only with stricter pins**. No
+assertion was deleted, skipped, focused or loosened. PM read both files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 33 → **39** files (`domain/{advice,adjustment,agent}{,.test}.ts`); the "no
+   cross-package import / no node builtin" floor follows (33 → 39). Diff `+18/−5`, test count
+   unchanged (55), `tests/f01` stays **75/75**; mutant M21 (stray source file) proves the pin
+   still fails on a violation.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F06_EXPORTS` block with
+   the eight REQ-F06-9 runtime symbols (`adviceSchema`, `adjustmentTypeSchema`,
+   `adjustmentParamsSchema`, `adjustmentSchema`, `agentSnapshotSessionSchema`,
+   `agentSnapshotSchema`, `proposedAdjustmentSchema`, `agentOutputSchema`) joins the exact
+   runtime-surface comparison, which stays `toEqual([...].sort())` = **48** symbols (was 40).
+   The six F06 types are erased at runtime; module-private helpers stay out (mutant M20). Diff
+   `+24/−0`; red before with a measured diff of exactly the eight contracted symbols.
+
+No `tests/f04/dependency-contract.test.mjs` action was needed (`B-02-06` closed at the F05
+gate, DR-27 A).
+
+**Rule restated for F07+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates the two pins — QA extends them (exact set, stricter), the card names them with the
+expected numbers, PM confirms in writing at that gate. F07's QA-owned line was amended at the
+F06 gate: `src` 39 → 43/44 files, barrel 48 → **93** symbols (the 45 REQ-F07 runtime exports).
+
+### B. F06 note rulings (no code change, no rework)
+
+- **Dev bounds the card does not state are deliberately not pinned** (`weeksLeft` 0-104,
+  `vdot`/`goalVdot` > 0 ≤ 100, `plannedKm`/`doneKm` 0-500, `lastActivity.kind` 1-50,
+  `avgPace_s_per_km` ≥ 0, `avgHr` 25-250, `maxWeeklyIncreasePct` 0-100,
+  `currentWeek.sessions` ≤ 14, `allowedAdjustmentTypes` ≤ 4) — the implemented PM defaults are
+  **confirmed in force**; QA correctly pinned only what the card states and did not turn a DR-18
+  default into a requirement. The Phase 18 context-builder card and the Phase 8 rule-engine card
+  may tighten any of them with their own card line + record.
+- **`__proto__` inside `params` is skipped by zod's `z.record`, not rejected** — accepted as-is,
+  no code change, no backlog. The pinned invariant is what matters: no `Object.prototype`
+  pollution, prototype of the parsed record unchanged, only JSON-stable primitives materialized,
+  ≤ 20 keys; a nested object under `constructor` **is** rejected and an own `__proto__` key on
+  `AgentOutput` **is** rejected (`unrecognized_keys` on the root path). A later card may add an
+  explicit rejection; the boundary is safe either way because the schema never recurses into
+  untrusted structure.
+- **`params` string values are not control-character-stripped** — accepted as-is (literal
+  REQ-F06-2: plain `string ≤ 200`); backlog **`B-02-08` extended** to name
+  `Adjustment.params` string values. `reason`, `message`, `userNote` and every other AI-facing
+  text field do go through `safeTextSchema`. The **Phase 8 diff/undo UI** must render `params`
+  values as text (AGENTS.md untrusted-free-text rule); the Phase 8 rule-engine card may decide
+  whether `params` values must be stripped.
+- **Duplicate entries in `limits.allowedAdjustmentTypes` are accepted** — accepted as-is, no
+  backlog (only `safetyFlags` bans duplicates, exactly as REQ-F06-7 states; the array is capped
+  at 4).
+- **One extra erased type export, `AgentSnapshotSession`** — accepted as-is, no backlog (same
+  class as the accepted F05 `PlannedTarget`); erased at runtime, the exact 48-symbol runtime pin
+  is unaffected.
+- **Duplicated module-private enums** (`engine|ai`, `info|warn|alert`,
+  `quality|long|strength`, `base|build|peak|taper`, the `ruleId` 1-20 bound) — accepted for
+  Phase 2; a **DR-17 deviation recorded**, backlog **`B-02-12`** (non-blocking). The exact
+  48-symbol barrel pin leaves no option inside this card: a shared export would widen the public
+  surface and break the DR-27 A pin. Everything exportable **is** reused (F03
+  `injuryHistorySchema`, `fitnessProfileSchema.shape.*`, `goalSchema.shape.*`,
+  `adjustmentTypeSchema`/`adjustmentParamsSchema`, `recordBaseShape`, `ulidSchema`,
+  `localDateSchema`, `weekdaySchema`, `isoDateTimeSchema`, `safeTextSchema`) and
+  `proposedAdjustmentSchema` is defined once (AC-F06-8). The **Phase 8 rule-engine card** (first
+  multi-module consumer) decides whether to export single shared definitions with its own barrel
+  widening; DR-17 stays the standing rule for new enums.
+- **`safeTextSchema` vs plain bounded structural labels** — accepted as-is: every AI-facing text
+  field is `safeTextSchema`; `lastActivity.kind` and `agentSnapshotSession.kind` are plain
+  `1-50` labels, the same class as `PlannedSession.kind`/template session `kind` (F05 →
+  `B-02-08`).
+- **Guardrails are deliberately not schema rules** ("never harder after pain", "AI never
+  proposes harder training") — confirmed as the contract: they are `validateAdjustment`
+  (Phase 8) and `validateAgentOutput` (Phase 21) logic. A parsed `AgentOutput` must never be
+  read as "safe to apply".
+- Other dev assumptions accepted as-is, no backlog: `adjustmentParamsSchema` reporting the
+  21-key rule on the record path and a bad value on the value's own path; `z.number()` already
+  rejecting `NaN`/`Infinity` in zod 4.6.7 (no `.finite()` needed); `lastActivity`
+  required-and-nullable while `last4Weeks: []`/`sessions: []` are accepted;
+  `neededRatePerWeek` a plain finite number (it may be negative); the `ruleId` cross-field rules
+  as a `.superRefine` that still returns the same `ZodObject`; `agentSnapshotSessionSchema` not
+  cross-checking `done` against a derived session status (F05/DR-18 stores no status); no source
+  scans inside the colocated tests (`node:` imports are forbidden under `packages/shared/src` —
+  QA owns those scans).
+
+## DR-29: F07 QA guard adaptations confirmed; F07 note rulings
+
+Raised at the F07 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs
+PASS, 188 QA tests = 165 Vitest + 23 `node --test`, 18 mutants / 18 kills). Two parts: the DR-10
+written confirmation of the two F07 guard adaptations, and the rulings on the six QA notes.
+
+### A. F07 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A)
+
+Both are QA-owned, named in the F07 card's "QA-owned only" line amended at the F06 gate,
+measured **red before** the edit and green after, and **scoping-only with stricter pins**. No
+assertion was deleted, skipped, focused or loosened. PM read both files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 39 → **43** files (`review` top-level entry +
+   `review/{enums,translation.en}{,.test}.ts`); the "no cross-package import / no node builtin"
+   floor follows (39 → 43). The card's conditional "43/44" is **43** — the exact set the dev
+   report lists. Diff `+16/−3` (the superseded F06 title line and the two floor lines, each
+   replaced by the stricter F07 equivalent); test count unchanged (55), `tests/f01` stays
+   **75/75**.
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F07_EXPORTS` block with
+   the 45 REQ-F07 runtime symbols (`REVIEW_ENUMS_SCHEMA_VERSION`, the 20 id/range arrays, the 21
+   zod schemas incl. `oneToFiveSchema`, `describeRpe`, `REVIEW_ENUMS`, `REVIEW_TRANSLATION_EN`)
+   joins the exact runtime-surface comparison, which stays `toEqual([...].sort())` = **93**
+   symbols (was 48). The 21 type aliases are erased at runtime; no private helper leaks (mutant
+   M17). Diff `+60/−0`; red before with a measured diff of exactly 45 new symbols.
+
+No `tests/f04/dependency-contract.test.mjs` action was needed (`B-02-06` closed at the F05 gate).
+
+**Rule restated for F08+:** adding files under `packages/shared/src` or adding barrel exports
+invalidates the two pins — QA extends them (exact set, stricter), the card names them with the
+expected numbers, PM confirms in writing at that gate. F08's QA-owned line was amended at the
+F07 gate: `src` 43 → **49** files, barrel 93 → **97** symbols (the four REQ-F08-6 runtime
+exports `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview`).
+
+### B. F07 note rulings (no code change, no rework)
+
+- **`REVIEW_ENUMS.feltStrength` = `FELT_STRENGTH_IDS`** — the assumption is confirmed as the
+  contract. REQ-F07-4 names the key without saying which felt-strength list it holds; the ids are
+  correct because the bundle mirrors the translation map (keyed by ids, REQ-F07-5), the
+  requirement's own wording is "all id lists and ranges", and the ids are the stable value across
+  the 1-5 numbering. `FELT_STRENGTH_VALUES` stays a top-level export (REQ-F07-1) and the two
+  lists are index-aligned, so the UI pairs them by index. QA's bundle test accepts either list
+  because the card was silent; that leniency is no longer needed, so a later QA pass (F08 QA,
+  QA-owned, optional) may tighten it to pin the ids list exactly — backlog **`B-02-14`**
+  (non-blocking, no developer action).
+- **The translation contract is exactly the 17 maps printed in the Interface Contract** — no
+  `repsInReserve`, `extraSetsPossible` or `sleepQuality` maps. The card's Interface Contract and
+  REQ-F07-5 list the same 17 maps, and Review §2.1/§3.2 give no per-value text for those three
+  numeric scales (the UI prints the scales itself). QA correctly pinned the 17 maps and their
+  `Object.keys()` against the enum ids instead of inventing maps. The **Phase 7C / Phase 9 UI
+  card** may add a map additively (translation file only) with its own card line.
+- **`TankId` vs `TankValue`** — one erased alias `TankValue` (`z.infer<typeof tankSchema>`) is
+  exported and used in the translation interface; REQ-F07-5's `Record<TankId, string>` is a
+  naming slip against the card's Interface Contract (`Record<TankValue, string>`), which wins.
+  No duplicate definition.
+- **Numeric-scale schemas have no named `z.infer` aliases** — accepted. REQ-F07-2's "the
+  matching `type` aliases" is read as the 14 enum-id aliases plus `RpeDescriptor`,
+  `FeltStrengthId` and `RpeDescriptorId`; the numeric scales are plain integers. The aliases are
+  erased at runtime, so the exact 93-symbol barrel pin is unaffected. A later card that wants
+  named numeric aliases (F09 consumes those scales) may export them with the barrel widening
+  that card owns; DR-17's "one definition per enum" stays the standing rule.
+- **`REVIEW_TRANSLATION_EN` is not frozen** — accepted: AC-F07-6 and REQ-F07-4 require
+  `Object.freeze` for `REVIEW_ENUMS` only. The translation object is a plain object typed by a
+  module-private `Record<EnumId, …>` interface, so a missing or extra id fails `pnpm typecheck`
+  while the runtime barrel stays the 45 contracted symbols.
+- **F07 was uncommitted at gate time** — backlog **`B-02-13`** (orchestrator commit
+  `phase-02: review enums and English translation [F07]`, explicit paths only, + QA fresh-`git
+  clone` re-check at that commit; must close before the Phase 02 gate).
+- Other dev assumptions accepted as-is, no backlog: `REVIEW_TRANSLATION_EN`'s interface is
+  module-private so the barrel stays exact; the numeric schemas derive their bounds from the
+  exported value lists via a module-private `integerRangeSchema` (`rpeSchema` from the
+  `RPE_DESCRIPTORS` table); `feltStrength` is keyed by id while the stored field is the number
+  1-5; the DR-19 English labels for ids the spec prints without text are PM choices correctable
+  in one file; no source scan inside the colocated tests (QA owns those).
+
+## DR-30: F08 QA guard adaptations confirmed; F08 gate rulings (SEND BACK, rework 1)
+
+Raised at the F08 gate (QA verdict **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor
+`D-01-F08-1`**, 8/8 ACs PASS, QA F08 suites 113/114 Vitest + 26 `node --test`, 28 mutants / 28
+kills, red-first evidence recorded). PM gate result: **SEND BACK — rework loop 1 of max 3**.
+Two parts: the DR-10 written confirmation of the two F08 guard adaptations, and the rulings on
+`D-01-F08-1`, the two dev flags and the QA notes.
+
+### A. F08 QA guard adaptations — PM confirmation in writing (DR-10 / DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A / DR-28 A / DR-29 A)
+
+Both are QA-owned, named in the F08 card's "QA-owned only" line amended at the F07 gate,
+measured **red before** the edit and green after, and **scoping-only with stricter exact-set
+pins**. No assertion was deleted, skipped, focused or loosened; test counts are unchanged in
+both files. PM read both files.
+
+1. `tests/f01/workspace-contract.test.mjs` — the recursive, exact `packages/shared/src` file-set
+   pin goes 43 → **49** files (`review/{config,pain,late}.ts` plus their colocated
+   `review/*.test.ts` — the six files the dev report lists), and the "no cross-package import /
+   no node builtin" floor follows (43 → 49). Diff `+17/−3` (the removed lines are the superseded
+   F07 title line and the two floor lines, each replaced by the stricter F08 equivalent);
+   `tests/f01` stays **75/75** (workspace-contract 55).
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — an `F08_EXPORTS` block with
+   the four REQ-F08-6 runtime symbols (`REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`,
+   `isLateReview`) joins the exact runtime-surface comparison, which stays
+   `toEqual([...].sort())` = **97** symbols (was 93). `ReviewConfig`, `PainEntryLike` and
+   `PainLevel` are erased and absent from the runtime surface. Diff `+18/−0`; red before with a
+   measured diff of exactly those four names.
+
+No `tests/f04/dependency-contract.test.mjs` action was needed (`B-02-06` closed at the F05 gate;
+`tests/f04` **121/121**). **Rule restated for F09+:** adding files under `packages/shared/src` or
+adding barrel exports invalidates the two pins — QA extends them (exact set, stricter), the card
+names them with the expected numbers, PM confirms in writing at that gate.
+
+### B. F08 gate rulings
+
+- **`D-01-F08-1` (minor) is FIXED NOW — SEND BACK, rework loop 1**, not accepted-with-backlog.
+  `computeLateByHours` accepts calendar-impossible instants (`2026-02-30T10:00:00Z` →
+  `96` h, `2026-02-29` in a non-leap year → `120` h, `2026-04-31` → `96` h,
+  `2026-02-30T10:00:00+07:00` → `103` h, `2026-12-06T24:00:00Z` → `12` h) because
+  `parseUtcInstantMs` relies on `Date.parse`, and V8 rolls these over instead of returning
+  `NaN`. Ruling: REQ-F08-3 says an unparseable instant throws `RangeError`, and a string naming
+  a day that does not exist names no instant (ECMA-262 requires in-range components, so the
+  rollover is an engine-specific leniency → the result is runtime-dependent and the computed
+  `lateByHours` belongs to a **different** instant). The package's own `isoDateTimeSchema`
+  (`isRealCalendarDate`) already rejects exactly these inputs, and F09's review schemas will run
+  it on the stored `sessionEnd`/`reviewedAt` that feed this helper — the shared layer must not
+  disagree with itself. ACCEPT + backlog was rejected because it would leave a red QA test in an
+  accepted feature (`B-01-06` precedent: the phase gate cannot claim regression PASS with a red
+  suite), and deleting or skipping the test would weaken delivered coverage. **Required:** a
+  module-local component check in `review/late.ts` (month `1-12`, day `1..daysInMonth` with the
+  Gregorian leap-year rule, `hour ≤ 23`, `minute ≤ 59`, `second ≤ 59`, as written, both the `Z`
+  and numeric-offset forms), throwing `RangeError` in both argument positions; **no F01 import**
+  (REQ-F08-5 and the QA source scan stay untouched); no new export, no new file, no signature
+  change. Allowed files: `packages/shared/src/review/late.ts`,
+  `packages/shared/src/review/late.test.ts`, the F08 dev report. QA re-verifies with the
+  delivered `D-01-F08-1` test flipping PASS unedited. Full instruction: rework instruction R-01 in
+  `docs/reports/phase-02/features/F08-review-config-pain-late-helpers-gate.md`. Card clarified
+  (REQ-F08-3 + AC-F08-6) — clarification only, nothing weakened.
+- **Accepted instant grammar confirmed as the contract** (dev flag 2): `Date`, or an ISO-8601
+  instant with an explicit designator (`Z` or a numeric offset such as `+07:00`); naive
+  timestamps and date-only strings throw `RangeError` (host-`TZ` independence, same reasoning as
+  DR-24 B for `toLocalDate`); the optional-seconds form stays. A deterministic superset of
+  REQ-F08-3's wording; narrowing it later would be a card decision.
+- **`ReviewConfig = typeof REVIEW_CONFIG` confirmed as the contract** (dev flag 1): the
+  Interface Contract is implemented verbatim, so `lateAfterHours` is the literal `12` and a
+  caller with a different threshold must cast (QA reproduced `TS2352` with a single `as`).
+  No F08 change. If a settings-driven override must pass a threshold without a cast, the card of
+  the consuming phase (Phase 8 / Phase 9) widens the parameter (`Pick<ReviewConfig,
+  'lateAfterHours'> | { lateAfterHours: number }`) together with the barrel pin it owns.
+- **`B-02-14` closes at the F08 ACCEPT gate.** QA's optional tightening landed in the F08 suite
+  (`f08-barrel.acceptance.test.ts`: `REVIEW_ENUMS.feltStrength` is `FELT_STRENGTH_IDS` by
+  identity, not `FELT_STRENGTH_VALUES`; mutant **M28** proves it bites) and the F07 file was
+  correctly left alone — the ruling recorded at the F07 gate (DR-29 B ruling 1) is now enforced
+  by an exact pin. No developer action, no backlog change beyond the closure note.
+- **Other QA notes accepted as-is, no backlog:** `computeLateByHours` accepts same-realm `Date`
+  objects only (`instanceof Date`; not reachable from the Phase 2 / 7B call sites);
+  `isLateReview(Infinity) === true` (the card fixes only `NaN` and negative → `false`, the rest
+  is pinned as "a boolean matching the arithmetic"); `derivePainLevel` trusts its typed input;
+  the three erased F08 types are covered at source level plus a `tsc --strict` probe.
+- **F08 is not committed while the gate is SEND BACK** — no commit authorized. The F01–F07
+  commit + fresh-clone items (`B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/
+  `B-02-13`) are unchanged; the F08 uncommitted item (`B-02-15`) is deferred to the F08 ACCEPT
+  gate.
+
+## DR-31: F08 ACCEPT at rework loop 1 — `D-01-F08-1` closed, `B-02-14` closed, `B-02-15` authorized
+
+Raised at the **F08 gate round 2**. QA round-2 verdict: **PASS WITH NOTES**, **0 blocker / 0 major /
+0 minor**, **`D-01-F08-1` CLOSED**, 8/8 ACs PASS, F08 suite **114/114** Vitest ×3 + **26/26**
+`node --test` ×3, QA Phase 02 Vitest **1995/1995** ×3, `node --test` guards **186/186**,
+`tests/f01` **75/75**, `tests/f04` **121/121**, root `pnpm test` **45 files / 993 tests** ×4
+`NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. PM gate result:
+**ACCEPT — rework loop 1 used, no further rework.**
+
+### A. `D-01-F08-1` is CLOSED — rework 1 delivered exactly R-01's scope
+
+- The round-1 red test flips **PASS unedited** (`late.acceptance.test.ts > AC-F08-6 …`, 3/3 runs,
+  `1 passed | 113 skipped`); the QA test and fixture files were not edited (mtimes predate
+  `late.ts`/`late.test.ts`, `git diff --numstat -- tests/` unchanged, F08 suite still 114 tests,
+  source scan still 26). The five measured rollover vectors (`2026-02-30T10:00:00Z` → was 96,
+  `2026-02-29` non-leap → was 120, `2026-04-31` → was 96, `2026-02-30T10:00:00+07:00` → was 103,
+  `2026-12-06T24:00:00Z` → was 12) now throw `RangeError` in **both** argument positions.
+- Scope is exactly the allowed list: only `review/late.ts` + `review/late.test.ts` (+ the dev
+  report) changed; **no F01 import** (imports only `./config`; source scan green unedited), **no
+  signature/export change** (`computeLateByHours`/`isLateReview`, arities 2/1; `tsc --strict`
+  contract probe exit 0 with four `@ts-expect-error` negatives consumed), **no new file**
+  (`packages/shared/src` **49**), **no new barrel symbol** (**97**).
+- **The accepted grammar was not narrowed:** 0 of **7,704** `isoDateTimeSchema`-valid `Z` instants
+  lost; `Date`, `Z` with 1-9 fraction digits, numeric offsets and the optional-seconds form still
+  resolve exactly; naive/date-only/lowercase-`z`/padded/`+0700` still throw. Independent
+  **31,752**-string corpus: every impossible component combination rejected, all **5,136** real
+  instants resolving to the exact instant they name; century rule correct both ways
+  (`1900-02-29`/`2100-02-29` rejected, `2024-02-29`/`2000-02-29` accepted).
+- Arithmetic/clamp/2-decimal rounding and the no-clock rule unchanged; no `.skip`/`.only`/`.todo`.
+- **Mutation control (required by R-01):** **ML1** (flat 31-day month bound), **ML2**
+  (`hour <= 23` dropped) and **ML5** (validation bypassed) are each killed by the delivered
+  `D-01-F08-1` test **and** two colocated rows; **ML3** (leap rule weakened) is killed by the
+  colocated rows. Record as **4 non-equivalent mutants / 4 killed**: **ML4/ML6/ML7 are equivalent
+  mutants** (`Date.parse` already returns `NaN` for `:60`, `+24:00`, `day 00`, so the pre-existing
+  `Number.isFinite` guard already throws) — QA Note N2, not untested behaviour.
+
+### B. Round-2 QA notes ruled (no action, no backlog)
+
+- **N1** (QA fixture holds the five gate vectors; the century-leap boundary is pinned by the
+  developer's colocated rows only): **accepted as-is**. ML3 is killed by a delivered colocated test,
+  so a real regression turns `pnpm test` red; AC-F08-6 names exactly the five vectors. No QA fixture
+  edit is authorized now (it would be an additive change with no defect behind it).
+- **N2** (three equivalent mutants): recorded so the numbers are not misread; mutation score is not
+  an F08 gate criterion and the required control is met.
+- **N3** (no byte diff possible — `late.ts`/`late.test.ts` never committed): accepted; QA
+  substituted structural + behavioural evidence. The gap closes with `B-02-15` (commit + fresh
+  clone), the same route as F01–F07.
+- **N4** (QA probe expectation error on `2026-12-06T00:30:00-05:00`): QA corrected its own probe; no
+  product change.
+- **Round-1 rulings stand** (DR-30 B): literal `ReviewConfig = typeof REVIEW_CONFIG` typing and the
+  accepted instant grammar are the contract; a threshold override that must avoid a cast belongs to
+  the consuming phase's card, with its own barrel widening.
+
+### C. `B-02-14` CLOSED; `B-02-15` AUTHORIZED
+
+- **`B-02-14` closed at this gate:** QA's exact pin landed inside the F08 suite
+  (`f08-barrel.acceptance.test.ts` — `REVIEW_ENUMS.feltStrength` is `FELT_STRENGTH_IDS` by identity,
+  is not `FELT_STRENGTH_VALUES`, five §2.1 ids checked; mutant **M28** kills the alternative) and the
+  F07 file was correctly left alone. The F07-gate ruling (DR-29 B ruling 1) is now enforced.
+- **`B-02-15` authorized:** orchestrator commit
+  `phase-02: review config, pain and late helpers [F08]` with **explicit paths only** (never
+  `git add -A`; `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+  modification stay out), paths `packages/shared/src/review/{config,pain,late}{,.test}.ts`,
+  `packages/shared/src/index.ts`, `tests/f01/workspace-contract.test.mjs`,
+  `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+  `tests/phase-02/f08-review-config-pain-late-helpers/**`, the F08 reports and the PM doc updates;
+  then QA's fresh-`git clone` re-check with the expected numbers recorded in the F08 gate file
+  (`pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
+  pinned baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, QA Phase 02 **1995** Vitest +
+  **186** `node --test`, `src` pin 49, barrel pin 97). Must close before the Phase 02 gate.
+
+### D. Forward rule for F09 (card amendment, no scope change)
+
+The **F09** card's "QA-owned only" line now names **both** guard files it invalidates —
+`tests/f01/workspace-contract.test.mjs` (exact `src` pin 49 → **51**: `review/schemas.ts` +
+`review/schemas.test.ts`) and
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (exact runtime surface 97 → **103**: the
+six REQ-F09-9 schema values; QA confirms the measured set). This closes the `D-01-F06-1` class gap
+(a guard file missing from a card's Allowed Files) before F09 is issued. DR-30 A's rule is restated:
+every feature that adds files under `packages/shared/src` or adds barrel exports invalidates both
+pins — QA extends them (exact set, stricter), the card names them with the expected numbers, PM
+confirms in writing at that gate.
+
+## DR-32: F09 card omission — QA-only scoping adaptation of the F04 source scan authorized; the two F01 guard extensions confirmed
+
+Raised at the **F09 dev report** (Known Gap 3) before QA verification. F09 delivered
+`packages/shared/src/review/schemas.ts` (+ 97 colocated tests, + one barrel line, six runtime
+exports) and reported three point-in-time pins red: the two named in the card, and a third the card
+does **not** name — the F04 Phase-02 source scan.
+
+### A. The omission is a PM card defect (`D-01-F06-1` class), not a developer defect
+
+`tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs:111-124`, the leaf
+`neither module declares a second lap record or a StrengthReview record` inside
+`AC-F04-9 — single definitions across the package`, runs four patterns over **every** non-test
+module under `packages/shared/src` (`modulesMatching()` → `listSourceModules()`) and asserts
+`deepStrictEqual(modulesMatching(pattern), [])`:
+
+- `/\blapSchema\b/` and `/\bLapSchema\b/` still match nothing (F09 adds no lap record);
+- `/\bstrengthReview/i` and `/\bRunReview\b/` now match `["review/schemas.ts"]`, because
+  REQ-F09-2/REQ-F09-5 legitimately create `runReviewSchema`/`RunReview` and
+  `strengthReviewSchema`/`StrengthReview` there.
+
+The leaf's own message scopes its intent to the F04 modules ("F04 defines the logged session
+only"), so the package-wide scan was always broader than the claim it feeds; F09 is simply the
+first feature that makes that visible. The developer correctly did **not** touch the file (DR-10
+rule 1 / DR-14 item 5) and reported it. Measured red before any QA edit:
+`node --test tests/phase-02/f0*/*.test.mjs` → **185/186** (`not ok 22 - AC-F04-9 …`, leaf `not ok`
+at `:111-124`, measured diff exactly `["review/schemas.ts"]`); `tests/f04/*.test.mjs` stays
+**121/121** and `tests/f01` is unaffected by this leaf.
+
+### B. Authorized adaptation — QA-only, scoping-only, plus a stricter positive pin
+
+No assertion deleted, skipped, focused or loosened; no pattern removed from the list; no other test
+file touched; no developer action, no production change.
+
+1. **Scope only the two review patterns** to the two F04 modules: assert `/\bstrengthReview/i` and
+   `/\bRunReview\b/` match neither `domain/activity.ts` nor `domain/strength.ts`, keeping the existing
+   `deepStrictEqual(..., [])` shape and the same pattern list.
+2. **Leave `/\blapSchema\b/` and `/\bLapSchema\b/` package-wide and byte-identical** — they match
+   nothing today, and scoping them would stop the guard from catching a second lap record anywhere in
+   the package (a real weakening, therefore forbidden).
+3. **Add the mandatory DR-10 positive pinning assertion, package-wide:** exactly one module declares
+   these names and it is `review/schemas.ts`, in definition form —
+   `deepStrictEqual(modulesMatching(/export\s+(?:const|type)\s+(?:strengthReviewSchema|StrengthReview|runReviewSchema|RunReview)\b/), ['review/schemas.ts'])`.
+   Definition-form rather than bare `\bName\b` so a later module that merely *imports* the type does
+   not trip it while a second *definition* still does.
+4. **Keep the test counts:** put the new positive assertion inside the existing leaf `it(...)`, so
+   `node --test tests/f04/*.test.mjs` stays **121/121** and the Phase-02 guard run returns to
+   **186/186**. If QA prefers a separate `it`, the counts become 122 / 187 and QA reports the new
+   numbers — nothing else changes.
+5. QA reports the measured before/after diff and PM reviews it at the F09 gate. **No
+   `tests/f04/dependency-contract.test.mjs` action** (`B-02-06` closed at the F05 gate).
+
+### C. F09's two card-named guard extensions confirmed in writing (DR-31 D restated)
+
+- `tests/f01/workspace-contract.test.mjs` — recursive exact `packages/shared/src` file-set pin
+  49 → **51** files. The dev-reported measured set is exactly the F07+F08 set plus
+  `review/schemas.ts` and `review/schemas.test.ts` (`+2 / −0`, nothing removed); `tests/f01` must
+  return to **75/75**.
+- `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — exact runtime-surface pin
+  97 → **103** symbols. The measured diff is exactly the six REQ-F09-9 schema values
+  (`painEntrySchema`, `runReviewSchema`, `strengthExerciseReviewSchema`, `strengthReviewSchema`,
+  `nextDayFollowUpSchema`, `weeklyReviewSchema`); the six `*` types stay erased and must not appear in
+  the runtime surface. Red before the edit: `AC-F01-10` (205/206 in the f01 suite,
+  `tests/phase-02` 1994/1995).
+- Both stay QA-owned, both are named in the card, both are measured red before the edit and green
+  after, and neither file's own test count changes.
+
+### D. Forward rule (cards from F09 on)
+
+The F09 card's "QA-owned only" line now names **three** QA-owned files. Every future card must name
+**every** QA guard the feature invalidates — and that includes `tests/phase-02/**` **source scans
+that walk all of `packages/shared/src`**, not just the two pins. Evidence used at this gate: the dev
+measured exactly one red `node --test` leaf (this one), and a grep of `tests/**` for the F09 symbol
+names (`RunReview|strengthReview|StrengthReview|painEntry|PainEntry|weeklyReview|nextDayFollowUp`)
+finds no other guard asserting their absence — the F01…F08 scans are per-module literal or already
+updated. **F10** adds `packages/storage` only and **F11** touches `README.md`, so neither invalidates
+a `tests/phase-02` scan; PM re-checks both cards at the F09 gate before they are issued.
+
+### E. F09 state
+
+F09 is **uncommitted** and all F09 evidence so far (the dev report) is working-tree evidence — same
+class as `B-02-02`…`B-02-15`, recorded as backlog **`B-02-16`**. **No commit is authorized**:
+authorization happens only at an ACCEPT gate (DR-30 B precedent). F09 has not been QA-verified yet;
+rework loop **0**. *(Superseded by DR-33 D: F09 is ACCEPT and the commit is authorized.)*
+
+## DR-33: F09 ACCEPT at rework loop 0 — guard adaptations confirmed, `D-01-F09-1` fix-authorized, `B-02-16` authorized
+
+Raised at the **F09 gate**. QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor
+`D-01-F09-1`**, 14/14 ACs PASS. Five parts.
+
+### A. The three F09 guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A … DR-31 D / DR-32)
+
+PM read all three files; measured red before, green after; scoping-only, no assertion deleted,
+skipped, focused or loosened; `git diff --stat -- tests/` = 3 files `+67 / −9` plus the new F09 suite;
+no file's own test count changed except by the authorized additions.
+
+1. `tests/f01/workspace-contract.test.mjs` — recursive exact `packages/shared/src` pin **49 → 51**
+   (`review/schemas.ts`, `review/schemas.test.ts`; the measured set is the F08 set `+2 / −0`), floor
+   `>= 51`, title/comment updated → `tests/f01` **75/75** (was 74/75).
+2. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — exact runtime surface **97 → 103**
+   via a `F09_EXPORTS` block of exactly the six REQ-F09-9 schema values spliced into the existing
+   `toEqual([...].sort())`; still an exact set; the six `*` types absent → f01 suite **206/206**
+   (was 205/206).
+3. `tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` — the **DR-32 A/B
+   form exactly**: `/\blapSchema\b/` and `/\bLapSchema\b/` package-wide and byte-identical; only
+   `/\bstrengthReview/i` and `/\bRunReview\b/` filtered to the two F04 modules keeping
+   `deepStrictEqual(..., [])` and the pattern list; the DR-32 rule 3 positive ownership pin in
+   definition form **inside the same `it`** → `tests/f04` **121/121**, Phase 02 guard run 186 → **206**
+   (+20 F09 guards). Guard mutants G1/G2/G3 killed, so the adaptation is stricter, not looser. No
+   `tests/f04/dependency-contract.test.mjs` action.
+
+### B. `D-01-F09-1` — fix authorized now, QA-only, **not** a rework and **not** backlogged
+
+Defect (minor, pre-existing, **not F09 code**): `tests/phase-02/f02-units-and-date-helpers/
+f02-source-scan.test.mjs:41` calls `it.each(MODULES)`, which `node:test` does not provide, so the
+`describe` body throws at definition time and the four `AC-F02-10` module-existence assertions have
+**never run** since the F02 commit `716c708` (the two following `it`s in that `describe` are never
+registered either). `node:test` does not count a suite-definition error in `# fail`, so the run still
+printed `206 / 206` and exited 0.
+
+**Ruling: fixed now** (`B-01-06` / `B-02-06` precedent). A guard that silently does not guard
+undermines the "all guards green" basis of every phase gate — the accurate form of the F02…F08 guard
+claims is "counted tests + 1 suite-definition error + 4 never-registered assertions" — and the fix
+strictly **adds** executed coverage, so rule 2 (never weaken) points at fixing. A rework loop on F09
+(which has no F09 defect) would be the wrong instrument and would stall F10.
+
+Terms: allowed file `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` **only**;
+replace `it.each(MODULES)(…)` with a `for (const relativePath of MODULES)` loop of `it(...)` in the
+same `describe`, keeping the `assert.ok(existsSync(...))` body and message **verbatim**; nothing else
+changes; the **Vitest** file `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` legitimately
+keeps `it.each` and must not be edited; QA sweeps every `*.test.mjs` (`node:test`) file for
+`it.each`/`test.each`/`describe.each` and reports it. **Closure condition** (evidence in the F10 test
+report, recorded at the F10 gate, must be CLOSED before the Phase 02 gate): the file exits 0 with
+**zero** `not ok` lines and four visible passing module subtests, the phase-02 guard run exits 0 with
+zero `not ok` and total ≥ 206, and the per-file count is reported as measured (PM's count is 10 plain
+`it(` + 4 `it.each` cases = **14** after the fix versus **8** registering today — QA's "8 → 11"
+estimate looks low; report the measurement, do not tune to a target). No developer action, no
+production change, nothing lowered or skipped. Tracked as **`B-02-17`**.
+
+### C. New standing rule — `node --test` claims must show zero `not ok` lines
+
+From this gate on, every `node --test` evidence line in a QA or feature report must include a check
+for `not ok` (a grep, not only the exit code and the `# tests / # pass / # fail` summary), because
+`node:test` masks **suite-definition** errors: the summary can print a full pass count with exit 0
+while a whole `describe` never registered. This is how `D-01-F09-1` was found. Applies to the phase
+gate too (standing gate checks: 8 `Done` lines, four-environment `pnpm test`, and now zero `not ok`).
+
+### D. `B-02-16` authorized
+
+F09 is uncommitted and every F09 number is working-tree evidence. Because the gate is **ACCEPT**, the
+orchestrator commit `phase-02: review schemas [F09]` is authorized — **explicit paths only**, never
+`git add -A` (so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+modification stay out): `packages/shared/src/review/schemas{,.test}.ts`, `packages/shared/src/index.ts`,
+`tests/f01/workspace-contract.test.mjs`, `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+`tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs`,
+`tests/phase-02/f09-review-schemas/**`, `tests/phase-02/f02-units-and-date-helpers/
+f02-source-scan.test.mjs` **only if** the authorized `D-01-F09-1` fix lands before the commit
+(otherwise it ships with the F10 commit), the F09 reports and the PM doc updates. Then QA's fresh
+`git clone` re-check: install 0, lint 0, typecheck **8** `Done`, `pnpm test` **46 files / 1090 tests**
+×4 `NODE_ENV`, format 0, build = pinned baseline, `test:e2e` 0, `tests/f01` **75/75** (`src` pin
+**51**), `tests/f04` **121/121**, `tests/f02`…`tests/f07` green, QA Phase 02 Vitest **2291/2291**
+(f09 **296**), QA Phase 02 `node --test` **206 counted / 206 pass** plus the `AC-F02-10` line if the
+fix has not landed (zero `not ok` if it has), barrel pin **103**. Must close before the Phase 02 gate.
+
+### E. F10 / F11 re-check (DR-32 D duty) and note rulings
+
+F10 (`packages/storage/src/{types,adapter,merge,index}.ts`) invalidates **no** `tests/phase-02` scan
+(the only reference is the lockfile importer list, satisfied because REQ-F10-1 keeps the package
+dependency-free) and already names `tests/f01/**` in its QA-owned line; F11 (`README.md`) requires
+`tests/f07` **56/56 with no edit**, i.e. the suite is the guard. **Neither card needs amendment.**
+
+Notes ruled: N1 (no red-first possible; bite proven by 9/9 mutants) accepted; N2 (`painLabel: 'none'`
+with entries accepted when `painLevel` follows — one-direction rule, pinned as accepted; the Phase 7B
+form derives both) accepted; N3 (`skipReason` without `skipped: true`, `completionReason` with
+`as_planned` accepted — literal single-direction readings) accepted; N4 closed by `B-02-16`; N5 →
+the standing rule in C; N6 (≈60,000 seeded property cases) accepted; N7 confirmed by the PM file
+review in A. `B-02-08`'s F09 decider is answered: F09 keeps plain semantic labels
+(`painLabel`/`painLevel` are F07 enum schemas), `safeTextSchema(200)` on all three notes and a plain
+bounded `StrengthExerciseReview.exerciseId` (literal REQ-F09-4) — no new backlog action.
+
+## DR-34: F10 ACCEPT at rework loop 0 — guard adaptation and `B-02-17` fix confirmed, notes N1–N6 ruled, `B-02-19` authorized
+
+Raised at the **F10 gate**. QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**,
+10/10 ACs PASS; **14 mutants / 14 killed**; F10 QA **80** Vitest ×3 + **33** `node --test` ×3,
+Phase 02 QA Vitest **2371/2371** (47 files) and the guard run **245/245 with zero `not ok`**
+lines; `tests/f01` **76/76**; root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`;
+`pnpm typecheck` **8** `Done`; `pnpm build` = pinned baseline. Five parts.
+
+### A. The two QA test edits confirmed in writing (DR-10 / DR-14 item 3 / DR-16 / DR-33 B)
+
+PM read both files; scoping-only and stricter, no assertion deleted, skipped, focused or
+loosened.
+
+1. `tests/f01/workspace-contract.test.mjs` — the **DR-14 item 3 adaptation for
+   `packages/storage`** exactly as the card's §"Test-Only Requirements" authorizes: the
+   placeholder block excludes `shared` and `storage` (`PLACEHOLDER_PACKAGES`); a new
+   `packages/storage — DR-14 positive pinning (F10)` block adds **6** `it`s (manifest contract +
+   dependency-free per **DR-16**; `tsconfig` `extends` + `noEmit`; `src/index.ts` a relative
+   re-export barrel with `./types`/`./adapter`/`./merge` pinned positively, no `PACKAGE_NAME`,
+   no `import`; `index.test.ts` as the barrel test; the exact flat **8-file** `src` set; no
+   `@coach/`/`node:`/`zod`/`dexie` import in any `src` module). The four remaining placeholder
+   packages keep their Phase 01 assertions verbatim; the dependency guards still require
+   `packages/storage` empty. Red before (`tests/f01` 73/75) → **76/76**, 0 `not ok`; the file's
+   own count stays 55.
+2. `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` — the **`B-02-17` /
+   `D-01-F09-1` fix** landed per the authorized terms (`it.each(MODULES)` → a `for` loop of `it`
+   in the same `describe`, body and message verbatim, comment added): **before** 8 tests + 1
+   `not ok` line (`it.each is not a function`), **after** `# tests 14 / # pass 14 / # fail 0`
+   with **0 `not ok`** lines and four visible passing module subtests; the measured count **14**
+   equals PM's prediction, so nothing was tuned. QA's sweep finds no remaining `.each` call site
+   in any `*.test.mjs`; the 32 Vitest `.ts` files legitimately keep `it.each` (the
+   `f01-…/barrel.test.ts` file was not edited).
+
+### B. `B-02-17` CLOSED
+
+Closed before the F10 gate as DR-33 B required (per-file **14**, phase-02 guard run 245/245 with
+zero `not ok`). Not a rework; F09 does not reopen. The F02 guard's four `AC-F02-10`
+module-existence assertions now actually execute.
+
+### C. PM rulings on the QA notes
+
+- **N1 (tests/f01 measured 76/76, not 75/75) — accept 76/76.** Arithmetic:
+  75 − 5 retired placeholder `it`s + 6 positive `it`s = 76 (the `packages/shared` replacement
+  also went 5 → 6 in F01); every retired assertion has a stricter replacement; the file's own
+  count is unchanged; QA reported the measurement rather than tuning to a target. **No re-merge.**
+- **N2 (instant-grammar leniency — `YYYY-MM-DDTHH:MMZ` without seconds accepted) — accepted
+  as-is.** Leniency only: every `isoDateTimeSchema`-valid instant is accepted and ordered
+  correctly (126-instant corpus), and card §Risks is the contract — Phase 5/13 callers validate
+  with the shared zod schemas first. Recorded in **`B-02-18`**.
+- **N3 (fractions beyond 3 digits collapse to ms; equal instants fall to the tie rule) —
+  accepted as-is.** REQ-F10-6 requires instant comparison, not sub-millisecond resolution; no
+  Phase 2 schema emits sub-ms `updatedAt`. Recorded in **`B-02-18`**.
+- **N4 (within-input duplicate ties have no tombstone preference) — accepted as-is.** The
+  literal reading of REQ-F10-6 rules 4–5 and DR-16; the property invariant was written against
+  the collapsed side winners.
+- **N5 (`isTombstone` is the literal `deletedAt !== null`, so a runtime `undefined` reads as a
+  tombstone) — accepted as-is.** The literal REQ-F10-6 definition, pinned by a documented test.
+- **N6 (three QA-side test-expectation errors corrected during the first run) — accepted.** All
+  in QA's own files; no implementation defect, no delivered assertion moved; bite proven by
+  14/14 mutants.
+
+### D. `B-02-19` authorized; `B-02-18` opened
+
+F10 is uncommitted (all evidence is working-tree evidence). Because the gate is **ACCEPT**, the
+orchestrator commit `phase-02: storage adapter and merge [F10]` is authorized — **explicit paths
+only**, never `git add -A` (so `apps/web/.vite/`, `.openidea/` and the pre-existing
+`.commandcode/taste/taste.md` modification stay out): `packages/storage/src/{types,adapter,merge,index}{,.test}.ts`,
+`tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs`,
+`tests/phase-02/f10-storage-adapter-and-merge/**`, the F10 reports and the PM doc updates —
+`packages/storage/package.json` and `pnpm-lock.yaml` are **unchanged** and must not be
+committed. Then QA's fresh `git clone` re-check: install 0, lint 0, typecheck **8** `Done`,
+`pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, build = pinned baseline,
+`pnpm test:e2e` 0, `tests/f01` **76/76**, `tests/f04` **121/121**, `tests/f02`…`tests/f07` green, QA
+Phase 02 Vitest **2371/2371** (f10 **80**), QA Phase 02 `node --test` **245/245 with zero
+`not ok`**, barrel pin **103**, `packages/shared/src` **51** files. Must close before the
+Phase 02 gate. **`B-02-18`** (non-blocking) records N2/N3 for the Phase 5 local-adapter card and
+the Phase 13 Drive card.
+
+### E. F09 commit observation and F11 re-check
+
+QA's environment line records branch head `45161f2 phase-02: review schemas [F09]`, so the F09
+commit exists and the `B-02-17` fix shipped with the F10 working tree (not in that commit),
+exactly as authorized. **`B-02-16`'s fresh-clone re-check is still outstanding** (it may cover
+`B-02-02`…`B-02-16` in one clone if the earlier feature commits are in the branch; PM cannot
+verify without git access). **F11** (`README.md` only) still invalidates no guard: `tests/f07`
+**56/56 with no edit** is its AC, and the card needs no amendment. `B-02-08`/`B-02-12` gain no
+new member from F10 (no free-text field, no enum). No card amendment at this gate.
+
+## DR-35: F11 ACCEPT at rework loop 0 — `D-01-F11-1` QA-only fix authorized, notes N1–N4 ruled, `B-02-20`/`B-02-21` authorized
+
+Raised at the **F11 gate** (`docs/reports/phase-02/features/F11-readme-phase2-refresh-gate.md`).
+QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-01-F11-1`** (a pre-existing
+QA-owned F01 guard, **not** F11 code); **6/6 ACs PASS**; F11 QA **19/19** `node --test` ×3 with
+zero `not ok` (7 acceptance tests + 12 negative controls, biting on the committed Phase 01
+README fixture); `tests/f07` **56/56 with `tests/**` untouched before QA's own files**; README
+diff `21 11` in the three permitted regions only; root gauntlet green in the working tree and in
+a fresh clone at `5db4d7e` (install 0, lint 0, typecheck **8** `Done`, `pnpm test` **49 files /
+1140 tests** ×4 `NODE_ENV`, format 0, build = pinned baseline, `test:e2e` 0, `tests/f01`…`f07`
+**512/512**, QA Phase 02 Vitest **2371/2371**, Phase 02 node guards **264/264** in the working
+tree). Four parts.
+
+### A. F11 ACCEPT — the evidence and the scope
+
+All six ACs pass with automated evidence. The QA guard
+`tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs` pins the three permitted
+regions positively and re-asserts the unchanged sections, the 16-anchor section order, the exact
+11-script `pnpm` inventory in both directions, the single negated `.env` sentence, localhost-only
+URLs, real `@coach/*`/`--filter` targets, the owner-only deploy boundary and the Phase 9 e2e
+notice; its 12 negative controls reject every class of dishonest or out-of-scope README edit.
+Both dev-report assumptions are the honest reading of REQ-F11-1/REQ-F11-3 and are accepted
+("four placeholder packages", later phases `Phases 3–11`); the Phase 2 QA runner stays
+undocumented (REQ-F11-3 / DR-21). No `tests/f07` adaptation was needed or made; README is `*.md`
+(Prettier-ignored) so no formatting fallout.
+
+### B. `D-01-F11-1` — fixed now, QA-only, scoping-only → `B-02-20` (not a rework, not backlogged)
+
+`tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` (committed
+`e1eae9e [F01]`, QA-owned) fails **only in a fresh clone** (12/14, 243/245, 1 `not ok`):
+(a) `the cache directory is still present and non-empty (not deleted by any agent)` asserts
+`existsSync(apps/web/.vite)` — an untracked git-ignored Vite cache cannot exist in a clone; and
+(b) `git check-ignore matches apps/web/.vite through the .vite/ .gitignore line` probes
+`apps/web/.vite` **without a trailing slash**, which exits 1 for a non-existent path against a
+directory-only pattern (`apps/web/.vite/` exits 0 → `.gitignore:10:.vite/` — **the configuration
+is correct, the probe form is wrong**). Working tree with the cache present is 14/14 and
+264/264. **Authorized terms (one file, QA-owned; no developer action, no
+production/config/`.gitignore`/root-script change, no `tests/f07` or F11-suite edit):**
+
+1. the cache-presence test becomes **working-tree-aware** — cache present: every current
+   assertion verbatim (`existsSync`, `isDirectory`, non-empty walk, `deps/_metadata.json`, a
+   generated `.js` bundle); cache absent (a clone): the test still **runs and passes** (no
+   `skip`/`todo`, no vacuous early return) and asserts a real invariant (recommended:
+   `git ls-files apps/web/.vite` is empty), with the branch taken visible in the test name or
+   assertion message. The DR-22 rule stands: no agent creates, deletes or edits the cache;
+2. the ignore-rule probe becomes **path-existence-independent** — trailing-slash directory form
+   (`apps/web/.vite/`) and/or `--no-index`, keeping the three probes' coverage and the
+   `.gitignore:\d+:\.vite/` line-format pin; the sibling "nine Phase 01 patterns" test, the
+   `.openidea` pin, the `AC-F01-15`/`AC-F01-17` describes stay **byte-identical**;
+3. a **bite proof in the clone** — the fixed assertion still fails when the `.vite/` line is
+   removed from `.gitignore`;
+4. **closure before the Phase 02 gate**: in a fresh clone at a HEAD containing F11 + the fix,
+   `f01-vite-ignore-config` exits 0 with `# fail 0` and **0 `not ok`**, the whole Phase 02 guard
+   run is **264/264 with zero `not ok`** (245 + 19), the working tree returns the same counts,
+   and the per-file count is reported as measured (default 14 — assertion-level change inside
+   two existing `it`s). Not a rework loop; F11 does not reopen; same class as `D-01-F09-1`.
+
+### C. PM rulings on the QA notes (N1–N4)
+
+- **N1 (two 10,000-case property suites timed out at the 5 s default under concurrent load;
+  2369/2371 in one run, isolated ×3 → 2371/2371)** — **accepted as-is, no Phase 2 test edit.**
+  A harness-load observation in the documented sequential usage, not an F11 effect. **The phase
+  regression runs the phase-02 Vitest runner isolated** (not concurrent with `pnpm build` and
+  the phase-01 suites). Recorded non-blocking in **`B-02-22`**.
+- **N2 (F11 uncommitted)** — expected; the commit is now **AUTHORIZED** → **`B-02-21`**. PM
+  assigns `B-02-20` to the `D-01-F11-1` fix (it closes first) and `B-02-21` to the F11 commit +
+  fresh-clone re-check (QA's suggestion of a single `B-02-20` is not used). Recommended order:
+  commit F11 → QA fix → commit the fix → QA fresh-clone re-check at that HEAD.
+- **N3 (`D-01-F11-1` is a QA-owned test defect, QA correctly did not edit it mid-pass)** —
+  confirmed; the fix is authorized under B above.
+- **N4 (every dev-report claim reproduced, `git diff --stat` README-only)** — accepted.
+
+### D. `B-02-20`/`B-02-21` authorized, `B-02-22` opened, F11 card QA-owned line amended
+
+- **`B-02-20`** — QA-only fix of `f01-vite-ignore-config.test.mjs`, terms in B, must close
+  before the Phase 02 gate.
+- **`B-02-21`** — orchestrator commit `phase-02: README Phase 2 refresh [F11]`, **explicit paths
+  only**, never `git add -A` (so `apps/web/.vite/`, `.openidea/` and the pre-existing
+  `.commandcode/taste/taste.md` modification stay out): `README.md`,
+  `tests/phase-02/f11-readme-phase2-refresh/**`, the F11 reports and the PM doc updates; then,
+  after the QA fix, commit `phase-02: clone-safe f01 vite-ignore guard [gate]`:
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`, the QA
+  test-report addendum and the PM doc updates. Then QA's fresh-clone re-check at that HEAD:
+  clone clean; install 0; lint 0; typecheck **8** `Done`; `pnpm test` **49 files / 1140 tests**
+  ×4 `NODE_ENV`; format 0; build = pinned baseline; `test:e2e` 0; `tests/f01` **76/76**,
+  `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**, `tests/f05` 89/89, `tests/f06`
+  56/56, `tests/f07` 56/56; QA Phase 02 Vitest **2371/2371** (47 files, isolated); QA Phase 02
+  `node --test` **264/264 with zero `not ok`** (incl. `f01-vite-ignore-config` **14/14**,
+  `f02-source-scan` **14/14**); F11 suite **19/19**; barrel pin **103**; `packages/shared/src`
+  **51** files; `packages/storage` 4 files / 51 tests; the clone's README is the **Phase 2**
+  README. A single combined commit is acceptable only if the clone is at a HEAD containing both.
+- **`B-02-22`** — non-blocking: 10,000-case property suites at the 5 s Vitest default under
+  concurrent load (a QA-owned `testTimeout` bump is a later card); the Phase 02 regression runs
+  the phase-02 runner isolated.
+- **`B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/`B-02-13`/`B-02-15`/`B-02-16`/
+  `B-02-19`** — still open and **blocked only by `D-01-F11-1`**: in the clone at `5db4d7e` every
+  expected cumulative number matched **except** the Phase 02 node guard run (243/245). One
+  clone at the post-fix HEAD closes all ten together with `B-02-20`/`B-02-21`. They must close
+  before the Phase 02 gate. **`B-02-05`/`B-02-08`/`B-02-10`/`B-02-12`/`B-02-18`** unchanged
+  (F11 is docs-only: no new free-text field, enum, schema or storage behaviour).
+  **`B-01-01`/`B-02-01`/`B-02-06`/`B-02-14`/`B-02-17`** closed, not reopened.
+- **F11 card QA-owned line amended** (PM-owned file) to name
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` for the
+  authorized fix — the `D-01-F06-1` class prevention. No requirement, AC or scope change.
+
+## DR-36: Phase 02 gate — full regression PASS at `1984cef`, twelve backlog items closed, notes N-R-01–N-R-08 ruled, owner gate required
+
+Raised at the **Phase 02 gate** (`docs/reports/phase-02/phase-gate.md`), on QA's
+`docs/reports/phase-02/phase-regression-report.md` (verdict **PASS**, 0 defects, clean clone at
+`1984cef072eeff01b86b13ccc9ec934a04e5bee1`, branch `phase-02-shared-schemas`). Six parts.
+
+### A. Feature gates — all eleven ACCEPT
+
+F01, F02, F03, F04, F05, F06, F07, F09, F10, F11 at rework loop **0**; **F08 at rework loop 1**
+(round 1 SEND BACK on `D-01-F08-1`, closed in rework 1 and re-verified **unedited** in round 2).
+No feature in Phase 02 is open, blocked or red. Phase defects: **0 blocker / 0 major / 0 minor
+open** across the eleven gates — `D-01-F04-1` (F04) closed via `B-02-06` in F05, `D-01-F09-1`
+(F09) via `B-02-17` in F10, `D-01-F11-1` (F11) via `B-02-20` in the gate commit; `D-01-F08-1` by
+rework 1. Every QA guard adaptation was PM-confirmed in writing (DR-14/DR-24…DR-35).
+
+### B. Regression — PASS
+
+Clean clone at `1984cef`, `git status --porcelain` 0 lines before and after every command:
+`pnpm install --frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` 0 with **8** `Done` lines
+(`B-01-01` standing check); `pnpm test` **49 files / 1140 tests** under `NODE_ENV` unset,
+`development`, `test` and `production`; `pnpm format:check` 0; `pnpm build` = the pinned
+baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip 108.18 kB, PWA artifacts,
+precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice);
+`wrangler deploy --dry-run` 0 (no deploy). Phase 01 durable suites **512/512** (`tests/f01`
+**76/76**, `f02` 38/38, `f03` 76/76, `f04` **121/121**, `f05` 89/89, `f06` 56/56, `f07` 56/56) —
+all with **zero `not ok`** lines (DR-33 C). Phase 02 QA layers: `node --test tests/phase-02` ×3 →
+**264/264 with zero `not ok`** (`f01-vite-ignore-config` **14/14** in a clone without
+`apps/web/.vite`, `f02-source-scan` **14/14**, F11 suite **19/19**); isolated Phase 02 Vitest
+runner ×3 (+ production) → **47 files / 2371 tests**. Plus QA's own spec-derived probe:
+**213 assertions / 0 failures** across four host timezones. No deploy, secret or production
+credential was used; no `.env`, secret or health data exists in the phase.
+
+### C. Twelve backlog items CLOSED on the regression evidence
+
+`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
+`B-02-16`, `B-02-19`, `B-02-20`, `B-02-21` — each was a "feature uncommitted at gate time" or the
+authorized `D-01-F11-1` guard fix, and each closure condition is the fresh-clone re-check. All
+twelve shipped in branch commits `e1eae9e` (F01) … `1984cef` (the guard fix), and the clone at
+`1984cef` reproduces **every** expected cumulative number, so the single clone closes all twelve
+together exactly as DR-35 D anticipated. The measured HEAD numbers are equal to or a strict
+superset of each feature-era expectation; the only two count deltas are the PM-accepted,
+*stricter* guard adaptations (`tests/f01` 75 → 76 = DR-34 A positive pinning; `tests/f04` 120 →
+121 = DR-27 A DR-26 B adaptation). Nothing was deleted, skipped or lowered anywhere.
+
+### D. PM rulings on the regression notes N-R-01–N-R-08 (no action)
+
+- **N-R-01** (`tests/f01` 76, `tests/f04` 121 supersede the feature-era 75/120) — **accepted**;
+  both are PM-accepted stricter adaptations (DR-34 A, DR-27 A), measured not tuned.
+- **N-R-02** (guard run is 264 at HEAD; 206 at F01, 245 at F10, +19 F11) — accepted; every
+  earlier gate figure is a strict subset of today's run.
+- **N-R-03** (`Ignored build scripts: esbuild, workerd`; `@cloudflare/workers-utils` unmet peer
+  notice) — accepted as the already-recorded non-fatal pnpm notices (`B-01-03`, `B-01-05`,
+  DR-08); no action.
+- **N-R-04** (the only `zod@4.6.6` in the lockfile is `miniflare`'s transitive dev copy) —
+  accepted; both workspace importers (`apps/web`, `packages/shared`) resolve `4.6.7`, so DR-14's
+  "one resolved copy" holds for the code under test.
+- **N-R-05** (`pnpm test:e2e` is the honest Phase 9 placeholder; no 375 px/offline check applies)
+  — accepted; Phase 02 has no UI (DR-13 C, `OA-01`…`OA-03` were discharged at the Phase 01
+  review).
+- **N-R-06** (Phase 02 Vitest runner run isolated; the `B-02-22` timeout risk did not
+  reproduce) — accepted; the isolated-run rule (DR-35 C) is confirmed as the standing practice.
+- **N-R-07** (`Scope: 8 of 9 workspace projects`) — accepted; the ninth project is the root
+  package, which has no `typecheck` script by contract (DR-20 / `B-01-01`).
+- **N-R-08** (`.openidea/` untracked and `.commandcode/taste/taste.md` modified in the working
+  repo) — accepted; both are outside Phase 02 scope, absent from all twelve Phase 02 commits and
+  from the clone; no agent touched them.
+
+### E. Non-blocking backlog carried forward (unchanged, each owned by a later card)
+
+`B-02-05` (`ai.provider`/`ai.model` empty-string + control chars; `UserSettings.timezone` without
+IANA validation → Phase 9 Settings UI / Phase 21 AI-provider card), `B-02-08` (`StrengthExercise
+.exerciseId`/`name`, the F05 plain-bounded free-text fields, the F06 `Adjustment.params` string
+values → F09 (**decided** in F09: plain semantic labels, `safeTextSchema(200)` on the three
+notes — DR-33 E N2), Phase 4 `parseTemplate`, Phase 8 diff/undo UI), `B-02-10` (`Plan.version`
+no upper bound; `progression.*.peakKm`/`stepKm` PM defaults → Phase 4 planner card), `B-02-12`
+(duplicated module-private enum literals in the F06 modules → Phase 8 rule-engine card),
+`B-02-18` (`mergeRecords` instant-grammar leniency and millisecond resolution → Phase 5
+local-adapter / Phase 13 Drive-sync cards), `B-02-22` (two 10,000-case property suites at the
+Vitest 5 s default under concurrent load → mitigated by running the phase-02 runner isolated; a
+QA-owned `testTimeout` bump is a candidate later card). None blocks the gate; none is waived —
+each is recorded against the card that must decide it. `B-01-01`, `B-02-01`, `B-02-06`,
+`B-02-14`, `B-02-17` and the twelve items in C stay closed and are not reopened.
+
+### F. Phase gate — owner gate REQUIRED, `awaiting_owner`
+
+`docs/reports/phase-02/phase-report.md` and `docs/reports/phase-02/phase-gate.md` written;
+`state.md` set to **`awaiting_owner`**; `status.md`, `docs/reports/backlog.md`,
+`docs/reports/owner-actions.md`, `memory-bank/activeContext.md` and `memory-bank/progress.md`
+updated. **PM did not write `OWNER_APPROVED.md`; the branch is not merged and not tagged.**
+Milestone tag: **not yet** — `m1-ready` becomes eligible only after Phase 11 owner approval. The
+owner review carries no new manual browser check (Phase 02 is pure data code: no network, no UI,
+no Dexie, no secrets, no training data leaving the device); it carries one confirmation item,
+**`OA-05`** — confirm or override the recorded Phase 02 contract defaults (DR-18 field-level
+defaults incl. the required `AgentOutput.schemaVersion: 1` and the `Template` slug `id`; DR-20
+`B-01-01` disposition; DR-22 three-line root-config ignore amendment; DR-14 `zod ^4.6.7` in
+`packages/shared` only). Phase 03 may not start until
+`docs/reports/phase-02/OWNER_APPROVED.md` exists.
+
+

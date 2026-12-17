@@ -11,6 +11,7 @@ export default tseslint.config(
       'docs/**',
       'memory-bank/**',
       '.commandcode/**',
+      '**/.vite/**',
     ],
   },
   js.configs.recommended,

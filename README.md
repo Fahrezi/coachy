@@ -1,10 +1,13 @@
 # Running Coach
 
 Running Coach is a single-user training app for one runner, laid out as one workspace: a
-React + Vite + Tailwind PWA in `apps/web`, a Cloudflare Worker API in `apps/api`, six
-placeholder domain packages under `packages/*`, and `db/migrations` for the D1 schema notes.
-Phase 1 is the scaffold: the web shell routes Home, Plan, Reviews and Settings, the Home page
-calls `GET /api/health`, and the Worker serves only that health route.
+React + Vite + Tailwind PWA in `apps/web`, a Cloudflare Worker API in `apps/api`, six domain
+packages under `packages/*`, and `db/migrations` for the D1 schema notes. The web shell still
+routes Home, Plan, Reviews and Settings, the Home page calls `GET /api/health`, and the
+Worker serves only that health route. After Phase 2, `packages/shared` holds the zod schemas,
+the units and date helpers, and the versioned review enums with their English translation
+file, while `packages/storage` defines the `StorageAdapter` interface and `mergeRecords`; the
+other four packages are still placeholders and no training logic ships yet.
 
 ## Prerequisites
 
@@ -133,10 +136,10 @@ apps/
   web/                      @coach/web — React + Vite + Tailwind PWA shell (routes /, /plan, /reviews, /settings)
   api/                      @coach/api — Cloudflare Worker (Hono), serves only GET /api/health
 packages/
-  shared/                   @coach/shared — placeholder stub (schemas arrive in Phase 2)
+  shared/                   @coach/shared — zod schemas, units/date helpers, review enums + English translation
   fitness/                  @coach/fitness — placeholder stub, pure (Phase 3)
   planner/                  @coach/planner — placeholder stub, pure (Phase 4)
-  storage/                  @coach/storage — placeholder stub (Phase 5)
+  storage/                  @coach/storage — StorageAdapter interface and mergeRecords
   coach-engine/             @coach/coach-engine — placeholder stub, pure (Phase 8)
   agent/                    @coach/agent — placeholder stub, pure (Phases 18 and later)
 db/
@@ -152,12 +155,20 @@ tests/                      QA acceptance suites
 Root tooling files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`,
 `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`.
 
-## What exists in Phase 1 — and what does not exist yet
+## What exists after Phase 2 — and what does not exist yet
 
 **Exists now:**
 
-- The workspace itself: `apps/web`, `apps/api`, six placeholder `packages/*`, `db/migrations`.
+- The workspace itself: `apps/web`, `apps/api`, six `packages/*` (two with real code after
+  Phase 2, four still placeholder), `db/migrations`.
 - Root tooling: ESLint, Prettier, TypeScript strict mode, Vitest.
+- Shared package: `packages/shared` — the zod schemas for the profile, goal, template, plan,
+  activity, strength, advice, adjustment, agent and review records, the units and date
+  helpers, and the versioned review enums with their English translation file (pure,
+  unit-tested, no I/O or clock).
+- Storage contract: `packages/storage` — the `StorageAdapter` interface with its collection
+  names, and the pure `mergeRecords` last-writer-wins merge with tombstones. No database
+  adapter implementation yet.
 - API Worker: `GET /api/health` only, returning `{"status":"ok","service":"coach-api"}`. No
   other route, no logging, no database tables.
 - Web shell: routes `/`, `/plan`, `/reviews`, `/settings` plus a not-found page, the nav
@@ -172,9 +183,8 @@ Root tooling files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`,
 
 **Does not exist yet (later phases):**
 
-- Training logic: schemas, units, storage contracts, fitness model, plan generator, local
-  database, activity import, check-ins, rule engine, onboarding and dashboard UI, demo-data
-  generator (Phases 2–11).
+- Training logic: fitness model, plan generator, local database, activity import, check-ins,
+  rule engine, onboarding and dashboard UI, demo-data generator (Phases 3–11).
 - Accounts and cloud: Google login, D1 tables and migrations, Drive sync, Calendar sync,
   Strava import, security and privacy hardening, deployment and CI (Phases 12–17).
 - AI coach: no AI code, settings, or gateway URL (Phases 18–23).

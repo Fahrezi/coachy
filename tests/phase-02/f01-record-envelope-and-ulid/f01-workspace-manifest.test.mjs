@@ -1,0 +1,239 @@
+/**
+ * F01 — Workspace manifest, dependency and lockfile guards (AC-F01-1,
+ * REQ-F01-1, AC-F01-1, DR-14).
+ *
+ * Pins the DR-14 amendment precisely:
+ *   - `packages/shared/package.json` declares exactly `dependencies.zod` at the
+ *     same range `apps/web` declares, and nothing else changed;
+ *   - the lockfile importer for `packages/shared` lists only `zod`, resolving
+ *     to the same single version as `apps/web`;
+ *   - the other five packages stay dependency-free in manifest and lockfile.
+ *
+ * Read-only, deterministic, no network. Run: node --test tests/phase-02/f01-*\/*.test.mjs
+ */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
+
+const DEPENDENCY_FREE_PACKAGES = ['agent', 'coach-engine', 'fitness', 'planner', 'storage'];
+
+function readJson(path) {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+function readText(path) {
+  return readFileSync(path, 'utf8');
+}
+
+/**
+ * Parse the `importers:` block of `pnpm-lock.yaml` into
+ * `Map<importerPath, { empty: boolean, dependencies: {name: {specifier, version}}, devDependencies: ... }>`.
+ */
+function parseImporters(lockText) {
+  const section = lockText.split('\nimporters:\n')[1]?.split('\npackages:\n')[0] ?? '';
+  const importers = new Map();
+  let importer = null;
+  let group = null;
+  let dep = null;
+
+  for (const line of section.split('\n')) {
+    if (line.trim().length === 0) continue;
+
+    const header = line.match(/^ {2}(\S+):(.*)$/);
+    if (header) {
+      importer = {
+        empty: header[2].includes('{}'),
+        groups: [],
+        dependencies: {},
+        devDependencies: {},
+      };
+      importers.set(header[1], importer);
+      group = null;
+      dep = null;
+      continue;
+    }
+    if (!importer) continue;
+
+    const groupMatch = line.match(/^ {4}(\w+):$/);
+    if (groupMatch) {
+      group = groupMatch[1];
+      importer.groups.push(group);
+      dep = null;
+      continue;
+    }
+
+    const depMatch = line.match(/^ {6}'?([@\w./-]+)'?:$/);
+    if (depMatch && group) {
+      dep = depMatch[1];
+      importer[group][dep] = {};
+      continue;
+    }
+
+    const valueMatch = line.match(/^ {8}(specifier|version): (.+)$/);
+    if (valueMatch && group && dep) {
+      importer[group][dep][valueMatch[1]] = valueMatch[2].replace(/^['"]|['"]$/g, '');
+    }
+  }
+
+  return importers;
+}
+
+const sharedManifest = readJson(join(REPO_ROOT, 'packages/shared/package.json'));
+const webManifest = readJson(join(REPO_ROOT, 'apps/web/package.json'));
+const rootManifest = readJson(join(REPO_ROOT, 'package.json'));
+const lockText = readText(join(REPO_ROOT, 'pnpm-lock.yaml'));
+const importers = parseImporters(lockText);
+
+describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
+  it('adds exactly one dependency: zod at the same range apps/web declares', () => {
+    assert.deepStrictEqual(sharedManifest.dependencies, { zod: '^4.6.7' });
+    assert.equal(
+      sharedManifest.dependencies.zod,
+      webManifest.dependencies?.zod,
+      'packages/shared must declare the same zod range as apps/web (single-copy assumption)',
+    );
+    assert.equal(sharedManifest.devDependencies, undefined, 'no devDependencies allowed');
+    assert.equal(sharedManifest.peerDependencies, undefined);
+    assert.equal(sharedManifest.optionalDependencies, undefined);
+  });
+
+  it('changes no other package.json field (Phase 01 shape preserved)', () => {
+    assert.deepStrictEqual(Object.keys(sharedManifest).sort(), [
+      'dependencies',
+      'name',
+      'private',
+      'scripts',
+      'type',
+      'version',
+    ]);
+    assert.equal(sharedManifest.name, '@coach/shared');
+    assert.equal(sharedManifest.version, '0.0.0');
+    assert.equal(sharedManifest.private, true);
+    assert.equal(sharedManifest.type, 'module');
+    assert.deepStrictEqual(sharedManifest.scripts, { typecheck: 'tsc --noEmit' });
+  });
+
+  it('root package.json declares no runtime dependency and no zod', () => {
+    assert.equal(rootManifest.dependencies, undefined);
+    assert.equal('zod' in (rootManifest.devDependencies ?? {}), false);
+  });
+
+  it('no dependency outside the DR-06/DR-09/DR-14 allowlists was added anywhere', () => {
+    const rootAllow = [
+      'typescript',
+      'eslint',
+      '@eslint/js',
+      'typescript-eslint',
+      'prettier',
+      'vitest',
+      '@vitest/coverage-v8',
+    ];
+    const packageAllow = { shared: ['zod'] };
+    const appAllow = {
+      api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
+      web: [
+        'react',
+        'react-dom',
+        'react-router-dom',
+        'zod',
+        'vite',
+        '@vitejs/plugin-react',
+        'typescript',
+        'tailwindcss',
+        '@tailwindcss/vite',
+        'vite-plugin-pwa',
+        '@testing-library/react',
+        'jsdom',
+        'vitest',
+        '@types/react',
+        '@types/react-dom',
+        'wrangler',
+      ],
+    };
+
+    const manifests = [
+      ['package.json', rootAllow],
+      ...['api', 'web'].map((app) => [`apps/${app}/package.json`, appAllow[app]]),
+      ...['shared', ...DEPENDENCY_FREE_PACKAGES].map((pkg) => [
+        `packages/${pkg}/package.json`,
+        packageAllow[pkg] ?? [],
+      ]),
+    ];
+
+    for (const [manifestPath, allowed] of manifests) {
+      const manifest = readJson(join(REPO_ROOT, manifestPath));
+      const declared = [
+        ...Object.keys(manifest.dependencies ?? {}),
+        ...Object.keys(manifest.devDependencies ?? {}),
+      ];
+      for (const name of declared) {
+        assert.ok(allowed.includes(name), `${manifestPath}: ${name} is outside the allowlist`);
+      }
+    }
+  });
+});
+
+describe('AC-F01-1 — lockfile importer for packages/shared', () => {
+  it('lists only zod, at specifier ^4.6.7, and no devDependencies', () => {
+    const importer = importers.get('packages/shared');
+    assert.ok(importer, 'lockfile must contain a packages/shared importer');
+    assert.equal(importer.empty, false);
+    assert.deepStrictEqual(importer.groups, ['dependencies']);
+    assert.deepStrictEqual(Object.keys(importer.dependencies), ['zod']);
+    assert.equal(importer.dependencies.zod.specifier, '^4.6.7');
+    assert.deepStrictEqual(importer.devDependencies, {});
+  });
+
+  it('resolves zod to the same single version as apps/web', () => {
+    const sharedZod = importers.get('packages/shared')?.dependencies.zod;
+    const webZod = importers.get('apps/web')?.dependencies.zod;
+    assert.ok(sharedZod && webZod, 'both importers must declare zod');
+    assert.equal(
+      sharedZod.version,
+      webZod.version,
+      'one resolved zod version across the workspace',
+    );
+    assert.equal(sharedZod.version, '4.6.7');
+  });
+
+  it('the other five packages have empty lockfile importers', () => {
+    for (const name of DEPENDENCY_FREE_PACKAGES) {
+      const importer = importers.get(`packages/${name}`);
+      assert.ok(importer, `lockfile must contain a packages/${name} importer`);
+      assert.equal(importer.empty, true, `lockfile importer packages/${name} must stay {}`);
+      assert.deepStrictEqual(importer.groups, []);
+    }
+  });
+
+  it('no unexpected importer appeared in the lockfile', () => {
+    assert.deepStrictEqual([...importers.keys()].sort(), [
+      '.',
+      'apps/api',
+      'apps/web',
+      'packages/agent',
+      'packages/coach-engine',
+      'packages/fitness',
+      'packages/planner',
+      'packages/shared',
+      'packages/storage',
+    ]);
+  });
+});
+
+describe('AC-F01-1 — one resolved copy of zod on disk', () => {
+  it('packages/shared/node_modules/zod points at the same store copy apps/web uses', () => {
+    const sharedLink = join(REPO_ROOT, 'packages/shared/node_modules/zod');
+    const webLink = join(REPO_ROOT, 'apps/web/node_modules/zod');
+    assert.equal(existsSync(sharedLink), true, 'packages/shared must have zod installed');
+    assert.equal(existsSync(webLink), true, 'apps/web must have zod installed');
+    assert.equal(realpathSync(sharedLink), realpathSync(webLink), 'zod must resolve to one copy');
+    assert.match(readlinkSync(sharedLink), /zod@4\.6\.7/);
+
+    const installed = readJson(join(sharedLink, 'package.json'));
+    assert.equal(installed.version, '4.6.7');
+    assert.equal(installed.license, 'MIT');
+  });
+});

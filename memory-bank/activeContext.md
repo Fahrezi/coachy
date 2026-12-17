@@ -1,135 +1,919 @@
 # Active Context
 
-- Stage: Phase 1 (roadmap phase 1 of 23) — **complete, pending owner approval**.
-- Current phase: 01 — scaffold, status **`awaiting_owner`**, branch `phase-01-scaffold`,
-  commit `dcc44045f2109d619d5d3d17d9bb422a748521b4` (`phase-01: test:e2e placeholder and README
-  setup commands [F07]`). Not merged into `integration`/`main`; **no tag** (`m1-ready` is only
+- Stage: **Phase 02 (roadmap phase 2 of 23) — `awaiting_owner` (phase complete).** Phase 01 is
+  closed and approved (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue
+  to next phase."); branch `phase-02-shared-schemas` was created from `integration` after that
+  approval and is now at **`1984cef`** with the phase complete. **No `OWNER_APPROVED.md` for
+  Phase 02 exists — PM never writes it; nothing merged, nothing tagged** (`m1-ready` is only
   eligible after Phase 11 owner approval).
-- Current feature: **none — all seven Phase 01 features ACCEPTED** (F01–F05 rework loop 0,
-  **F06 rework loop 1**, F07 rework loop 0). No open defect anywhere: 0 blocker, 0 major,
-  0 minor across the features and the phase regression.
-- Next action: **owner review — hard stop** (`docs/workflow/WORKFLOW.md` §3-4). Owner reads
-  `docs/reports/phase-01/phase-report.md` + `phase-gate.md`, runs the manual checks `OA-01`
-  (health visible in the browser), `OA-02` (375 px usability) and `OA-03` (offline app shell —
-  `AC-F05-11`, the only F05 criterion not automated), answers `OA-04` (hosting target / real D1
-  id), records results in `docs/reports/owner-feedback.md`, and then writes
-  `docs/reports/phase-01/OWNER_APPROVED.md` to approve (or notes to reject). Instructions:
-  `docs/reports/owner-actions.md` §"Phase 01 owner review". After approval the orchestrator
-  merges `phase-01-scaffold` → `integration` and `/phase 2` becomes allowed. **PM never writes
-  `OWNER_APPROVED.md`; no Phase 02 work may start until it exists.**
-- Blocker: **none.** The only owner clarification pending is `OA-04` (non-blocking).
+- Current feature: **none — all eleven Phase 02 features ACCEPT** (F01–F07, F09, F10, F11 at
+  rework loop 0; **F08 at rework loop 1**, round 2, `D-01-F08-1` closed). Phase artifacts:
+  `docs/reports/phase-02/phase-report.md`, `phase-gate.md`, `phase-regression-report.md`
+  (QA verdict **PASS**, 0 defects, clean clone at `1984cef`), `plan.md`, `state.md`
+  (`awaiting_owner`), `features/F01…F11-*-gate.md`. Decision records **DR-14 … DR-36**
+  (**DR-36** = the phase gate: regression PASS, the twelve backlog closures, notes
+  N-R-01…N-R-08 ruled, owner gate REQUIRED).
+- **Phase 02 regression (QA, clean clone at `1984cef`, PASS, 0 defects):** `pnpm install
+  --frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **49 files /
+  1140 tests** under `NODE_ENV` unset / `development` / `test` / `production`; `pnpm format:check`
+  0; `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip
+  108.18 kB, precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice);
+  `wrangler deploy --dry-run` 0 (no deploy); `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03`
+  76/76, `tests/f04` **121/121**, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56
+  (**512/512**, zero `not ok`); Phase 02 `node --test` **264/264 ×3 with zero `not ok`**
+  (`f01-vite-ignore-config` **14/14** in the clone, `f02-source-scan` **14/14**, F11 suite
+  **19/19**); isolated Phase 02 Vitest **47 files / 2371 tests** ×3 (+ production);
+  `packages/shared/src` **51** files; barrel **103** symbols; `packages/storage` 4 files / 51
+  tests; plus 213 independent spec-derived probe assertions under four host timezones; clone
+  `git status --porcelain` empty before and after every command.
+- **Next: stop for owner review** (`docs/reports/owner-actions.md` §"Phase 02 owner review").
+  Owner reads `phase-gate.md` → `phase-report.md` → `phase-regression-report.md` → `plan.md` /
+  `state.md` → `backlog.md` / `decisions.md` (DR-14…DR-36), answers **`OA-05`** (confirm or
+  override the recorded contract defaults: DR-18 field-level defaults incl. the required
+  `AgentOutput.schemaVersion: 1` and the `Template` slug `id`; DR-20; DR-22 three-line root-config
+  ignores; DR-14 `zod ^4.6.7` in `packages/shared` only), then approves by writing
+  `docs/reports/phase-02/OWNER_APPROVED.md` (or rejects with notes in
+  `docs/reports/owner-feedback.md`). **No new manual browser / 375 px / offline check applies** —
+  Phase 02 is pure data code (no network, no UI, no Dexie, no secrets, no training data leaving
+  the device). Phase 03 (fitness model: VDOT, paces, feasibility, Appendix C vectors) may not
+  start until that approval file exists.
+- **F11 is ACCEPT (rework loop 0)** — gate: `features/F11-readme-phase2-refresh-gate.md`. QA
+  **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-01-F11-1`** (pre-existing **QA-owned
+  F01 guard**, not F11 code → fixed now, QA-only, `B-02-20`; F11 does not reopen), **6/6 ACs
+  PASS**; F11 QA **19/19** `node --test` ×3 with 0 `not ok` (7 acceptance + 12 negative controls,
+  biting on the committed Phase 01 README fixture), `tests/f07` **56/56 with `tests/**`
+  untouched**, README diff `21 11` in the three permitted regions only, `tests/f01` **76/76**,
+  `tests/f02`…`f07` **512/512**, QA Phase 02 Vitest **2371/2371** (47 files), Phase 02
+  `node --test` **264/264** in the working tree and **243/245** in a fresh clone at `5db4d7e`
+  (the one guard), root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck`
+  **8** `Done`, `pnpm build` = pinned baseline; notes N1-N4 ruled (**DR-35 C**); **`B-02-20`**
+  and **`B-02-21`** AUTHORIZED, **`B-02-22`** opened non-blocking; F11 card QA-owned line amended
+  to name the authorized file.
+- **F10 is ACCEPT (rework loop 0)** — gate:
+  `docs/reports/phase-02/features/F10-storage-adapter-and-merge-gate.md`. QA **PASS WITH NOTES**,
+  **0 blocker / 0 major / 0 minor**, **10/10 ACs PASS**, F10 **80** Vitest ×3 + **33**
+  `node --test` ×3, QA Phase 02 **2371/2371** (47 files), Phase 02 guard run **245/245** with
+  **0 `not ok`**, **14 mutants / 14 killed**, `tests/f01` **76/76**, `tests/f04` **121/121**,
+  root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+  `pnpm build` = pinned baseline; the DR-14 `packages/storage` guard adaptation and the
+  **`B-02-17` fix** confirmed in writing (**DR-34 A**), notes N1-N6 ruled (**DR-34 C**);
+  **`B-02-17` CLOSED**; new **`B-02-18`** (non-blocking) and **`B-02-19`** (commit AUTHORIZED).
+- **F09 is ACCEPT (rework loop 0)** — gate: `docs/reports/phase-02/features/F09-review-schemas-gate.md`.
+  QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F09-1`** (pre-existing F02 guard, not
+  F09 code), **14/14 ACs PASS**, F09 **296/296** Vitest ×3 + **20/20** `node --test` ×3, QA Phase 02
+  **2291/2291** (43 files), **9/9 mutants killed** (M1-M6 schema + G1-G3 guard), `tests/f01`
+  **75/75** (`src` pin **51**), `tests/f04` **121/121**, barrel pin **103**, root `pnpm test`
+  **46 files / 1090 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
+  baseline; the three guard adaptations confirmed in writing (**DR-33 A**, incl. the DR-32 F04-scan
+  form); notes N1-N7 ruled; **new standing rule: zero `not ok` lines in every `node --test` claim**
+  (**DR-33 C**); F10/F11 re-checked — neither invalidates a `tests/phase-02` package-wide scan.
+  **F08 is ACCEPT (rework loop 1, round 2)** — gate:
+  `docs/reports/phase-02/features/F08-review-config-pain-late-helpers-gate.md`. Round 2 evidence:
+  QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, `D-01-F08-1` **CLOSED** (delivered test
+  flips PASS **unedited**, 3/3), 8/8 ACs PASS, F08 **114/114** Vitest ×3 + **26/26** `node --test`
+  ×3, QA Phase 02 **1995/1995** ×3 + **186/186** `node --test`, colocated review **112/112**,
+  `tests/f01` **75/75**, `tests/f04` **121/121**, root `pnpm test` **45 files / 993 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; mutation controls
+  ML1/ML2/ML5 killed by the delivered test (+ML3 by colocated rows; ML4/ML6/ML7 equivalent);
+  accepted grammar **not narrowed** (0 of 7,704 schema-valid instants lost); guard pins unchanged
+  **49 / 97**. Records: **DR-30 A/B** (round 1) and **DR-31** (round 2 ACCEPT, notes N1-N4 ruled).
+  **`B-02-14` CLOSED**; **`B-02-15` AUTHORIZED** — orchestrator commit
+  `phase-02: review config, pain and late helpers [F08]`, explicit paths only, never `git add -A`
+  (`apps/web/.vite/`, `.openidea/`, `.commandcode/taste/taste.md` stay out), then QA's
+  fresh-`git clone` re-check (expected numbers in the gate's §Fresh-Clone Re-check). No further
+  `tests/f04` action (`B-02-06` closed).
+  **F07 is ACCEPT (rework loop 0)** — gate:
+  `docs/reports/phase-02/features/F07-review-enums-and-translation-gate.md`. F07 evidence: QA
+  **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, 9/9 ACs PASS, **18 mutants / 18 kills**;
+  `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **165 + 23** (`tests/phase-02` total
+  **1881** Vitest + **160** `node --test`), `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`,
+  `packages/shared` review tests 47/47, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
+  baseline — working-tree evidence only (F07 uncommitted → `B-02-13`).
+- Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
+  cards written; **all eleven accepted** (F08 at rework loop 1; F01–F07, F09, F10 and F11 at
+  rework loop 0). **No feature in progress — the phase is at completion.**
+  `state.md`: `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
+  - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
+    guard adaptation, `B-01-01` guard) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA
+    suites 206 + 33, `B-01-01` and `B-02-01` closed
+  - F02 unit helpers (`paceSecPerKm`, `formatPace`, `parsePace`, `formatDuration`,
+    `parseDuration`) + date helpers (`isValidLocalDate`, `toLocalDate`, `mondayOfWeek`,
+    `weeksBetween`) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA suites 312 + 11,
+    `pnpm test` 30 files / 530 tests ×4 `NODE_ENV`, DR-24, `B-02-03` open
+  - F03 `Goal`, `FitnessProfile` (+ `RunResult`), `UserSettings` — **ACCEPT (rework loop 0)**,
+    `tests/f01` 75/75, QA suites 401 + 20 (`tests/phase-02` 919 Vitest + 64 `node --test`),
+    DR-25, `B-02-04` and `B-02-05` open
+  - F04 `Activity` (+ `ActivityLap`), `StrengthSession` (+ sets/exercises, the single
+    `strengthTemplateSchema`) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA suites
+    339 + 20 (`tests/phase-02` 1258 Vitest + 84 `node --test`), **DR-26**, `B-02-06` (QA-only
+    DR-14 adaptation of `tests/f04/dependency-contract.test.mjs`, authorized), `B-02-07` (F04
+    uncommitted) and `B-02-08` (`exerciseId`/`name` plain strings) open
+  - F05 `Template` (+ `TEMPLATE_SCHEMA_VERSION`, structure only), `Plan` (+ `PlanWeek`),
+    `PlannedSession` (+ `PlannedTarget`) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75,
+    `tests/f04` 121/121, QA suites 326 + 23 (`tests/phase-02` 1584 Vitest + 107 `node --test`),
+    `pnpm test` 37 files / 772 tests ×4 `NODE_ENV`, **DR-27**, **`B-02-06` CLOSED**, `B-02-09`
+    (F05 uncommitted) and `B-02-10` (`Plan.version` unbounded / `peakKm`·`stepKm` defaults,
+    non-blocking) open, `B-02-08` extended
+  - F06 `Advice`, `Adjustment`, `AgentSnapshot`, `AgentOutput` — **ACCEPT (rework loop 0)**,
+    `tests/f01` 75/75, `tests/f04` 121/121, QA suites **132 + 30** (`tests/phase-02` 1716
+    Vitest + 137 `node --test`), `pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+    `packages/shared` 20 files / 680 tests, **21 mutants / 21 kills**, **DR-28**, new
+    **`B-02-11`** (F06 uncommitted) and **`B-02-12`** (duplicated private enums), `B-02-08`
+    extended
+  - F07 review enums (versioned constants) + English translation file — **ACCEPT (rework loop
+    0)**, `tests/f01` 75/75, `tests/f04` 121/121, QA suites **165 + 23** (`tests/phase-02`
+    **1881** Vitest + **160** `node --test`), `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`,
+    **18 mutants / 18 kills**, **DR-29**, new **`B-02-13`** (F07 uncommitted) and **`B-02-14`**
+    (felt-strength bundle pin)
+  - F08 `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview` — **ACCEPT
+    (rework loop 1, round 2)**: round 1 SEND BACK on `D-01-F08-1` (calendar-impossible instants
+    rolled over by `Date.parse`) → rework 1 (module-local component check in `review/late.ts`,
+    no F01 import, no new export/file/signature, accepted grammar un-narrowed) → QA round 2
+    **0 open defects**, `D-01-F08-1` **CLOSED** with the delivered test flipping PASS **unedited**;
+    QA guard adaptations **DR-30 A**, dev flags **DR-30 B**, round-2 notes N1-N4 and the ACCEPT
+    rulings in **DR-31**; **`B-02-14` CLOSED**, **`B-02-15` (F08 commit + fresh-clone re-check)
+    AUTHORIZED**
+  - F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
+    `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`) — **ACCEPT (rework loop 0)**: gate
+    `features/F09-review-schemas-gate.md`, QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor
+    `D-01-F09-1` (pre-existing F02 guard, not F09 code → fix authorized now, `B-02-17`), 14/14 ACs
+    PASS, F09 **296/296** + **20/20** `node --test`, QA Phase 02 **2291/2291**, 9/9 mutants,
+    `tests/f01` **75/75** (`src` pin **51**), `tests/f04` **121/121**, barrel pin **103**;
+    **DR-33**, **`B-02-16` (F09 commit + fresh-clone re-check) AUTHORIZED**
+  - F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords` — **ACCEPT
+    (rework loop 0)**: gate `features/F10-storage-adapter-and-merge-gate.md`, QA **PASS WITH
+    NOTES**, **0 blocker / 0 major / 0 minor**, **10/10 ACs PASS**, F10 **80** Vitest ×3 + **33**
+    `node --test` ×3, QA Phase 02 **2371/2371** (47 files), Phase 02 guard run **245/245** with
+    **0 `not ok`**, **14 mutants / 14 killed**, `tests/f01` **76/76**, `tests/f04` **121/121**,
+    root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+    `pnpm build` = pinned baseline; **DR-34** (guard adaptation + `B-02-17` fix confirmed in
+    writing, notes N1-N6 ruled); **`B-02-17` CLOSED**; **`B-02-18`** (non-blocking) and
+    **`B-02-19`** (commit AUTHORIZED)
+  - F11 `README.md` Phase 2 refresh (layout + what-exists lists only) — **ACCEPT (rework loop
+    0)**: gate `features/F11-readme-phase2-refresh-gate.md`, QA **PASS WITH NOTES**, 0 blocker /
+    0 major / **1 minor `D-01-F11-1`** (pre-existing QA-owned F01 guard, **not** F11 code → fixed
+    now, QA-only, `B-02-20`), **6/6 ACs PASS**, F11 QA **19/19** ×3 with 0 `not ok`, `tests/f07`
+    **56/56 with `tests/**` untouched**, README diff `21 11`, `tests/f01` **76/76**, Phase 02
+    Vitest **2371/2371**, Phase 02 `node --test` **264/264** (working tree) / **243/245** (fresh
+    clone at `5db4d7e`), root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`,
+    `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; **DR-35**; **`B-02-20`**
+    (fix, AUTHORIZED), **`B-02-21`** (F11 commit + fresh-clone re-check, AUTHORIZED),
+    **`B-02-22`** (property-suite timeout headroom, non-blocking). **Last feature — the phase is
+    at completion (see the Next list at the top of this file).**
+- Blocker: **none.** No open escalation: the build plan is silent on some field-level shapes
+  and on two review details, and those are recorded as PM contract defaults (DR-18/DR-19),
+  not behavior-changing contradictions. The owner-awareness items are in
+  `docs/reports/phase-02/plan.md` §"Owner Decisions Needed" (DR-18 defaults, incl. a
+  **required `AgentOutput.schemaVersion`**; DR-20 `B-01-01` disposition; DR-22 three-line
+  root-config ignore amendment).
 
-## Phase 01 Acceptance Record
+## Phase 02 Decisions In Force
 
-- Feature gates: **all 7 ACCEPT** — F01 workspace + root tooling (loop 0), F02 API worker health
-  (loop 0), F03 web app shell (loop 0), F04 web calls `/api/health` (loop 0), F05 PWA (loop 0),
-  **F06 dev-only demo stub (rework loop 1** — round-0 QA FAIL on 1 major `D-01-F06-1`, closed
-  in rework 1 with no product/config change), F07 `test:e2e` placeholder + README (loop 0).
-- Phase regression (QA, `docs/reports/phase-01/phase-regression-report.md`, verdict **PASS**,
-  0 defects) from a **fresh `git clone`** at `dcc4404`, clone `git status --porcelain` empty
-  before and after:
-  - QA suites **f01 71/71 · f02 38/38 · f03 76/76 · f04 120/120 · f05 89/89 · f06 56/56 ·
-    f07 56/56 = 506/506**, zero failed/skipped/cancelled.
-  - Root commands: `pnpm install --frozen-lockfile` 0 (`Packages: +588` … `Done in 4s`),
-    `pnpm lint` 0, `pnpm typecheck` 0 (**8** `Done` lines), `pnpm test` **21 files / 202 tests**
-    with `NODE_ENV` unset, `development`, `test` **and** `production`, `pnpm format:check` 0,
-    `pnpm build` 0, `pnpm test:e2e` 0 (one-line Phase 9 notice), `pnpm --filter @coach/api exec
-    wrangler deploy --dry-run` 0 (`Total Upload: 63.35 KiB / gzip: 16.08 KiB`, `env.DB
-    (coach-app-db)      D1 Database`, `--dry-run: exiting now.`).
-  - Build (PWA build evidence): `dist/index.html` **0.57 kB**, `dist/assets/index-*.css`
-    7.22 kB, `dist/assets/index-*.js` 348.14 kB │ gzip 108.18 kB, `dist/manifest.webmanifest`
-    0.43 kB, `dist/registerSW.js` 0.13 kB, `dist/sw.js` (1312 B), `dist/workbox-abeb32eb.js`,
-    `dist/icons/icon-{192,512}.png`; `PWA v2.0.0`, `precache 7 entries (347.71 KiB)` with no
-    `/api/` URL.
-  - Dev-only stub absent from production: grep for `Load demo profile` /
-    `coach.dev.demoProfileStub` / `LoadDemoProfileStub` / `Demo profile stub loaded` over all 9
-    `dist` files → exit 1 (no match).
-  - No deploy, secret, production-credential, or real-deploy command was ever run; the only
-    wrangler subcommand used was `deploy --dry-run`. No paid/third-party hosted service, no
-    `.env` file, no secret, no training or health data.
+- **DR-14** — Phase 2 dependency amendment: `zod ^4.6.7` allowed in **`packages/shared`
+  only** (same range as `apps/web`, one resolved copy); `packages/storage` and the other four
+  packages stay dependency-free. QA `tests/f01` guard adaptation terms (scoping-only): per-
+  package allowlist incl. the lockfile importers, placeholder-package assertions retired per
+  package with positive pinning (F01 for `packages/shared`, F10 for `packages/storage`).
+- **DR-15** — ULID is in-house and pure: `ulidSchema`, `isUlid`, `createUlid(nowMs,
+  randomBytes)`; no `ulid`/`uuid` library, no clock or `crypto` inside the package.
+- **DR-16** — `packages/storage` stays dependency-free (no `@coach/shared` link): local
+  structural `SyncableRecord`/`MergeableRecord`; `CollectionName` = the nine v2 Phase 4
+  collections (review collections arrive in Phase 5, DR-03); `mergeRecords` pure and
+  deterministic (tie → tombstone, then `local`; output sorted by `id`; inputs not mutated).
+- **DR-17** — envelope + schema conventions: `RECORD_SCHEMA_VERSION = 1`, `id` ULID,
+  `schemaVersion: z.literal(1)`, `createdAt`/`updatedAt` UTC ISO-8601, `deletedAt: string |
+  null` (required); strict objects everywhere; one definition per enum; documents without an
+  envelope (`Template`, `AgentSnapshot`, `AgentOutput`).
+- **DR-18** — PM field-level contract defaults where the build plan is silent (key-naming
+  rule, `bGoalTimeS`, sanity bounds, `UserSettings` without any secret field, structure-only
+  `Template` validation, `PlannedSession`/`PlanWeek`/`Plan` shapes with `targets` and no
+  status, `Activity` with denormalized `localDate` + embedded `laps`, the four v2 §5.4
+  adjustment types only, `AgentSnapshot` compact session shape, `AgentOutput` with a required
+  `schemaVersion: 1`, `WeeklyReview.topChallenge` restricted to challenge ids, helper
+  grammars/rounding).
+- **DR-19** — review constants/translation split (`review/enums.ts` ids + version,
+  `review/translation.en.ts` labels/tips verbatim, typed `Record<EnumId, …>`),
+  `REVIEW_CONFIG` verbatim from Review §6.3 (frozen), `derivePainLevel` per §2.2 taking a
+  structural `PainEntryLike`, `computeLateByHours` clamped ≥ 0 and `isLateReview` strictly
+  `> 12 h`, plus the skipped-review resolution (nullable `feltStrength`/`rpe` when
+  `completion === 'skipped'`).
+- **DR-20** — `B-01-01`: no root script change; closed by a QA-owned guard in
+  `tests/f01/workspace-contract.test.mjs` (every `apps/*`/`packages/*` manifest declares
+  `scripts.typecheck === 'tsc --noEmit'`; root `typecheck` stays `pnpm -r run typecheck`).
+  **Satisfied in F01 — `B-01-01` closed.**
+- **DR-21** — Phase 2 QA suites live in `tests/phase-02/fNN-<slug>/` (Phase 01's `tests/f01…f07`
+  untouched); behavioural tests run through a QA-owned `tests/phase-02/vitest.config.ts`
+  (`pnpm vitest run --config tests/phase-02/vitest.config.ts`); file/registry guards stay
+  `node --test`; QA imports modules by relative path (`@coach/*` is not a root dependency).
+- **DR-22** — the generated Vite dependency cache (`apps/web/.vite/`) is ignored by all three
+  gates through **three one-line root-config edits in F01**: `.gitignore` `.vite/`,
+  `eslint.config.js` `'**/.vite/**'`, `.prettierignore` `.vite/`. Nothing else in those files
+  changes (no rule, script or existing ignore entry). No agent deletes or edits the cache;
+  deletion is an owner/orchestrator cosmetic option only. Because the cache is now
+  gitignored, `B-02-01`'s "never `git add -A`" hazard is retired. QA owns `tests/f01/**` (the
+  three clean-copy command assertions pass unedited; adding `.vite` to `COPY_EXCLUDES` in
+  `tests/f01/lib.mjs` is optional) and re-verifies `pnpm lint` / `pnpm format:check` from a
+  fresh `git clone`. **Landed in F01 — AC-F01-15..18 green, `B-02-01` closed.**
+- **DR-23** — `recordBaseFields` is **not** part of F01: `plan.md`'s file-layout row was a
+  plan typo, the card is the contract, so `records.ts` exports only
+  `RECORD_SCHEMA_VERSION` and `recordBaseShape`. Plan corrected; no code change, no rework.
+- **DR-24** — F02 QA guard extensions confirmed in writing (DR-10 / DR-14 items 2-3,
+  scoping-only and stricter): the `tests/f01/workspace-contract.test.mjs`
+  `packages/shared` `src` pin is now **recursive and exact (19 files**, `date`/`units` the only
+  subdirectories) and the `tests/phase-02/f01…/barrel.test.ts` exact barrel-symbol pin gains
+  the 9 F02 symbols. Helper grammar bounds recorded as DR-18 defaults: `parsePace` `M:SS`
+  1-3 digit minutes (so `formatPace` round-trips, `"65:00"` → 3900) and 1-3 digit hours;
+  `parseDuration` `MM:SS` **1-2** digit minutes (`"100:00"` → `null`) and 1-3 digit hours;
+  `toLocalDate` takes UTC-`Z` instants (F01 grammar) or a `Date` only — date-only, zone-less,
+  `+07:00`, lowercase-`z` throw `RangeError`; lowercase IANA ids accepted (`Intl`
+  canonicalizes); the barrel test lives at `packages/shared/src/units/barrel.test.ts`.
+- **DR-25** — F03 QA guard extensions confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A,
+  scoping-only, exact set, stricter): the `tests/f01/workspace-contract.test.mjs`
+  `packages/shared/src` pin is now the recursive exact **25**-file set (`domain/*` added,
+  floor 19 → 25) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is **27** symbols
+  (`F03_EXPORTS` block added; still `toEqual(...)`). Plus the strict-object unknown-key
+  assertion convention: assert the **parent** path + the key in `issue.keys` + the key in
+  `issue.message` (zod 4.6.7 `unrecognized_keys`), never the key's own path. Plus the ruling
+  that `ai.provider`/`ai.model` (empty string, control chars) and `UserSettings.timezone`
+  (no IANA validation) stay as the literal F03/DR-18 contract — tightening is decided by the
+  Settings UI card (Phase 9) and the AI-provider card (Phase 21), backlog `B-02-05`.
+- **DR-26** — F04 QA guard extensions confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A, scoping-only, exact set, stricter): the `tests/f01/workspace-contract.test.mjs`
+  `packages/shared/src` pin is the recursive exact **29**-file set (`floor 25 → 29`) and the
+  `tests/phase-02/f01…/barrel.test.ts` exact surface is **34** symbols (`F04_EXPORTS` added;
+  still `toEqual(...)`). **Plus the permission for a QA-only, scoping-only adaptation of
+  `tests/f04/dependency-contract.test.mjs` to DR-14** (`D-01-F04-1`, red since F01): keep the
+  per-importer structure, the `blocks.size > 0` guard, the `apps/web`/`apps/api` branches and
+  the `FORBIDDEN` list byte-identical; the `packages/*` branch becomes per-package —
+  `packages/shared` must declare **exactly `zod`**, the other five importers stay `{}`, a newly
+  added `packages/*` importer is still required empty by default, and QA may additionally
+  assert the same zod version as `apps/web` (DR-14 "one resolved copy"). No developer action,
+  no manifest/lockfile change, no assertion lowered; **close before the Phase 02 gate**
+  (`node --test tests/f04/*.test.mjs` → 120/120). Plus the `weightKg` ruling (fractional
+  kilograms **correct** per Review §5 + REQ-F04-2; `reps`/`plannedReps` integer) and the note
+  rulings (`exerciseId`/`name` plain bounded strings → `B-02-08`; `note` asymmetry,
+  integer-vs-number fields, zero array lower bounds, module-private helper schemas and the
+  `node --test <dir>` CLI quirk accepted as-is).
+- **DR-27** — F05 QA guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A / DR-26 A / DR-26 B, scoping-only, stricter): the
+  `tests/f01/workspace-contract.test.mjs` `packages/shared/src` pin is the recursive exact
+  **33**-file set (floor 29 → 33) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is
+  **40** symbols (`F05_EXPORTS` added; still `toEqual(...)`); the DR-26 B adaptation of
+  `tests/f04/dependency-contract.test.mjs` landed per-package (`packages/shared` exactly `zod`
+  plus the same resolved version as `apps/web`, the other five importers `{}`, per-importer
+  membership check kept) → `node --test tests/f04/*.test.mjs` **121/121** (8/8) and
+  **`B-02-06` CLOSED** (the 120/120 closure condition satisfied and exceeded by the allowed
+  stricter test). Plus the F05 note rulings: `Plan.version` has no upper bound and the
+  `peakKm`/`stepKm` progression bounds are PM defaults **confirmed in force** → `B-02-10`;
+  `PlannedTarget` reaching the barrel as a type accepted as-is; the F05 plain-bounded free-text
+  fields → `B-02-08` extended; structure-only template validation confirmed with the Phase 4
+  `parseTemplate` boundary pinned from both sides.
+- **DR-28** — F06 QA guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A / DR-26 A / DR-27 A, scoping-only, stricter): the
+  `tests/f01/workspace-contract.test.mjs` `packages/shared/src` pin is the recursive exact
+  **39**-file set (floor 33 → 39) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is
+  **48** symbols (`F06_EXPORTS`, the eight REQ-F06-9 runtime symbols); the four F06 modules'
+  types are erased. Plus the eight F06 note rulings: the dev bounds the card does not state
+  **confirmed as PM defaults in force** (Phase 18 / Phase 8 cards may tighten them with their
+  own line + record); the `z.record` **`__proto__` skip accepted** (the pinned invariant is no
+  prototype pollution, primitives only, ≤ 20 keys, and `constructor`/root `__proto__` are
+  rejected); **`Adjustment.params` string values not control-character-stripped → `B-02-08`
+  extended** (the Phase 8 diff/undo UI renders them as text); duplicate
+  `allowedAdjustmentTypes` entries, the extra erased `AgentSnapshotSession` type,
+  `safeTextSchema` vs plain structural labels (`*.kind`), and guardrails-not-schema-rules
+  accepted as-is; **duplicated module-private enums (`engine|ai`, `info|warn|alert`,
+  `quality|long|strength`, `base|build|peak|taper`, the `ruleId` 1-20 bound) accepted for Phase
+  2 — a DR-17 deviation forced by the exact barrel pin → `B-02-12`**, owned by the Phase 8
+  rule-engine card (which may export shared definitions with its own barrel widening); DR-17
+  stays the standing rule for new enums.
+- **DR-29** — F07 QA guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A / DR-26 A / DR-27 A / DR-28 A, scoping-only, exact set, stricter): the
+  `tests/f01/workspace-contract.test.mjs` `packages/shared/src` pin is the recursive exact
+  **43**-file set (floor 39 → 43 — the card's conditional "43/44" measured **43**) and the
+  `tests/phase-02/f01…/barrel.test.ts` exact surface is **93** symbols (`F07_EXPORTS`, the 45
+  REQ-F07 runtime exports). Plus the six F07 note rulings: **`REVIEW_ENUMS.feltStrength` =
+  `FELT_STRENGTH_IDS`** confirmed as the contract (`FELT_STRENGTH_VALUES` stays a top-level
+  export; QA's either-list leniency → `B-02-14`); the **17-map translation contract confirmed**
+  (no maps for `repsInReserve`/`extraSetsPossible`/`sleepQuality` — a Phase 7C/9 UI card may add
+  one additively); one `TankValue` alias (`TankId` in REQ-F07-5 is a naming slip, the Interface
+  Contract wins); numeric-scale `z.infer` aliases not required (erased; F09 may add);
+  `REVIEW_TRANSLATION_EN` not frozen accepted (only `REVIEW_ENUMS` is required frozen).
+- **DR-30** — F08 QA guard adaptations confirmed in writing (DR-10 / DR-14 item 3 / DR-24 A /
+  DR-25 A / DR-26 A / DR-27 A / DR-28 A / DR-29 A, scoping-only, exact set, stricter): the
+  `tests/f01/workspace-contract.test.mjs` `packages/shared/src` pin is the recursive exact
+  **49**-file set (floor 43 → 49) and the `tests/phase-02/f01…/barrel.test.ts` exact surface is
+  **97** symbols (`F08_EXPORTS`, the four REQ-F08-6 runtime exports; the three F08 types are
+  erased); no `tests/f04` action. Plus the F08 gate rulings: **`D-01-F08-1` fixed in rework 1**
+  (module-local calendar/time-of-day component bounds in `review/late.ts` — month `1-12`, day
+  within the month with the Gregorian leap rule, `hour ≤ 23`, `minute ≤ 59`, `second ≤ 59`, as
+  written, `Z` and numeric offsets; **no F01 import**, no new export/file/signature); the
+  accepted instant grammar confirmed (`Date`, or an ISO instant with `Z`/numeric offset; naive
+  and date-only rejected as host-`TZ` dependent); `ReviewConfig = typeof REVIEW_CONFIG`
+  confirmed with a parameter widening deferred to the consuming phase's card;
+  `isLateReview(Infinity) === true`, same-realm `Date` only, `derivePainLevel` trusting its typed
+  input and erased-types-covered-at-source all accepted as-is; `B-02-14` closes at the F08
+  ACCEPT gate (QA pinned `FELT_STRENGTH_IDS` exactly in the F08 suite, mutant M28 kills the
+  alternative); **no F08 commit while the gate is SEND BACK** (`B-02-15` deferred to ACCEPT).
+- **DR-31** — F08 gate **round 2 = ACCEPT at rework loop 1**: rework 1 delivered exactly R-01's
+  scope (module-local calendar/time-of-day bounds in `review/late.ts`, `Date`/`Z`/numeric-offset
+  grammar **un-narrowed** — 0 of 7,704 `isoDateTimeSchema`-valid Z instants lost; no F01 import, no
+  new export/file/signature, `src` still **49**, barrel still **97**), the delivered `D-01-F08-1`
+  test flipped PASS **unedited** (3/3), so **`D-01-F08-1` is CLOSED**. Mutation accounting: ML1/ML2/
+  ML5 killed by the delivered test + two colocated rows, ML3 by the colocated rows, **ML4/ML6/ML7
+  recorded as equivalent** (`Date.parse` already returns `NaN`) — 4 non-equivalent mutants / 4
+  killed. QA round-2 notes ruled: **N1** (century-leap boundary pinned by colocated rows only)
+  accepted as-is, no fixture edit; **N2** equivalent mutants recorded; **N3** (no byte diff possible)
+  accepted, closed by `B-02-15`; **N4** QA's own probe error corrected. **`B-02-14` CLOSED**
+  (`FELT_STRENGTH_IDS` pinned by identity in the F08 suite, mutant M28); **`B-02-15` AUTHORIZED**
+  (F08 commit `phase-02: review config, pain and late helpers [F08]`, explicit paths only, + QA
+  fresh-clone re-check with the numbers in the gate file); **F09 card's QA-owned guard line
+  amended** (exact `src` pin 49 → **51**, exact barrel surface 97 → **103** — the six REQ-F09-9
+  schema values; the six types are erased) to prevent the `D-01-F06-1` class.
+- **DR-32** — F09 gate-prep: the dev report's **card omission closed**. A **QA-only, scoping-only
+  adaptation of `tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` is
+  authorized** — its `AC-F04-9` leaf (`:111-124`) scans **all** of `packages/shared/src` for
+  `/\bstrengthReview/i` / `/\bRunReview\b/` and asserts `[]`, which F09 legitimately breaks by
+  creating both names in `review/schemas.ts` (measured red: Phase-02 `node --test` **185/186**;
+  `tests/f04` unaffected at **121/121**). Terms: scope **only those two patterns** to the two F04
+  modules (keep the `deepStrictEqual(..., [])` shape and the pattern list); leave
+  `/\blapSchema\b/`/`/\bLapSchema\b/` **package-wide and byte-identical** (scoping them would be a
+  real weakening); add the DR-10 mandatory positive pinning assertion in **definition form**
+  (`deepStrictEqual(modulesMatching(/export\s+(?:const|type)\s+(?:strengthReviewSchema|StrengthReview|runReviewSchema|RunReview)\b/), ['review/schemas.ts'])`)
+  inside the same `it`, so `tests/f04` stays **121/121** and the Phase-02 guard run returns to
+  **186/186** (a separate `it` is allowed → 122 / 187). Nothing deleted/skipped/focused/lowered; no
+  developer action; no `tests/f04/dependency-contract.test.mjs` action (DR-30/DR-31 unaffected).
+  The two card-named pins are **confirmed in writing**: exact `src` **49 → 51** (measured set = the
+  F07+F08 set + `review/schemas{,.test}.ts`, `+2 / −0`) and exact barrel surface **97 → 103**
+  (measured diff = exactly the six REQ-F09-9 schema values). **Forward rule:** every later card must
+  name **every** QA guard it invalidates — including `tests/phase-02/**` **source scans that walk all
+  of `packages/shared/src`**, not just the two pins; F10 (`packages/storage`) and F11 (`README.md`)
+  invalidate no Phase-02 scan, PM re-checks both at the F09 gate. **No F09 commit** until an ACCEPT
+  gate → `B-02-16`.
+- **DR-33** — F09 gate **ACCEPT at rework loop 0**: **A** the three guard adaptations confirmed in
+  writing (exact `packages/shared/src` pin **49 → 51**, exact barrel surface **97 → 103**, and the
+  DR-32 F04-scan form — lap patterns package-wide byte-identical, review patterns filtered to the
+  two F04 modules, definition-form ownership pin inside the same `it`, counts unchanged; guard
+  mutants G1/G2/G3 killed); **B** `D-01-F09-1` (**minor, pre-existing F02 guard, not F09 code** —
+  `it.each` in a `node:test` file throws at definition time, so four `AC-F02-10` assertions never
+  ran and `node:test` hides it in `# fail`) is **fixed now, QA-only, one line class** in
+  `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (`it.each(MODULES)` → a `for`
+  loop of `it`, nothing else; `it.each` stays legal in **Vitest** files), closure before the F10
+  gate with zero `not ok` lines and the measured per-file count (PM count 8 → **14**) → `B-02-17`,
+  **not** a rework and **not** backlogged; **C** new **standing rule — every `node --test` claim
+  reports zero `not ok` lines**; **D** **`B-02-16` authorized** (commit `phase-02: review schemas
+  [F09]`, explicit paths only, expected fresh-clone numbers); **E** F10/F11 re-checked — neither
+  invalidates a `tests/phase-02` package-wide scan, no card amendment; notes N1-N7 ruled (incl.
+  `B-02-08`'s F09 decider: plain semantic labels, `safeTextSchema(200)` on the three notes, plain
+  bounded `exerciseId`).
+- **DR-34** — F10 gate **ACCEPT at rework loop 0**: **A** the two QA test edits confirmed in
+  writing (the DR-14 item 3 `packages/storage` positive pinning in
+  `tests/f01/workspace-contract.test.mjs` — 5 placeholder `it`s retired → 6 positive `it`s, exact
+  flat **8-file** `src` set, `tests/f01` **76/76**, arithmetic 75 − 5 + 6; and the **`B-02-17`**
+  `D-01-F09-1` fix — `it.each(MODULES)` → a `for` loop of `it`, **14/14** with **0 `not ok`**,
+  Phase 02 guard run **245/245**); **B** **`B-02-17` CLOSED**; **C** notes N1-N6 ruled (N1 accept
+  **76/76**, no re-merge; N2 instant-grammar leniency and N3 ms resolution accepted as-is →
+  **`B-02-18`**; N4 within-input duplicate ties without tombstone preference, N5 literal
+  `isTombstone`, N6 three QA-side test-expectation errors accepted); **D** **`B-02-19`** (F10
+  commit `phase-02: storage adapter and merge [F10]`, explicit paths only, `package.json`/
+  `pnpm-lock.yaml` unchanged and out) **AUTHORIZED**, **`B-02-18`** opened non-blocking; **E**
+  the F09 commit exists at `45161f2`, `B-02-16`'s fresh-clone re-check still outstanding, F11
+  re-checked — no card amendment, `B-02-08`/`B-02-12` gain no new member.
+- **DR-35** — F11 gate **ACCEPT at rework loop 0**: **A** F11 accepted on **6/6 ACs** — the QA
+  19-test guard (7 acceptance + 12 negative controls, biting on the committed Phase 01 README
+  fixture), `tests/f07` **56/56 with `tests/**` untouched**, README diff `21 11` in the three
+  permitted regions only, root gauntlet green in the working tree and in a fresh clone at
+  `5db4d7e`; **B** **`D-01-F11-1` fixed now, QA-only, scoping-only, not a rework and not
+  backlogged** (same class as `D-01-F09-1`) — one file
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` (12/14 in a
+  clone, 243/245, 1 `not ok`; pre-existing since `e1eae9e [F01]`, **not** F11 code): the
+  cache-presence test becomes **working-tree-aware** (present → every current assertion verbatim;
+  absent in a clone → the test still runs and passes on a real invariant, recommended
+  `git ls-files apps/web/.vite` empty, branch visible in the name/message), the `git check-ignore`
+  probe becomes **path-existence-independent** (trailing-slash directory form and/or `--no-index`,
+  keeping the three probes and the `.gitignore:\d+:\.vite/` line-format pin; the sibling "nine
+  Phase 01 patterns" test, the `.openidea` pin and the `AC-F01-15`/`AC-F01-17` describes stay
+  byte-identical), plus a **bite proof in the clone**; closure = fresh clone
+  `f01-vite-ignore-config` exits 0 / **0 `not ok`**, Phase 02 guard run **264/264 with zero
+  `not ok`**, working tree the same, per-file count reported as measured (default **14**) →
+  **`B-02-20`**; **C** notes N1-N4 ruled (N1 concurrent-load property-suite timeouts accepted —
+  **the phase regression runs the phase-02 Vitest runner isolated** → **`B-02-22`**; N2 F11
+  uncommitted → **`B-02-21`**; N3 QA-owned test defect, correctly not edited mid-pass; N4
+  dev-report claims reproduced); **D** **`B-02-21` AUTHORIZED** (F11 commit
+  `phase-02: README Phase 2 refresh [F11]`, explicit paths only, then the fix commit
+  `phase-02: clone-safe f01 vite-ignore guard [gate]`, then QA fresh-clone re-check at that HEAD
+  — one clone closes `B-02-20`, `B-02-21` and the ten outstanding `B-02-02`…`B-02-19` items);
+  **F11 card QA-owned line amended** to name the authorized file; `B-02-05`/`B-02-08`/`B-02-10`/
+  `B-02-12`/`B-02-18` unchanged.
 
-## What Exists (Phase 01 delivered)
+## What Exists (Phase 01, approved)
 
-- Root pnpm workspace: root `package.json` (11 contracted scripts: `dev`, `dev:web`, `dev:api`,
-  `build`, `test`, `lint`, `typecheck`, `format:check`, `deploy:api`, `deploy:web`,
-  `test:e2e`), `pnpm-workspace.yaml`, `tsconfig.base.json`, `eslint.config.js`, prettier config
-  + ignore, root `vitest.config.ts` (`apps/*` + `packages/*` projects, `apps/web` → jsdom with
-  `test.env.NODE_ENV = 'test'`), `.gitignore`, `pnpm-lock.yaml`.
-- `packages/{shared,fitness,planner,coach-engine,agent,storage}` placeholder packages (typed
-  stub + one test each) and `db/migrations/README.md` (three-table rule, no SQL migrations).
-- `apps/api` (`@coach/api`): Hono 4.x Worker, route table exactly `['GET /api/health']` → 200
-  `content-type: application/json; charset=UTF-8`, body byte-exact
-  `{"status":"ok","service":"coach-api"}`; default 404 for other paths/methods (`HEAD` → 200 by
-  RFC 9110 GET⇒HEAD, `B-01-04`); no logging, no CORS, no auth, no assets, health never touches
-  the D1 binding; `wrangler.toml` with placeholder `database_id` and the single `env.DB`
-  (`coach-app-db`) binding.
-- `apps/web` (`@coach/web`): Vite + React 19 + Tailwind v4 + react-router 7; routes `/`,
-  `/plan`, `/reviews`, `/settings`, `*`; `AppShell` (header, `<nav aria-label="Primary">` with 4
-  links, `<main>`); fluid 375 px layout, no external origin; colocated component/route tests plus
-  `src/source-scan.test.ts` guards (DR-10 scoping); zod health client
-  (`apps/web/src/api/health.ts`: `HEALTH_ENDPOINT '/api/health'`, 5000 ms `AbortController`,
-  four reason codes, never throws, never logs) behind the Vite `/api` → `127.0.0.1:8787` dev
-  proxy; Home states `Checking API…` / `API: ok` / `API: unreachable (<reason>)`; PWA
-  (`src/pwa/pwaConfig.ts`, manifest, 192/512 icons, `devOptions.enabled: false`,
-  `navigateFallback '/index.html'` + `/^\/api\//` denylist, `/api/` `NetworkOnly`);
-  `src/dev/LoadDemoProfileStub.tsx` mounted in `SettingsPage.tsx` behind
-  `import.meta.env.DEV`.
-- `scripts/test-e2e-placeholder.mjs` (dependency-free, one-line Phase 9 notice, exit 0) and root
-  `README.md` (prerequisites, install, `pnpm dev` 5173/8787, checks, the placeholder warning, the
-  sanctioned dry-run, owner-only `deploy:api`/`deploy:web`, the 11-key script inventory,
-  workspace layout, what does not exist yet).
+- Root pnpm workspace (11 root scripts, exact texts fixed by the Phase 01 plan), eslint,
+  prettier, root `vitest.config.ts` (`apps/*` + `packages/*` projects), `db/migrations/README.md`.
+- Six `packages/*` placeholder packages (`PACKAGE_NAME` stub + one test each) — Phase 02
+  replaces the `packages/shared` and `packages/storage` stubs.
+- `apps/api` (`@coach/api`): Hono Worker, only `GET /api/health` →
+  `{"status":"ok","service":"coach-api"}`, D1 binding `env.DB` with placeholder id, no
+  logging/CORS/auth.
+- `apps/web` (`@coach/web`): Vite + React 19 + Tailwind v4 + react-router 7, routes `/`,
+  `/plan`, `/reviews`, `/settings`, `*`; `AppShell` nav; zod health client + `/api` dev
+  proxy; PWA (manifest, 192/512 icons, `sw.js`, `/api/` `NetworkOnly`, precache 7 entries /
+  347.71 KiB); dev-only `LoadDemoProfileStub` (absent from `dist/**`).
+- `scripts/test-e2e-placeholder.mjs` + root `README.md` (the F07 contract: 11 documented
+  root scripts, ordering, prerequisites wording, owner-only deploy boundary, Phase 9 e2e
+  statement).
+- Phase 01 QA regression: **506/506** (`tests/f01` 71, f02 38, f03 76, f04 120, f05 89, f06
+  56, f07 56) from a fresh clone at `dcc4404`; `pnpm test` 21 files / 202 tests ×4 `NODE_ENV`.
 
-## Open Backlog (all minor / observation — none blocks the phase)
+## Phase 02 (complete — `awaiting_owner`; all eleven features ACCEPT, regression PASS at `1984cef`)
 
-`B-01-01` (`pnpm typecheck` silently skips a package with no `typecheck` script; needs a **Phase 2
-tooling card** — F07 landed without it), `B-01-03` (pnpm `Ignored build scripts: esbuild,
-workerd`), `B-01-05` (unmet peer `vitest@^4.1.0 || ^5.0.0` from `@cloudflare/workers-utils`; no
-Phase 1 action per DR-08), `B-01-09` (health client does not check `content-type`; decide when an
-API route returns another content type), `B-01-10` (bundle 348.14 kB JS / 7.22 kB CSS, the bulk
-of the 347.71 KiB precache — later size review, e.g. narrower `zod` import or `zod/mini`), `B-01-13`
-(F05 icon generator is a throwaway script outside the repo — candidate later card with
-`apps/web/scripts/**`), `B-01-15` (Vitest resolves `import.meta.env.DEV` from the ambient shell
-`NODE_ENV` — observation + standing four-environment gate check; F06 fix landed in rework 1 and
-`tests/f06/node-env-invariance.test.mjs` guards it).
+- **F01 — ACCEPT (rework loop 0).** `packages/shared` now exports `RECORD_SCHEMA_VERSION` /
+  `recordBaseShape`, `ulidSchema` / `isUlid` / `createUlid`, `isoDateTimeSchema` /
+  `localDateSchema` / `weekdaySchema` / `hhmmSchema`, `stripControlChars` / `safeTextSchema`
+  (`ULID_LENGTH` also exported), declares `zod ^4.6.7`, and `src/index.ts` is a pure barrel of
+  the four modules; the DR-22 ignore lines are in `.gitignore`, `eslint.config.js` and
+  `.prettierignore`. Evidence: `pnpm test` **25 files / 339 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = Phase 01 baseline, `tests/f01` **75/75**, QA
+  suites **206 + 33**. F01 is **uncommitted** → `B-02-02`.
+- **F02 — ACCEPT (rework loop 0).** `packages/shared` now also exports `paceSecPerKm`,
+  `formatPace`, `parsePace` (`units/pace.ts`), `formatDuration`, `parseDuration`
+  (`units/duration.ts`), `isValidLocalDate`, `toLocalDate` (`date/local-date.ts`),
+  `mondayOfWeek`, `weeksBetween` (`date/week.ts`); barrel = 8 relative re-exports; colocated
+  tests for the package 138 → 329 (+191: 65 pace, 49 duration, 5 barrel, 50 local-date,
+  22 week). Evidence:
+  `pnpm test` **30 files / 530 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+  `pnpm build` = pinned baseline, `tests/f01` **75/75**, QA suites **312 + 11** (518 across
+  `tests/phase-02`), 5/5 mutation controls killed, four host `TZ` values identical. F02 is
+  **uncommitted** → `B-02-03`.
+- **F03 — ACCEPT (rework loop 0).** `packages/shared` now also exports `goalSchema` / `Goal`,
+  `runResultSchema` / `RunResult`, **`injuryHistorySchema`** (the single
+  `none|minor|recurring` enum F06 reuses), `fitnessProfileSchema` / `FitnessProfile`
+  (`domain/profile.ts`), `userSettingsSchema` / `UserSettings` and
+  `DEFAULT_AI_MONTHLY_CALL_BUDGET = 20` (`domain/settings.ts`); the barrel is 11 relative
+  re-exports. All three are `z.strictObject` at every level, spread `recordBaseShape` where a
+  record is required, import only `zod` + relative F01 modules, and carry no `.default()`, no
+  credential field, no clock/randomness/I-O. `RunResult` has **no** envelope; `UserSettings`
+  stores no secret (the device-only AI key arrives in Phase 21). Colocated tests: 77 new
+  (goal 20, profile 30, settings 27; package 329 → 406). Evidence: `pnpm test` **33 files /
+  607 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline,
+  `tests/f01` **75/75**, QA suites **401 + 20** (`tests/phase-02` **919** Vitest + 64
+  `node --test`), 9/9 mutation controls killed. QA guard extensions confirmed (**DR-25**); six
+  QA notes ruled (1-2 → `B-02-05`, 3-6 as-is); F04 card QA-owned guard line amended
+  (25 → 29 files, 27 → 34 barrel symbols). F03 is **uncommitted** → `B-02-04`.
+- **F04 — ACCEPT (rework loop 0).** `packages/shared` now also exports `activityLapSchema` /
+  `ActivityLap`, `activitySchema` / `Activity` (`domain/activity.ts`), `strengthTemplateSchema`
+  / `StrengthTemplate` (the **single** `'A' | 'B' | 'C'` definition), `strengthSkipReasonSchema`,
+  `strengthSetSchema`, `strengthExerciseSchema`, `strengthSessionSchema` / `StrengthSession`
+  (`domain/strength.ts`); the barrel is 13 relative re-exports (34 runtime symbols). Both
+  modules are `z.strictObject` at every level, spread `recordBaseShape` where a record is
+  required, import only `zod` + relative F01 modules, and carry no clock, randomness, `console.`,
+  I/O or network; the `source` enum and the shared heart-rate schema stay module-private.
+  `Activity` embeds `laps` (≤ 500, may be empty), has the denormalized `localDate`, a
+  lowercase-64-hex `fileSha256` and a nullable `note`; `StrengthSession.note` is optional
+  (not nullable); `laps`/`sets`/`exercises` ceilings are 500 / 20 / 30. Colocated tests: 83 new
+  (activity 37, strength 46; package 406 → 489). Evidence: `pnpm test` **35 files / 690 tests**
+  ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01`
+  **75/75**, QA suites **339 + 20** (`tests/phase-02` **1258** Vitest + 84 `node --test`),
+  **17/17 mutation controls killed**. QA guard extensions confirmed (**DR-26 A**); `weightKg`
+  fractional ruling confirmed; six QA notes ruled; F05 card QA-owned line amended (29 → 33
+  files, 34 → 40 barrel symbols, plus the `tests/f04` file for `B-02-06`). F04 is
+  **uncommitted** → `B-02-07`; `D-01-F04-1` → `B-02-06` (QA-only DR-14 adaptation authorized,
+  **must close before the Phase 02 gate**); `B-02-08` open (non-blocking).
+- **F05 — ACCEPT (rework loop 0).** `packages/shared` now also exports `TEMPLATE_SCHEMA_VERSION`
+  / `templateSchema` / `Template` (`domain/template.ts`) and `plannedTargetSchema` /
+  `PlannedTarget`, `plannedSessionSchema` / `PlannedSession`, `planWeekSchema` / `PlanWeek`,
+  `planSchema` / `Plan` (`domain/plan.ts`); the barrel is 15 relative re-exports (40 runtime
+  symbols, +6). Both modules are `z.strictObject` at every level (seven template levels incl.
+  module-private helpers), `planSchema` spreads `recordBaseShape`, `plannedSessionSchema`
+  imports `strengthTemplateSchema` from `domain/strength.ts` (no second `'A'|'B'|'C'` literal),
+  imports are `zod` + relative F01/F04 modules only, and there is no clock, randomness,
+  `console.`, I/O, network, `eval` or `Function(`. `Template` is a **document** (slug `id`, no
+  timestamps) validated **structurally only** — pace grammar, `distanceKm` tokens, expressions,
+  fraction sums, `phase` cross-references and the 256 KB limit are Phase 4 `parseTemplate` work.
+  `PlannedSession.id` is a ULID and `strengthTemplate` is non-null exactly when
+  `slot === 'strength'`; `Plan` stores **no** session status and **no** planner warnings.
+  Colocated tests: 82 new (template 35, plan 47; package 489 → 571). Evidence: `pnpm test`
+  **37 files / 772 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
+  baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **326 + 23**
+  (`tests/phase-02` **1584** Vitest + **107** `node --test`), **16 mutants / 17 kills**. QA guard
+  adaptations confirmed (**DR-27 A**) and **`B-02-06` CLOSED**; six notes ruled (1-2 →
+  `B-02-10`, 4 → `B-02-08` extended, 3/5/6 as-is); F06 card QA-owned line amended (33 → 39
+  files, 40 → 48 barrel symbols). F05 is **uncommitted** → `B-02-09`; `B-02-10` open
+  (non-blocking).
+- **F06 — ACCEPT (rework loop 0).** `packages/shared` now also exports `adviceSchema` / `Advice`
+  (`domain/advice.ts`), `adjustmentTypeSchema` / `AdjustmentType` / `adjustmentParamsSchema` /
+  `adjustmentSchema` / `Adjustment` (`domain/adjustment.ts`) and `agentSnapshotSessionSchema` /
+  `agentSnapshotSchema` / `AgentSnapshot` / `proposedAdjustmentSchema` / `ProposedAdjustment` /
+  `agentOutputSchema` / `AgentOutput` (`domain/agent.ts`); the barrel is 17 relative re-exports
+  (48 runtime symbols, +8). All three modules are `z.strictObject` at every level,
+  `adviceSchema`/`adjustmentSchema` spread `recordBaseShape`, both carry the two-direction
+  `ruleId` cross-field rule, `proposedAdjustmentSchema` is defined **once** and used by both
+  `agentSnapshotSchema.engine.proposedAdjustments` and `agentOutputSchema.proposedAdjustments`,
+  `AgentOutput.schemaVersion: 1` is required (DR-18), neither document carries a record
+  envelope, and every AI-facing string goes through `safeTextSchema` (control characters
+  stripped, HTML kept as plain text, 400/200-char bounds); imports are `zod` + relative modules
+  only and there is no clock, randomness, `console.`, I/O, network, `eval` or `Function(`.
+  `adjustmentParamsSchema` is a flat record (≤ 20 keys, keys 1-50 chars, values string ≤ 200 /
+  number / boolean / null, no nesting). Colocated tests: 109 new (advice 22, adjustment 35,
+  agent 52; package 571 → 680). Evidence: `pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75**,
+  `tests/f04` **121/121**, QA suites **132 + 30** (`tests/phase-02` **1716** Vitest + **137**
+  `node --test`), **21 mutants / 21 kills**, red-first evidence recorded. QA guard adaptations
+  confirmed (**DR-28 A**: 39-file `src` pin, 48-symbol barrel) — the developer stopped and
+  reported the two red point-in-time pins instead of touching `tests/**`; eight notes ruled
+  (PM defaults confirmed in force, `__proto__` skip accepted, `params` strings → `B-02-08`
+  extended, duplicated private enums accepted → `B-02-12`); F07 card QA-owned line amended
+  (39 → 43/44 files, 48 → 93 barrel symbols). F06 is **uncommitted** → `B-02-11`; `B-02-12`
+  open (non-blocking).
+- **F07 — ACCEPT (rework loop 0).** `packages/shared` now also exports
+  `REVIEW_ENUMS_SCHEMA_VERSION = 1`, the 20 review id/range arrays (`FELT_STRENGTH_*`,
+  `RPE_DESCRIPTORS`, `BODY_AREAS`, `PAIN_SIDES`/`PAIN_CHARACTERS`/`PAIN_WHEN`/`PAIN_EFFECTS`/
+  `PAIN_LABELS`, `COMPLETION_VALUES`/`COMPLETION_REASONS`, `CHALLENGE_IDS`,
+  `STRENGTH_CHALLENGE_IDS`, `TANK_VALUES`, `LEG_SORENESS_VALUES`, `STRENGTH_FORM_VALUES`,
+  `STRENGTH_DIFFICULTY_VALUES`, `NEXT_DAY_AREAS`, `REPS_IN_RESERVE_VALUES`,
+  `EXTRA_SETS_POSSIBLE_VALUES`), the 21 zod schemas (`oneToFiveSchema` shared by
+  `feltStrengthSchema`/`sleepQualitySchema`), `describeRpe`, the **frozen** `REVIEW_ENUMS`
+  bundle (`review/enums.ts`) and `REVIEW_TRANSLATION_EN` (`review/translation.en.ts`:
+  `schemaVersion: 1`, `locale: 'en'`, the **17** contracted maps typed
+  `Record<EnumId, …>`, §2.3 labels and tips verbatim, `other.tip === null`, no HTML/DOM sink);
+  the barrel is 19 relative re-exports (**93** runtime symbols, +45). `enums.ts` holds ids,
+  ranges, schemas and the version only — no English sentence or tip text, no `'A'|'B'|'C'` or
+  `no_equipment` literal, no clock/randomness/`console.`/I-O/network/`eval`. Colocated tests:
+  47 new (enums 31, translation 16; `packages/shared/src` **43** files / 727 tests). Evidence:
+  `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build`
+  = pinned baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **165 + 23**
+  (`tests/phase-02` **1881** Vitest + **160** `node --test`), **18 mutants / 18 kills**, red-first
+  evidence recorded. QA guard adaptations confirmed (**DR-29 A**: 43-file `src` pin, 93-symbol
+  barrel) — the developer stopped and reported the two red point-in-time pins instead of touching
+  `tests/**`; six notes ruled (`feltStrength` = `FELT_STRENGTH_IDS` → `B-02-14`, the 17-map
+  translation contract confirmed, `TankValue` alias, no numeric `z.infer` aliases, unfrozen
+  translation accepted, F07 uncommitted → `B-02-13`). F08 card QA-owned line amended (43 → 49
+  files, 93 → 97 barrel symbols). F07 is **uncommitted** → `B-02-13`.
+- **F08 — ACCEPT (rework loop 1, round 2).** `packages/shared` now also exports `REVIEW_CONFIG`
+  (Review §6.3 verbatim, frozen at every level, `ReviewConfig = typeof REVIEW_CONFIG`;
+  `review/config.ts`), `PainEntryLike` / `PainLevel` / `derivePainLevel` (structural input,
+  thresholds read from the config, escalating `sharp`/`burning` and `slowed`/`stopped` typed with
+  `satisfies`, never mutates, never throws; `review/pain.ts`) and `computeLateByHours` (clamped ≥ 0,
+  2-decimal rounding, `RangeError` on an unparseable **or calendar-impossible** instant via
+  module-local month/day/leap/hour/minute/second bounds checked as written before `Date.parse`, no
+  clock) / `isLateReview` (strict `>`, custom config honoured; `review/late.ts`); the barrel is 19
+  relative re-exports (**97** runtime symbols, +4) and `packages/shared/src` is **49** files.
+  Round 1 was **SEND BACK** on `D-01-F08-1`; rework 1 (module-local component check, no F01 import,
+  no new export/file/signature) closed it with the delivered test flipping PASS **unedited**.
+  Evidence (round 2): F08 **114/114** Vitest ×3 + **26/26** `node --test` ×3, QA Phase 02
+  **1995/1995** ×3 + **186/186** `node --test`, colocated review **112/112**, `tests/f01` **75/75**,
+  `tests/f04` **121/121**, `pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8**
+  `Done`, `pnpm build` = pinned baseline; ML1/ML2/ML5 killed by the delivered test, ML3 by the
+  colocated rows, ML4/ML6/ML7 equivalent; accepted grammar not narrowed. QA guard adaptations
+  **DR-30 A**, dev flags **DR-30 B**, ACCEPT rulings **DR-31**; **`B-02-14` CLOSED**, **`B-02-15`
+  authorized** (F08 uncommitted → commit + fresh-clone re-check).
+- **F09 — ACCEPT (rework loop 0).** `packages/shared` now also exports `painEntrySchema` /
+  `PainEntry`, `runReviewSchema` / `RunReview`, `strengthExerciseReviewSchema` /
+  `StrengthExerciseReview`, `strengthReviewSchema` / `StrengthReview`, `nextDayFollowUpSchema` /
+  `NextDayFollowUp`, `weeklyReviewSchema` / `WeeklyReview` (`review/schemas.ts`, 351 lines, six
+  strict §5 records, `superRefine` cross-field rules — `feltStrength`/`rpe` nullable only for
+  `completion === 'skipped'`, `completionReason` required for the four non-`as_planned` values,
+  `niggle`/`pain` labels need entries, `painLevel === derivePainLevel(pain)` delegated to F08,
+  ≤ 4/≤ 3/≤ 20/≤ 30/≤ 5 bounds with duplicate refines, `safeTextSchema(200)` notes) + 97 colocated
+  tests; the barrel is 20 relative re-exports (**103** runtime symbols, +6) and
+  `packages/shared/src` is **51** files. Evidence: F09 **296/296** Vitest ×3 + **20/20**
+  `node --test` ×3, QA Phase 02 **2291/2291** (43 files), **9/9 mutants killed**, `tests/f01`
+  **75/75** (`src` pin **51**), `tests/f04` **121/121**, root `pnpm test` **46 files / 1090 tests**
+  ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. QA **PASS WITH
+  NOTES**, 0 blocker / 0 major / 1 minor `D-01-F09-1` (pre-existing F02 guard, **not** F09 code →
+  fix authorized now → `B-02-17`). Records **DR-33**; **`B-02-16` authorized** (F09 commit +
+  fresh-clone re-check).
+- **F10 — ACCEPT (rework loop 0).** `packages/storage` is now a real package: `src/types.ts`
+  (`CollectionName` = the nine Phase 4 names, `COLLECTION_NAMES` frozen in the contracted order,
+  `SyncableRecord`, `MergeableRecord`, `ListQuery`, `StorageChange`, `ExportBlob`, `ImportResult`),
+  `src/adapter.ts` (`StorageAdapter` — exactly the seven contracted operations, both `read`
+  overloads, all `Promise`-returning except `onChange`), `src/merge.ts` (`isTombstone` literal
+  `deletedAt !== null`; `mergeRecords` pure LWW by instant with tombstones kept, tie → tombstone
+  then `local`, code-unit sort, no input mutation, component-wise instant validation throwing
+  `RangeError` naming the id — no `Date.parse` rollover) and `src/index.ts` (barrel, `PACKAGE_NAME`
+  retired) + 4 colocated test files (51 tests; `packages/storage` **4 files / 51 tests**).
+  `packages/storage/package.json` unchanged and dependency-free (**DR-16**). Evidence: F10 QA
+  **80** Vitest ×3 + **33** `node --test` ×3, QA Phase 02 **2371/2371** (47 files), Phase 02 guard
+  run **245/245** with **0 `not ok`**, **14 mutants / 14 killed**, `tests/f01` **76/76**
+  (the DR-14 `packages/storage` positive pinning: 5 placeholder `it`s → 6 positive `it`s, exact
+  flat 8-file `src` set), `tests/f04` **121/121**, root `pnpm test` **49 files / 1140 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. QA **PASS WITH
+  NOTES**, **0 blocker / 0 major / 0 minor**, 10/10 ACs PASS. Records **DR-34** (guard adaptation
+  + `B-02-17` fix confirmed in writing, notes N1-N6 ruled, **`B-02-17` CLOSED**, **`B-02-19`**
+  authorized, **`B-02-18`** opened).
+- **F11 — ACCEPT (rework loop 0).** `README.md` refreshed in the **three permitted regions
+  only** (`git diff --numstat` → `21 11`): the opening summary paragraph (post-Phase 2 workspace,
+  "four placeholder packages", no training-logic/UI claim), the two `packages/shared/` +
+  `packages/storage/` layout lines (`@coach/shared — zod schemas, units/date helpers, review
+  enums + English translation`; `@coach/storage — StorageAdapter interface and mergeRecords`),
+  and the "what exists / what does not exist yet" section (heading reworded, 2 added bullets, the
+  workspace bullet, the training-logic bullet with `Phases 3–11` and no `schemas, units, storage
+  contracts`). Every unchanged section is byte-identical (Prerequisites `.env` sentence, Install,
+  Run both dev servers, Run one app in dev, Checks, Manual browser checks, End-to-end tests,
+  Worker dry-run, Deploy (owner only), the 11-row Root scripts table, the "Root tooling files"
+  paragraph), the `pnpm` inventory stays **exactly 11**, URLs stay localhost-only, every
+  `@coach/*`/`--filter` resolves, the owner-only deploy boundary and the Phase 9 e2e notice are
+  intact, and the Phase 2 QA runner stays undocumented (REQ-F11-3 / DR-21). Evidence: F11 QA
+  **19/19** `node --test` ×3 with 0 `not ok` (7 acceptance tests + 12 negative controls; the
+  guard fails on the committed Phase 01 README fixture), `tests/f07` **56/56 with `tests/**`
+  untouched**, `tests/f01` **76/76**, `tests/f02`…`f07` **512/512**, QA Phase 02 Vitest
+  **2371/2371** (47 files), Phase 02 `node --test` **264/264** (working tree) and **243/245**
+  in a fresh clone at `5db4d7e`, root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. QA **PASS WITH NOTES**, 0
+  blocker / 0 major / **1 minor `D-01-F11-1`** (pre-existing QA-owned F01 guard, **not** F11
+  code → fixed now, QA-only → **`B-02-20`**). Records **DR-35**; **`B-02-21` authorized** (F11
+  commit + fresh-clone re-check); **`B-02-22`** opened non-blocking. **Last feature — the phase
+  is at completion.**
 
-Closed: `B-01-02`, `B-01-04`, `B-01-06` (nav active state, `tests/f03` 75/75), `B-01-07`
-(`tests/f01` 71/71 with DR-06 as amended by DR-09), `B-01-08` (`D-01-F04-1` scoping adaptation,
-DR-10), `B-01-11`, `B-01-12`, `B-01-14`, `B-01-16`, **`B-01-17`** (F07 committed at `dcc4404`;
-fresh-clone regression matched every number — closed at the Phase 01 gate), **`B-01-18`** (QA
-`N-R-01` stale `dist/index.html` size in PM docs — corrected here, in `status.md` and
-`progress.md`).
+## Open Backlog
 
-## Phase 01 Files
+**Phase 02 gate closure (DR-36 C) — the twelve outstanding items are CLOSED** on the regression
+evidence at `1984cef`: `B-02-02` (F01 commit `e1eae9e`), `B-02-03` (F02 `716c708`), `B-02-04`
+(F03 `95731a9`), `B-02-07` (F04 `e99a029`), `B-02-09` (F05 `3b36f35`), `B-02-11` (F06 `6960f97`),
+`B-02-13` (F07 `966cfb4`), `B-02-15` (F08 `a6adfc0`), `B-02-16` (F09 `45161f2`), `B-02-19` (F10
+`5db4d7e`), `B-02-20` (`D-01-F11-1` QA-only guard fix, `1984cef`) and `B-02-21` (F11 `874aa7a` +
+the clone re-check) — each closure condition was "commit + fresh-clone re-check", satisfied by the
+single clean clone at `1984cef`. Earlier closures stand: `B-01-01`, `B-02-01`, `B-02-06`,
+`B-02-14`, `B-02-17`. **Still open and non-blocking (6):** `B-02-05` (Phase 9 Settings UI /
+Phase 21 AI-provider card), `B-02-08` (Phase 4 `parseTemplate` / Phase 8 diff-undo UI), `B-02-10`
+(Phase 4 planner card), `B-02-12` (Phase 8 rule-engine card), `B-02-18` (Phase 5 local-adapter /
+Phase 13 Drive-sync cards), `B-02-22` (property-suite timeout headroom; the phase-02 Vitest runner
+is run **isolated**, DR-35 C). Plus the carried Phase 01 observations `B-01-03`, `B-01-05`,
+`B-01-09`, `B-01-10`, `B-01-13`, `B-01-15`. The entries below are kept as the historical record of
+each item's terms and its closure evidence.
 
-`docs/reports/phase-01/plan.md`, `state.md` (`awaiting_owner`), `phase-report.md`,
-`phase-gate.md`, `phase-regression-report.md`, `features/F01-…` … `features/F07-…` cards, dev
-reports, test reports and gates (F06: SEND BACK round 0 kept in `## Gate History`, ACCEPT at
-rework loop 1, plus `F06-web-demo-profile-stub-rework-1.md`); `docs/reports/status.md`,
-`backlog.md`, `decisions.md`, `owner-actions.md`, `owner-feedback.md`.
+**New: `B-02-20` (open, QA-only fix AUTHORIZED, must close before the Phase 02 gate — DR-35 B)**
+— `D-01-F11-1`: `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`
+fails **only in a fresh clone** (12/14; Phase 02 guard run 243/245, 1 `not ok`; 14/14 in the
+working tree with the cache present; pre-existing since `e1eae9e [F01]`, **not** F11 code):
+(a) `existsSync(apps/web/.vite)` cannot hold in a clone (untracked git-ignored cache);
+(b) `git check-ignore -v apps/web/.vite` without a trailing slash exits 1 for a non-existent
+path against a directory-only pattern (`apps/web/.vite/` exits 0 → `.gitignore:10:.vite/` — the
+**config is correct**, the **probe form is wrong**). Fix: cache-presence test
+**working-tree-aware** (present → every assertion verbatim; absent → the test still runs and
+passes on a real invariant, recommended `git ls-files apps/web/.vite` empty), ignore-rule probe
+**path-existence-independent** (trailing-slash directory form and/or `--no-index`, keeping the
+three probes and the `.gitignore:\d+:\.vite/` pin, the sibling "nine Phase 01 patterns" test and
+the `.openidea` pin byte-identical), a **bite proof in the clone**, closure = fresh clone
+**264/264 with zero `not ok`** and the working tree the same, per-file count as measured
+(default **14**). No developer action, no production/config/`.gitignore` change, no F11 rework.
+**It is the only thing blocking the closure of the ten fresh-clone items below.**
+**New: `B-02-21` (open, commit AUTHORIZED, must close before the Phase 02 gate — DR-35 D)** — F11
+is uncommitted (all F11 evidence is working-tree evidence; the clone at `5db4d7e` carries the
+Phase 1 README and no `tests/phase-02/f11-*`). Order: (1) commit `phase-02: README Phase 2
+refresh [F11]`, explicit paths only, never `git add -A` (`README.md`,
+`tests/phase-02/f11-readme-phase2-refresh/**`, the F11 reports, PM doc updates; `apps/web/.vite/`,
+`.openidea/`, `.commandcode/taste/taste.md` stay out), (2) QA applies the `B-02-20` fix,
+(3) commit `phase-02: clone-safe f01 vite-ignore guard [gate]` (that test file, the QA
+test-report addendum, PM doc updates), (4) QA fresh-clone re-check at that HEAD: install 0, lint
+0, typecheck **8** `Done`, `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, build =
+pinned baseline, `test:e2e` 0, `tests/f01` **76/76**, `tests/f02`…`f07` 512/512, Phase 02 Vitest
+**2371/2371** (isolated), Phase 02 `node --test` **264/264 with zero `not ok`**
+(`f01-vite-ignore-config` **14/14**, `f02-source-scan` **14/14**), F11 suite **19/19**, barrel pin
+**103**, `packages/shared/src` **51** files, `packages/storage` 4 files / 51 tests. **That one
+clone also closes `B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`,
+`B-02-15`, `B-02-16`, `B-02-19`.**
+**New: `B-02-22` (open, non-blocking — DR-35 C)** — two 10,000-case property suites
+(`f09-property.test.ts`, `f10-merge-property.test.ts`) can time out at the Vitest 5 s default
+under concurrent load (2369/2371 once; isolated ×3 → 2371/2371, 3.6–4.0 s / 2.4–2.8 s). No
+Phase 2 test edit; **the phase regression runs the phase-02 Vitest runner isolated**; a QA-owned
+`testTimeout` bump is a candidate later card.
+**New: `B-02-18` (open, non-blocking — F10 notes N2/N3; DR-34 C)** — `mergeRecords` instant-grammar
+leniency (`YYYY-MM-DDTHH:MMZ` without seconds accepted while `isoDateTimeSchema` requires seconds;
+leniency only, the shared zod schemas stay the validation boundary) and millisecond resolution
+(fractions beyond 3 digits collapse to ms). The **Phase 5 local-adapter** card and the **Phase 13
+Drive-sync** card decide; no Phase 2 action.
+**New: `B-02-19` (open, must close before the Phase 02 gate — commit AUTHORIZED, DR-34 D)** — F10
+is uncommitted; orchestrator commit `phase-02: storage adapter and merge [F10]`, explicit paths
+only, never `git add -A` (`packages/storage/package.json` and `pnpm-lock.yaml` unchanged and out;
+`apps/web/.vite/`, `.openidea/`, `.commandcode/taste/taste.md` out): `packages/storage/src/
+{types,adapter,merge,index}{,.test}.ts`, `tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs`,
+`tests/phase-02/f10-storage-adapter-and-merge/**`, the F10 reports and the PM doc updates; then
+QA's fresh `git clone` re-check: `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm
+typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **76/76**, `tests/f04`
+**121/121**, QA Phase 02 Vitest **2371/2371** (f10 **80**), QA Phase 02 `node --test`
+**245/245 with zero `not ok`**, barrel pin **103**.
+**Closed: `B-02-17` (F10 gate, DR-34 B)** — the `it.each` → `for` fix landed;
+`f02-source-scan.test.mjs` **14/14** with **zero `not ok`** lines and four visible passing module
+subtests; Phase 02 guard run **245/245**. Not a rework; F09 does not reopen.
+**New: `B-02-16` (open — commit landed at `45161f2 phase-02: review schemas [F09]`, fresh-clone
+re-check still outstanding, must close before the Phase 02 gate — commit AUTHORIZED at the F09 gate,
+DR-33 D)** — Phase 02 F09 is uncommitted (the dev report, the QA round and every F09 number are
+working-tree evidence; same class as `B-02-02`…`B-02-15`). The gate is **ACCEPT at rework loop 0**,
+so the orchestrator commit `phase-02: review schemas [F09]` is authorized — **explicit paths only**,
+never `git add -A` (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+modification stay out): `packages/shared/src/review/schemas{,.test}.ts`,
+`packages/shared/src/index.ts`, `tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+`tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` (DR-32),
+`tests/phase-02/f09-review-schemas/**`,
+`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (**only if** the `B-02-17` fix
+lands before the commit; otherwise it ships with F10), the F09 reports and the PM doc updates; then
+QA's fresh `git clone` re-check: install 0, lint 0, typecheck **8** `Done`, `pnpm test` **46 files /
+1090 tests** ×4 `NODE_ENV`, format 0, build = pinned baseline, `test:e2e` 0, `tests/f01` **75/75**
+(`src` pin **51**), `tests/f04` **121/121**, `tests/f02`…`tests/f07` green, QA Phase 02 Vitest
+**2291/2291** (f09 **296**), QA Phase 02 `node --test` **206 counted / 206 pass** plus the
+`AC-F02-10` suite-definition line only if the fix has not landed, barrel pin **103**. Numbers in the
+F09 gate §"Fresh-Clone Re-check".
+**New: `B-02-17` (CLOSED at the F10 gate — DR-34 B; was QA-only, AUTHORIZED, must close before the
+F10 gate)** — `D-01-F09-1`: a
+`node:test` guard that silently never ran
+(`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs:41` uses `it.each`, which
+`node:test` lacks → the `describe` throws at definition time, the four `AC-F02-10` module-existence
+assertions never executed since the F02 commit `716c708`, and the two following `it`s never
+registered; `node:test` does not count a suite-definition error in `# fail`, so the run still printed
+`206 / 206` and exited 0). **Fixed now (DR-33 B), not backlogged:** replace with a `for` loop of
+`it` in the same `describe`, body and message verbatim, nothing else; `it.each` stays legal in
+Vitest files (`f01-…/barrel.test.ts` untouched); QA sweeps every `*.test.mjs` for
+`it.each`/`test.each`/`describe.each`. **Closure:** the file and the phase-02 guard run exit 0 with
+**zero** `not ok` lines and four visible passing module subtests; per-file count reported as
+measured (PM count 8 → **14**, QA's "8 → 11" looks low). No developer action, no production change,
+nothing lowered. Earlier F02…F08 "186/186" guard claims are counted-but-incomplete (no test failed,
+so no gate verdict changes). Standing rule adopted with it (**DR-33 C**): every `node --test` claim
+reports zero `not ok` lines.
+**`B-02-15` (open, commit AUTHORIZED at the F08 gate round 2)** — Phase 02 F08 is uncommitted at
+gate time (all F08 evidence, both QA rounds, is working-tree evidence; QA Note N3). **The gate is
+now ACCEPT at rework loop 1**, so the orchestrator commit
+`phase-02: review config, pain and late helpers [F08]` is authorized — **explicit paths only**, never
+`git add -A` (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+modification must stay out): `packages/shared/src/review/{config,pain,late}{,.test}.ts`,
+`packages/shared/src/index.ts`, `tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+`tests/phase-02/f08-review-config-pain-late-helpers/**`, the F08 reports and the PM doc updates; then
+QA re-runs a fresh `git clone` re-check (`pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`,
+`pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75** with the 49-file
+`src` pin, `tests/f04` **121/121**, QA Phase 02 **1995** Vitest (f08 **114**) + **186** `node --test`,
+barrel pin **97**). Must close before the Phase 02 gate.
+**`B-02-14` (CLOSED at the F08 gate round 2 — DR-31)** — the F07 bundle-test leniency is now covered
+by an exact pin inside the F08 suite (`f08-barrel.acceptance.test.ts`: `REVIEW_ENUMS.feltStrength` is
+`FELT_STRENGTH_IDS` by identity, is not `FELT_STRENGTH_VALUES`, five §2.1 ids checked; mutant M28
+kills the alternative) and the F07 file was correctly left alone. No developer action.
+**New: `B-02-13` (open, must close before the Phase 02 gate)** — Phase 02 F07 is uncommitted at
+gate time (branch `phase-02-shared-schemas` + uncommitted F07 working tree; all F07 evidence is
+working-tree evidence). The orchestrator commit (`phase-02: review enums and English translation
+[F07]`, **explicit paths only**, never `git add -A` — `apps/web/.vite/`, `.openidea/` and the
+pre-existing `.commandcode/taste/taste.md` modification must stay out) is authorized, then QA
+re-runs a fresh `git clone` at that commit (`pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`,
+`pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `packages/shared` **22 files /
+727 tests** (derived), `tests/f01` **75/75**, `tests/f04` **121/121**, `tests/f02`…`tests/f07`,
+QA Phase 02 suites **1881** Vitest + **160** `node --test`). One clone covers `B-02-02`…`B-02-11`
+too if F01–F07 are committed together.
+**`B-02-14` — CLOSED at the F08 gate round 2 (see the entry above and DR-31)** — QA's F07 bundle
+test accepted **either** exported felt-strength list for `REVIEW_ENUMS.feltStrength` because
+REQ-F07-4 did not say which. PM ruled the contract at the F07 gate:
+`REVIEW_ENUMS.feltStrength === FELT_STRENGTH_IDS`, and F08 QA pinned it exactly inside the F08 suite
+(mutant M28 kills the alternative). No developer action, nothing weakened.
+**New: `B-02-11` (open, must close before the Phase 02 gate)** — Phase 02 F06 is uncommitted at
+gate time (branch `phase-02-shared-schemas` + uncommitted F06 working tree; all F06 evidence is
+working-tree evidence). The orchestrator commit (`phase-02: advice, adjustment and agent output
+schemas [F06]`, **explicit paths only**, never `git add -A`) is authorized, then QA re-runs a
+fresh `git clone` at that commit (`pnpm test` **40 files / 881 tests** ×4 `NODE_ENV`,
+`pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **75/75**, `tests/f04`
+**121/121**, `tests/f02`…`tests/f07`, QA Phase 02 suites **1716** Vitest + **137**
+`node --test`). One clone covers `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09` too if
+F01–F06 are committed together.
+**New: `B-02-12` (open, non-blocking)** — duplicated module-private enum literals in the F06
+modules (`engine|ai`, `info|warn|alert`, `quality|long|strength`, `base|build|peak|taper`, the
+`ruleId` 1-20 bound): a **DR-17 deviation forced by the exact 48-symbol barrel pin** (a shared
+export would widen the public surface). Everything exportable is reused and
+`proposedAdjustmentSchema` is defined once. The **Phase 8 rule-engine card** (first multi-module
+consumer) decides whether to export single shared definitions with its own barrel widening;
+DR-17 stays the standing rule for new enums.
+**`B-02-06` — CLOSED at the F05 gate** — `D-01-F04-1`: the Phase-01
+`tests/f04/dependency-contract.test.mjs` lockfile-importer guard required every `packages/*`
+importer to be `{}` and was red since F01 added `zod` to `packages/shared` (DR-14). The
+authorized QA-only, scoping-only adaptation (DR-26 B) landed at F05 QA: per-package membership
+check kept, `packages/shared` exactly `zod` **plus** the allowed stricter same-resolved-version
+assertion, the other five importers `{}` → `node --test tests/f04/*.test.mjs` **121/121** (8/8;
+the 120/120 (7/7) closure condition satisfied and exceeded, no test lost). Recorded as
+**DR-27 A**.
+**New: `B-02-09` (open, must close before the Phase 02 gate)** — Phase 02 F05 is uncommitted at
+gate time (branch `phase-02-shared-schemas` + uncommitted F05 working tree); the orchestrator
+commit (`phase-02: template, plan and planned session schemas [F05]`, **explicit paths only**,
+never `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` **37 files / 772 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build`
+= pinned baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, `tests/f02`…`tests/f07`, QA
+Phase 02 suites **1584** Vitest + **107** `node --test`). One clone covers
+`B-02-02`/`B-02-03`/`B-02-04`/`B-02-07` too if F01–F05 are committed together.
+**New: `B-02-10` (open, non-blocking)** — `Plan.version` has no upper bound (literal REQ-F05-6
+`integer ≥ 1`) and the `progression.*.peakKm`/`stepKm` bounds are PM defaults (DR-27 C); the
+Phase 4 planner card (`generatePlan`/`rebaselinePlan`) decides whether to add a ceiling or
+narrow the progression bounds.
+**New: `B-02-07` (open, must close before the Phase 02 gate)** — Phase 02 F04 is uncommitted at
+gate time (branch at `95731a9` + uncommitted F04 working tree); the orchestrator commit
+(`phase-02: activity and strength session schemas [F04]`, **explicit paths only**, never
+`git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit (`pnpm test`
+**35 files / 690 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
+baseline, `tests/f01` **75/75**, `tests/f04` **121/121**, `tests/f02`…`tests/f07`, QA Phase 02
+suites **1258** Vitest + **84** `node --test`). One clone covers `B-02-02`/`B-02-03`/`B-02-04`
+too if F01–F04 are committed together.
+**`B-02-08` (open, non-blocking; extended at the F05 and F06 gates)** — `StrengthExercise.exerciseId`/
+`name`, the F05 plain-bounded free-text fields (`Template.name`/`author`, session
+`kind`/`phase`, segment `type`/`pace`/`startKm`, test `label`, `PlannedSession.title`/`kind`/
+`templateSessionId`, `Plan.templateId`/`inputHash`, `PlannedTarget.label`) **and** the F06
+`Adjustment.params` string values (`string ≤ 200`) carry no control-character stripping (literal
+card contracts); the **F09** review schema card, the **Phase 4 `parseTemplate`** card and the
+**Phase 8 rule-engine** card decide whether such a string must go through `safeTextSchema`.
+Security is proven by the verbatim round-trip tests, not escaping. The UI (incl. the Phase 8
+diff/undo view for `params` values) must render all of it as text regardless.
 
-## Decisions in Force (docs/reports/decisions.md)
+**New: `B-02-04` (open)** — Phase 02 F03 is uncommitted at gate time (branch at `716c708` +
+uncommitted F03 working tree); the orchestrator commit
+(`phase-02: goal, fitness profile and user settings schemas [F03]`, **explicit paths only**,
+never `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` **33 files / 607 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build`
+= pinned baseline, `tests/f01` **75/75**, `tests/f02`…`tests/f07` 435 (510 with `tests/f01`),
+QA Phase 02 suites **919** Vitest + **64** `node --test`). **Must close before the Phase 02
+gate**; one clone covers `B-02-02`/`B-02-03` too if F01/F02/F03 are committed together.
+**`B-02-05` (open, non-blocking)** — `ai.provider`/`ai.model` accept `''` and control
+characters; `UserSettings.timezone` is a bounded string with no IANA validation (both the
+literal F03/DR-18 contract, DR-25 C). The Settings UI card (Phase 9) must trim/validate
+`timezone`; the Settings UI / AI-provider card (Phase 21) decides `safeTextSchema`-style
+stripping + a minimum length. No Phase 2 action.
+**`B-02-03` (open)** — Phase 02 F02 is uncommitted at gate time (branch at `e1eae9e` +
+uncommitted F02 working tree); the orchestrator commit
+(`phase-02: unit helpers and date helpers [F02]`, **explicit paths only**, never
+`git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` 30 files / 530 tests ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
+pinned baseline, `tests/f01` **75/75**, `tests/f02`…`tests/f07` 435 (510 with `tests/f01`),
+QA Phase 02 suites **518** + 44 `node --test`, F02 suite 312 under four host `TZ` values).
+**Must close before the Phase 02 gate**; one clone covers `B-02-02` too if F01 and F02 are
+committed together.
+**`B-02-02` (open)** — Phase 02 F01 is uncommitted at gate time; the orchestrator commit
+(`phase-02: record envelope, ULID, primitives, untrusted text [F01]`, **explicit paths only**,
+never `git add -A`) is authorized, then QA re-runs a fresh `git clone` at that commit
+(`pnpm test` 25 files / 339 tests ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` =
+Phase 01 baseline, `tests/f01` **75/75**, QA suites 206 + 33).
+**Must close before the Phase 02 gate.**
+**Closed at the F01 gate:** `B-02-01` (DR-22 — three one-line ignores; `pnpm lint` and
+`pnpm format:check` exit 0 with the cache present; the cache was never deleted or edited;
+`.openidea/` untouched) and `B-01-01` (DR-20 — QA-owned workspace guard in
+`tests/f01/workspace-contract.test.mjs`; `pnpm typecheck` prints **8** `Done`).
+`B-01-03`/`B-01-05`/`B-01-09`/`B-01-10`/`B-01-15`
+(observations), `B-01-13` (icon generator script — later card). All `B-01-*` items other
+than those are closed.
 
-DR-06 (Phase 1 dependency allowlist, amended by DR-09), DR-07 (Phase 1 defaults),
-DR-08 (`hono` 4.x line, `wrangler` 4.173.1 / `@cloudflare/workers-types` 5.20261208.1 pins,
-vitest peer disposition), DR-09 (`apps/web` dev allowlist: `@types/react ^19.3.4`,
-`@types/react-dom ^19.3.0`, `wrangler ^4.173.1`), DR-10 (card-decides source-scan scoping rule),
-DR-11 (A: `vite-plugin-pwa ^2.0.0` record; B: F03 QA adaptation confirmation), DR-12 (A: F06 QA
-adaptation confirmation; B: DEV-aware page-contract rule + four-environment gate check), DR-13
-(A: F07 QA adaptation confirmation; B: `.env` documentation ruling; C: real browser e2e arrives
-in Phase 9).
+## Rules to Carry Forward
 
-## Rules to Carry Forward (Phase 2 onward)
-
-- Standing gate checks: `pnpm typecheck` must print **8** `Done` lines (`B-01-01`), and
-  `pnpm test` from the repo root must pass with **`NODE_ENV` unset, `development`, `test` and
-  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5).
-- Dependency rule: nothing outside the DR-06/DR-09 allowlist without a new PM record. Playwright
-  arrives in Phase 9 (DR-13 C); `vite-plugin-pwa` bump rules in DR-11 A.
-- Feature cards must list every earlier-owned guard they invalidate (`apps/web/src/source-scan.test.ts`
-  per DR-10; `apps/web/src/routes/pages.test.tsx` per DR-12 B) — a missing file in Allowed Files
-  was the root cause of `D-01-F06-1`.
-- README drift is a later-card duty: the README documents the Phase 1 state only, so Phase 2
-  cards must update the workspace layout, script table and "what exists" lists.
+- Standing gate checks: `pnpm typecheck` must print **8** `Done` lines (`B-01-01`), `pnpm test`
+  from the repo root must pass with **`NODE_ENV` unset, `development`, `test` and
+  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5), and **every `node --test` claim must report
+  zero `not ok` lines** (added at the F09 gate, DR-33 C — `node:test` does not count a
+  suite-definition error in `# fail`, so the summary and exit code alone can hide a `describe` that
+  never registered, as `D-01-F09-1` showed). **Added at the F11 gate (DR-35 C): the phase-02
+  Vitest runner is run isolated** — the two 10,000-case property suites (`f09-property.test.ts`,
+  `f10-merge-property.test.ts`) can time out at the 5 s default under concurrent load (`B-02-22`;
+  isolated ×3 → 2371/2371).
+- **Fresh-clone parity is part of every gate from Phase 02 on:** a QA-owned guard that asserts
+  local working-tree state (e.g. an untracked cache directory, or a `git check-ignore` probe on a
+  non-existent path without a trailing slash) is a `D-01-F11-1` class defect — it passes locally
+  and fails in a fresh clone, which blocks the fresh-clone re-checks. Prefer path-existence-
+  independent probes and working-tree-aware assertions that still run and pass in a clone.
+- Dependency rule: nothing outside DR-06/DR-09 **as amended by DR-14** without a new PM
+  record. Playwright arrives in Phase 9 (DR-13 C); `zod/mini` is not approved.
+- Feature cards list every earlier-owned guard they invalidate (`tests/f01/**` for F01 and
+  F10, `README.md` + `tests/f07/**` for F11, and later `apps/web/src/source-scan.test.ts` /
+  `routes/pages.test.tsx` per DR-10 / DR-12 B). A missing guard file in Allowed Files was the
+  root cause of `D-01-F06-1`.
+- **F02 QA must extend the `tests/f01` `packages/shared` `src` file-set pin** — DONE at F02
+  (recursive exact 19-file set) — and the **exact barrel-symbol pin** in
+  `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (DR-14 "extended per feature",
+  DR-24 A). **DONE again at F03** (25-file set; 27-symbol barrel; **DR-25**), **again at F04**
+  (29-file set; 34-symbol barrel; **DR-26 A**) and **again at F05** (33-file set; 40-symbol
+  barrel; the `tests/f04` DR-14 adaptation closed `B-02-06`; **DR-27 A**), **and again at F06**
+  (39-file set; 48-symbol barrel; the developer stopped and reported the two red point-in-time
+  pins instead of touching `tests/**`; **DR-28 A**), **and again at F07** (43-file set — the
+  card's conditional "43/44" measured **43**; 93-symbol barrel; **DR-29 A**). **F08 QA repeated
+  both** for `review/{config,pain,late}.ts` + their colocated tests (43 → **49** files) and the
+  four REQ-F08-6 runtime exports `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`,
+  `isLateReview` (93 → **97** symbols; the three F08 types are erased) — confirmed in writing as
+  **DR-30 A**; the F08 rework (a module-local check inside `review/late.ts`) adds no file and no
+  export, so both pins stay **49 / 97**. F08 QA also pinned `REVIEW_ENUMS.feltStrength` =
+  `FELT_STRENGTH_IDS` exactly inside the F08 suite (**`B-02-14` CLOSED**); no further `tests/f04`
+  action. **F09 QA repeats the same extension** for `review/schemas{,.test}.ts` (49 → **51** files)
+  and the six REQ-F09-9 runtime schema values (97 → **103** symbols; the six types are erased) —
+  both guard files are named in the F09 card's "QA-owned only" line (amended at the F08 gate,
+  **DR-31 D**), and **DR-32 adds a third QA-owned file**: the card now also names
+  `tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` (a **source scan that
+  walks all of `packages/shared/src`** and asserted the absence of `/\bstrengthReview/i` /
+  `/\bRunReview\b/`), authorized as scoping-only + a stricter positive ownership pin. **Every later
+  card must check for these package-wide source scans too**, not just the two pins — PM confirms the
+  measured set at the F09 gate. **F10 QA retires the `packages/storage` placeholder assertions** and
+  replaces them with positive pinning (manifest contract + dependency-free, relative barrel re-exporting
+  `./types`/`./adapter`/`./merge`, `index.test.ts` as the barrel test, the exact flat **8-file** `src`
+  set, no cross-package/node:/zod/dexie import) — confirmed in writing, `tests/f01` **76/76**
+  (75 − 5 + 6, DR-34 A/C), while the `packages/shared`
+  `src` pin stays **51** files and the F01 barrel pin stays **103** symbols (F10 adds nothing under
+  `packages/shared`). Unknown-key
+  strict-object assertions use the parent path + `issue.keys` + `issue.message` convention
+  (DR-25 B), never the key's own path.
+- The shared barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (F02,
+  pinned by name). A feature that wants it edited must list it in Allowed Files explicitly
+  (`D-01-F06-1` class); F03 puts its own barrel assertions in a `domain/*.test.ts` file.
+- QA never weakens an assertion; PM confirms every guard adaptation in writing (DR-10).
 - Agents never deploy and never run `deploy:api`/`deploy:web`; the only wrangler subcommand
-  allowed is `wrangler deploy --dry-run`. No `OWNER_APPROVED.md` exists for Phase 01 — only
-  explicit owner approval creates it.
+  allowed is `wrangler deploy --dry-run` (not needed in Phase 02).
+- `OWNER_APPROVED.md` is written only by the owner. Phase 02 has none; the phase stops at
+  `awaiting_owner` after F11 and the phase report.
+- Phase 02 is pure data code: no network, no UI, no Dexie, no secrets, no training data
+  leaving the device.

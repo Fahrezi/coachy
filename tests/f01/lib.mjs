@@ -58,6 +58,21 @@ export const DR09_APP_DEPS = {
   web: ['@types/react', '@types/react-dom', 'wrangler'],
 };
 
+/**
+ * DR-14 amendment to the DR-06 `packages/*` allowlist (`docs/reports/decisions.md`):
+ * `packages/shared` may declare `zod` (runtime only, the same range `apps/web`
+ * declares); the other five packages stay dependency-free in Phase 2.
+ *
+ * QA adaptation for F01 (DR-14 item 2, scoping-only): the per-importer
+ * membership check stays — no name outside this map is permitted, in
+ * `package.json` or in the lockfile importer blocks — and the `packages/*`
+ * arm of the allowlist test now resolves through this map instead of
+ * hard-coding "every package importer is empty".
+ */
+export const DR14_PACKAGE_DEPS = {
+  shared: ['zod'],
+};
+
 /** DR-06 per-app dependency allowlist (runtime + dev combined), amended by DR-09. */
 export const DR06_APP_DEPS = {
   api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
