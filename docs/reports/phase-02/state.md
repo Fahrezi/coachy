@@ -4,30 +4,26 @@
 - Title: shared-schemas
 - Branch: `phase-02-shared-schemas` (created from `integration` after Phase 01 owner approval)
 - Status: in_progress
-- Current feature: **F10** (`packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords` —
-  card `features/F10-storage-adapter-and-merge.md`, rework loop 0; **developer builds next**)
+- Current feature: **F11** (`README.md` Phase 2 refresh — card
+  `features/F11-readme-phase2-refresh.md`, rework loop 0; **developer builds next**)
 - Feature order: F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11
-- Rework loop: **0** (F08 accepted at rework loop 1 of 3; `D-01-F08-1` closed; F09 accepted at rework
-  loop 0)
+- Rework loop: **0** (F08 accepted at rework loop 1 of 3; `D-01-F08-1` closed; F09 and F10
+  accepted at rework loop 0)
 - Blocked: no
-- Next: **developer builds F10** per `features/F10-storage-adapter-and-merge.md`
-  (`packages/storage/src/{types,adapter,merge,index}.ts` + colocated tests only; `package.json`
-  unchanged and dependency-free; `tests/**` must not be edited). Then **QA verifies F10** — and in the
-  **same QA pass** applies the authorized `D-01-F09-1` fix (**DR-33 B**, QA-only one-line class in
-  `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs`: `it.each(MODULES)` → a `for`
-  loop of `it`, nothing else, `it.each` stays legal in the **Vitest** file `f01-…/barrel.test.ts`),
-  reporting before/after with **zero `not ok`** lines and the measured per-file count (PM count: 8
-  registering today → **14** after; QA's "8 → 11" estimate looks low — measure, do not tune) — that
-  closes backlog **`B-02-17`** before the F10 gate. QA also extends the `tests/f01` DR-14 adaptation
-  for `packages/storage` (placeholder assertions → positive pinning, card §Test-Only Requirements) and
-  re-runs the root gauntlet incl. `pnpm typecheck` **8** `Done`, `pnpm test` in all four `NODE_ENV`
-  values and the new **zero `not ok`** check (**DR-33 C**) → PM gate.
-  **Separately (orchestrator):** `B-02-16` — commit F09
-  (`phase-02: review schemas [F09]`, explicit paths only, never `git add -A`; the
-  `f02-source-scan.test.mjs` fix joins that commit only if it lands first, otherwise it ships with
-  F10) and have QA re-run the fresh-clone re-check (expected numbers in the F09 gate
-  §"Fresh-Clone Re-check"). **`B-02-15`, `B-02-16`, the new `B-02-17` and the F01–F07 commit items
-  must close before the Phase 02 gate.**
+- Next: **developer builds F11** per `features/F11-readme-phase2-refresh.md` — `README.md`
+  only (the summary paragraph, the `## Workspace layout` block and the "what exists" section;
+  `tests/f07/**` must not be edited and the 11 root scripts stay exactly 11). Then **QA
+  verifies F11** (`tests/phase-02/f11-*/**`; `tests/f07` **56/56 with no edit**; root
+  gauntlet incl. `pnpm typecheck` **8** `Done` and four-environment `pnpm test`, zero `not ok`
+  lines on every `node --test` claim) → PM gate → **phase completion** (QA full regression,
+  `phase-report.md`, `phase-gate.md`, then `awaiting_owner`).
+  **Separately (orchestrator):** **`B-02-19` AUTHORIZED** — commit F10
+  (`phase-02: storage adapter and merge [F10]`, explicit paths only, never `git add -A`;
+  `packages/storage/package.json` and `pnpm-lock.yaml` unchanged and must stay out) then QA's
+  fresh-clone re-check; **`B-02-16`'s fresh-clone re-check is still outstanding** (the F09
+  commit exists at `45161f2`). **`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`,
+  `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19` must close before the Phase 02 gate
+  (one clone may cover several).**
 
 
 ## Feature Status
@@ -43,8 +39,8 @@
 | F07 | Review enums (versioned) + English translation file | **ACCEPT** (`features/F07-review-enums-and-translation-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor; 9/9 ACs PASS; card never amended; **18 mutants / 18 kills**; `tests/f01` **75/75**, `tests/f04` **121/121**, QA suites **165 + 23** (`tests/phase-02` total **1881** Vitest + **160** `node --test`), `pnpm test` **42 files / 928 tests** ×4 `NODE_ENV`, `packages/shared` review tests 47/47, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; two QA guard adaptations confirmed in writing (**DR-29 A**: 43-file `src` pin, 93-symbol barrel); six notes ruled (1 → `feltStrength` = `FELT_STRENGTH_IDS`, `B-02-14`; 2 → 17-map translation contract confirmed; 3/4/5 as-is; 6 → `B-02-13`); **`B-02-13`** (F07 uncommitted) |
 | F08 | `REVIEW_CONFIG`, `derivePainLevel`, `computeLateByHours`, `isLateReview` | **ACCEPT** round 2 (`features/F08-review-config-pain-late-helpers-gate.md`) | **1** | Round 1 **SEND BACK** on `D-01-F08-1` (calendar-impossible instants accepted via `Date.parse` rollover) → rework instruction R-01 → **round 2 ACCEPT**: QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, `D-01-F08-1` **CLOSED** (delivered test flips PASS **unedited**, 3/3), 8/8 ACs PASS, F08 **114/114** Vitest ×3 + **26/26** `node --test` ×3, QA Phase 02 **1995/1995** ×3 + **186/186** `node --test`, colocated review **112/112**, `tests/f01` **75/75**, `tests/f04` **121/121**, root `pnpm test` **45 files / 993 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; new mutation controls ML1/ML2/ML5 killed by the delivered test (+ML3 by colocated rows), ML4/ML6/ML7 equivalent; accepted grammar **not narrowed** (0 of 7,704 schema-valid instants lost); guard pins unchanged **49 / 97**; QA guard adaptations (**DR-30 A**), dev flags (**DR-30 B**), round-2 notes N1-N4 ruled (**DR-31**); **`B-02-14` CLOSED**, **`B-02-15` (F08 commit + fresh-clone re-check) AUTHORIZED** |
 | F09 | Review schemas (`PainEntry`, `RunReview`, `StrengthReview`, …) | **ACCEPT** (`features/F09-review-schemas-gate.md`) | 0 | QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F09-1`** (pre-existing F02 guard: `it.each` in a `node:test` file → suite-definition error, 4 assertions never ran; **not F09 code** → fix **authorized now**, QA-only one-line class, `B-02-17`; does not reopen F09); **14/14 ACs PASS**; F09 **296/296** Vitest ×3 + **20/20** `node --test` ×3, QA Phase 02 **2291/2291** (43 files), **9/9 mutants killed** (incl. guard mutants G1/G2/G3), `tests/f01` **75/75** (`src` pin **51**), `tests/f04` **121/121**, barrel pin **103**, root `pnpm test` **46 files / 1090 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; three guard adaptations confirmed in writing (**DR-33 A**, incl. the DR-32 F04-scan form); notes N1-N7 ruled (**DR-33**); **new standing rule: zero `not ok` lines in every `node --test` claim** (**DR-33 C**); **`B-02-16` (F09 commit + fresh-clone re-check) AUTHORIZED** |
-| F10 | `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords` | current (card issued, developer next) | 0 | card `features/F10-storage-adapter-and-merge.md`; QA-owned line names `tests/f01/**` (DR-14 adaptation for `packages/storage`) + `tests/phase-02/f10-*/**`; **applies the authorized `D-01-F09-1` fix in the same QA pass** (`B-02-17`); re-checked at the F09 gate — invalidates no `tests/phase-02` package-wide scan (**DR-33 E**) |
-| F11 | `README.md` Phase 2 refresh | planned | 0 | card written |
+| F10 | `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords` | **ACCEPT** (`features/F10-storage-adapter-and-merge-gate.md`) | 0 | QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, 10/10 ACs PASS; F10 QA **80** Vitest ×3 + **33** `node --test` ×3, Phase 02 QA Vitest **2371/2371** (47 files), Phase 02 guard run **245/245** with 0 `not ok`, **14 mutants / 14 killed**, `tests/f01` **76/76**, `tests/f04` **121/121**, root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline; the DR-14 `packages/storage` guard adaptation and the **`B-02-17` fix** confirmed in writing (**DR-34 A**), notes N1-N6 ruled (**DR-34 C**); **`B-02-17` CLOSED**; new **`B-02-18`** (non-blocking, `mergeRecords` grammar/ms notes) and **`B-02-19`** (F10 commit + fresh-clone re-check, **AUTHORIZED**) |
+| F11 | `README.md` Phase 2 refresh | **current** (card issued, developer next) | 0 | card `features/F11-readme-phase2-refresh.md`; `README.md` only; `tests/f07` **56/56 with no edit** is the guard |
 
 ## Open Escalations
 
@@ -111,8 +107,37 @@
   lines**, because `node:test` masks suite-definition errors; D: **`B-02-16` AUTHORIZED** with the
   commit message, explicit path list and expected fresh-clone numbers; E: F10/F11 re-checked —
   neither invalidates a `tests/phase-02` package-wide scan, no card amendment)
+- DR-34 (F10 **ACCEPT at rework loop 0** — A: the two QA test edits confirmed in writing (the
+  DR-14 item 3 `packages/storage` positive pinning in `tests/f01/workspace-contract.test.mjs`,
+  5 placeholder `it`s retired → 6 positive `it`s, exact flat 8-file `src` set, `tests/f01`
+  **76/76**; and the `B-02-17` / `D-01-F09-1` fix in `f02-source-scan.test.mjs`,
+  `it.each(MODULES)` → `for` loop, **14/14** with **0 `not ok`**, phase-02 guard run **245/245**);
+  B: **`B-02-17` CLOSED**; C: notes N1-N6 ruled (N1 accept **76/76** — 75 − 5 + 6 arithmetic, no
+  re-merge; N2 instant-grammar leniency and N3 ms resolution accepted as-is → **`B-02-18`**;
+  N4 within-input duplicate ties without tombstone preference accepted as the literal
+  REQ-F10-6 rules 4-5 + DR-16; N5 literal `isTombstone` accepted; N6 three QA-side
+  test-expectation errors accepted, no implementation defect); D: **`B-02-19` (F10 commit +
+  fresh-clone re-check) AUTHORIZED**, **`B-02-18`** opened non-blocking; E: the F09 commit
+  exists at `45161f2` and the `B-02-17` fix shipped with F10, **`B-02-16`'s fresh-clone
+  re-check still outstanding**, F11 re-checked — no card amendment, `B-02-08`/`B-02-12` gain no
+  new member)
 
 ## Working Notes
+
+- **F10 gate (ACCEPT, rework loop 0) — `features/F10-storage-adapter-and-merge-gate.md`:** QA
+  verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **10/10 ACs PASS**; F10 QA
+  **80** Vitest ×3 + **33** `node --test` ×3, Phase 02 QA Vitest **2371/2371** (47 files),
+  Phase 02 guard run **245/245** with 0 `not ok`, **14 mutants / 14 killed**, `tests/f01`
+  **76/76**, `tests/f04` **121/121**, root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. Delivered:
+  `packages/storage/src/{types,adapter,merge}.ts` + rewritten barrel (`PACKAGE_NAME` retired) +
+  4 colocated test files (51 tests); `CollectionName`/`COLLECTION_NAMES` = the nine Phase 4
+  names, `StorageAdapter` seven members with both `read` overloads, `mergeRecords` pure LWW
+  with tombstones, code-unit sort and a component-wise instant check (no `Date.parse`
+  rollover). **`B-02-17` CLOSED** (fix landed, `f02-source-scan.test.mjs` **14/14** with 0
+  `not ok`, PM count confirmed by measurement); **`B-02-19` AUTHORIZED** (F10 commit, explicit
+  paths, `package.json`/`pnpm-lock.yaml` out); **`B-02-18`** opened non-blocking. Notes N1-N6
+  ruled (**DR-34 C**). **F11 is the current feature.**
 
 - **F09 gate (ACCEPT, rework loop 0) — `features/F09-review-schemas-gate.md`:** QA verdict **PASS
   WITH NOTES** (0 blocker / 0 major / **1 minor `D-01-F09-1`**), **14/14 ACs PASS**; F09 **296/296**

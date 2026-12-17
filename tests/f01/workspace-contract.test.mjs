@@ -207,10 +207,12 @@ describe('REQ-F01-6 root vitest config', () => {
 
 describe('REQ-F01-7 placeholder packages', () => {
   // DR-14 item 3: the placeholder assertions retire per package, one feature at
-  // a time. F01 retires them for `packages/shared` only (replaced by the
-  // positive pinning block below); the other five keep the exact Phase 01
-  // placeholder assertions unchanged until their own phase touches them.
-  const PLACEHOLDER_PACKAGES = PACKAGES.filter(([dir]) => dir !== 'shared');
+  // a time. F01 retires them for `packages/shared` (replaced by the positive
+  // pinning block below); F10 retires them for `packages/storage` (its own
+  // positive pinning block further down, card §"Test-Only Requirements"). The
+  // other four keep the exact Phase 01 placeholder assertions unchanged until
+  // their own phase touches them.
+  const PLACEHOLDER_PACKAGES = PACKAGES.filter(([dir]) => dir !== 'shared' && dir !== 'storage');
 
   for (const [dir, name] of PLACEHOLDER_PACKAGES) {
     describe(`packages/${dir}`, () => {
@@ -469,6 +471,115 @@ describe('REQ-F01-7 placeholder packages', () => {
           false,
           `${file} must not import a node builtin`,
         );
+      }
+    });
+  });
+
+  // DR-14 item 3 + the F10 card's §"Test-Only Requirements" (scoping-only,
+  // PM-confirmed in DR-14): the `packages/storage` placeholder assertions retire
+  // the same way `packages/shared`'s did — the manifest/tsconfig contract stays,
+  // and `src/index.ts` plus the `src` file set are re-pinned positively: a
+  // barrel of relative re-exports (no `PACKAGE_NAME`, no cross-package import),
+  // the Phase 02 plan layout in `packages/storage/src` and `index.test.ts` as
+  // the barrel test. The dependency guards above keep requiring
+  // `packages/storage` to be dependency-free (DR-16). No assertion is dropped
+  // without a stricter replacement.
+  describe('packages/storage — DR-14 positive pinning (F10)', () => {
+    const pkgDir = join(REPO_ROOT, 'packages', 'storage');
+    const pkg = readJson(join(pkgDir, 'package.json'));
+
+    it('package.json keeps the interface contract and stays dependency-free (DR-16)', () => {
+      assert.equal(pkg.name, '@coach/storage');
+      assert.equal(pkg.private, true);
+      assert.equal(pkg.type, 'module');
+      assert.equal(pkg.scripts?.typecheck, 'tsc --noEmit');
+      assert.equal(pkg.dependencies, undefined, 'packages/storage must stay dependency-free');
+      assert.equal(pkg.devDependencies, undefined, 'packages/storage must stay dependency-free');
+      assert.equal(pkg.peerDependencies, undefined, 'packages/storage must stay dependency-free');
+    });
+
+    it('tsconfig.json extends the base config with noEmit', () => {
+      const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
+      assert.equal(tsconfig.extends, '../../tsconfig.base.json');
+      assert.equal(tsconfig.compilerOptions?.noEmit, true);
+      assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('src'));
+    });
+
+    it('src/index.ts is a public barrel of relative re-exports only', () => {
+      const source = readText(join(pkgDir, 'src', 'index.ts'));
+      const lines = source
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0 && !line.startsWith('//'));
+
+      assert.ok(lines.length > 0, 'the barrel must re-export the package modules');
+      for (const line of lines) {
+        assert.match(
+          line,
+          /^export\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"];?$/,
+          `index.ts must only re-export relative modules, found: ${line}`,
+        );
+      }
+
+      // Positive pin: every F10 module is re-exported by the barrel.
+      for (const module of ['types', 'adapter', 'merge']) {
+        assert.ok(
+          new RegExp(`['"]\\./${module}['"]`).test(source),
+          `the storage barrel must re-export ./${module}`,
+        );
+      }
+      assert.equal(/PACKAGE_NAME/.test(source), false, 'PACKAGE_NAME must be retired');
+      assert.equal(/^\s*import\s/m.test(source), false, 'the barrel must not import anything');
+    });
+
+    it('index.test.ts exists as the barrel test', () => {
+      const testSource = readText(join(pkgDir, 'src', 'index.test.ts'));
+      assert.match(testSource, /from '\.\/index'/, 'index.test.ts must test the barrel');
+      assert.match(testSource, /expect\(/);
+      // Positive pin: the barrel test still names the retired symbol and asserts it is absent.
+      assert.match(testSource, /PACKAGE_NAME/, 'the barrel test must pin the retired symbol');
+      assert.match(testSource, /toBe\(false\)/, 'the barrel test must assert the symbol is absent');
+    });
+
+    it('src contains only the F10 .ts layout: four modules + colocated tests, flat (F10 set)', () => {
+      const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
+      assert.deepStrictEqual(
+        entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+        [],
+        'packages/storage/src must stay flat',
+      );
+      assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'adapter.test.ts',
+        'adapter.ts',
+        'index.test.ts',
+        'index.ts',
+        'merge.test.ts',
+        'merge.ts',
+        'types.test.ts',
+        'types.ts',
+      ]);
+    });
+
+    it('no module in src imports another workspace package, a node builtin or a Phase 2 dependency', () => {
+      const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
+      assert.ok(
+        files.length >= 8,
+        `expected the F10 modules and colocated tests, found ${files.length}`,
+      );
+      for (const file of files) {
+        const source = readText(join(pkgDir, 'src', file));
+        assert.equal(
+          /from\s+['"]@coach\//.test(source),
+          false,
+          `${file} must not import another workspace package`,
+        );
+        assert.equal(
+          /from\s+['"]node:/.test(source),
+          false,
+          `${file} must not import a node builtin`,
+        );
+        assert.equal(/from\s+['"]zod/.test(source), false, `${file} must not import zod`);
+        assert.equal(/from\s+['"]dexie/.test(source), false, `${file} must not import dexie`);
       }
     });
   });

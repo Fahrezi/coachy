@@ -1476,4 +1476,93 @@ review in A. `B-02-08`'s F09 decider is answered: F09 keeps plain semantic label
 (`painLabel`/`painLevel` are F07 enum schemas), `safeTextSchema(200)` on all three notes and a plain
 bounded `StrengthExerciseReview.exerciseId` (literal REQ-F09-4) — no new backlog action.
 
+## DR-34: F10 ACCEPT at rework loop 0 — guard adaptation and `B-02-17` fix confirmed, notes N1–N6 ruled, `B-02-19` authorized
+
+Raised at the **F10 gate**. QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**,
+10/10 ACs PASS; **14 mutants / 14 killed**; F10 QA **80** Vitest ×3 + **33** `node --test` ×3,
+Phase 02 QA Vitest **2371/2371** (47 files) and the guard run **245/245 with zero `not ok`**
+lines; `tests/f01` **76/76**; root `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`;
+`pnpm typecheck` **8** `Done`; `pnpm build` = pinned baseline. Five parts.
+
+### A. The two QA test edits confirmed in writing (DR-10 / DR-14 item 3 / DR-16 / DR-33 B)
+
+PM read both files; scoping-only and stricter, no assertion deleted, skipped, focused or
+loosened.
+
+1. `tests/f01/workspace-contract.test.mjs` — the **DR-14 item 3 adaptation for
+   `packages/storage`** exactly as the card's §"Test-Only Requirements" authorizes: the
+   placeholder block excludes `shared` and `storage` (`PLACEHOLDER_PACKAGES`); a new
+   `packages/storage — DR-14 positive pinning (F10)` block adds **6** `it`s (manifest contract +
+   dependency-free per **DR-16**; `tsconfig` `extends` + `noEmit`; `src/index.ts` a relative
+   re-export barrel with `./types`/`./adapter`/`./merge` pinned positively, no `PACKAGE_NAME`,
+   no `import`; `index.test.ts` as the barrel test; the exact flat **8-file** `src` set; no
+   `@coach/`/`node:`/`zod`/`dexie` import in any `src` module). The four remaining placeholder
+   packages keep their Phase 01 assertions verbatim; the dependency guards still require
+   `packages/storage` empty. Red before (`tests/f01` 73/75) → **76/76**, 0 `not ok`; the file's
+   own count stays 55.
+2. `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` — the **`B-02-17` /
+   `D-01-F09-1` fix** landed per the authorized terms (`it.each(MODULES)` → a `for` loop of `it`
+   in the same `describe`, body and message verbatim, comment added): **before** 8 tests + 1
+   `not ok` line (`it.each is not a function`), **after** `# tests 14 / # pass 14 / # fail 0`
+   with **0 `not ok`** lines and four visible passing module subtests; the measured count **14**
+   equals PM's prediction, so nothing was tuned. QA's sweep finds no remaining `.each` call site
+   in any `*.test.mjs`; the 32 Vitest `.ts` files legitimately keep `it.each` (the
+   `f01-…/barrel.test.ts` file was not edited).
+
+### B. `B-02-17` CLOSED
+
+Closed before the F10 gate as DR-33 B required (per-file **14**, phase-02 guard run 245/245 with
+zero `not ok`). Not a rework; F09 does not reopen. The F02 guard's four `AC-F02-10`
+module-existence assertions now actually execute.
+
+### C. PM rulings on the QA notes
+
+- **N1 (tests/f01 measured 76/76, not 75/75) — accept 76/76.** Arithmetic:
+  75 − 5 retired placeholder `it`s + 6 positive `it`s = 76 (the `packages/shared` replacement
+  also went 5 → 6 in F01); every retired assertion has a stricter replacement; the file's own
+  count is unchanged; QA reported the measurement rather than tuning to a target. **No re-merge.**
+- **N2 (instant-grammar leniency — `YYYY-MM-DDTHH:MMZ` without seconds accepted) — accepted
+  as-is.** Leniency only: every `isoDateTimeSchema`-valid instant is accepted and ordered
+  correctly (126-instant corpus), and card §Risks is the contract — Phase 5/13 callers validate
+  with the shared zod schemas first. Recorded in **`B-02-18`**.
+- **N3 (fractions beyond 3 digits collapse to ms; equal instants fall to the tie rule) —
+  accepted as-is.** REQ-F10-6 requires instant comparison, not sub-millisecond resolution; no
+  Phase 2 schema emits sub-ms `updatedAt`. Recorded in **`B-02-18`**.
+- **N4 (within-input duplicate ties have no tombstone preference) — accepted as-is.** The
+  literal reading of REQ-F10-6 rules 4–5 and DR-16; the property invariant was written against
+  the collapsed side winners.
+- **N5 (`isTombstone` is the literal `deletedAt !== null`, so a runtime `undefined` reads as a
+  tombstone) — accepted as-is.** The literal REQ-F10-6 definition, pinned by a documented test.
+- **N6 (three QA-side test-expectation errors corrected during the first run) — accepted.** All
+  in QA's own files; no implementation defect, no delivered assertion moved; bite proven by
+  14/14 mutants.
+
+### D. `B-02-19` authorized; `B-02-18` opened
+
+F10 is uncommitted (all evidence is working-tree evidence). Because the gate is **ACCEPT**, the
+orchestrator commit `phase-02: storage adapter and merge [F10]` is authorized — **explicit paths
+only**, never `git add -A` (so `apps/web/.vite/`, `.openidea/` and the pre-existing
+`.commandcode/taste/taste.md` modification stay out): `packages/storage/src/{types,adapter,merge,index}{,.test}.ts`,
+`tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs`,
+`tests/phase-02/f10-storage-adapter-and-merge/**`, the F10 reports and the PM doc updates —
+`packages/storage/package.json` and `pnpm-lock.yaml` are **unchanged** and must not be
+committed. Then QA's fresh `git clone` re-check: install 0, lint 0, typecheck **8** `Done`,
+`pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, build = pinned baseline,
+`pnpm test:e2e` 0, `tests/f01` **76/76**, `tests/f04` **121/121**, `tests/f02`…`tests/f07` green, QA
+Phase 02 Vitest **2371/2371** (f10 **80**), QA Phase 02 `node --test` **245/245 with zero
+`not ok`**, barrel pin **103**, `packages/shared/src` **51** files. Must close before the
+Phase 02 gate. **`B-02-18`** (non-blocking) records N2/N3 for the Phase 5 local-adapter card and
+the Phase 13 Drive card.
+
+### E. F09 commit observation and F11 re-check
+
+QA's environment line records branch head `45161f2 phase-02: review schemas [F09]`, so the F09
+commit exists and the `B-02-17` fix shipped with the F10 working tree (not in that commit),
+exactly as authorized. **`B-02-16`'s fresh-clone re-check is still outstanding** (it may cover
+`B-02-02`…`B-02-16` in one clone if the earlier feature commits are in the branch; PM cannot
+verify without git access). **F11** (`README.md` only) still invalidates no guard: `tests/f07`
+**56/56 with no edit** is its AC, and the card needs no amendment. `B-02-08`/`B-02-12` gain no
+new member from F10 (no free-text field, no enum). No card amendment at this gate.
+
 

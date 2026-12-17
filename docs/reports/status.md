@@ -5,15 +5,38 @@
   (`in_progress`, branch `phase-02-shared-schemas`, created from `integration` after the
   Phase 01 owner approval). Plan: `docs/reports/phase-02/plan.md`; state:
   `docs/reports/phase-02/state.md`.
-- Current feature: **F10 — `packages/storage`: `StorageAdapter`, `CollectionName`,
-  `mergeRecords`** (card `docs/reports/phase-02/features/F10-storage-adapter-and-merge.md`, rework
-  loop 0). **Developer builds next**; then QA verifies F10 **and** applies the fix authorized at the
-  F09 gate — `D-01-F09-1`, QA-only one-line class in
-  `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (`it.each(MODULES)` → a `for`
-  loop of `it`; `it.each` stays legal in Vitest files, so `f01-…/barrel.test.ts` is not edited) —
-  with before/after evidence, **zero `not ok`** lines and the measured per-file count; backlog
-  **`B-02-17`**, must close before the F10 gate. F10 was re-checked at the F09 gate: it invalidates
-  no `tests/phase-02` package-wide scan and its QA-owned line already names `tests/f01/**`.
+- Current feature: **F11 — `README.md` Phase 2 refresh** (card
+  `docs/reports/phase-02/features/F11-readme-phase2-refresh.md`, rework loop 0).
+  **Developer builds next** (`README.md` only — summary paragraph, `## Workspace layout` block,
+  "what exists" section; `tests/f07/**` must not be edited and the 11 root scripts stay exactly
+  11), then QA verifies F11 (`tests/f07` **56/56 with no edit**, root gauntlet incl.
+  `pnpm typecheck` **8** `Done` and four-environment `pnpm test`, zero `not ok` lines on every
+  `node --test` claim) → PM gate → **phase completion** (QA full regression, `phase-report.md`,
+  `phase-gate.md`, then `awaiting_owner`).
+- **F10 — `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`** —
+  **ACCEPT at rework loop 0** — `docs/reports/phase-02/features/F10-storage-adapter-and-merge-gate.md`
+  (QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **10/10 ACs PASS**).
+  Delivered: `packages/storage/src/types.ts` (`CollectionName`, `COLLECTION_NAMES` = the nine
+  Phase 4 names, `SyncableRecord`, `MergeableRecord`, `ListQuery`, `StorageChange`,
+  `ExportBlob`, `ImportResult`), `adapter.ts` (`StorageAdapter` — exactly the seven contracted
+  operations, both `read` overloads), `merge.ts` (`isTombstone`, `mergeRecords` — pure LWW with
+  tombstones, deterministic ties, code-unit sort, component-wise instant validation throwing
+  `RangeError` naming the id), `index.ts` (barrel, `PACKAGE_NAME` retired) + 4 colocated test
+  files (51 tests; `packages/storage` 4 files / 51 tests); `package.json` unchanged and
+  dependency-free (DR-16). Evidence: F10 QA **80** Vitest ×3 + **33** `node --test` ×3, Phase 02
+  QA Vitest **2371/2371** (47 files), Phase 02 guard run **245/245** with **0 `not ok`**,
+  **14 mutants / 14 killed**, `tests/f01` **76/76**, `tests/f04` **121/121**, root `pnpm test`
+  **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm lint` /
+  `format:check` 0, `pnpm build` = pinned baseline. QA adaptations confirmed in writing
+  (**DR-34 A**: the DR-14 item 3 `packages/storage` positive pinning → `tests/f01` **76/76**
+  with the 5 → 6 assertion arithmetic, and the **`B-02-17`** `it.each` → `for` fix, **14/14**
+  with 0 `not ok`); notes N1-N6 ruled (**DR-34 C**: N1 accept **76/76**, no re-merge;
+  N2/N3 → **`B-02-18`** non-blocking; N4/N5/N6 accepted as-is). **`B-02-17` CLOSED.**
+  **`B-02-19` (F10 commit + fresh-clone re-check) AUTHORIZED** — commit
+  `phase-02: storage adapter and merge [F10]`, explicit paths only, never `git add -A`
+  (`packages/storage/package.json` and `pnpm-lock.yaml` unchanged and must stay out); expected
+  numbers in the gate §"Fresh-Clone Re-check". `B-02-16`'s fresh-clone re-check is still
+  outstanding (the F09 commit exists at `45161f2`).
 - **F09 — review schemas** (`PainEntry`, `RunReview`, `StrengthExerciseReview`, `StrengthReview`,
   `NextDayFollowUp`, `WeeklyReview` in `packages/shared/src/review/schemas.ts` + the barrel):
   **ACCEPT at rework loop 0** —
@@ -42,7 +65,9 @@
   QA-owned line now names **three** files. **`D-01-F09-1`** (minor, pre-existing F02 guard, **not**
   F09 code) is **fix-authorized now** (**DR-33 B**): QA-only one-line class in
   `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (`it.each(MODULES)` → a `for`
-  loop of `it`), applied in the next QA pass and **closed before the F10 gate** → **`B-02-17`**. The
+  loop of `it`), applied in the next QA pass and **closed before the F10 gate** → **`B-02-17`**
+  (**CLOSED at the F10 gate — DR-34 B**: `f02-source-scan.test.mjs` **14/14** with zero `not ok`
+  lines, Phase 02 guard run **245/245**). The
   gate also adopted the standing rule **DR-33 C**: every `node --test` claim reports **zero
   `not ok`** lines (the `it.each` crash was invisible in `# fail 0`), and re-checked F10/F11 (neither
   invalidates a `tests/phase-02` package-wide scan). **F09 does not reopen.**
@@ -174,8 +199,8 @@
   JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB) — all **with `apps/web/.vite/`
   present**. **`B-01-01` and `B-02-01` closed.**
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — all
-  eleven cards written; **F01–F09 accepted** (F08 at rework loop 1, F09 at rework loop 0),
-  **F10 current**, F11 planned.
+  eleven cards written; **F01–F10 accepted** (F08 at rework loop 1, F09 and F10 at rework loop
+  0), **F11 current**.
   - F01 record envelope/ULID/primitives/text (+ `zod` in `packages/shared`, F01 guard
     adaptation, `B-01-01` guard); F02 unit + date helpers; F03 `Goal`/`FitnessProfile`/
     `UserSettings`; F04 `Activity` (+ laps)/`StrengthSession`; F05 `Template`/`Plan`/
@@ -258,7 +283,17 @@
   `node --test` claim reports zero `not ok` lines**, because `node:test` masks suite-definition
   errors; D: **`B-02-16` authorized** with the commit message, explicit path list and expected
   fresh-clone numbers; E: F10/F11 re-checked — neither invalidates a `tests/phase-02` package-wide
-  scan and neither card needs amendment)
+  scan and neither card needs amendment), **DR-34** (F10 **ACCEPT at rework loop 0** — A: the
+  two QA test edits confirmed in writing (the DR-14 item 3 `packages/storage` positive pinning
+  in `tests/f01/workspace-contract.test.mjs` — 5 placeholder `it`s retired → 6 positive `it`s,
+  exact flat 8-file `src` set, `tests/f01` **76/76**; and the `B-02-17` / `D-01-F09-1` fix —
+  `it.each(MODULES)` → a `for` loop of `it`, **14/14** with **zero `not ok`** lines, Phase 02
+  guard run **245/245**); B: **`B-02-17` CLOSED**; C: notes N1-N6 ruled (N1 accept **76/76** —
+  75 − 5 + 6, no re-merge; N2 instant-grammar leniency and N3 millisecond resolution accepted
+  as-is → **`B-02-18`** non-blocking; N4 within-input duplicate ties without tombstone
+  preference, N5 literal `isTombstone` and N6 three QA-side test-expectation errors accepted);
+  D: **`B-02-19` (F10 commit + fresh-clone re-check) AUTHORIZED**; E: F11 re-checked — no card
+  amendment, `B-02-08`/`B-02-12` gain no new member)
 - Phase 02 open backlog: **`B-02-02`** (F01 uncommitted — commit authorized, explicit paths
   only), **`B-02-03`** (F02 uncommitted at gate time — commit
   `phase-02: unit helpers and date helpers [F02]` authorized; QA fresh-clone re-check at that
@@ -360,7 +395,8 @@
   QA Phase 02 `node --test` **206 counted / 206 pass** plus the `AC-F02-10` line only if the
   `B-02-17` fix has not landed, barrel pin **103**). Numbers are finalised in the F09 gate file
   §"Fresh-Clone Re-check".
-  **`B-02-17`** (new, must close before the **F10 gate** — QA-only, AUTHORIZED): `D-01-F09-1` — a
+  **`B-02-17`** (was "must close before the **F10 gate** — QA-only, AUTHORIZED"; **CLOSED at the
+  F10 gate, DR-34 B**): `D-01-F09-1` — a
   `node:test` guard that silently never ran (`tests/phase-02/f02-units-and-date-helpers/
   f02-source-scan.test.mjs:41` uses `it.each`, which `node:test` lacks, so the `describe` throws at
   definition time and the four `AC-F02-10` module-existence assertions never executed since
@@ -369,7 +405,28 @@
   stays legal in Vitest files; closure = the file and the phase-02 guard run exit 0 with **zero**
   `not ok` lines and four visible passing subtests, per-file count reported as measured (PM count
   8 → **14**; QA's "8 → 11" looks low). No developer action, nothing lowered. **Standing rule
-  (DR-33 C): every `node --test` claim reports zero `not ok` lines.**
+  (DR-33 C): every `node --test` claim reports zero `not ok` lines.** **CLOSED (F10 gate):** the
+  fix landed — `f02-source-scan.test.mjs` `# tests 14 / # pass 14 / # fail 0` with **zero
+  `not ok`** lines and four visible passing module subtests; Phase 02 guard run **245/245** with
+  zero `not ok`.
+  **`B-02-18`** (new at the F10 gate, non-blocking): `mergeRecords` instant-grammar leniency
+  (`YYYY-MM-DDTHH:MMZ` without seconds accepted while `isoDateTimeSchema` requires seconds —
+  leniency only; card §Risks keeps the shared zod schemas as the validation boundary) and
+  millisecond resolution (fractions beyond 3 digits collapse to ms and fall to the tie rule) —
+  the **Phase 5 local-adapter** and **Phase 13 Drive-sync** cards decide; no Phase 2 action.
+  **`B-02-19`** (new at the F10 gate, must close before the Phase 02 gate — **commit
+  AUTHORIZED**): F10 is uncommitted — commit `phase-02: storage adapter and merge [F10]`,
+  explicit paths only, never `git add -A` (`packages/storage/package.json` and
+  `pnpm-lock.yaml` are unchanged and stay out; `apps/web/.vite/`, `.openidea/` and the
+  pre-existing `.commandcode/taste/taste.md` modification stay out); paths
+  `packages/storage/src/{types,adapter,merge,index}{,.test}.ts`,
+  `tests/f01/workspace-contract.test.mjs`,
+  `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs`,
+  `tests/phase-02/f10-storage-adapter-and-merge/**`, the F10 reports and the PM doc updates;
+  QA fresh-clone re-check: `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `pnpm typecheck`
+  **8** `Done`, `pnpm build` = pinned baseline, `tests/f01` **76/76**, `tests/f04`
+  **121/121**, QA Phase 02 Vitest **2371/2371** (f10 **80**), QA Phase 02 `node --test`
+  **245/245 with zero `not ok`**, barrel pin **103**.
   **`D-01-F08-1`** (F08, minor) is **not** backlogged — it was **fixed in rework 1** (**DR-30 B**,
   rework instruction R-01 in the F08 gate file) and **CLOSED** by QA round 2 (DR-31): the delivered
   test flips PASS unedited, 0 open defects.
@@ -448,20 +505,23 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **Phase 02 — F10 `packages/storage` (`StorageAdapter`, `CollectionName`,
-  `mergeRecords`), developer builds** per
-  `docs/reports/phase-02/features/F10-storage-adapter-and-merge.md`; then QA verifies F10 **and**
-  applies the authorized `B-02-17` fix (`D-01-F09-1`, QA-only one-line class in the F02 guard file)
-  with zero `not ok` evidence, then PM gates. **F01–F09 are ACCEPT** (F08 at **rework loop 1**,
-  round 2, `D-01-F08-1` **CLOSED**; F09 at **rework loop 0**, 1 open minor defect that is **not**
-  F09 code);
-  **`B-02-15`** (the F08 commit + QA fresh-clone re-check) and **`B-02-16`** (the F09 commit +
-  fresh-clone re-check) are **AUTHORIZED**, **`B-02-17`** (`D-01-F09-1`, QA-only one-line guard fix)
-  is **AUTHORIZED and must close before the F10 gate**, and `B-02-02`,
-  `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11` and `B-02-13` (the F01–F07 commits +
-  fresh-clone re-checks) are open — all **ten** must close before the phase gate. `B-02-06` and
-  `B-02-14` are **closed** (F05 gate, F08 gate). Phase 01 is closed and approved; Phase 02 has no
-  `OWNER_APPROVED.md` (PM never writes one — only the owner after the phase review).
+- Next step: **Phase 02 — F11 `README.md` Phase 2 refresh, developer builds** per
+  `docs/reports/phase-02/features/F11-readme-phase2-refresh.md` (`README.md` only — the summary
+  paragraph, the `## Workspace layout` block and the "what exists" section; `tests/f07/**` must
+  not be edited and the 11 root scripts stay exactly 11); then QA verifies F11 (`tests/f07`
+  **56/56 with no edit**, root gauntlet, zero `not ok` lines on every `node --test` claim),
+  PM gates, and the phase completes (QA full regression, `phase-report.md`, `phase-gate.md`,
+  `awaiting_owner`). **F01–F10 are ACCEPT** (F08 at **rework loop 1**, round 2,
+  `D-01-F08-1` **CLOSED**; F09 and F10 at **rework loop 0**, 0 open defects);
+  **`B-02-15`** (the F08 commit + QA fresh-clone re-check), **`B-02-16`** (the F09 commit +
+  fresh-clone re-check — the commit exists at `45161f2`, the clone re-check is still
+  outstanding) and **`B-02-19`** (the F10 commit + fresh-clone re-check) are **AUTHORIZED**,
+  `B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11` and `B-02-13` (the F01–F07
+  commits + fresh-clone re-checks) are open — all **ten** (`B-02-02`, `B-02-03`, `B-02-04`,
+  `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19`) must close before
+  the phase gate. `B-02-06`, `B-02-14` (F05/F08 gates) and **`B-02-17` (F10 gate)** are
+  **closed**; **`B-02-18`** is open non-blocking. Phase 01 is closed and approved; Phase 02 has
+  no `OWNER_APPROVED.md` (PM never writes one — only the owner after the phase review).
 - Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
   usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
   approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays

@@ -38,12 +38,18 @@ const sources = MODULES.map((relativePath) => {
 });
 
 describe('AC-F02-10 — the four contracted modules exist', () => {
-  it.each(MODULES)('%s exists', (relativePath) => {
-    assert.ok(
-      existsSync(join(SHARED_SRC, relativePath)),
-      `missing module packages/shared/src/${relativePath}`,
-    );
-  });
+  // B-02-17 / DR-33 B: `it.each` is a Vitest API that `node:test` does not
+  // provide, so the previous `it.each(MODULES)(...)` form threw at definition
+  // time and these four assertions never ran. Body and message are verbatim;
+  // only the registration form changed (loop of `it`).
+  for (const relativePath of MODULES) {
+    it(`${relativePath} exists`, () => {
+      assert.ok(
+        existsSync(join(SHARED_SRC, relativePath)),
+        `missing module packages/shared/src/${relativePath}`,
+      );
+    });
+  }
 
   it('units/ holds only the two pace/duration modules plus colocated tests', () => {
     const entries = readdirSync(join(SHARED_SRC, 'units')).sort();
