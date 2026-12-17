@@ -131,7 +131,19 @@ and `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` (extend the exa
 **97 → 103** with the six REQ-F09-9 runtime schema values `painEntrySchema`, `runReviewSchema`,
 `strengthExerciseReviewSchema`, `strengthReviewSchema`, `nextDayFollowUpSchema`,
 `weeklyReviewSchema`; the six `*` types are erased and must not appear in the runtime surface; QA
-confirms the measured exact set, PM re-confirms at the F09 gate). **No
+confirms the measured exact set, PM re-confirms at the F09 gate), and
+`tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` — **added at the F09
+gate (DR-32) after the dev report flagged the card omission**: the `AC-F04-9` leaf at `:111-124`
+scans **every** non-test module under `packages/shared/src` for `/\bstrengthReview/i` and
+`/\bRunReview\b/` and asserts `[]`, which F09 legitimately breaks by creating both names in
+`review/schemas.ts`. Authorized adaptation, **QA-only, scoping-only, stricter, nothing deleted or
+lowered**: scope only those two patterns to the two F04 modules (`domain/activity.ts`,
+`domain/strength.ts`) keeping the `deepStrictEqual(..., [])` shape; leave `/\blapSchema\b/` and
+`/\bLapSchema\b/` **package-wide and byte-identical**; and add the mandatory positive ownership pin
+`deepStrictEqual(modulesMatching(/export\s+(?:const|type)\s+(?:strengthReviewSchema|StrengthReview|runReviewSchema|RunReview)\b/), ['review/schemas.ts'])`
+inside the same `it(...)` so `node --test tests/f04/*.test.mjs` stays **121/121** and the Phase-02
+guard run returns to **186/186** (a separate `it` is allowed → 122 / 187, QA reports the numbers).
+QA reports the measured before/after diff; PM reviews it at the F09 gate. **No
 `tests/f04/dependency-contract.test.mjs` action** (`B-02-06` closed at the F05 gate).
 
 ## Acceptance Criteria
@@ -182,3 +194,12 @@ confirms the measured exact set, PM re-confirms at the F09 gate). **No
   a stored review whose pain entries change must recompute `painLevel` before saving.
 - Dexie tables and their upgrade function are Phase 5 (DR-03) — do not add a storage
   dependency here.
+- **Card omission closed at the F09 gate (DR-32):** the third QA-owned file
+  (`tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs`) was missing from
+  the original "QA-owned only" line, so the developer correctly stopped and reported it instead of
+  editing `tests/**` (Known Gap 3). It is now named with its authorized scoping-only adaptation and
+  the mandatory positive ownership pin; no developer action and no production change follows from
+  it. Standing rule restated: a card must name **every** QA guard the feature invalidates, including
+  `tests/phase-02/**` source scans that walk all of `packages/shared/src`.
+- **F09 is uncommitted** (working-tree evidence) — backlog `B-02-16`; the commit is **not**
+  authorized until the gate is ACCEPT.

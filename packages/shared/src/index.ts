@@ -16,6 +16,7 @@ export * from './review/config';
 export * from './review/enums';
 export * from './review/late';
 export * from './review/pain';
+export * from './review/schemas';
 export * from './review/translation.en';
 export * from './text';
 export * from './units/duration';

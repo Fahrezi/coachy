@@ -3,17 +3,30 @@
 - Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
   (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
   branch `phase-02-shared-schemas` was created from `integration` after that approval.
-- Current feature: **F09 — review schemas** (`PainEntry`, `RunReview`,
-  `StrengthExerciseReview`, `StrengthReview`, `NextDayFollowUp`, `WeeklyReview` in
-  `packages/shared/src/review/schemas.ts` + the barrel) — rework loop 0.
-  Card: `docs/reports/phase-02/features/F09-review-schemas.md` (QA-owned guard line amended at the
-  F08 gate: exact `src` pin **49 → 51**, exact barrel surface **97 → 103**).
-  **Next action: developer builds F09** (allowed files `review/schemas.ts`,
-  `review/schemas.test.ts`, `packages/shared/src/index.ts`, the F09 dev report; `PainEntry` must be
-  assignable to F08's `PainEntryLike`; no re-implementation of `derivePainLevel`; no Dexie/IDB) →
-  **QA verifies** (F09 suite; QA Phase 02 Vitest ≥ **1995** + the new F09 tests, `node --test`
-  **186/186**, `tests/f01` **75/75** with the 51-file pin, `tests/f04` **121/121**, root gauntlet
-  incl. `pnpm typecheck` **8** `Done` and `pnpm test` in all four `NODE_ENV` values) → PM gate.
+- Current feature: **F10 — `packages/storage`: `StorageAdapter`, `CollectionName`,
+  `mergeRecords`** — rework loop 0. Card:
+  `docs/reports/phase-02/features/F10-storage-adapter-and-merge.md`. **Developer builds next**
+  (`packages/storage/src/{types,adapter,merge,index}.ts` + colocated tests only; `package.json`
+  unchanged and dependency-free; no `tests/**` edits). Then **QA verifies F10 and, in the same QA
+  pass, applies the fix authorized at the F09 gate**: `D-01-F09-1`, QA-only one-line class in
+  `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (`it.each(MODULES)` → a `for`
+  loop of `it`; `it.each` stays legal in **Vitest** files, so `f01-…/barrel.test.ts` must not be
+  edited), reported before/after with **zero `not ok`** lines and the measured per-file count (PM
+  count 8 → **14**; QA's "8 → 11" estimate looks low — measure, do not tune) → closes backlog
+  **`B-02-17`** before the F10 gate. QA also extends the `tests/f01` DR-14 adaptation for
+  `packages/storage` (card §Test-Only Requirements) and re-runs the root gauntlet incl.
+  `pnpm typecheck` **8** `Done`, `pnpm test` in all four `NODE_ENV` values and the new zero `not ok`
+  check (**DR-33 C**) → PM gate. **`B-02-16` (F09 commit + fresh-clone re-check) is AUTHORIZED**
+  (explicit paths only; the F02 guard fix joins that commit only if it lands first).
+- **F09 is ACCEPT (rework loop 0)** — gate: `docs/reports/phase-02/features/F09-review-schemas-gate.md`.
+  QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F09-1`** (pre-existing F02 guard, not
+  F09 code), **14/14 ACs PASS**, F09 **296/296** Vitest ×3 + **20/20** `node --test` ×3, QA Phase 02
+  **2291/2291** (43 files), **9/9 mutants killed** (M1-M6 schema + G1-G3 guard), `tests/f01`
+  **75/75** (`src` pin **51**), `tests/f04` **121/121**, barrel pin **103**, root `pnpm test`
+  **46 files / 1090 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
+  baseline; the three guard adaptations confirmed in writing (**DR-33 A**, incl. the DR-32 F04-scan
+  form); notes N1-N7 ruled; **new standing rule: zero `not ok` lines in every `node --test` claim**
+  (**DR-33 C**); F10/F11 re-checked — neither invalidates a `tests/phase-02` package-wide scan.
   **F08 is ACCEPT (rework loop 1, round 2)** — gate:
   `docs/reports/phase-02/features/F08-review-config-pain-late-helpers-gate.md`. Round 2 evidence:
   QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, `D-01-F08-1` **CLOSED** (delivered test
@@ -37,8 +50,8 @@
   `packages/shared` review tests 47/47, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned
   baseline — working-tree evidence only (F07 uncommitted → `B-02-13`).
 - Phase 02 feature order: **F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11** — eleven
-  cards written; **F01–F08 accepted** (F08 at rework loop 1), **F09 current**, the other two
-  planned.
+  cards written; **F01–F09 accepted** (F08 at rework loop 1, F09 at rework loop 0), **F10
+  current**, F11 planned.
   `state.md`: `docs/reports/phase-02/state.md`; plan: `docs/reports/phase-02/plan.md`.
   - F01 record envelope, ULID, primitives, untrusted text (+ `zod` in `packages/shared`, F01
     guard adaptation, `B-01-01` guard) — **ACCEPT (rework loop 0)**, `tests/f01` 75/75, QA
@@ -81,9 +94,14 @@
     rulings in **DR-31**; **`B-02-14` CLOSED**, **`B-02-15` (F08 commit + fresh-clone re-check)
     AUTHORIZED**
   - F09 review schemas (`PainEntry`, `RunReview`, `StrengthExerciseReview`,
-    `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`) — current; card QA-owned guard line
-    amended at the F08 gate (49 → **51** files, 97 → **103** symbols)
-  - F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords`
+    `StrengthReview`, `NextDayFollowUp`, `WeeklyReview`) — **ACCEPT (rework loop 0)**: gate
+    `features/F09-review-schemas-gate.md`, QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor
+    `D-01-F09-1` (pre-existing F02 guard, not F09 code → fix authorized now, `B-02-17`), 14/14 ACs
+    PASS, F09 **296/296** + **20/20** `node --test`, QA Phase 02 **2291/2291**, 9/9 mutants,
+    `tests/f01` **75/75** (`src` pin **51**), `tests/f04` **121/121**, barrel pin **103**;
+    **DR-33**, **`B-02-16` (F09 commit + fresh-clone re-check) AUTHORIZED**
+  - F10 `packages/storage`: `StorageAdapter`, `CollectionName`, `mergeRecords` — **current**
+    (developer builds; QA also applies `B-02-17`)
   - F11 `README.md` Phase 2 refresh (layout + what-exists lists only)
 - Blocker: **none.** No open escalation: the build plan is silent on some field-level shapes
   and on two review details, and those are recorded as PM contract defaults (DR-18/DR-19),
@@ -254,6 +272,42 @@
   fresh-clone re-check with the numbers in the gate file); **F09 card's QA-owned guard line
   amended** (exact `src` pin 49 → **51**, exact barrel surface 97 → **103** — the six REQ-F09-9
   schema values; the six types are erased) to prevent the `D-01-F06-1` class.
+- **DR-32** — F09 gate-prep: the dev report's **card omission closed**. A **QA-only, scoping-only
+  adaptation of `tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` is
+  authorized** — its `AC-F04-9` leaf (`:111-124`) scans **all** of `packages/shared/src` for
+  `/\bstrengthReview/i` / `/\bRunReview\b/` and asserts `[]`, which F09 legitimately breaks by
+  creating both names in `review/schemas.ts` (measured red: Phase-02 `node --test` **185/186**;
+  `tests/f04` unaffected at **121/121**). Terms: scope **only those two patterns** to the two F04
+  modules (keep the `deepStrictEqual(..., [])` shape and the pattern list); leave
+  `/\blapSchema\b/`/`/\bLapSchema\b/` **package-wide and byte-identical** (scoping them would be a
+  real weakening); add the DR-10 mandatory positive pinning assertion in **definition form**
+  (`deepStrictEqual(modulesMatching(/export\s+(?:const|type)\s+(?:strengthReviewSchema|StrengthReview|runReviewSchema|RunReview)\b/), ['review/schemas.ts'])`)
+  inside the same `it`, so `tests/f04` stays **121/121** and the Phase-02 guard run returns to
+  **186/186** (a separate `it` is allowed → 122 / 187). Nothing deleted/skipped/focused/lowered; no
+  developer action; no `tests/f04/dependency-contract.test.mjs` action (DR-30/DR-31 unaffected).
+  The two card-named pins are **confirmed in writing**: exact `src` **49 → 51** (measured set = the
+  F07+F08 set + `review/schemas{,.test}.ts`, `+2 / −0`) and exact barrel surface **97 → 103**
+  (measured diff = exactly the six REQ-F09-9 schema values). **Forward rule:** every later card must
+  name **every** QA guard it invalidates — including `tests/phase-02/**` **source scans that walk all
+  of `packages/shared/src`**, not just the two pins; F10 (`packages/storage`) and F11 (`README.md`)
+  invalidate no Phase-02 scan, PM re-checks both at the F09 gate. **No F09 commit** until an ACCEPT
+  gate → `B-02-16`.
+- **DR-33** — F09 gate **ACCEPT at rework loop 0**: **A** the three guard adaptations confirmed in
+  writing (exact `packages/shared/src` pin **49 → 51**, exact barrel surface **97 → 103**, and the
+  DR-32 F04-scan form — lap patterns package-wide byte-identical, review patterns filtered to the
+  two F04 modules, definition-form ownership pin inside the same `it`, counts unchanged; guard
+  mutants G1/G2/G3 killed); **B** `D-01-F09-1` (**minor, pre-existing F02 guard, not F09 code** —
+  `it.each` in a `node:test` file throws at definition time, so four `AC-F02-10` assertions never
+  ran and `node:test` hides it in `# fail`) is **fixed now, QA-only, one line class** in
+  `tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (`it.each(MODULES)` → a `for`
+  loop of `it`, nothing else; `it.each` stays legal in **Vitest** files), closure before the F10
+  gate with zero `not ok` lines and the measured per-file count (PM count 8 → **14**) → `B-02-17`,
+  **not** a rework and **not** backlogged; **C** new **standing rule — every `node --test` claim
+  reports zero `not ok` lines**; **D** **`B-02-16` authorized** (commit `phase-02: review schemas
+  [F09]`, explicit paths only, expected fresh-clone numbers); **E** F10/F11 re-checked — neither
+  invalidates a `tests/phase-02` package-wide scan, no card amendment; notes N1-N7 ruled (incl.
+  `B-02-08`'s F09 decider: plain semantic labels, `safeTextSchema(200)` on the three notes, plain
+  bounded `exerciseId`).
 
 ## What Exists (Phase 01, approved)
 
@@ -416,9 +470,58 @@
   colocated rows, ML4/ML6/ML7 equivalent; accepted grammar not narrowed. QA guard adaptations
   **DR-30 A**, dev flags **DR-30 B**, ACCEPT rulings **DR-31**; **`B-02-14` CLOSED**, **`B-02-15`
   authorized** (F08 uncommitted → commit + fresh-clone re-check).
+- **F09 — ACCEPT (rework loop 0).** `packages/shared` now also exports `painEntrySchema` /
+  `PainEntry`, `runReviewSchema` / `RunReview`, `strengthExerciseReviewSchema` /
+  `StrengthExerciseReview`, `strengthReviewSchema` / `StrengthReview`, `nextDayFollowUpSchema` /
+  `NextDayFollowUp`, `weeklyReviewSchema` / `WeeklyReview` (`review/schemas.ts`, 351 lines, six
+  strict §5 records, `superRefine` cross-field rules — `feltStrength`/`rpe` nullable only for
+  `completion === 'skipped'`, `completionReason` required for the four non-`as_planned` values,
+  `niggle`/`pain` labels need entries, `painLevel === derivePainLevel(pain)` delegated to F08,
+  ≤ 4/≤ 3/≤ 20/≤ 30/≤ 5 bounds with duplicate refines, `safeTextSchema(200)` notes) + 97 colocated
+  tests; the barrel is 20 relative re-exports (**103** runtime symbols, +6) and
+  `packages/shared/src` is **51** files. Evidence: F09 **296/296** Vitest ×3 + **20/20**
+  `node --test` ×3, QA Phase 02 **2291/2291** (43 files), **9/9 mutants killed**, `tests/f01`
+  **75/75** (`src` pin **51**), `tests/f04` **121/121**, root `pnpm test` **46 files / 1090 tests**
+  ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, `pnpm build` = pinned baseline. QA **PASS WITH
+  NOTES**, 0 blocker / 0 major / 1 minor `D-01-F09-1` (pre-existing F02 guard, **not** F09 code →
+  fix authorized now → `B-02-17`). Records **DR-33**; **`B-02-16` authorized** (F09 commit +
+  fresh-clone re-check).
 
 ## Open Backlog
 
+**New: `B-02-16` (open, must close before the Phase 02 gate — commit AUTHORIZED at the F09 gate,
+DR-33 D)** — Phase 02 F09 is uncommitted (the dev report, the QA round and every F09 number are
+working-tree evidence; same class as `B-02-02`…`B-02-15`). The gate is **ACCEPT at rework loop 0**,
+so the orchestrator commit `phase-02: review schemas [F09]` is authorized — **explicit paths only**,
+never `git add -A` (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+modification stay out): `packages/shared/src/review/schemas{,.test}.ts`,
+`packages/shared/src/index.ts`, `tests/f01/workspace-contract.test.mjs`,
+`tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts`,
+`tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` (DR-32),
+`tests/phase-02/f09-review-schemas/**`,
+`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs` (**only if** the `B-02-17` fix
+lands before the commit; otherwise it ships with F10), the F09 reports and the PM doc updates; then
+QA's fresh `git clone` re-check: install 0, lint 0, typecheck **8** `Done`, `pnpm test` **46 files /
+1090 tests** ×4 `NODE_ENV`, format 0, build = pinned baseline, `test:e2e` 0, `tests/f01` **75/75**
+(`src` pin **51**), `tests/f04` **121/121**, `tests/f02`…`tests/f07` green, QA Phase 02 Vitest
+**2291/2291** (f09 **296**), QA Phase 02 `node --test` **206 counted / 206 pass** plus the
+`AC-F02-10` suite-definition line only if the fix has not landed, barrel pin **103**. Numbers in the
+F09 gate §"Fresh-Clone Re-check".
+**New: `B-02-17` (open — QA-only, AUTHORIZED, must close before the F10 gate)** — `D-01-F09-1`: a
+`node:test` guard that silently never ran
+(`tests/phase-02/f02-units-and-date-helpers/f02-source-scan.test.mjs:41` uses `it.each`, which
+`node:test` lacks → the `describe` throws at definition time, the four `AC-F02-10` module-existence
+assertions never executed since the F02 commit `716c708`, and the two following `it`s never
+registered; `node:test` does not count a suite-definition error in `# fail`, so the run still printed
+`206 / 206` and exited 0). **Fixed now (DR-33 B), not backlogged:** replace with a `for` loop of
+`it` in the same `describe`, body and message verbatim, nothing else; `it.each` stays legal in
+Vitest files (`f01-…/barrel.test.ts` untouched); QA sweeps every `*.test.mjs` for
+`it.each`/`test.each`/`describe.each`. **Closure:** the file and the phase-02 guard run exit 0 with
+**zero** `not ok` lines and four visible passing module subtests; per-file count reported as
+measured (PM count 8 → **14**, QA's "8 → 11" looks low). No developer action, no production change,
+nothing lowered. Earlier F02…F08 "186/186" guard claims are counted-but-incomplete (no test failed,
+so no gate verdict changes). Standing rule adopted with it (**DR-33 C**): every `node --test` claim
+reports zero `not ok` lines.
 **`B-02-15` (open, commit AUTHORIZED at the F08 gate round 2)** — Phase 02 F08 is uncommitted at
 gate time (all F08 evidence, both QA rounds, is working-tree evidence; QA Note N3). **The gate is
 now ACCEPT at rework loop 1**, so the orchestrator commit
@@ -543,9 +646,12 @@ than those are closed.
 
 ## Rules to Carry Forward
 
-- Standing gate checks: `pnpm typecheck` must print **8** `Done` lines (`B-01-01`), and
-  `pnpm test` from the repo root must pass with **`NODE_ENV` unset, `development`, `test` and
-  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5).
+- Standing gate checks: `pnpm typecheck` must print **8** `Done` lines (`B-01-01`), `pnpm test`
+  from the repo root must pass with **`NODE_ENV` unset, `development`, `test` and
+  `NODE_ENV=production`** (`B-01-15`, DR-12 B rule 5), and **every `node --test` claim must report
+  zero `not ok` lines** (added at the F09 gate, DR-33 C — `node:test` does not count a
+  suite-definition error in `# fail`, so the summary and exit code alone can hide a `describe` that
+  never registered, as `D-01-F09-1` showed).
 - Dependency rule: nothing outside DR-06/DR-09 **as amended by DR-14** without a new PM
   record. Playwright arrives in Phase 9 (DR-13 C); `zod/mini` is not approved.
 - Feature cards list every earlier-owned guard they invalidate (`tests/f01/**` for F01 and
@@ -569,8 +675,13 @@ than those are closed.
   `FELT_STRENGTH_IDS` exactly inside the F08 suite (**`B-02-14` CLOSED**); no further `tests/f04`
   action. **F09 QA repeats the same extension** for `review/schemas{,.test}.ts` (49 → **51** files)
   and the six REQ-F09-9 runtime schema values (97 → **103** symbols; the six types are erased) —
-  both guard files are now named in the F09 card's "QA-owned only" line (amended at the F08 gate,
-  **DR-31 D**), and PM confirms the measured set at the F09 gate. Unknown-key
+  both guard files are named in the F09 card's "QA-owned only" line (amended at the F08 gate,
+  **DR-31 D**), and **DR-32 adds a third QA-owned file**: the card now also names
+  `tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs` (a **source scan that
+  walks all of `packages/shared/src`** and asserted the absence of `/\bstrengthReview/i` /
+  `/\bRunReview\b/`), authorized as scoping-only + a stricter positive ownership pin. **Every later
+  card must check for these package-wide source scans too**, not just the two pins — PM confirms the
+  measured set at the F09 gate. Unknown-key
   strict-object assertions use the parent path + `issue.keys` + `issue.message` convention
   (DR-25 B), never the key's own path.
 - The shared barrel/binding test lives at `packages/shared/src/units/barrel.test.ts` (F02,

@@ -109,18 +109,42 @@ describe('AC-F04-9 — single definitions across the package', () => {
   });
 
   it('neither module declares a second lap record or a StrengthReview record', () => {
-    for (const pattern of [
-      /\blapSchema\b/,
-      /\bLapSchema\b/,
-      /\bstrengthReview/i,
-      /\bRunReview\b/,
-    ]) {
+    // Package-wide, byte-identical to the F04 original: these two patterns match
+    // nothing today, and scoping them would stop the guard catching a second
+    // lap record anywhere in the package (a real weakening).
+    for (const pattern of [/\blapSchema\b/, /\bLapSchema\b/]) {
       assert.deepStrictEqual(
         modulesMatching(pattern),
         [],
         `no module may declare ${pattern} (F04 defines the logged session only)`,
       );
     }
+
+    // F09 / DR-32 (QA-only, scoping-only, no pattern removed, nothing lowered):
+    // REQ-F09-2 and REQ-F09-5 legitimately create the review records
+    // (`runReviewSchema`/`RunReview`, `strengthReviewSchema`/`StrengthReview`)
+    // in `review/schemas.ts`, so the same two patterns keep the
+    // `deepStrictEqual(..., [])` shape but are asserted over the two F04
+    // modules only — the claim this leaf feeds is "the F04 modules define the
+    // logged session only".
+    const F04_MODULES = ['domain/activity.ts', 'domain/strength.ts'];
+    for (const pattern of [/\bstrengthReview/i, /\bRunReview\b/]) {
+      assert.deepStrictEqual(
+        modulesMatching(pattern).filter((relative) => F04_MODULES.includes(relative)),
+        [],
+        `neither F04 module may declare ${pattern} (F04 defines the logged session only)`,
+      );
+    }
+
+    // DR-32 rule 3 — mandatory DR-10 positive ownership pin: the review records
+    // are defined in exactly one module and it is `review/schemas.ts`.
+    assert.deepStrictEqual(
+      modulesMatching(
+        /export\s+(?:const|type)\s+(?:strengthReviewSchema|StrengthReview|runReviewSchema|RunReview)\b/,
+      ),
+      ['review/schemas.ts'],
+      'the F09 review records must be defined in review/schemas.ts only',
+    );
   });
 });
 

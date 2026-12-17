@@ -205,6 +205,29 @@ const F08_EXPORTS = [
   'isLateReview',
 ] as const;
 
+/**
+ * F09 extension (DR-14 item 3 / DR-24 A / DR-25 A / DR-26 A / DR-27 A /
+ * DR-28 A / DR-29 A / DR-30 A / DR-31 D / DR-32 C pattern, scoping-only, no
+ * assertion lowered): the barrel is "edited by every feature" (Phase 02 plan
+ * layout table), so the exact runtime-surface pin grows by the six REQ-F09-9
+ * runtime symbols (`painEntrySchema`, `runReviewSchema`,
+ * `strengthExerciseReviewSchema`, `strengthReviewSchema`,
+ * `nextDayFollowUpSchema`, `weeklyReviewSchema`). The six `*` types
+ * (`PainEntry`, `RunReview`, `StrengthExerciseReview`, `StrengthReview`,
+ * `NextDayFollowUp`, `WeeklyReview`) are erased at runtime, like `Weekday` in
+ * F01. The assertion stays an exact set comparison — any export outside this
+ * list still fails (97 -> 103 symbols); QA confirmed the measured set is
+ * exactly these six.
+ */
+const F09_EXPORTS = [
+  'painEntrySchema',
+  'runReviewSchema',
+  'strengthExerciseReviewSchema',
+  'strengthReviewSchema',
+  'nextDayFollowUpSchema',
+  'weeklyReviewSchema',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
   it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
@@ -227,6 +250,7 @@ describe('AC-F01-10 — public barrel exports', () => {
         ...F06_EXPORTS,
         ...F07_EXPORTS,
         ...F08_EXPORTS,
+        ...F09_EXPORTS,
         'ULID_LENGTH',
       ].sort(),
     );
