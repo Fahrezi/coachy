@@ -118,24 +118,40 @@
   Phase 3 QA **22 files / 365 tests** ×3 isolated + F03 node **31/31** ×3, `tests/f01` **77/77**,
   `pnpm test` **53 files / 1275 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, build = pinned
   baseline, `packages/fitness/src` = exactly **10** files);
-  **current feature F04 (`selectBaselineVdot` + `smoothVdot`), rework loop 0, not blocked**;
-  decisions **DR-37 … DR-43**; backlog **`B-03-01`** (README drift deferred to Phase 4),
+  **F04 ACCEPT at rework loop 0** (`features/F04-baseline-vdot-gate.md`; QA **PASS WITH NOTES**,
+  **0 blocker / 0 major / 0 minor**, **8/8 ACs**, **20/20 mutants**; owner result → `stale` at
+  `vdot === vdotFromResult(21097.5, 8542)` within ±0.05 of **29.72**, inclusive 56/57-day window
+  edges, 10 000/10 000 property cases vs an independent oracle, 63 date tests with **no rollover**,
+  `smoothVdot(30, 33, false)` = **30.9** / `(30, 33, true)` = **33**, deep-frozen immutability,
+  8-combination `NODE_ENV` × `TZ` identity; Phase 3 QA **28 files / 494 tests** ×3 isolated + `node
+  --test` **131/131** ×3 (F04 **34/34**), zero `not ok`; `tests/f01` **77/77**, `tests/f03…f07`
+  436/436 sequential; `pnpm test` **54 files / 1344 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8**
+  `Done`, build = pinned baseline, `packages/fitness/src` = exactly **12** files; records **DR-44** —
+  the seven confirmed QA-owned pin adaptations, the card arithmetic corrections, the no-`Date`
+  integer civil-calendar arithmetic confirmation, notes N1-N3 ruled, `B-03-06` extended,
+  `B-03-08` authorized);
+  **current feature F05 (`feasibility` + B-goal table), rework loop 0, not blocked**;
+  decisions **DR-37 … DR-44**; backlog **`B-03-01`** (README drift deferred to Phase 4),
   **`B-03-02`** (F01 commit landed at `59dbb3a`; fresh-clone re-check outstanding), **`B-03-03`**
   (48 h bracket reachability, non-blocking), **`B-03-04`** (F02 commit + fresh-clone re-check,
   **AUTHORIZED**, expected numbers in `docs/reports/phase-03/state.md`), **`B-03-05`**
-  (build-bearing suites run sequentially, non-blocking), **`B-03-06`** (`D-03-F03-1`,
-  `trainingPaces(Symbol())` → `TypeError`, minor, **backlogged not reworked**, non-blocking) and
-  **`B-03-07`** (F03 commit + fresh-clone re-check, **AUTHORIZED** — one clone recommended to close
-  `B-03-02`, `B-03-04` and `B-03-07`);
+  (build-bearing suites run sequentially, non-blocking), **`B-03-06`** (the `Symbol`/`TypeError`
+  class — `D-03-F03-1` plus the two F04 `baseline.ts` guard sites, minor, **backlogged not
+  reworked**, non-blocking), **`B-03-07`** (F03 → **commit LANDED at `ee437ba`**; fresh-clone
+  re-check outstanding) and **`B-03-08`** (F04 commit + fresh-clone re-check, **AUTHORIZED** — one
+  clone recommended to close `B-03-02`, `B-03-04`, `B-03-07` and `B-03-08`);
   acceptance = the Appendix C vectors (1 s / 0.05 / 2 s/km) + `ambitious` for the owner +
   deterministic output; the invalidated guards are `tests/f01/workspace-contract.test.mjs`
-  (placeholder retirement done in F01; exact `src` set 6 → 8 → 10 → 12 → 14 → 16, **6 → 8 done in
-  F02**, **8 → 10 done in F03** — next **10 → 12** in F04), the point-in-time exact `src`-set and
+  (placeholder retirement done in F01; exact `src` set 6 → 8 → 10 → **12** → 14 → 16, **6 → 8 done in
+  F02**, **8 → 10 done in F03**, **10 → 12 done in F04** — next **12 → 14** in F05), the point-in-time
+  exact `src`-set and
   runtime-surface pins in
   every earlier `tests/phase-03/fNN-…/**` suite (all named in the F03–F06 cards at the F02 gate,
-  **DR-42 D**; F03's own suite joins that set for F04) and — new
+  **DR-42 D**; F03's suite joined that set for F04 and the F04 suite joins it for F05 — **four**
+  earlier suites, runtime surface 4 → **6** at F04, next **6 → 7**) and — new
   at **DR-41 A** — the **developer-owned** barrel pin `packages/fitness/src/index.test.ts:28`
-  (extended **additively** per card; F02 delivered `+5 / −1`, F03 delivered `'trainingPaces'`); all
+  (extended **additively** per card; F02 delivered `+5 / −1`, F03 delivered `'trainingPaces'`, F04
+  delivered `'selectBaselineVdot'` + `'smoothVdot'`); all
   four QA-owned barrel-line regexes are now type-aware (**DR-43 C**, scoping-only); no dependency, no
   UI, no storage, no network, no secrets.
 - **DR-41 (F02 pre-QA, 2026-12-17 — rework loop stays 0):** the round-0 dev report stopped on a PM
@@ -203,6 +219,29 @@
   scratch mirror only); **(F)** **`B-03-07` AUTHORIZED** (F03 commit `phase-03: training paces from
   VDOT [F03]` + QA fresh-clone re-check — one clone recommended, closing `B-03-02`, `B-03-04` and
   `B-03-07`); **`B-03-06`** opened non-blocking. **F03 does not reopen.**
+- **DR-44 (F04 gate, ACCEPT at rework loop 0):** QA **PASS WITH NOTES**, **0 blocker / 0 major / 0
+  minor**, **8/8 ACs**, **20/20 mutants**; owner result → `stale` at 29.72 ±0.05 with `result` by
+  identity, inclusive 56/57-day window, 10 000/10 000 property cases vs an independent oracle, 63
+  date tests with no rollover, `smoothVdot(30, 33, false)` = 30.9 / `(30, 33, true)` = 33, 8-combination
+  `NODE_ENV` × `TZ` identity, purity scan over 12 files; Phase 3 QA **28 files / 494 tests** ×3
+  isolated + `node --test` **131/131** ×3 (F04 **34/34**), `tests/f01` **77/77**, `tests/f03…f07`
+  436/436 sequential, `pnpm test` **54 files / 1344 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8**
+  `Done`, build = pinned baseline, `packages/fitness/src` = exactly **12** files. **(A)** ACCEPT;
+  **(B)** the **seven** QA-owned pin adaptations confirmed in writing (`tests/f01` `src` 10 → 12;
+  `F01_`/`F02_`/`F03_SRC_FILES` 10 → 12 incl. `length === 12`; the three earlier barrel arrays 4 → 6
+  names; **no barrel-line regex edit needed**) plus the card arithmetic corrections ("five names at
+  F04" → six, F05 "six names" → seven); **(C)** the no-`Date` integer civil-calendar arithmetic
+  **confirmed** over the card's `Date.UTC` suggestion (years `0…99` remap would break REQ-F04-3's
+  `1…9999`), forward rule: no later QA scan may require a `Date.UTC` literal; assumptions 2-8
+  confirmed, Known Gap 3 informational; **(D)** notes N1-N3 ruled — **N1** `Symbol`/`TypeError` →
+  **`B-03-06` extended** to the two `baseline.ts` guard sites (not reworked), **N2** a future-dated
+  result's date is validated before its numbers are ignored **confirmed as the contract**, **N3** →
+  **`B-03-08`**; red-first note accepted (implementation pre-existed QA; bite proven by 20/20 mutants
+  plus the red-before pin measurement); **(E)** **`B-03-08` AUTHORIZED** (F04 commit `phase-03:
+  baseline VDOT selection and smoothing [F04]`, explicit paths only, never `git add -A`; one clone
+  recommended, closing `B-03-02`, `B-03-04`, `B-03-07` and `B-03-08`); `B-03-07`'s F03 commit recorded
+  as landed at `ee437ba`; `tests/phase-02` guards not re-measured and not invalidated (only
+  `packages/fitness/src` changed). **F04 does not reopen; F03/F02/F01 do not reopen.**
 
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables

@@ -2,9 +2,10 @@
  * F02 QA acceptance — AC-F02-8 barrel surface.
  *
  * REQ-F02-7 / DR-41 A: the public barrel re-exports `equivalentTime` by
- * identity and its exact runtime surface is now the four contract names
- * `['FITNESS_CONFIG', 'equivalentTime', 'trainingPaces', 'vdotFromResult']` —
- * no leak of module-private helpers and no `PACKAGE_NAME`.
+ * identity and its exact runtime surface is now the six contract names
+ * `['FITNESS_CONFIG', 'equivalentTime', 'selectBaselineVdot', 'smoothVdot',
+ * 'trainingPaces', 'vdotFromResult']` — no leak of module-private helpers and
+ * no `PACKAGE_NAME`.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -16,10 +17,12 @@ describe('AC-F02-8 — the barrel re-exports equivalentTime by identity', () => 
     expect(barrel.equivalentTime).toBe(equivalentTime);
   });
 
-  it('exposes exactly the four contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the six contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'selectBaselineVdot',
+      'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
     ]);

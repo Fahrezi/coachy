@@ -28,6 +28,8 @@ describe('@coach/fitness public barrel (REQ-F01-5)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'selectBaselineVdot',
+      'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
     ]);

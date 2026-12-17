@@ -2283,4 +2283,104 @@ code, test, git or config change by PM. **F03 does not reopen; F02 and F01 do no
 escalation: no behavior-changing spec contradiction surfaced.
 
 
+## DR-44: Phase 3 F04 gate — ACCEPT at rework loop 0, the seven confirmed QA-owned pin adaptations, the card arithmetic corrections, note rulings N1-N3, and `B-03-08`
 
+F04 QA round: **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **8/8 ACs PASS**, **20/20
+mutation controls killed** (scratch mirror only). Gate:
+`docs/reports/phase-03/features/F04-baseline-vdot-gate.md`. Rework loop stays **0**; F04 does not
+reopen.
+
+### A. ACCEPT — decisive evidence (QA-produced)
+
+- Appendix A owner scenario (`21097.5 m / 8542 s / '2026-08-23' / allOut` at `now = '2026-12-17'`) →
+  `confidence: 'stale'`, `vdot === vdotFromResult(21097.5, 8542)` **and** within ±0.05 of **29.72**,
+  `result` the same object by identity, exactly the three contracted keys, no throw.
+- Inclusive 56-day window: `'2026-10-22'` measured, `'2026-10-21'` excluded (both directions), the
+  highest-VDOT in-window all-out result wins over a faster non-all-out and a later slower one
+  (with anti-vacuity checks), `now` / `now + 1` / leap-day / year-boundary edges, 50 candidates and
+  **10 000/10 000** seeded property cases against an independent oracle.
+- `stale` fallback = the most recent result of **any** kind (a slower non-all-out one), tie chain
+  higher VDOT → earlier index, `[]` → `null`; a future-dated result is ignored entirely (older valid
+  candidate → `'measured'`, future-only → `null`, never a future `'stale'`; future corrupt numbers
+  never read, past corrupt ones propagate `RangeError`).
+- Date validation component by component (63 QA tests): all seven AC vectors plus 15 further invalid
+  strings → `RangeError` naming the value for `now` **and** `result.date`; empty list still validates
+  `now`; exhaustive last-day/last+1 sweep for leap 2024 and common 2026 (48 checks); century rule
+  (`1900`/`2100-02-29` rejected, `2000-02-29` accepted); `'2026-02-30'` rejected while the real
+  `'2026-03-02'` is accepted (**no rollover**); `9999-12-31` accepted, `0000-12-31` rejected.
+- Smoothing: `smoothVdot(30, 33, false)` = **30.9** (`toBeCloseTo(…, 12)` **and** `Object.is`
+  against the `FITNESS_CONFIG` expression), `smoothVdot(30, 33, true) === 33` exactly,
+  `(29.72, 33.456789, true) === 33.456789`; `0`/`-0`/negative/`NaN`/`±Infinity` rejected on either
+  side with `isRace` false **and** true; weights only from config (source scan).
+- Immutability/determinism/purity: deep-frozen input unchanged, fresh output object, chosen result by
+  reference, two runs `Object.is`; **8**-combination `NODE_ENV` × `TZ` child-process byte-identity;
+  purity scan over all **12** `src` files (no clock/`Date.parse`/randomness/I-O/storage/`console`/
+  `process`/`node:`/`zod`/`@coach`/`eval`/`Function`/`any`/`while`), no threshold literal in
+  `baseline.ts`.
+- Barrel runtime surface exactly `['FITNESS_CONFIG','equivalentTime','selectBaselineVdot',
+  'smoothVdot','trainingPaces','vdotFromResult']`; `packages/fitness/src` exactly **12** flat files;
+  dependency-free, lockfile importer `{}`; `tsc --strict` type probe passes, negative probe fails.
+- Root gates: install 0, lint 0, format 0, `pnpm typecheck` **8** `Done`, `pnpm test` **54 files /
+  1344 tests** ×4 `NODE_ENV` (was 53 / 1275; +1 file / +69 tests) and `TZ=America/Adak`,
+  `packages/fitness` 6 files / 205 tests, `pnpm build` = pinned baseline; Phase 3 QA **28 files /
+  494 tests** ×3 isolated (was 22 / 365) and `node --test` **131/131** ×3 (F04 **34/34**), `tests/f01`
+  **77/77** ×3, `tests/f03…f07` **436/436** sequential (total **513/513**), every `node --test` claim
+  with **zero `not ok`**.
+- The developer stopped and reported the red QA-owned point-in-time pins instead of touching
+  `tests/**` (Known Gaps 1-2) — the `D-01-F06-1` class did not recur. PM read the delivered barrel
+  (`src/index.ts`, the four contracted lines) and the dev-owned `index.test.ts` pin (six names,
+  exact, sorted).
+
+### B. QA-owned pin adaptations — CONFIRMED in writing (DR-10 / DR-42 D / DR-43 C)
+
+Seven files, all named in the card, all additive, all still exact sets: `tests/f01/workspace-contract.test.mjs`
+exact `src` set **10 → 12**; `f01-`, `f02-` and `f03-` `F0N_SRC_FILES` **10 → 12** (the latter two
+incl. `length === 12`); the three earlier barrel runtime-surface arrays **4 → 6** names
+(`selectBaselineVdot`, `smoothVdot`). Red-before re-measured by QA in a scratch mirror; measured
+`tests/f01` **77/77** (same count — pins flip green, no test added), 3 package-contract suites 52/52,
+3 barrel suites 19/19. **No barrel-line regex edit was needed** — DR-43 C's forward note held: all
+four QA regexes were already type-aware. `packages/fitness/src/index.test.ts` is developer-owned and
+carries exactly the two additive runtime names (DR-41 A forward rule). **PM card correction:** the
+F04 card's "(five names at F04)" and the F05 card's "(six names at F05)" were arithmetic slips;
+corrected to **six** and **seven** respectively, with no scope or criterion change.
+
+### C. Assumption / known-gap rulings
+
+- **Dev Assumption 1 confirmed:** day-number arithmetic is pure integer civil-calendar math with **no
+  `Date` token at all**, not the `Date.UTC` the card §Risks suggested — `Date.UTC` remaps years
+  `0…99` to `1900…1999`, which would contradict REQ-F04-3's year range `1…9999`. The §Risks line is
+  mechanism guidance, not a requirement; every AC is satisfied identically (inclusive window, no
+  rollover). **Forward rule:** no later QA scan may require a `Date.UTC` literal in `packages/fitness`.
+- Assumptions 2-8 confirmed (fail-closed measurement of every non-future result so the fallback
+  tie-break works; `now` validated before the empty-input short-circuit; `RangeError` message naming
+  both the grammar and the value; `isRace === true` as the literal replacement condition with both
+  inputs validated first; window start as an integer day-number subtraction; no threshold literal;
+  typed `isRace` boundary).
+- Known Gap 3 accepted as informational (a doc comment containing `": any"` tripped the `explicit
+  any` pattern in three purity scans; reworded, scans pass).
+
+### D. Notes ruled
+
+**N1** `Symbol` casts through `smoothVdot` / `selectBaselineVdot` throw `TypeError` instead of
+`RangeError` — the `B-03-06` class; **not a defect, not a rework** (typed signatures, no untyped entry
+point per DR-37, fail-closed, outside AC-F04-5/6 as written) → **`B-03-06` EXTENDED** to name
+`baseline.ts`'s `assertPositiveFinite` and the date parser so the class-wide decision covers all four
+guard sites in one card, with the QA source scan intact · **N2** a future-dated result's `date` is
+validated before its numbers are ignored — **confirmed as the contract** (REQ-F04-2 item 6 +
+REQ-F04-3, fail-closed), no card change · **N3** F04 uncommitted → **`B-03-08`** · **red-first note
+accepted** (the implementation pre-existed QA, so bite is proven by 20/20 mutants plus the red-before
+measurement of the seven adapted pins; no test weakened).
+
+### E. Disposition
+
+**`B-03-08`** opened (F04 uncommitted — commit `phase-03: baseline VDOT selection and smoothing
+[F04]` **AUTHORIZED**, explicit paths only, never `git add -A`,
+`packages/fitness/package.json`/`tsconfig.json`/`pnpm-lock.yaml` unchanged and out; then QA's
+fresh-clone re-check with the numbers in the gate §7 — **one clone recommended to close `B-03-02`,
+`B-03-04`, `B-03-07` and `B-03-08`**; `B-03-07`'s F03 commit is recorded as landed at `ee437ba`).
+`tests/phase-02` guards **not re-measured and not invalidated** by F04 (only `packages/fitness/src`
+changed) — re-measured at the Phase 03 regression. `state.md` (F04 **ACCEPT**, current **F05**,
+rework loop 0, not blocked, F04 fresh-clone note), `backlog.md`, `status.md`,
+`memory-bank/activeContext.md`, `memory-bank/progress.md` and both cards updated. No code, test, git
+or config change by PM. **F04 does not reopen; F03, F02 and F01 do not reopen.** No escalation: no
+behaviour-changing spec contradiction surfaced.

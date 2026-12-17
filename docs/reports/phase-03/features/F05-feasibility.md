@@ -130,7 +130,10 @@ set **12 → 14** in `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-c
 every earlier `tests/phase-03/fNN-*/fNN-package-contract.test.mjs` (each suite's own `F0N_SRC_FILES`
 array, plus its `length` assertion), and the exact runtime-surface array in
 `tests/phase-03/f01-…/f01-barrel.acceptance.test.ts` and each earlier `tests/phase-03/fNN-…/` barrel
-suite gains the single runtime name `feasibility` (six names at F05).
+suite gains the single runtime name `feasibility` (**seven** names at F05 — card arithmetic corrected
+at the F04 gate; the F04 suite `tests/phase-03/f04-baseline-vdot/` is now one of the four earlier
+suites, so its `F04_SRC_FILES` exact set and its `f04-barrel.acceptance.test.ts` runtime-surface
+array are extended too).
 `packages/fitness/src/index.test.ts` is developer-owned (already in Allowed Files above via DR-41 A's
 forward rule); the erased types do not appear in that array.
 

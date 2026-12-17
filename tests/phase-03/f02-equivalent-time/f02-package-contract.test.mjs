@@ -22,8 +22,10 @@ const SRC_DIR = join(PKG_DIR, 'src');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 + F02 + F03 `src` set: `index.ts` + `index.test.ts` + two files per module. */
+/** The F01 + F02 + F03 + F04 `src` set: `index.ts` + `index.test.ts` + two files per module. */
 const F02_SRC_FILES = [
+  'baseline.test.ts',
+  'baseline.ts',
   'config.test.ts',
   'config.ts',
   'equivalent-time.test.ts',
@@ -95,18 +97,18 @@ describe('AC-F02-8 — tsconfig.json is unchanged', () => {
   });
 });
 
-describe('AC-F02-8 — src contains exactly the ten F02 + F03 files, flat', () => {
+describe('AC-F02-8 — src contains exactly the twelve F02 + F03 + F04 files, flat', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
 
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat at F03',
+      'packages/fitness/src must stay flat at F04',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F02_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F02_SRC_FILES);
-    assert.equal(F02_SRC_FILES.length, 10);
+    assert.equal(F02_SRC_FILES.length, 12);
   });
 
   it('includes the colocated equivalent-time test', () => {

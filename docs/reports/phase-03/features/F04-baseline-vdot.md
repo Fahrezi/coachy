@@ -127,7 +127,8 @@ set **10 → 12** in `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-c
 every earlier `tests/phase-03/fNN-*/fNN-package-contract.test.mjs` (each suite's own `F0N_SRC_FILES`
 array, plus its `length` assertion), and the exact runtime-surface array in
 `tests/phase-03/f01-…/f01-barrel.acceptance.test.ts` and each earlier `tests/phase-03/fNN-…/` barrel
-suite gains the two runtime names `selectBaselineVdot` and `smoothVdot` (five names at F04).
+suite gains the two runtime names `selectBaselineVdot` and `smoothVdot` (**six** names at F04 —
+card arithmetic corrected at the F04 gate; the delivered set and `index.test.ts` are six).
 `packages/fitness/src/index.test.ts` is developer-owned (already in Allowed Files above via DR-41 A's
 forward rule); the erased types do not appear in that array.
 

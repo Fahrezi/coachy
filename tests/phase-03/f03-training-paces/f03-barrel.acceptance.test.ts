@@ -3,9 +3,10 @@
  *
  * REQ-F03-7: the public barrel re-exports `trainingPaces` by identity (and the
  * `TrainingPaces` type, proven by the `tsc --strict` probe in
- * `f03-package-contract.test.mjs`). Runtime surface is exactly the four names
- * `['FITNESS_CONFIG', 'equivalentTime', 'trainingPaces', 'vdotFromResult']` —
- * no `PACKAGE_NAME`, no leaked module-private helpers, type erased.
+ * `f03-package-contract.test.mjs`). Runtime surface is exactly the six names
+ * `['FITNESS_CONFIG', 'equivalentTime', 'selectBaselineVdot', 'smoothVdot',
+ * 'trainingPaces', 'vdotFromResult']` — no `PACKAGE_NAME`, no leaked
+ * module-private helpers, type erased.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -19,10 +20,12 @@ describe('AC-F03-8 — the barrel re-exports trainingPaces by identity', () => {
     expect(barrel.trainingPaces).toBe(trainingPaces);
   });
 
-  it('exposes exactly the four contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the six contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'selectBaselineVdot',
+      'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
     ]);

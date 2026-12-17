@@ -341,14 +341,20 @@ describe('REQ-F01-7 placeholder packages', () => {
     // F03 extension (card §"QA-owned only" / DR-42 D, additive only, no
     // assertion lowered): the exact `src` set gains `paces.ts` and its
     // colocated `paces.test.ts` — 8 -> 10 files, still exact.
-    it('src contains exactly the ten F03 files (the F04…F06 cards extend this set)', () => {
+    //
+    // F04 extension (card §"Test-Only Requirements" / DR-42 D, additive only,
+    // no assertion lowered): the exact `src` set gains `baseline.ts` and its
+    // colocated `baseline.test.ts` — 10 -> 12 files, still exact.
+    it('src contains exactly the twelve F04 files (the F05…F06 cards extend this set)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/fitness/src must stay flat at F03',
+        'packages/fitness/src must stay flat at F04',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'baseline.test.ts',
+        'baseline.ts',
         'config.test.ts',
         'config.ts',
         'equivalent-time.test.ts',

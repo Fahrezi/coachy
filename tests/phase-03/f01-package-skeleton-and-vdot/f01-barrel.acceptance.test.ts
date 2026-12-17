@@ -3,7 +3,7 @@
  *
  * AC-F01-8 / REQ-F01-5: the barrel re-exports the package's own modules by
  * identity, `PACKAGE_NAME` is retired, and the runtime surface is exactly the
- * F01 + F02 + F03 symbols (no leak of the module-private helpers).
+ * F01 + F02 + F03 + F04 symbols (no leak of the module-private helpers).
  */
 import { describe, expect, it } from 'vitest';
 
@@ -17,10 +17,12 @@ describe('AC-F01-8 — the barrel is the pass-through of the F01 modules', () =>
     expect(barrel.vdotFromResult).toBe(vdotFromResult);
   });
 
-  it('exposes exactly the four F01 + F02 + F03 runtime symbols', () => {
+  it('exposes exactly the six F01 + F02 + F03 + F04 runtime symbols', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'selectBaselineVdot',
+      'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
     ]);
