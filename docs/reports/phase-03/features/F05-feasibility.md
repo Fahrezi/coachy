@@ -115,10 +115,24 @@ export type { BGoalRow, Feasibility, FeasibilityLabel } from './feasibility';
 - `packages/fitness/src/feasibility.ts`
 - `packages/fitness/src/feasibility.test.ts`
 - `packages/fitness/src/index.ts` (the four added re-export lines)
+- `packages/fitness/src/index.test.ts` (**additive only** — pre-authorized by **DR-41 A**'s forward
+  rule: the exact runtime-surface array gains the single runtime name `feasibility`; the
+  `FeasibilityLabel`/`BGoalRow`/`Feasibility` types are erased. The array stays an exact `toEqual`
+  set; no other line of the file changes, nothing deleted/skipped/loosened)
 - `docs/reports/phase-03/features/F05-feasibility-dev-report.md`
 
 QA-owned only: `tests/f01/workspace-contract.test.mjs` (file set 12 → **14**),
-`tests/phase-03/f05-feasibility/**`, `docs/reports/phase-03/features/F05-*-test-report.md`.
+`tests/phase-03/f05-feasibility/**`, `docs/reports/phase-03/features/F05-*-test-report.md`, **plus
+the earlier point-in-time exact pins this feature invalidates** (amended at the F02 gate, **DR-42 D**
+— the `D-01-F06-1` class, same rule as DR-40 (c) N4; additive extension only, every pin stays an exact
+`deepStrictEqual`/`toEqual` set, nothing deleted/skipped/loosened): the exact flat `packages/fitness/src`
+set **12 → 14** in `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-contract.test.mjs` and in
+every earlier `tests/phase-03/fNN-*/fNN-package-contract.test.mjs` (each suite's own `F0N_SRC_FILES`
+array, plus its `length` assertion), and the exact runtime-surface array in
+`tests/phase-03/f01-…/f01-barrel.acceptance.test.ts` and each earlier `tests/phase-03/fNN-…/` barrel
+suite gains the single runtime name `feasibility` (six names at F05).
+`packages/fitness/src/index.test.ts` is developer-owned (already in Allowed Files above via DR-41 A's
+forward rule); the erased types do not appear in that array.
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

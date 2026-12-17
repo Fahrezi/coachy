@@ -408,3 +408,12 @@ review. They are awareness items, not a hard stop:
   placeholder and says "no training logic ships yet"; refreshing it here would force an
   authorized adaptation of `tests/phase-02/f11-readme-phase2-refresh/**`. Recommended default:
   defer to the Phase 4 card, which makes the second package real, and close it there.
+- **DR-41 C/D — F02 inverse-tolerance correction (awareness, non-blocking).** The F02 card's
+  `<= 0.05` VDOT round-trip bound is **arithmetically unattainable at 1 000 m** because
+  `equivalentTime` returns whole seconds (a half second is worth ≈0.30 VDOT at 1 km/VDOT 50);
+  PM replaced it with a **tolerance-free nearest-second criterion** (binding) plus per-distance
+  bands (0.05 from 5 000 m up — unchanged; 0.10 at 1 000 m), and qualified the 48 h bracket
+  endpoint (reachable only from ≈72.7 km up → asserted at 200 000 m; backlog **`B-03-03`**).
+  Appendix C's own 0.05 tolerance is a **value** tolerance and is untouched; no higher spec is
+  contradicted, so this is a recorded PM ruling, not an escalation. The owner may review it at the
+  phase gate.

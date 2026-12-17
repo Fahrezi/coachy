@@ -104,14 +104,65 @@
   (`features/F01-package-skeleton-and-vdot-gate.md`; QA **PASS WITH NOTES**, 0/0/0, 9/9 ACs,
   19/19 mutants, Phase 3 QA **99** Vitest ×3 isolated + **39** `node --test`, `tests/f01`
   **77/77**, `pnpm test` **51 files / 1190 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
-  build = pinned baseline, `packages/fitness/src` = exactly **6** files, dependency-free);
-  **current feature F02, rework loop 0, not blocked**; decisions **DR-37 … DR-40**; backlog
-  **`B-03-01`** (README drift deferred to Phase 4) and **`B-03-02`** (F01 commit + fresh-clone
-  re-check, **AUTHORIZED**, expected numbers in `docs/reports/phase-03/state.md`);
+  build = pinned baseline, `packages/fitness/src` = exactly **6** files, dependency-free;
+  **committed at `59dbb3a`**, fresh-clone re-check outstanding) and **F02 ACCEPT at rework loop 0**
+  (`features/F02-equivalent-time-gate.md`; QA **PASS WITH NOTES**, 0/0/0, **8/8 ACs**, **21 mutants
+  / 20 killed / 1 equivalent**, Appendix C rows 2 + 5 exact (Δ 0 s), 36-cell grid 0 nearest-second
+  violations, Phase 3 QA **15 files / 277 tests** ×3 isolated + **66/66** `node --test` ×3,
+  `tests/f01` **77/77**, `tests/f01`…`f07` **513/513** with `tests/f03…f07` 398/398 sequential,
+  `pnpm test` **52 files / 1247 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, build =
+  pinned baseline, `packages/fitness/src` = exactly **8** files);
+  **current feature F03 (`trainingPaces`), rework loop 0, not blocked**;
+  decisions **DR-37 … DR-42**; backlog **`B-03-01`** (README drift deferred to Phase 4),
+  **`B-03-02`** (F01 commit landed at `59dbb3a`; fresh-clone re-check outstanding), **`B-03-03`**
+  (48 h bracket reachability, non-blocking), **`B-03-04`** (F02 commit + fresh-clone re-check,
+  **AUTHORIZED**, expected numbers in `docs/reports/phase-03/state.md`) and **`B-03-05`**
+  (build-bearing suites run sequentially, non-blocking);
   acceptance = the Appendix C vectors (1 s / 0.05 / 2 s/km) + `ambitious` for the owner +
-  deterministic output; the only invalidated guard is `tests/f01/workspace-contract.test.mjs`
-  (placeholder retirement done in F01; exact `src` set 6 → 8 → 10 → 12 → 14 → 16, next **6 → 8**
-  in F02); no dependency, no UI, no storage, no network, no secrets.
+  deterministic output; the invalidated guards are `tests/f01/workspace-contract.test.mjs`
+  (placeholder retirement done in F01; exact `src` set 6 → 8 → 10 → 12 → 14 → 16, **6 → 8 done in
+  F02**, next **8 → 10** in F03), the point-in-time exact `src`-set and runtime-surface pins in
+  every earlier `tests/phase-03/fNN-…/**` suite (all named in the F03–F06 cards at the F02 gate,
+  **DR-42 D**) and — new
+  at **DR-41 A** — the **developer-owned** barrel pin `packages/fitness/src/index.test.ts:28`
+  (extended **additively** per card; F02 delivered `+5 / −1`); no dependency, no UI, no storage, no
+  network, no secrets.
+- **DR-41 (F02 pre-QA, 2026-12-17 — rework loop stays 0):** the round-0 dev report stopped on a PM
+  card omission plus two card-vs-math conflicts. **(A)** AUTHORIZED: the developer-owned F01 barrel
+  pin gains exactly `'equivalentTime'` (exact `toEqual` array kept → stricter; Allowed Files +
+  REQ-F02-8 amended). **(B)** QA-owned pin extensions re-confirmed: exact `src` set **6 → 8**
+  (`tests/f01`), `F01_SRC_FILES` **6 → 8** (**expected red at 8 files**, correcting dev Known Gap 5),
+  and `f01-barrel.acceptance.test.ts:21` gains the name. **(C)** AC-F02-3 amended: binding criterion
+  is **tolerance-free nearest-second optimality** over the 36-cell grid; tolerance bands per distance
+  (`≥ 5 000 m` **0.05 unchanged**, `1 000 m` **0.10** — 0.05 is arithmetically unattainable at 1 km
+  with whole-second output, §3.2 gradient ≈0.30 VDOT/s at VDOT 50); the vacuous "two combinations
+  outside the bracket" clause is retired for the real cases `equivalentTime(30, 1)` /
+  `equivalentTime(5, 200_000)`. **(D)** AC-F02-5 amended: the 48 h endpoint is reachable only from
+  ≈72.7 km up → asserted at **200 000 m**; `RangeError` at 5 000 m / 42 195 m is correct behaviour.
+  **(E)** Forward rule: cards name developer-owned colocated point-in-time pins too — F03…F06 cards
+  pre-authorized for their own runtime names. **Discharged by the F02 gate (DR-42):** the edit landed
+  exactly (`+5 / −1`), the three QA pins went red → green (56/57 → 57/57, 38/39 → 39/39, 98/99 →
+  277/277), `tests/f01` **77/77**.
+- **DR-42 (F02 gate, ACCEPT at rework loop 0):** QA **PASS WITH NOTES**, **0 blocker / 0 major / 0
+  minor**, **8/8 ACs**, **21 mutants / 20 killed / 1 equivalent (M09)**; the DR-41 A edit and the
+  three QA-owned pin adaptations confirmed in writing; DR-41 C/D confirmed as the criteria QA used
+  (36-cell grid 0 nearest-second violations, worst 0.07266 at 1 km in the 0.10 band, 0.04311 at
+  5 km in the unchanged **0.05** band; 48 h asserted at 200 000 m, `RangeError` at 5 km / 42 195 m
+  correct). Notes ruled: **N1** grid-scoped nearest-second optimality confirmed as the contract (the
+  mandated half-up time rounding's own limit; module matches the independent 200-step reference on
+  all 10 000 seeded cases; no card change) · **N2** M09 an **equivalent** mutant, iteration count
+  enforced structurally (single `for`, no early exit) · **N3** QA's own first-run fixture corrections
+  accepted, nothing weakened · **N4** **new standing rule — build-bearing earlier-phase suites run
+  sequentially** (`--test-concurrency=1`; `tests/f05` alone 15/15, sequential **398/398**, zero
+  `not ok`) → **`B-03-05`** · **N5** F02 uncommitted → **`B-03-04`** (commit
+  `phase-03: equivalent race times by bisection [F02]`, explicit paths only, + fresh-clone re-check;
+  the **F01 commit landed at `59dbb3a`**, so `B-03-02` needs only its re-check and the same clone
+  discharges both). **F03–F06 cards amended** (DR-42 D): their QA-owned lines now name every earlier
+  `tests/phase-03/**` point-in-time pin (five QA-owned pins at F03: `F01_SRC_FILES` 8 → 10,
+  `F02_SRC_FILES` 8 → 10, the two barrel arrays + `trainingPaces`, `tests/f01/workspace-contract`
+  8 → 10) plus the pre-authorized developer-owned `index.test.ts` name — the `D-01-F06-1` class
+  prevented for F03…F06.
+
 - [ ] 4 Planner
 - [ ] 5 Local DB + review tables
 - [ ] 6 Activity import + backfill
@@ -137,20 +188,52 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 03 Features (in progress — six cards written, none built; current feature F01)
+## Phase 03 Features (in progress — F01 and F02 ACCEPT at rework loop 0; current feature F03)
 
-- [ ] F01 `packages/fitness` skeleton: `FITNESS_CONFIG` (one frozen threshold object) +
+- [x] F01 `packages/fitness` skeleton: `FITNESS_CONFIG` (one frozen threshold object) +
   `vdotFromResult`; `PACKAGE_NAME` retired, barrel + barrel test rewritten; the five
   `packages/fitness` placeholder assertions in `tests/f01/workspace-contract.test.mjs` retire and
   become positive pinning (QA-owned, DR-39); exact `src` set **6** files. Evidence to come:
   `vdotFromResult(21097.5, 8542)` 29.72 ±0.05, `vdotFromResult(42195, 14400)` 37.90 ±0.05,
   `RangeError` on invalid input, frozen config, purity/determinism source scan.
-- [ ] F02 `equivalentTime(vdot, distance_m)`: bisection `[1 s, 172 800 s]`, exactly 200
+  **ACCEPT at rework loop 0** (gate `features/F01-package-skeleton-and-vdot-gate.md`, QA PASS WITH
+  NOTES, 0/0/0, 9/9 ACs, 19/19 mutants, Phase 3 QA 99 Vitest + 39 `node --test`, `tests/f01` 77/77,
+  `pnpm test` 51 files / 1190 tests ×4 `NODE_ENV`, typecheck 8 `Done`, build = pinned baseline).
+  **Committed at `59dbb3a`** (`phase-03: fitness package skeleton, FITNESS_CONFIG and
+  vdotFromResult [F01]`); the fresh-clone re-check is outstanding → `B-03-02` (discharged by the
+  clone in `B-03-04`). Does not reopen.
+- [x] F02 `equivalentTime(vdot, distance_m)`: bisection `[1 s, 172 800 s]`, exactly 200
   iterations, whole seconds, `RangeError` outside the bracket; Appendix C rows 2 and 5 (±1 s,
   composed from the measured VDOT, DR-38 item 1) + the inverse-property grid; `src` set **8**.
+  **Round 1 (DR-41):** implemented to contract (57 colocated tests) and blocked only by the
+  developer-owned barrel pin → **authorized** (one additive name); AC-F02-3 amended (tolerance-free
+  nearest-second optimality binding + bands 0.05 from 5 000 m up / 0.10 at 1 000 m; the vacuous
+  "two outside-bracket combinations" retired for `equivalentTime(30, 1)` / `(5, 200_000)`);
+  AC-F02-5 amended (48 h endpoint only from ≈72.7 km up → asserted at 200 000 m).
+  **ACCEPT at rework loop 0** (gate `features/F02-equivalent-time-gate.md`; QA **PASS WITH NOTES**,
+  **0 blocker / 0 major / 0 minor**, **8/8 ACs PASS**, **21 mutants / 20 killed / 1 equivalent
+  (M09)**). Delivered `src/equivalent-time.ts` (pure 200-step bisection over the config bracket,
+  half-up whole seconds, both bracket failures `RangeError` naming `vdot` + `distance_m`, distance
+  guards delegated to `vdotFromResult`), `src/equivalent-time.test.ts` (57 tests), one barrel line,
+  and the DR-41 A additive name in `src/index.test.ts` (`+5 / −1`; runtime surface exactly
+  `['FITNESS_CONFIG','equivalentTime','vdotFromResult']`). Evidence: Appendix C rows 2 + 5 exact
+  (1855 / 3859 / 8542 / 17 516 and 1514 / 3142 / 6966 / 14 400, Δ 0 s); 36-cell grid 0
+  nearest-second violations, worst 0.07266 @1 km (band 0.10) and 0.04311 @5 km (band **0.05
+  unchanged**); 10 000 seeded rounding + reference cases; `NODE_ENV` × `TZ` 8-combination
+  byte-identity; Phase 3 QA **15 files / 277 tests** ×3 isolated + **66/66** node ×3 (zero
+  `not ok`); `tests/f01` **77/77** (red before → green after the 6 → 8 extension: 56/57 → 57/57,
+  38/39 → 39/39), `tests/f02` 38/38, `tests/f03…f07` **398/398** (`--test-concurrency=1`),
+  `tests/phase-02` **264/264**; `pnpm test` **52 files / 1247 tests** ×4 `NODE_ENV`, `pnpm typecheck`
+  **8** `Done`, build = pinned baseline; `packages/fitness/src` = exactly **8** files. Records
+  **DR-41** (pre-QA rulings, discharged) and **DR-42** (gate: A/B confirmations, DR-41 C/D used,
+  N1-N5 ruled, sequential build-suite rule, F03–F06 card amendments, `B-03-04` / `B-03-05`).
+  **Uncommitted → `B-03-04`** (commit authorized). Does not reopen.
 - [ ] F03 `trainingPaces(vdot)`: `{easySlow, easyFast, marathon, threshold, interval, repetition}`
   integer s/km (59/74/88/98/105 % + marathon equivalent time / 42.195); Appendix C rows 3 and 6
-  (±2 s/km) + the §3.3b composition + the strict ordering invariant; `src` set **10**.
+  (±2 s/km) + the §3.3b composition + the strict ordering invariant; `src` set **10**. **Current
+  feature** — card's QA-owned line amended at the F02 gate (DR-42 D: the four earlier
+  `tests/phase-03/**` point-in-time pin extensions, plus `tests/f01/workspace-contract.test.mjs`
+  8 → 10).
 - [ ] F04 `selectBaselineVdot(results, now)` (8-week all-out rule, inclusive 56-day window,
   `stale` fallback, `null` on empty, future-dated results ignored, component-checked local dates)
   and `smoothVdot(old, measured, isRace)` (0.7/0.3, race replaces); owner result → `stale`;

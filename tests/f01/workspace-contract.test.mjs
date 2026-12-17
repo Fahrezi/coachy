@@ -334,16 +334,18 @@ describe('REQ-F01-7 placeholder packages', () => {
       }
     });
 
-    it('src contains exactly the six F01 files (the F02…F06 cards extend this set)', () => {
+    it('src contains exactly the eight F02 files (the F03…F06 cards extend this set)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/fitness/src must stay flat at F01',
+        'packages/fitness/src must stay flat at F02',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'config.test.ts',
         'config.ts',
+        'equivalent-time.test.ts',
+        'equivalent-time.ts',
         'index.test.ts',
         'index.ts',
         'vdot.test.ts',

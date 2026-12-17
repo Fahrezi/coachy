@@ -1969,4 +1969,210 @@ Delivered: `packages/fitness/src/config.ts` (`FitnessConfig` + the single deep-f
   not invalidated and were measured green. `B-03-01` unchanged (README refresh deferred to Phase 4).
   **F01 does not reopen; rework loop stays 0.**
 
+## DR-41: Phase 3 F02 pre-QA rulings — the authorized additive `index.test.ts` barrel pin, the re-confirmed QA pin extensions, the AC-F02-3 tolerance/combination correction, the AC-F02-5 48 h qualification
+
+F02 round-0 developer report (`docs/reports/phase-03/features/F02-equivalent-time-dev-report.md`)
+stopped on one card omission and flagged two card-vs-math conflicts. **Rework loop stays 0:** no QA
+round has run, so there is no defect to rework — these are a **PM card defect** (Allowed Files
+omitted a developer-owned point-in-time pin) and **two card statements that measurement falsifies**.
+The developer correctly stopped and reported instead of editing out-of-scope files (DR-10 rule 1 /
+`D-01-F06-1` class) and made no contract deviation.
+
+### A. AUTHORIZED — additive update to the developer-owned F01 barrel pin
+
+`packages/fitness/src/index.test.ts:28` is a **developer-owned** (F01) exact runtime-surface pin:
+
+```ts
+expect(Object.keys(barrel).sort()).toEqual(['FITNESS_CONFIG', 'vdotFromResult']);
+```
+
+REQ-F02-7 mandates one barrel re-export line, so the array must gain exactly one name.
+
+- **Authorization:** add `'equivalentTime'` to that expected array — **one name, nothing else**. The
+  assertion stays an exact `toEqual` set (it gets **stricter**: three contract names pinned instead
+  of two); no other line of the file changes; no assertion is deleted, skipped, focused, loosened or
+  turned into a `≥`/length check.
+- **Card amended:** `packages/fitness/src/index.test.ts` is now in F02's Allowed Files, and
+  REQ-F02-8 now reads "the F01 files are not modified **except** the barrel line and this one
+  additive name in the F01 barrel pin".
+- **Why this is not a rework:** the omission is PM's (the card named the two QA-owned barrel pins
+  and the F01 source modules, but not F01's own colocated barrel test). Same class as DR-40 (c) N4;
+  the developer resumes inside the same build round, rework loop stays **0**.
+- Consequence to expect after the edit: root `pnpm test` returns to green (**52 files / 1247
+  tests**, +1 file / +57 tests over F01's 51/1190) and `tests/f01` returns to **76/77** — the one
+  remaining red is the QA-owned exact `src` set (6 → 8), which the developer must **not** touch.
+
+### B. QA-owned pin extensions re-confirmed (QA applies them; developer never edits `tests/**`)
+
+All three were already named in the F02 card's QA-owned line (amended at the F01 gate, DR-40 (c)
+N4). Re-confirmed in writing with the exact terms:
+
+1. `tests/f01/workspace-contract.test.mjs` — the `packages/fitness` exact flat `src` set **6 → 8**
+   (`equivalent-time.ts`, `equivalent-time.test.ts`), still `assert.deepStrictEqual`, still "no
+   subdirectory", message text updated as measured.
+2. `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-contract.test.mjs` — `F01_SRC_FILES`
+   (`:32-39`) **6 → 8**; the exact-set `assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), …)`
+   (`:170-171`) is **expected red at 8 measured files**. **PM correction of the dev report's Known
+   Gap 5:** that pin *cannot* "still pass at 6 files" — QA reports it as measured and extends it
+   (the `files.length >= 6` scan guard at `:179` is the only relaxed one and stays as delivered).
+3. `tests/phase-03/f01-package-skeleton-and-vdot/f01-barrel.acceptance.test.ts:21` — the exact
+   runtime-surface array gains the single name `equivalentTime`.
+
+No assertion deleted, skipped, focused or loosened; PM confirms the measured arithmetic at the F02
+gate. **Forward rule (new, standing):** every card must name **developer-owned colocated
+point-in-time pins** (`packages/*/src/*.test.ts` whose exact assertions a new export or file
+invalidates) in Allowed Files, *in addition to* the QA-owned guard files — F03…F06 each add a barrel
+export and grow the `src` set, so the same class would otherwise repeat four times.
+
+### C. AC-F02-3 RULED — tolerance bands per distance, plus a tolerance-free binding criterion
+
+Card/math conflict confirmed by PM arithmetic. Because REQ-F02-1/REQ-F02-3 (DR-38 item 6) fix
+**whole-second** output, the VDOT round-trip residual is bounded by *half the local VDOT gradient*.
+Daniels-Gilbert §3.2 gives at **1 000 m**: |dVDOT/dt| ≈ **0.30** VDOT/s at VDOT 50 and ≈ **0.56**
+at VDOT 70 (≈ 0.18 at VDOT 37.9) — so the card's `<= 0.05` at 1 km is unattainable by **any correct
+implementation**, and would fail correct code rather than catch wrong code. At **5 000 m** the same
+gradient is ≈ 0.08 VDOT/s at VDOT 70, so 0.05 is meaningful there (measured worst **0.0431**) and is
+**kept unchanged**. Revised criterion (card table updated):
+
+- **(a) Binding, tolerance-free — nearest-second optimality.** For `t = equivalentTime(v, d)` and
+  every in-bracket neighbour: `|vdotFromResult(d, t) − v| ≤ |vdotFromResult(d, t±1) − v|`. No
+  whole second may be closer to the target VDOT than the returned one. Holds in all **36** cells
+  (dev-measured, 0 violations) and cannot be satisfied by a clamp, an early exit, a wrong bracket
+  side or an off-by-one. This is **stricter** than any tolerance and is the criterion at 1 km.
+- **(b) Tolerance band, distance-dependent.** `d ≥ 5 000 m` → **≤ 0.05** (unchanged from the
+  card; headroom is thin at 5 000 m/VDOT 70, recorded as 0.0431 so a future regression is visible).
+  `d = 1 000 m` → **≤ 0.10** on the fixed 6 × 6 grid (measured worst **0.0727** at VDOT 50, 0.0597
+  at VDOT 37.9) — the whole-second quantization allowance, not a free pass: it must not be
+  extended to new 1 000 m VDOT values without recomputing the gradient, and it must never be
+  tightened back to 0.05.
+- **(c) The "two combinations outside the bracket" clause is RETIRED as vacuous.** Measured over
+  all 36 cells, **0** fall outside the bracket, so the card's claim does not survive measurement.
+  Out-of-bracket behaviour is instead asserted by the two **real** cases the developer built:
+  `equivalentTime(30, 1)` (fast side — `vdotFromResult(1, 1)` is negative) and
+  `equivalentTime(5, 200_000)` (slow side — `vdotFromResult(200 000, 172 800)` is a small positive
+  VDOT), each `RangeError` naming `vdot` and `distance_m`. QA reports the measured endpoint values
+  rather than a predicted number.
+
+Nothing is weakened unjustifiably: the binding criterion is *stronger* than the original tolerance,
+the 5 km+ band is untouched, and the single adjusted number (1 km) is set at the measured ceiling
+for a bound that the spec's own whole-second contract makes unattainable at 0.05.
+
+### D. AC-F02-5 RULED — the 48 h endpoint is qualified, not general
+
+`vdotFromResult(d, 172 800)` is **negative** for `d < ≈ 72 660 m` (Appendix §3.2's `vo2(v)` goes
+negative below ≈ 25.2 m/min) and REQ-F02-5 rejects `vdot <= 0`, so `t = 172 800 s` is selectable
+**only from ≈ 72.7 km up**. The AC now reads: the bracket minimum `t = 1 s` is reachable exactly;
+the bracket maximum is asserted at **200 000 m** with a target VDOT just inside the measured slow
+limit; the same 48 h attempt at 5 000 m / 42 195 m must throw `RangeError` from the `vdot > 0`
+guard — **correct behaviour, not a defect**. Forward note recorded as backlog **`B-03-03`**
+(callers: Phase 9 predicted times, F05 B-goal table).
+
+### E. Disposition
+
+`state.md` updated (F02 in progress, developer round 1, rework loop **0**, not blocked);
+`status.md`, `memory-bank/activeContext.md`, `memory-bank/progress.md` and `backlog.md` updated.
+No code, test, git or config change by PM. **F01 does not reopen**; no escalation to the owner
+(spec precedence resolves none of this — the Appendix C tolerance is a *value* tolerance, not a
+round-trip bound, so no higher spec is contradicted).
+
+## DR-42: Phase 3 F02 gate — ACCEPT at rework loop 0, the three confirmed QA pin adaptations, the DR-41 C/D confirmations, note rulings N1-N5, the sequential build-suite rule, and the F03 card amendment
+
+F02 QA round: **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **8/8 ACs PASS**, **21 mutants
+/ 20 killed / 1 equivalent (M09)**. Gate: `docs/reports/phase-03/features/F02-equivalent-time-gate.md`.
+Rework loop stays **0** (round 0 was a PM card omission resolved pre-QA by DR-41 A; no QA round had
+run). Evidence verified against the **amended** card.
+
+### A. ACCEPT — decisive evidence (QA-produced)
+
+- Appendix C rows 2 and 5 composed from the measured VDOT (DR-38 item 1) land **exactly**: `1855 /
+  3859 / 8542 / 17 516` and `1514 / 3142 / 6966 / 14 400`, all Δ **0 s** (±1 s).
+- AC-F02-3 (amended): 36-cell grid, **0** tolerance-free nearest-second violations; worst deviations
+  **0.07266** at 1 000 m (band 0.10) and **0.04311** at 5 000 m (band **0.05 unchanged**); 10 000
+  seeded rounding-bracket cases 0 failures; real bracket failures `equivalentTime(30, 1)` and
+  `equivalentTime(5, 200_000)` each `RangeError` naming both arguments; an independent 200-step
+  half-up reference matches on all 36 cells + 14 edge/Appendix cases + 10 000 seeded pairs, and a
+  20-step probe differs (non-vacuous).
+- AC-F02-5 (amended): min endpoint `1 s` exact; max endpoint **172 800 s** at 200 000 m; 5 000 m and
+  42 195 m 48 h attempts throw `RangeError` from the `vdot > 0` guard (correct, not a defect).
+- Root gates (QA-run): `pnpm test` **52 files / 1247 tests** ×4 `NODE_ENV`; `pnpm typecheck` **8**
+  `Done`; lint / format 0; build = pinned baseline; Phase 3 QA Vitest **15 files / 277 tests**
+  (isolated ×3) and node **66/66** ×3 with zero `not ok`; `tests/f01` **77/77**; `tests/f02` 38/38;
+  `tests/f03…f07` **398/398** with `--test-concurrency=1`; `tests/phase-02` **264/264**.
+
+### B. The DR-41 A edit and the three QA-owned pin adaptations — CONFIRMED in writing
+
+- **Developer-owned** `packages/fitness/src/index.test.ts` (`+5 / −1`, the single exact-array
+  extension): the runtime surface is now `['FITNESS_CONFIG', 'equivalentTime', 'vdotFromResult']`,
+  an exact `toEqual` set that got **stricter**; nothing else in the file changed, nothing lowered.
+  Mutants M17 (dropped re-export) and M18 (leaked extra export) prove the pin bites.
+- **QA-owned** (DR-10 / DR-39 terms: additive, scoping-only, stricter; red before, green after):
+  `tests/f01/workspace-contract.test.mjs` exact `src` set **6 → 8** (`+4 / −2`, 56/57 → 57/57);
+  `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-contract.test.mjs` `F01_SRC_FILES`
+  **6 → 8** (`+9 / −6`, 38/39 → 39/39 — the dev report's round-0 "still passes at 6 files" claim
+  corrected by measurement); `tests/phase-03/f01-package-skeleton-and-vdot/f01-barrel.acceptance.test.ts:21`
+  exact runtime-surface array gains `equivalentTime` (`+6 / −2`, 98/99 → 277/277 with the F02 suite).
+  Measured `tests/f01` **77/77** (the extension flips an existing red `it` green and adds no test).
+  No assertion deleted, skipped, focused, turned into a `>=` check, or lowered; no other `tests/**`
+  file was touched by anyone.
+- **DR-41 C and D were used**: the tolerance-free nearest-second criterion is the binding one; the
+  0.05 band from 5 000 m up is unchanged and the 1 000 m band is 0.10 (never tightened back); the
+  vacuous "two outside-bracket combinations" clause is retired in favour of the two real
+  bracket-failure cases; the 48 h endpoint is asserted at 200 000 m and its `RangeError` at 5 km /
+  42 195 m is recorded as correct. AC-F02-1/2/4/6/7/8 stand unchanged and pass.
+
+### C. Notes N1-N5 ruled
+
+- **N1** — AC-F02-3(a) nearest-second optimality is **grid-scoped** confirmed as the contract: the
+  mandated half-up time rounding (REQ-F02-1/2/3) can differ from nearest-in-VDOT outside the grid at
+  high VDOT / short distances (3 of 10 000 seeded pairs), while the module matches the independent
+  200-step reference on **all 10 000**. Mathematical limit of the required rounding, not a defect;
+  AC-F02-3 already opens "on an independent grid", so **no card amendment**; no backlog item (Phase 9
+  and F05 display no affected second).
+- **N2** — 200 iterations is the contract but behaviorally indistinguishable from >60 after double
+  convergence; **M09** (`lo` instead of the midpoint) is recorded as an **equivalent** mutant (same
+  rounded second on all 178 F02 tests), exactly like the Phase 02 ML4/ML6/ML7 precedent. Contract
+  enforced structurally (config-driven count, single `for`, no early exit/`while`) and by reference
+  equality. **Mutant accounting: 21 mutants / 20 killed / 1 equivalent.** No developer action.
+- **N3** — QA's own first-run fixture corrections (an invalid `distance_m = 1` × VDOT 15 pair; the
+  seeded property refined to the contract-exact rounding bracket after measuring N1) accepted as
+  informational; no delivered tolerance or assertion weakened.
+- **N4** — **new standing rule:** build-bearing earlier-phase suites invoke `pnpm build` against the
+  shared `dist` and race in one concurrent `node --test` process (`tests/f05/build-artifacts`
+  15/15 alone; sequential **398/398**, zero `not ok`). Every regression / fresh-clone claim in this
+  phase and later **runs the build-bearing suites sequentially** (`--test-concurrency=1`) and reports
+  the count as measured. No test or config edit → **`B-03-05`** (non-blocking observation).
+- **N5** — F02 uncommitted at QA time (HEAD `59dbb3a`, the F01 commit) → **`B-03-04`** (commit
+  AUTHORIZED, explicit paths only, expected fresh-clone numbers in the gate §7). Note: the F01 commit
+  exists at `59dbb3a`, so **`B-03-02`'s commit half is done** and only its fresh-clone re-check is
+  outstanding; one clone after the F02 commit closes both, or a clone at `59dbb3a` closes `B-03-02`
+  with the F01-only numbers already recorded in `state.md`.
+
+### D. F03 card amended at this gate (preventive, `D-01-F06-1` class)
+
+F03 adds `paces.ts` + `paces.test.ts` and one runtime export, so five QA-owned exact pins and one
+developer-owned pin move — and only one of them was named in the F03 card. The QA-owned line of
+`docs/reports/phase-03/features/F03-training-paces.md` now names **all** of them: the exact
+`packages/fitness/src` set **8 → 10** in `tests/f01/workspace-contract.test.mjs`, `F01_SRC_FILES`
+**8 → 10** in `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-contract.test.mjs`, the exact
+runtime-surface array gaining `trainingPaces` in `…/f01-barrel.acceptance.test.ts:21`, the F02 suite's
+own point-in-time pins (`tests/phase-03/f02-equivalent-time/f02-package-contract.test.mjs`
+`F02_SRC_FILES` **8 → 10** incl. the `length === 8` assertion, and
+`…/f02-barrel.acceptance.test.ts:20` gaining the same name). The developer-owned
+`packages/fitness/src/index.test.ts` addition (`'trainingPaces'`; the `TrainingPaces` type is erased)
+was already pre-authorized in F03's Allowed Files by DR-41 A's forward rule. **F04, F05 and F06
+cards are amended with the same standing form** (their QA-owned lines now name every earlier
+`tests/phase-03/**` point-in-time exact-set/barrel pin, extended additively, never loosened), so the
+next four features need no stop for this class. Nothing weakened; every pin stays an exact
+`deepStrictEqual`/`toEqual` set.
+
+### E. Disposition
+
+`state.md` (F02 **ACCEPT**, current **F03**, rework loop 0, not blocked, fresh-clone note),
+`backlog.md` (`B-03-04` opened, `B-03-05` opened non-blocking, `B-03-02` commit landed at `59dbb3a`),
+`status.md`, `memory-bank/activeContext.md` and `memory-bank/progress.md` updated. No code, test,
+git or config change by PM. **F02 does not reopen; F01 does not reopen.** No escalation: no
+behavior-changing spec contradiction surfaced (N1 is the required rounding's own limit, already
+grid-scoped by the AC wording).
+
+
 

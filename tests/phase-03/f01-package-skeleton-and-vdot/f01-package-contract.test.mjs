@@ -9,9 +9,10 @@
  * Run: node --test tests/phase-03/f01-package-skeleton-and-vdot/*.test.mjs
  * Deterministic: fixed paths, local files, no network.
  *
- * POINT-IN-TIME PIN: the exact six-file `src` set is the F01 set (REQ-F01-8 /
- * AC-F01-8). Later Phase 3 cards add modules; the card that adds them extends
- * this pin (DR-39 pattern), exactly like the durable `tests/f01` guard.
+ * POINT-IN-TIME PIN: the exact eight-file `src` set is the F01 + F02 set
+ * (REQ-F01-8 / AC-F01-8 extended additively 6 -> 8 for F02 per DR-41 B).
+ * Later Phase 3 cards add modules; the card that adds them extends this pin
+ * (DR-39 pattern), exactly like the durable `tests/f01` guard.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -28,10 +29,12 @@ const TSC = join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 `src` set: `index.ts` + `index.test.ts` + two files per module. */
+/** The F01 + F02 `src` set: `index.ts` + `index.test.ts` + two files per module. */
 const F01_SRC_FILES = [
   'config.test.ts',
   'config.ts',
+  'equivalent-time.test.ts',
+  'equivalent-time.ts',
   'index.test.ts',
   'index.ts',
   'vdot.test.ts',
@@ -159,13 +162,13 @@ describe('AC-F01-8 — src/index.test.ts exists as the barrel test (REQ-F01-8)',
   });
 });
 
-describe('AC-F01-8 — src contains exactly the six F01 files', () => {
+describe('AC-F01-8 — src contains exactly the eight F01 + F02 files', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat at F01',
+      'packages/fitness/src must stay flat (F01 + F02)',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F01_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F01_SRC_FILES);

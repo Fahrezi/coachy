@@ -88,10 +88,30 @@ export type { TrainingPaces } from './paces';
 - `packages/fitness/src/paces.ts`
 - `packages/fitness/src/paces.test.ts`
 - `packages/fitness/src/index.ts` (two added lines: the value and the type re-export)
+- `packages/fitness/src/index.test.ts` (**additive only** — pre-authorized by **DR-41 A**'s forward
+  rule: the exact runtime-surface array gains the single runtime name `trainingPaces`; the
+  `TrainingPaces` type re-export is erased at runtime. The array stays an exact `toEqual` set; no
+  other line of the file changes, nothing deleted/skipped/loosened)
 - `docs/reports/phase-03/features/F03-training-paces-dev-report.md`
 
 QA-owned only: `tests/f01/workspace-contract.test.mjs` (file set 8 → **10**),
-`tests/phase-03/f03-training-paces/**`, `docs/reports/phase-03/features/F03-*-test-report.md`.
+`tests/phase-03/f03-training-paces/**`, `docs/reports/phase-03/features/F03-*-test-report.md`, **plus
+the earlier point-in-time exact pins this feature necessarily invalidates** (amended at the F02 gate,
+**DR-42 D** — the `D-01-F06-1` class, same rule as DR-40 (c) N4; additive extension only, every pin
+stays an exact `deepStrictEqual`/`toEqual` set, nothing deleted/skipped/loosened):
+
+- `tests/phase-03/f01-package-skeleton-and-vdot/f01-package-contract.test.mjs` — `F01_SRC_FILES`
+  exact set **8 → 10** (already extended 6 → 8 at F02);
+- `tests/phase-03/f01-package-skeleton-and-vdot/f01-barrel.acceptance.test.ts:21` — the exact
+  runtime-surface array gains the single name `trainingPaces` (four names);
+- `tests/phase-03/f02-equivalent-time/f02-package-contract.test.mjs` — `F02_SRC_FILES` exact set
+  **8 → 10** (including the `F02_SRC_FILES.length === 8` assertion at `:107`);
+- `tests/phase-03/f02-equivalent-time/f02-barrel.acceptance.test.ts:20` — the exact runtime-surface
+  array gains `trainingPaces` (four names).
+
+`packages/fitness/src/index.test.ts` is **developer-owned** and is NOT a QA file: the single additive
+runtime name `'trainingPaces'` is already authorized in Allowed Files above (DR-41 A's forward rule);
+the `TrainingPaces` **type** re-export is erased at runtime and does not appear in that array.
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |
