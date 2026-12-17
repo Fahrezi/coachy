@@ -1,18 +1,30 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **02 — shared schemas, units, storage contracts + review enums/schemas**
-  (`in_progress`, branch `phase-02-shared-schemas`, created from `integration` after the
-  Phase 01 owner approval). Plan: `docs/reports/phase-02/plan.md`; state:
-  `docs/reports/phase-02/state.md`.
-- Current feature: **none — F11 `README.md` Phase 2 refresh is ACCEPT at rework loop 0**
-  (`docs/reports/phase-02/features/F11-readme-phase2-refresh-gate.md`). **All eleven Phase 02
-  features are ACCEPT** (F01–F07, F09, F10, F11 at rework loop 0; F08 at rework loop 1).
-  Next: **phase completion** — orchestrator commits F11 (`B-02-21` AUTHORIZED), QA applies the
-  authorized **`D-01-F11-1`** fix (**`B-02-20`**, QA-only, scoping-only, one file), orchestrator
-  commits the fix, **QA fresh-clone re-check at that HEAD** (one clone closes `B-02-20`,
-  `B-02-21` and the ten outstanding `B-02-02`…`B-02-19` items), then the **QA full phase
-  regression** → `phase-report.md` + `phase-gate.md` → **`awaiting_owner`**.
+- Current phase: **02 — shared schemas, units, storage contracts + review enums/schemas** —
+  **`awaiting_owner`** (phase complete, full regression PASS; owner review pending). Branch
+  `phase-02-shared-schemas` at `1984cef`, created from `integration` after the Phase 01 owner
+  approval. Plan: `docs/reports/phase-02/plan.md`; state: `docs/reports/phase-02/state.md`;
+  report: `docs/reports/phase-02/phase-report.md`; gate: `docs/reports/phase-02/phase-gate.md`;
+  QA regression: `docs/reports/phase-02/phase-regression-report.md` (**PASS**, 0 defects).
+- Current feature: **none — all eleven Phase 02 features are ACCEPT** (F01–F07, F09, F10, F11 at
+  rework loop 0; **F08 at rework loop 1**). Feature gates: 11/11 ACCEPT, 0 blocker / 0 major / 0
+  minor open. Phase gate written; **12 backlog items closed** on the regression evidence
+  (`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
+  `B-02-16`, `B-02-19`, `B-02-20`, `B-02-21`); decisions **DR-36**; **no `OWNER_APPROVED.md`, no
+  merge, no tag** (`m1-ready` only after Phase 11). Next: **stop for owner review** — read
+  `phase-gate.md` + `phase-report.md`, answer **`OA-05`** (confirm the recorded DR-18/DR-20/DR-22/
+  DR-14 defaults), then write `docs/reports/phase-02/OWNER_APPROVED.md` or reject with notes in
+  `docs/reports/owner-feedback.md`. Phase 03 may not start until that file exists.
+- **Phase 02 regression (QA, clean clone at `1984cef`, verdict PASS, 0 defects):** install 0,
+  lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`,
+  format 0, `pnpm build` = pinned baseline, `test:e2e` 0, `wrangler deploy --dry-run` 0 (no
+  deploy), `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**,
+  `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56 (**512/512**), Phase 02 `node --test`
+  **264/264 with zero `not ok`** (×3), isolated Phase 02 Vitest **47 files / 2371 tests** ×3
+  (+ production), `packages/shared/src` **51** files, barrel **103** symbols,
+  `packages/storage` 4 files / 51 tests, plus 213 independent spec-derived probe assertions
+  across four host timezones.
 - **F11 — `README.md` Phase 2 refresh (layout + what-exists lists only)** — **ACCEPT at rework
   loop 0** — `docs/reports/phase-02/features/F11-readme-phase2-refresh-gate.md` (QA verdict
   **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F11-1`**). Delivered: only the
@@ -595,22 +607,24 @@
   `tests/f03` 76/76, `tests/f04` 120/120, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07`
   56/56 = 506/506 — F07 does not reopen), `B-01-18` (QA regression note `N-R-01`: stale
   `dist/index.html` 0.40 kB figure in PM docs; corrected to 0.57 kB here and in `memory-bank/**`).
-- Next step: **Phase 02 completion — all eleven features ACCEPT** (F08 at **rework loop 1**,
-  round 2, `D-01-F08-1` **CLOSED**; F01–F07, F09, F10 and **F11 at rework loop 0**; F11's one
-  minor `D-01-F11-1` is a pre-existing QA-owned F01 guard, fixed QA-only → `B-02-20`). Order:
-  (1) orchestrator commits **F11** (`phase-02: README Phase 2 refresh [F11]`, explicit paths
-  only — `B-02-21`), (2) QA applies the authorized `D-01-F11-1` fix (`B-02-20`), (3) orchestrator
-  commits it (`phase-02: clone-safe f01 vite-ignore guard [gate]`), (4) **QA fresh-clone re-check
-  at that HEAD** — closes `B-02-20`, `B-02-21` and the ten outstanding `B-02-02`, `B-02-03`,
-  `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19` items
-  (they are blocked only by `D-01-F11-1`), (5) **QA full phase regression** (phase-02 Vitest
-  runner **isolated** — `B-02-22`), (6) PM writes `docs/reports/phase-02/phase-report.md` +
-  `phase-gate.md`, updates `status.md`/`memory-bank/**`, sets `state.md` to **`awaiting_owner`**
-  and stops for owner review. `B-02-06`, `B-02-14` (F05/F08 gates), **`B-02-17`** (F10 gate) are
-  **closed**; **`B-02-18`** (F10) and **`B-02-22`** (F11) are open non-blocking; **`B-02-05`**,
-  **`B-02-08`**, **`B-02-10`**, **`B-02-12`** stay open non-blocking for later phase cards. Phase
-  01 is closed and approved; Phase 02 has no `OWNER_APPROVED.md` (PM never writes one — only the
-  owner after the phase review).
+- Next step: **stop for owner review — Phase 02 is complete** (`state.md` status
+  `awaiting_owner`, branch `phase-02-shared-schemas` at `1984cef`). All eleven features were
+  ACCEPT (F08 at rework loop 1; F01–F07, F09, F10, F11 at rework loop 0), QA's full phase
+  regression is **PASS** (0 defects, clean clone), and PM wrote `phase-report.md` + `phase-gate.md`
+  (**DR-36**). **The twelve previously outstanding items are CLOSED** — `B-02-02`, `B-02-03`,
+  `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19` (the
+  feature commits + the one fresh-clone re-check) plus `B-02-20` (the `D-01-F11-1` QA-only guard
+  fix, commit `1984cef`) and `B-02-21` (the F11 commit `874aa7a` + clone re-check); earlier
+  closures `B-01-01`, `B-02-01`, `B-02-06`, `B-02-14`, `B-02-17` stand. Still open,
+  **non-blocking**, each owned by a later card: `B-02-05` (Phase 9 / 21), `B-02-08` (Phase 4 / 8),
+  `B-02-10` (Phase 4), `B-02-12` (Phase 8), `B-02-18` (Phase 5 / 13), `B-02-22` (run the phase-02
+  Vitest runner isolated; candidate later QA `testTimeout` card). Owner review: read
+  `phase-gate.md`/`phase-report.md`/`phase-regression-report.md`, answer **`OA-05`** (confirm the
+  recorded DR-18/DR-20/DR-22/DR-14 defaults), then approve by writing
+  `docs/reports/phase-02/OWNER_APPROVED.md` or reject with notes in
+  `docs/reports/owner-feedback.md`. No manual browser/375 px/offline check applies (Phase 02 is
+  pure data code). Phase 01 is closed and approved; **Phase 02 has no `OWNER_APPROVED.md`** (PM
+  never writes one — only the owner after the phase review), nothing merged, nothing tagged.
 - Phase 01 historic owner actions: `OA-01` (health visible in the browser), `OA-02` (375 px
   usability) and `OA-03` (offline app shell — `AC-F05-11`) were due before the Phase 01
   approval, which the owner gave on 2026-12-15; `OA-04` (hosting target / real D1 id) stays

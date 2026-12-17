@@ -3,45 +3,42 @@
 - Phase: 02
 - Title: shared-schemas
 - Branch: `phase-02-shared-schemas` (created from `integration` after Phase 01 owner approval)
-- Status: in_progress (all eleven features ACCEPT — phase completion pending)
-- Current feature: **none — F11 ACCEPT (rework loop 0)**, the last Phase 02 feature. Gate:
-  `features/F11-readme-phase2-refresh-gate.md`. **All eleven features are ACCEPT** (F01–F07,
-  F09, F10 at rework loop 0; F08 at rework loop 1).
+- Status: **awaiting_owner** (phase complete — full phase regression PASS; owner review pending)
+- Current feature: **none — all eleven features ACCEPT.** F08 at rework loop 1 (round 2, closed);
+  F01–F07, F09, F10 and F11 at rework loop 0. Phase report:
+  `docs/reports/phase-02/phase-report.md`; phase gate: `docs/reports/phase-02/phase-gate.md`.
 - Feature order: F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11
 - Rework loop: **0** (F08 accepted at rework loop 1 of 3; `D-01-F08-1` closed; F09, F10 and F11
   accepted at rework loop 0)
 - Blocked: no
-- Next: **phase completion, in this order** —
-  1. **Orchestrator commits F11** (`phase-02: README Phase 2 refresh [F11]`, **explicit paths
-     only**, never `git add -A`: `README.md`,
-     `tests/phase-02/f11-readme-phase2-refresh/**`, the F11 reports and the PM doc updates;
-     `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
-     modification stay out) — **`B-02-21`, AUTHORIZED**;
-  2. **QA applies the authorized `D-01-F11-1` fix** (**`B-02-20`**, QA-only, scoping-only, one
-     file `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`: the
-     cache-presence test becomes working-tree-aware, the `git check-ignore` probe becomes
-     path-existence-independent via the trailing-slash form / `--no-index`, plus a bite proof in
-     the clone; nothing deleted or loosened; no production/config/`.gitignore` change, no
-     developer action, no F11 rework);
-  3. **Orchestrator commits the fix** (`phase-02: clone-safe f01 vite-ignore guard [gate]`:
-     that test file, the QA test-report addendum and the PM doc updates);
-  4. **QA fresh-clone re-check at that HEAD** — expected: clone clean, install 0, lint 0,
-     typecheck **8** `Done`, `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, build =
-     pinned baseline, `test:e2e` 0, `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03`
-     76/76, `tests/f04` **121/121**, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56,
-     Phase 02 Vitest **2371/2371** (47 files, **isolated** — note N1 / `B-02-22`), Phase 02
-     `node --test` **264/264 with zero `not ok`** (`f01-vite-ignore-config` **14/14**,
-     `f02-source-scan` **14/14**), F11 suite **19/19**, barrel pin **103**,
-     `packages/shared/src` **51** files. **This one clone closes `B-02-20`, `B-02-21` and the ten
-     outstanding `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/`B-02-13`/`B-02-15`/
-     `B-02-16`/`B-02-19` items** (they are blocked **only** by `D-01-F11-1` — every other
-     cumulative number matched at `5db4d7e`);
-  5. **QA full phase regression**, then **PM writes `docs/reports/phase-02/phase-report.md` +
-     `phase-gate.md`**, updates `status.md` / `memory-bank/**`, sets this file's status to
-     **`awaiting_owner`** and stops for owner review. PM never writes `OWNER_APPROVED.md`.
-  **`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
-  `B-02-16`, `B-02-19`, `B-02-20`, `B-02-21` must all close before the Phase 02 gate** (one
-  clone covers them together).
+- Next: **stop for owner review.** The phase is complete at committed HEAD
+  `1984cef072eeff01b86b13ccc9ec934a04e5bee1` on branch `phase-02-shared-schemas`:
+  - QA full phase regression **PASS** — `docs/reports/phase-02/phase-regression-report.md`
+    (clean clone at `1984cef`, 0 defects): install 0, lint 0, `pnpm typecheck` **8** `Done`,
+    `pnpm test` **49 files / 1140 tests** ×4 `NODE_ENV`, `format:check` 0, `pnpm build` = pinned
+    baseline, `test:e2e` 0, `wrangler deploy --dry-run` 0 (no deploy), `tests/f01` **76/76**,
+    `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**, `tests/f05` 89/89, `tests/f06`
+    56/56, `tests/f07` 56/56 (**512/512**), Phase 02 `node --test` **264/264 with zero `not ok`**
+    (×3; `f01-vite-ignore-config` 14/14 in the clone, `f02-source-scan` 14/14, F11 suite 19/19),
+    isolated Phase 02 Vitest **47 files / 2371 tests** ×3 (+ production), `packages/shared/src`
+    **51** files, barrel **103** symbols, `packages/storage` 4 files / 51 tests.
+  - PM: `phase-report.md` + `phase-gate.md` written (**DR-36**); `status.md`, `backlog.md`,
+    `owner-actions.md`, `memory-bank/activeContext.md` and `memory-bank/progress.md` updated;
+    state set to **`awaiting_owner`**.
+  - **Twelve backlog items CLOSED** on that evidence: `B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`,
+    `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19`, `B-02-20` and `B-02-21`.
+    Still open and **non-blocking**, each owned by a later card: `B-02-05`, `B-02-08`, `B-02-10`,
+    `B-02-12`, `B-02-18`, `B-02-22`.
+  - **Owner review** (`docs/reports/owner-actions.md` §"Phase 02 owner review"): read
+    `phase-gate.md`, `phase-report.md`, `phase-regression-report.md`, `plan.md`, `state.md`,
+    `backlog.md`, `decisions.md` (DR-14…DR-36); answer **`OA-05`** (confirm or override the
+    recorded contract defaults — DR-18 field-level defaults incl. the required
+    `AgentOutput.schemaVersion: 1`, DR-20, DR-22, DR-14); then approve by writing
+    `docs/reports/phase-02/OWNER_APPROVED.md` or reject with notes in
+    `docs/reports/owner-feedback.md`. **No new manual browser/375 px/offline check applies** —
+    Phase 02 is pure data code. **`OWNER_APPROVED.md` does not exist; PM never writes it. No
+    merge, no tag** (`m1-ready` only after Phase 11). Phase 03 may not start until the owner
+    approval file exists.
 
 
 ## Feature Status
@@ -159,8 +156,27 @@
   re-check at that HEAD) AUTHORIZED** — that one clone closes `B-02-20`, `B-02-21` and the ten
   outstanding `B-02-02`…`B-02-19` items; **F11 card QA-owned line amended** to name the
   authorized file; `B-02-05`/`B-02-08`/`B-02-10`/`B-02-12`/`B-02-18` unchanged)
+- DR-36 (Phase 02 **gate** — full regression **PASS** at `1984cef` (final: install 0, lint 0,
+  typecheck **8** `Done`, `pnpm test` **49/1140** ×4 `NODE_ENV`, format 0, build = baseline,
+  `test:e2e` 0, dry-run 0, `tests/f01`…`f07` **512/512**, Phase 02 `node --test` **264/264** ×3
+  with zero `not ok`, isolated Phase 02 Vitest **47/2371** ×3 + production, 213 spec-derived
+  probe assertions ×4 `TZ`); **the twelve outstanding items CLOSED** (`B-02-02`, `B-02-03`,
+  `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`, `B-02-16`, `B-02-19`,
+  `B-02-20`, `B-02-21`); regression notes **N-R-01…N-R-08** ruled (no action); `B-02-05`,
+  `B-02-08`, `B-02-10`, `B-02-12`, `B-02-18`, `B-02-22` carried non-blocking to later cards;
+  **owner gate REQUIRED**, milestone tag **not yet**, no `OWNER_APPROVED.md`, no merge, no tag)
 
 ## Working Notes
+
+- **Phase 02 gate (written, `awaiting_owner`) — DR-36:** all eleven features ACCEPT (F08 at rework
+  loop 1; the other ten at rework loop 0), 0 blocker / 0 major / 0 minor open; QA's full phase
+  regression **PASS** from a clean clone at `1984cef` (0 defects; numbers in `phase-report.md`
+  §"Commands / Regression" and `phase-gate.md` §"Full regression evidence"); `phase-report.md` +
+  `phase-gate.md` written; the twelve outstanding backlog items **CLOSED**; six non-blocking items
+  carried (`B-02-05`, `B-02-08`, `B-02-10`, `B-02-12`, `B-02-18`, `B-02-22`); owner gate
+  **REQUIRED** (`OA-05` is the single confirmation item — the DR-18/DR-20/DR-22/DR-14 defaults);
+  **PM did not write `OWNER_APPROVED.md`; the branch is not merged and not tagged**; Phase 03 is
+  blocked until the owner approval file exists.
 
 - **F11 gate (ACCEPT, rework loop 0) — `features/F11-readme-phase2-refresh-gate.md`:** QA
   verdict **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-01-F11-1`** (pre-existing

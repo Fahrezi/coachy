@@ -1670,4 +1670,102 @@ production/config/`.gitignore`/root-script change, no `tests/f07` or F11-suite e
   `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs` for the
   authorized fix — the `D-01-F06-1` class prevention. No requirement, AC or scope change.
 
+## DR-36: Phase 02 gate — full regression PASS at `1984cef`, twelve backlog items closed, notes N-R-01–N-R-08 ruled, owner gate required
+
+Raised at the **Phase 02 gate** (`docs/reports/phase-02/phase-gate.md`), on QA's
+`docs/reports/phase-02/phase-regression-report.md` (verdict **PASS**, 0 defects, clean clone at
+`1984cef072eeff01b86b13ccc9ec934a04e5bee1`, branch `phase-02-shared-schemas`). Six parts.
+
+### A. Feature gates — all eleven ACCEPT
+
+F01, F02, F03, F04, F05, F06, F07, F09, F10, F11 at rework loop **0**; **F08 at rework loop 1**
+(round 1 SEND BACK on `D-01-F08-1`, closed in rework 1 and re-verified **unedited** in round 2).
+No feature in Phase 02 is open, blocked or red. Phase defects: **0 blocker / 0 major / 0 minor
+open** across the eleven gates — `D-01-F04-1` (F04) closed via `B-02-06` in F05, `D-01-F09-1`
+(F09) via `B-02-17` in F10, `D-01-F11-1` (F11) via `B-02-20` in the gate commit; `D-01-F08-1` by
+rework 1. Every QA guard adaptation was PM-confirmed in writing (DR-14/DR-24…DR-35).
+
+### B. Regression — PASS
+
+Clean clone at `1984cef`, `git status --porcelain` 0 lines before and after every command:
+`pnpm install --frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` 0 with **8** `Done` lines
+(`B-01-01` standing check); `pnpm test` **49 files / 1140 tests** under `NODE_ENV` unset,
+`development`, `test` and `production`; `pnpm format:check` 0; `pnpm build` = the pinned
+baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip 108.18 kB, PWA artifacts,
+precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice);
+`wrangler deploy --dry-run` 0 (no deploy). Phase 01 durable suites **512/512** (`tests/f01`
+**76/76**, `f02` 38/38, `f03` 76/76, `f04` **121/121**, `f05` 89/89, `f06` 56/56, `f07` 56/56) —
+all with **zero `not ok`** lines (DR-33 C). Phase 02 QA layers: `node --test tests/phase-02` ×3 →
+**264/264 with zero `not ok`** (`f01-vite-ignore-config` **14/14** in a clone without
+`apps/web/.vite`, `f02-source-scan` **14/14**, F11 suite **19/19**); isolated Phase 02 Vitest
+runner ×3 (+ production) → **47 files / 2371 tests**. Plus QA's own spec-derived probe:
+**213 assertions / 0 failures** across four host timezones. No deploy, secret or production
+credential was used; no `.env`, secret or health data exists in the phase.
+
+### C. Twelve backlog items CLOSED on the regression evidence
+
+`B-02-02`, `B-02-03`, `B-02-04`, `B-02-07`, `B-02-09`, `B-02-11`, `B-02-13`, `B-02-15`,
+`B-02-16`, `B-02-19`, `B-02-20`, `B-02-21` — each was a "feature uncommitted at gate time" or the
+authorized `D-01-F11-1` guard fix, and each closure condition is the fresh-clone re-check. All
+twelve shipped in branch commits `e1eae9e` (F01) … `1984cef` (the guard fix), and the clone at
+`1984cef` reproduces **every** expected cumulative number, so the single clone closes all twelve
+together exactly as DR-35 D anticipated. The measured HEAD numbers are equal to or a strict
+superset of each feature-era expectation; the only two count deltas are the PM-accepted,
+*stricter* guard adaptations (`tests/f01` 75 → 76 = DR-34 A positive pinning; `tests/f04` 120 →
+121 = DR-27 A DR-26 B adaptation). Nothing was deleted, skipped or lowered anywhere.
+
+### D. PM rulings on the regression notes N-R-01–N-R-08 (no action)
+
+- **N-R-01** (`tests/f01` 76, `tests/f04` 121 supersede the feature-era 75/120) — **accepted**;
+  both are PM-accepted stricter adaptations (DR-34 A, DR-27 A), measured not tuned.
+- **N-R-02** (guard run is 264 at HEAD; 206 at F01, 245 at F10, +19 F11) — accepted; every
+  earlier gate figure is a strict subset of today's run.
+- **N-R-03** (`Ignored build scripts: esbuild, workerd`; `@cloudflare/workers-utils` unmet peer
+  notice) — accepted as the already-recorded non-fatal pnpm notices (`B-01-03`, `B-01-05`,
+  DR-08); no action.
+- **N-R-04** (the only `zod@4.6.6` in the lockfile is `miniflare`'s transitive dev copy) —
+  accepted; both workspace importers (`apps/web`, `packages/shared`) resolve `4.6.7`, so DR-14's
+  "one resolved copy" holds for the code under test.
+- **N-R-05** (`pnpm test:e2e` is the honest Phase 9 placeholder; no 375 px/offline check applies)
+  — accepted; Phase 02 has no UI (DR-13 C, `OA-01`…`OA-03` were discharged at the Phase 01
+  review).
+- **N-R-06** (Phase 02 Vitest runner run isolated; the `B-02-22` timeout risk did not
+  reproduce) — accepted; the isolated-run rule (DR-35 C) is confirmed as the standing practice.
+- **N-R-07** (`Scope: 8 of 9 workspace projects`) — accepted; the ninth project is the root
+  package, which has no `typecheck` script by contract (DR-20 / `B-01-01`).
+- **N-R-08** (`.openidea/` untracked and `.commandcode/taste/taste.md` modified in the working
+  repo) — accepted; both are outside Phase 02 scope, absent from all twelve Phase 02 commits and
+  from the clone; no agent touched them.
+
+### E. Non-blocking backlog carried forward (unchanged, each owned by a later card)
+
+`B-02-05` (`ai.provider`/`ai.model` empty-string + control chars; `UserSettings.timezone` without
+IANA validation → Phase 9 Settings UI / Phase 21 AI-provider card), `B-02-08` (`StrengthExercise
+.exerciseId`/`name`, the F05 plain-bounded free-text fields, the F06 `Adjustment.params` string
+values → F09 (**decided** in F09: plain semantic labels, `safeTextSchema(200)` on the three
+notes — DR-33 E N2), Phase 4 `parseTemplate`, Phase 8 diff/undo UI), `B-02-10` (`Plan.version`
+no upper bound; `progression.*.peakKm`/`stepKm` PM defaults → Phase 4 planner card), `B-02-12`
+(duplicated module-private enum literals in the F06 modules → Phase 8 rule-engine card),
+`B-02-18` (`mergeRecords` instant-grammar leniency and millisecond resolution → Phase 5
+local-adapter / Phase 13 Drive-sync cards), `B-02-22` (two 10,000-case property suites at the
+Vitest 5 s default under concurrent load → mitigated by running the phase-02 runner isolated; a
+QA-owned `testTimeout` bump is a candidate later card). None blocks the gate; none is waived —
+each is recorded against the card that must decide it. `B-01-01`, `B-02-01`, `B-02-06`,
+`B-02-14`, `B-02-17` and the twelve items in C stay closed and are not reopened.
+
+### F. Phase gate — owner gate REQUIRED, `awaiting_owner`
+
+`docs/reports/phase-02/phase-report.md` and `docs/reports/phase-02/phase-gate.md` written;
+`state.md` set to **`awaiting_owner`**; `status.md`, `docs/reports/backlog.md`,
+`docs/reports/owner-actions.md`, `memory-bank/activeContext.md` and `memory-bank/progress.md`
+updated. **PM did not write `OWNER_APPROVED.md`; the branch is not merged and not tagged.**
+Milestone tag: **not yet** — `m1-ready` becomes eligible only after Phase 11 owner approval. The
+owner review carries no new manual browser check (Phase 02 is pure data code: no network, no UI,
+no Dexie, no secrets, no training data leaving the device); it carries one confirmation item,
+**`OA-05`** — confirm or override the recorded Phase 02 contract defaults (DR-18 field-level
+defaults incl. the required `AgentOutput.schemaVersion: 1` and the `Template` slug `id`; DR-20
+`B-01-01` disposition; DR-22 three-line root-config ignore amendment; DR-14 `zod ^4.6.7` in
+`packages/shared` only). Phase 03 may not start until
+`docs/reports/phase-02/OWNER_APPROVED.md` exists.
+
 

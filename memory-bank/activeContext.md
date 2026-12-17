@@ -1,31 +1,42 @@
 # Active Context
 
-- Stage: **Phase 02 (roadmap phase 2 of 23) — in_progress.** Phase 01 is closed and approved
-  (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue to next phase.");
-  branch `phase-02-shared-schemas` was created from `integration` after that approval.
-- Current feature: **none — F11 ACCEPT (rework loop 0)**, the last Phase 02 feature. **All
-  eleven Phase 02 features are ACCEPT** (F01–F07, F09, F10, F11 at rework loop 0; F08 at rework
-  loop 1). Gate: `docs/reports/phase-02/features/F11-readme-phase2-refresh-gate.md`. **Next:
-  Phase 02 completion** — (1) orchestrator commits **F11** (`phase-02: README Phase 2 refresh
-  [F11]`, explicit paths only, never `git add -A`; `B-02-21` **AUTHORIZED**), (2) QA applies the
-  authorized **`D-01-F11-1`** fix (**`B-02-20`**, QA-only, scoping-only, one file
-  `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`: cache-presence
-  test working-tree-aware, `git check-ignore` probe path-existence-independent via the
-  trailing-slash form / `--no-index`, bite proof in the clone), (3) orchestrator commits it
-  (`phase-02: clone-safe f01 vite-ignore guard [gate]`), (4) **QA fresh-clone re-check at that
-  HEAD** — expected clone clean, install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test`
-  **49 files / 1140 tests** ×4 `NODE_ENV`, format 0, `pnpm build` = pinned baseline, `test:e2e`
-  0, `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**,
-  `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56, Phase 02 Vitest **2371/2371** (47
-  files, **isolated**), Phase 02 `node --test` **264/264 with zero `not ok`**,
-  `f01-vite-ignore-config` **14/14**, `f02-source-scan` **14/14**, F11 suite **19/19**, barrel pin
-  **103**, `packages/shared/src` **51** files — **that one clone closes `B-02-20`, `B-02-21` and
-  the ten outstanding `B-02-02`/`B-02-03`/`B-02-04`/`B-02-07`/`B-02-09`/`B-02-11`/`B-02-13`/
-  `B-02-15`/`B-02-16`/`B-02-19` items** (blocked **only** by `D-01-F11-1`), (5) **QA full phase
-  regression** (phase-02 runner **isolated**, `B-02-22`), (6) PM writes
-  `docs/reports/phase-02/phase-report.md` + `phase-gate.md`, updates `status.md` /
-  `memory-bank/**`, sets `state.md` to **`awaiting_owner`** and stops. PM never writes
-  `OWNER_APPROVED.md`.
+- Stage: **Phase 02 (roadmap phase 2 of 23) — `awaiting_owner` (phase complete).** Phase 01 is
+  closed and approved (`docs/reports/phase-01/OWNER_APPROVED.md`, 2026-12-15, "Approved. Continue
+  to next phase."); branch `phase-02-shared-schemas` was created from `integration` after that
+  approval and is now at **`1984cef`** with the phase complete. **No `OWNER_APPROVED.md` for
+  Phase 02 exists — PM never writes it; nothing merged, nothing tagged** (`m1-ready` is only
+  eligible after Phase 11 owner approval).
+- Current feature: **none — all eleven Phase 02 features ACCEPT** (F01–F07, F09, F10, F11 at
+  rework loop 0; **F08 at rework loop 1**, round 2, `D-01-F08-1` closed). Phase artifacts:
+  `docs/reports/phase-02/phase-report.md`, `phase-gate.md`, `phase-regression-report.md`
+  (QA verdict **PASS**, 0 defects, clean clone at `1984cef`), `plan.md`, `state.md`
+  (`awaiting_owner`), `features/F01…F11-*-gate.md`. Decision records **DR-14 … DR-36**
+  (**DR-36** = the phase gate: regression PASS, the twelve backlog closures, notes
+  N-R-01…N-R-08 ruled, owner gate REQUIRED).
+- **Phase 02 regression (QA, clean clone at `1984cef`, PASS, 0 defects):** `pnpm install
+  --frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **49 files /
+  1140 tests** under `NODE_ENV` unset / `development` / `test` / `production`; `pnpm format:check`
+  0; `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip
+  108.18 kB, precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice);
+  `wrangler deploy --dry-run` 0 (no deploy); `tests/f01` **76/76**, `tests/f02` 38/38, `tests/f03`
+  76/76, `tests/f04` **121/121**, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56
+  (**512/512**, zero `not ok`); Phase 02 `node --test` **264/264 ×3 with zero `not ok`**
+  (`f01-vite-ignore-config` **14/14** in the clone, `f02-source-scan` **14/14**, F11 suite
+  **19/19**); isolated Phase 02 Vitest **47 files / 2371 tests** ×3 (+ production);
+  `packages/shared/src` **51** files; barrel **103** symbols; `packages/storage` 4 files / 51
+  tests; plus 213 independent spec-derived probe assertions under four host timezones; clone
+  `git status --porcelain` empty before and after every command.
+- **Next: stop for owner review** (`docs/reports/owner-actions.md` §"Phase 02 owner review").
+  Owner reads `phase-gate.md` → `phase-report.md` → `phase-regression-report.md` → `plan.md` /
+  `state.md` → `backlog.md` / `decisions.md` (DR-14…DR-36), answers **`OA-05`** (confirm or
+  override the recorded contract defaults: DR-18 field-level defaults incl. the required
+  `AgentOutput.schemaVersion: 1` and the `Template` slug `id`; DR-20; DR-22 three-line root-config
+  ignores; DR-14 `zod ^4.6.7` in `packages/shared` only), then approves by writing
+  `docs/reports/phase-02/OWNER_APPROVED.md` (or rejects with notes in
+  `docs/reports/owner-feedback.md`). **No new manual browser / 375 px / offline check applies** —
+  Phase 02 is pure data code (no network, no UI, no Dexie, no secrets, no training data leaving
+  the device). Phase 03 (fitness model: VDOT, paces, feasibility, Appendix C vectors) may not
+  start until that approval file exists.
 - **F11 is ACCEPT (rework loop 0)** — gate: `features/F11-readme-phase2-refresh-gate.md`. QA
   **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-01-F11-1`** (pre-existing **QA-owned
   F01 guard**, not F11 code → fixed now, QA-only, `B-02-20`; F11 does not reopen), **6/6 ACs
@@ -413,7 +424,7 @@
 - Phase 01 QA regression: **506/506** (`tests/f01` 71, f02 38, f03 76, f04 120, f05 89, f06
   56, f07 56) from a fresh clone at `dcc4404`; `pnpm test` 21 files / 202 tests ×4 `NODE_ENV`.
 
-## Phase 02 (in_progress)
+## Phase 02 (complete — `awaiting_owner`; all eleven features ACCEPT, regression PASS at `1984cef`)
 
 - **F01 — ACCEPT (rework loop 0).** `packages/shared` now exports `RECORD_SCHEMA_VERSION` /
   `recordBaseShape`, `ulidSchema` / `isUlid` / `createUlid`, `isoDateTimeSchema` /
@@ -614,6 +625,21 @@
   is at completion.**
 
 ## Open Backlog
+
+**Phase 02 gate closure (DR-36 C) — the twelve outstanding items are CLOSED** on the regression
+evidence at `1984cef`: `B-02-02` (F01 commit `e1eae9e`), `B-02-03` (F02 `716c708`), `B-02-04`
+(F03 `95731a9`), `B-02-07` (F04 `e99a029`), `B-02-09` (F05 `3b36f35`), `B-02-11` (F06 `6960f97`),
+`B-02-13` (F07 `966cfb4`), `B-02-15` (F08 `a6adfc0`), `B-02-16` (F09 `45161f2`), `B-02-19` (F10
+`5db4d7e`), `B-02-20` (`D-01-F11-1` QA-only guard fix, `1984cef`) and `B-02-21` (F11 `874aa7a` +
+the clone re-check) — each closure condition was "commit + fresh-clone re-check", satisfied by the
+single clean clone at `1984cef`. Earlier closures stand: `B-01-01`, `B-02-01`, `B-02-06`,
+`B-02-14`, `B-02-17`. **Still open and non-blocking (6):** `B-02-05` (Phase 9 Settings UI /
+Phase 21 AI-provider card), `B-02-08` (Phase 4 `parseTemplate` / Phase 8 diff-undo UI), `B-02-10`
+(Phase 4 planner card), `B-02-12` (Phase 8 rule-engine card), `B-02-18` (Phase 5 local-adapter /
+Phase 13 Drive-sync cards), `B-02-22` (property-suite timeout headroom; the phase-02 Vitest runner
+is run **isolated**, DR-35 C). Plus the carried Phase 01 observations `B-01-03`, `B-01-05`,
+`B-01-09`, `B-01-10`, `B-01-13`, `B-01-15`. The entries below are kept as the historical record of
+each item's terms and its closure evidence.
 
 **New: `B-02-20` (open, QA-only fix AUTHORIZED, must close before the Phase 02 gate — DR-35 B)**
 — `D-01-F11-1`: `tests/phase-02/f01-record-envelope-and-ulid/f01-vite-ignore-config.test.mjs`
