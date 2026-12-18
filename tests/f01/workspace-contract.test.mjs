@@ -209,10 +209,15 @@ describe('REQ-F01-7 placeholder packages', () => {
   // DR-14 item 3: the placeholder assertions retire per package, one feature at
   // a time. F01 retires them for `packages/shared` (replaced by the positive
   // pinning block below); F10 retires them for `packages/storage` (its own
-  // positive pinning block further down, card §"Test-Only Requirements"). The
-  // other four keep the exact Phase 01 placeholder assertions unchanged until
-  // their own phase touches them.
-  const PLACEHOLDER_PACKAGES = PACKAGES.filter(([dir]) => dir !== 'shared' && dir !== 'storage');
+  // positive pinning block further down, card §"Test-Only Requirements");
+  // Phase 03 F01 retires them for `packages/fitness` (the
+  // `packages/fitness — positive pinning (Phase 03 F01)` block below, authorized
+  // by that card's §"Test-Only Requirements" and DR-39). The other three
+  // (`planner`, `coach-engine`, `agent`) keep the exact Phase 01 placeholder
+  // assertions unchanged until their own phase touches them.
+  const PLACEHOLDER_PACKAGES = PACKAGES.filter(
+    ([dir]) => dir !== 'shared' && dir !== 'storage' && dir !== 'fitness',
+  );
 
   for (const [dir, name] of PLACEHOLDER_PACKAGES) {
     describe(`packages/${dir}`, () => {
@@ -256,6 +261,144 @@ describe('REQ-F01-7 placeholder packages', () => {
       });
     });
   }
+
+  // Phase 03 F01 (card §"Test-Only Requirements", DR-39): the `packages/fitness`
+  // placeholder assertions retire and are replaced by this positive pinning
+  // block — scoping-only, one package, nothing deleted without a stricter
+  // replacement. The exact `src` set is extended 6 -> 8 -> 10 -> 12 -> 14 -> 16
+  // by Phase 03 F02…F06 (each card names this file). The dependency guards
+  // above keep requiring `packages/fitness` to be dependency-free (DR-37).
+  describe('packages/fitness — positive pinning (Phase 03 F01)', () => {
+    const pkgDir = join(REPO_ROOT, 'packages', 'fitness');
+    const pkg = readJson(join(pkgDir, 'package.json'));
+
+    it('package.json keeps the interface contract and stays dependency-free', () => {
+      assert.equal(pkg.name, '@coach/fitness');
+      assert.equal(pkg.private, true);
+      assert.equal(pkg.type, 'module');
+      assert.equal(pkg.scripts?.typecheck, 'tsc --noEmit');
+      assert.equal(pkg.dependencies, undefined, 'packages/fitness must stay dependency-free');
+      assert.equal(pkg.devDependencies, undefined, 'packages/fitness must stay dependency-free');
+      assert.equal(pkg.peerDependencies, undefined, 'packages/fitness must stay dependency-free');
+      assert.equal(
+        pkg.optionalDependencies,
+        undefined,
+        'packages/fitness must stay dependency-free',
+      );
+    });
+
+    it('tsconfig.json extends the base config with noEmit', () => {
+      const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
+      assert.equal(tsconfig.extends, '../../tsconfig.base.json');
+      assert.equal(tsconfig.compilerOptions?.noEmit, true);
+      assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('src'));
+    });
+
+    it('src/index.ts is a public barrel of relative re-exports only', () => {
+      const source = readText(join(pkgDir, 'src', 'index.ts'));
+      const lines = source
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0 && !line.startsWith('//'));
+
+      assert.ok(lines.length > 0, 'the barrel must re-export the package modules');
+      for (const line of lines) {
+        // F03 additive extension (DR-42 D, card §"Test-Only Requirements"):
+        // the card mandates `export type { TrainingPaces } from './paces';`, so
+        // the relative-re-export pattern admits an optional `type` qualifier.
+        // Every other barrel rule is unchanged.
+        assert.match(
+          line,
+          /^export\s+(?:\*(?:\s+as\s+\w+)?|(?:type\s+)?\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"];?$/,
+          `index.ts must only re-export relative modules, found: ${line}`,
+        );
+      }
+      assert.equal(/PACKAGE_NAME/.test(source), false, 'PACKAGE_NAME must be retired');
+      assert.equal(/^\s*import\s/m.test(source), false, 'the barrel must not import anything');
+      assert.equal(
+        /from\s+['"](?:zod|@coach\/|node:)/m.test(source),
+        false,
+        'the barrel must not import another package or a node builtin',
+      );
+    });
+
+    it('index.test.ts exists as the barrel test', () => {
+      const testSource = readText(join(pkgDir, 'src', 'index.test.ts'));
+      assert.match(testSource, /from '\.\/index'/, 'index.test.ts must test the barrel');
+      assert.match(testSource, /expect\(/);
+      assert.match(testSource, /vdotFromResult/, 'the barrel test must cover the F01 surface');
+      // Positive pin: if the retired symbol is still named, its absence is
+      // asserted (the packages/shared and packages/storage precedent).
+      if (/PACKAGE_NAME/.test(testSource)) {
+        assert.match(
+          testSource,
+          /toBe\(false\)/,
+          'the barrel test must assert the symbol is absent',
+        );
+      }
+    });
+
+    // F03 extension (card §"QA-owned only" / DR-42 D, additive only, no
+    // assertion lowered): the exact `src` set gains `paces.ts` and its
+    // colocated `paces.test.ts` — 8 -> 10 files, still exact.
+    //
+    // F04 extension (card §"Test-Only Requirements" / DR-42 D, additive only,
+    // no assertion lowered): the exact `src` set gains `baseline.ts` and its
+    // colocated `baseline.test.ts` — 10 -> 12 files, still exact.
+    //
+    // F05 extension (F05 card / DR-42 D / DR-44 B, additive only, no assertion
+    // lowered): the exact `src` set gains `feasibility.ts` and its colocated
+    // `feasibility.test.ts` — 12 -> 14 files, still exact.
+    //
+    // F06 extension (F06 card §"QA-owned only" / DR-42 D / DR-45 B, additive
+    // only, no assertion lowered): the exact `src` set gains `volume.ts` and
+    // its colocated `volume.test.ts` — 14 -> 16 files, still exact (the Phase 3
+    // layout is complete).
+    it('src contains exactly the sixteen F06 files (Phase 3 layout complete)', () => {
+      const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
+      assert.deepStrictEqual(
+        entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+        [],
+        'packages/fitness/src must stay flat at F06',
+      );
+      assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'baseline.test.ts',
+        'baseline.ts',
+        'config.test.ts',
+        'config.ts',
+        'equivalent-time.test.ts',
+        'equivalent-time.ts',
+        'feasibility.test.ts',
+        'feasibility.ts',
+        'index.test.ts',
+        'index.ts',
+        'paces.test.ts',
+        'paces.ts',
+        'vdot.test.ts',
+        'vdot.ts',
+        'volume.test.ts',
+        'volume.ts',
+      ]);
+    });
+
+    it('no module in src imports another workspace package, a node builtin or a Phase 2 dependency', () => {
+      const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
+      assert.ok(
+        files.length >= 6,
+        `expected the F01 modules and colocated tests, found ${files.length}`,
+      );
+      for (const file of files) {
+        const source = readText(join(pkgDir, 'src', file));
+        for (const forbidden of ['@coach/', 'node:', 'zod', 'dexie']) {
+          assert.equal(
+            new RegExp(`from\\s+['"]${forbidden.replace('/', '\\/')}`).test(source),
+            false,
+            `${file} must not import ${forbidden}`,
+          );
+        }
+      }
+    });
+  });
 
   // DR-14 items 2-3 (F01, scoping-only, PM-confirmed in DR-14): the
   // `packages/shared` placeholder assertions are retired and replaced by
