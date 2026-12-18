@@ -28,7 +28,7 @@ const TSC = join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 + F02 + F03 + F04 + F05 `src` set — fourteen files, still exact. */
+/** The F01 + F02 + F03 + F04 + F05 + F06 `src` set — sixteen files, still exact. */
 const F05_SRC_FILES = [
   'baseline.test.ts',
   'baseline.ts',
@@ -44,6 +44,8 @@ const F05_SRC_FILES = [
   'paces.ts',
   'vdot.test.ts',
   'vdot.ts',
+  'volume.test.ts',
+  'volume.ts',
 ];
 
 const RUNTIME_SURFACE = [
@@ -54,6 +56,7 @@ const RUNTIME_SURFACE = [
   'smoothVdot',
   'trainingPaces',
   'vdotFromResult',
+  'volumeReadiness',
 ];
 
 function listSrcFiles() {
@@ -136,18 +139,18 @@ describe('AC-F05-8 — tsconfig.json is unchanged', () => {
   });
 });
 
-describe('AC-F05-8 — src contains exactly the fourteen F05 files, flat', () => {
+describe('AC-F05-8 — src contains exactly the sixteen F05 + F06 files, flat', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
 
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat at F05',
+      'packages/fitness/src must stay flat at F06',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F05_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F05_SRC_FILES);
-    assert.equal(F05_SRC_FILES.length, 14);
+    assert.equal(F05_SRC_FILES.length, 16);
   });
 
   it('includes the colocated feasibility test', () => {
@@ -220,7 +223,7 @@ describe('AC-F05-8 / REQ-F05-7 — src/index.ts re-exports ./feasibility (value 
   });
 });
 
-describe('AC-F05-8 / DR-41 A — index.test.ts pins the seven-name runtime surface', () => {
+describe('AC-F05-8 / DR-41 A — index.test.ts pins the eight-name runtime surface', () => {
   const source = readText(join(SRC_DIR, 'index.test.ts'));
   const arrayMatches = [...source.matchAll(/toEqual\(\s*\[([\s\S]*?)\]\s*\)/g)];
   const pinnedArrays = arrayMatches.map((match) =>
@@ -233,10 +236,10 @@ describe('AC-F05-8 / DR-41 A — index.test.ts pins the seven-name runtime surfa
     assert.match(source, /feasibility/, 'the barrel test must pin feasibility');
   });
 
-  it('keeps an exact seven-name toEqual set', () => {
+  it('keeps an exact eight-name toEqual set', () => {
     assert.ok(
       pinnedArrays.some((names) => JSON.stringify(names) === JSON.stringify(RUNTIME_SURFACE)),
-      `expected an exact seven-name toEqual set, found ${JSON.stringify(pinnedArrays)}`,
+      `expected an exact eight-name toEqual set, found ${JSON.stringify(pinnedArrays)}`,
     );
   });
 

@@ -349,12 +349,17 @@ describe('REQ-F01-7 placeholder packages', () => {
     // F05 extension (F05 card / DR-42 D / DR-44 B, additive only, no assertion
     // lowered): the exact `src` set gains `feasibility.ts` and its colocated
     // `feasibility.test.ts` — 12 -> 14 files, still exact.
-    it('src contains exactly the fourteen F05 files (the F06 card extends this set)', () => {
+    //
+    // F06 extension (F06 card §"QA-owned only" / DR-42 D / DR-45 B, additive
+    // only, no assertion lowered): the exact `src` set gains `volume.ts` and
+    // its colocated `volume.test.ts` — 14 -> 16 files, still exact (the Phase 3
+    // layout is complete).
+    it('src contains exactly the sixteen F06 files (Phase 3 layout complete)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/fitness/src must stay flat at F05',
+        'packages/fitness/src must stay flat at F06',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'baseline.test.ts',
@@ -371,6 +376,8 @@ describe('REQ-F01-7 placeholder packages', () => {
         'paces.ts',
         'vdot.test.ts',
         'vdot.ts',
+        'volume.test.ts',
+        'volume.ts',
       ]);
     });
 

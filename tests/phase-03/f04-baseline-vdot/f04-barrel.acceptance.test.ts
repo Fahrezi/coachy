@@ -2,9 +2,10 @@
  * F04 QA acceptance — AC-F04-8 barrel surface (runtime half).
  *
  * REQ-F04-6: `src/index.ts` re-exports `selectBaselineVdot`, `smoothVdot` and
- * the three types. The runtime surface is exactly the six names
- * `['FITNESS_CONFIG', 'equivalentTime', 'selectBaselineVdot', 'smoothVdot',
- * 'trainingPaces', 'vdotFromResult']`; the types are erased (no
+ * the three types. The runtime surface is exactly the eight names
+ * `['FITNESS_CONFIG', 'equivalentTime', 'feasibility', 'selectBaselineVdot',
+ * 'smoothVdot', 'trainingPaces', 'vdotFromResult', 'volumeReadiness']` (the
+ * F06 extension, DR-45 B); the types are erased (no
  * `RunResultLike`, `BaselineConfidence` or `BaselineVdot` runtime key), no
  * `PACKAGE_NAME`, no module-private helper, and the functions are the same
  * bindings as the module's.
@@ -21,7 +22,7 @@ describe('AC-F04-8 — the barrel re-exports both F04 functions by identity', ()
     expect(barrel.smoothVdot).toBe(smoothVdot);
   });
 
-  it('exposes exactly the seven contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the eight contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
@@ -30,6 +31,7 @@ describe('AC-F04-8 — the barrel re-exports both F04 functions by identity', ()
       'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
+      'volumeReadiness',
     ]);
   });
 

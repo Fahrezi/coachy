@@ -28,7 +28,7 @@ const TSC = join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 + F02 + F03 + F04 + F05 `src` set: `index.ts` + `index.test.ts` + two files per module. */
+/** The F01 + F02 + F03 + F04 + F05 + F06 `src` set: `index.ts` + `index.test.ts` + two files per module. */
 const F03_SRC_FILES = [
   'baseline.test.ts',
   'baseline.ts',
@@ -44,6 +44,8 @@ const F03_SRC_FILES = [
   'paces.ts',
   'vdot.test.ts',
   'vdot.ts',
+  'volume.test.ts',
+  'volume.ts',
 ];
 
 function listSrcFiles() {
@@ -105,18 +107,18 @@ describe('AC-F03-8 — tsconfig.json is unchanged', () => {
   });
 });
 
-describe('AC-F03-8 — src contains exactly the fourteen F03 + F04 + F05 files, flat', () => {
+describe('AC-F03-8 — src contains exactly the sixteen F03 + F04 + F05 + F06 files, flat', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
 
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat at F05',
+      'packages/fitness/src must stay flat at F06',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F03_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F03_SRC_FILES);
-    assert.equal(F03_SRC_FILES.length, 14);
+    assert.equal(F03_SRC_FILES.length, 16);
   });
 
   it('includes the colocated paces test', () => {

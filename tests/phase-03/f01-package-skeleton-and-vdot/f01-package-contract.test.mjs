@@ -9,10 +9,11 @@
  * Run: node --test tests/phase-03/f01-package-skeleton-and-vdot/*.test.mjs
  * Deterministic: fixed paths, local files, no network.
  *
- * POINT-IN-TIME PIN: the exact twelve-file `src` set is the F01 + F02 + F03 +
- * F04 set (REQ-F01-8 / AC-F01-8 extended additively 6 -> 8 for F02 per DR-41 B,
- * 8 -> 10 for F03 per the F03 card / DR-42 D and 10 -> 12 for F04 per the F04
- * card / DR-42 D).
+ * POINT-IN-TIME PIN: the exact sixteen-file `src` set is the F01 + F02 + F03 +
+ * F04 + F05 + F06 set (REQ-F01-8 / AC-F01-8 extended additively 6 -> 8 for F02
+ * per DR-41 B, 8 -> 10 for F03 per the F03 card / DR-42 D, 10 -> 12 for F04 per
+ * the F04 card / DR-42 D, 12 -> 14 for F05 per the F05 card / DR-42 D and
+ * 14 -> 16 for F06 per the F06 card / DR-42 D / DR-45 B).
  * Later Phase 3 cards add modules; the card that adds them extends this pin
  * (DR-39 pattern), exactly like the durable `tests/f01` guard.
  */
@@ -31,7 +32,7 @@ const TSC = join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 + F02 + F03 + F04 + F05 `src` set: `index.ts` + `index.test.ts` + two files per module. */
+/** The F01 + F02 + F03 + F04 + F05 + F06 `src` set: `index.ts` + `index.test.ts` + two files per module. */
 const F01_SRC_FILES = [
   'baseline.test.ts',
   'baseline.ts',
@@ -47,6 +48,8 @@ const F01_SRC_FILES = [
   'paces.ts',
   'vdot.test.ts',
   'vdot.ts',
+  'volume.test.ts',
+  'volume.ts',
 ];
 
 function listSrcFiles() {
@@ -173,13 +176,13 @@ describe('AC-F01-8 — src/index.test.ts exists as the barrel test (REQ-F01-8)',
   });
 });
 
-describe('AC-F01-8 — src contains exactly the fourteen F01 + F02 + F03 + F04 + F05 files', () => {
+describe('AC-F01-8 — src contains exactly the sixteen F01 + F02 + F03 + F04 + F05 + F06 files', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat (F01 + F02 + F03 + F04 + F05)',
+      'packages/fitness/src must stay flat (F01 + F02 + F03 + F04 + F05 + F06)',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F01_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F01_SRC_FILES);

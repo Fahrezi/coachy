@@ -4,9 +4,10 @@
  * `src/index.ts` re-exports `feasibility` by identity and the three types
  * (`FeasibilityLabel`, `BGoalRow`, `Feasibility` — erased at runtime, proven
  * by the `tsc --strict` probes in `f05-package-contract.test.mjs`). The exact
- * runtime surface is the seven names
+ * runtime surface is the eight names
  * `['FITNESS_CONFIG', 'equivalentTime', 'feasibility', 'selectBaselineVdot',
- * 'smoothVdot', 'trainingPaces', 'vdotFromResult']`; `PACKAGE_NAME` is retired
+ * 'smoothVdot', 'trainingPaces', 'vdotFromResult', 'volumeReadiness']` (the
+ * F06 extension, DR-45 B); `PACKAGE_NAME` is retired
  * and no module-private helper leaks.
  */
 import { describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ describe('AC-F05-8 — the barrel re-exports feasibility by identity', () => {
     expect(barrel.feasibility.length).toBe(4);
   });
 
-  it('exposes exactly the seven contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the eight contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
@@ -30,6 +31,7 @@ describe('AC-F05-8 — the barrel re-exports feasibility by identity', () => {
       'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
+      'volumeReadiness',
     ]);
   });
 

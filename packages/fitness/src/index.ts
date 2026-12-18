@@ -7,3 +7,5 @@ export type { BGoalRow, Feasibility, FeasibilityLabel } from './feasibility';
 export { trainingPaces } from './paces';
 export type { TrainingPaces } from './paces';
 export * from './vdot';
+export { volumeReadiness } from './volume';
+export type { VolumeReadiness, VolumeReadinessConstraints, VolumeReadinessProfile } from './volume';

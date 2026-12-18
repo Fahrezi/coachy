@@ -1,23 +1,121 @@
 # Active Context
 
-- Stage: **Phase 03 (roadmap phase 3 of 23) — `in_progress`, feature F06 (`volumeReadiness`),
-  developer build not started.** Branch `phase-03-fitness-model`, created from
+- Stage: **Phase 03 (roadmap phase 3 of 23) — `in_progress`, all six features ACCEPT (F01–F05 at
+  rework loop 0, **F06 ACCEPT at rework loop 1, round 2**); phase completion pending** (orchestrator
+  commits F06 → QA fresh-clone re-check → QA Phase 03 full regression → `phase-report.md` +
+  `phase-gate.md` → `awaiting_owner`). Branch `phase-03-fitness-model`,
+  created from
   `integration` after the Phase 02 owner approval (`docs/reports/phase-02/OWNER_APPROVED.md`,
   2026-12-17, "Approved. Continue to next phase. Recorded defaults accepted as documented.",
   authorized phase 03). Plan `docs/reports/phase-03/plan.md`, state
   `docs/reports/phase-03/state.md`, six feature cards `docs/reports/phase-03/features/F01…F06-*.md`,
-  decisions **DR-37 … DR-45**, backlog `B-03-01`, `B-03-02` (F01 commit landed at `59dbb3a`;
+  decisions **DR-37 … DR-47**, backlog `B-03-01`, `B-03-02` (F01 commit landed at `59dbb3a`;
   fresh-clone re-check outstanding), `B-03-03` (non-blocking; F05 discharged its B-goal-table
   expectation), `B-03-04` (F02 commit + fresh-clone re-check, AUTHORIZED), `B-03-05` (build-bearing
   suites run sequentially, non-blocking), **`B-03-06`** (the `Symbol`/`TypeError` class — F03
   `D-03-F03-1`, the two F04 `baseline.ts` guard sites **and, extended at the F05 gate, the four
   `feasibility.ts` guard sites**; minor, backlogged not reworked, non-blocking), **`B-03-07`**
   (F03 commit **landed at `ee437ba`**; fresh-clone re-check outstanding), **`B-03-08`** (F04 commit
-  **landed at `7683733`**; fresh-clone re-check outstanding) and **`B-03-09`** (F05 uncommitted →
+  **landed at `7683733`**; fresh-clone re-check outstanding), **`B-03-09`** (F05 uncommitted →
   commit + fresh-clone re-check, AUTHORIZED; **one clone recommended to close `B-03-02`, `B-03-04`,
-  `B-03-07`, `B-03-08` and `B-03-09`**). **F01, F02, F03, F04 and F05 ACCEPT (all at rework loop 0);
-  rework loop 0, not blocked.** Phases 01 and 02 are closed and approved (`m1-ready` is only
-  eligible after Phase 11 owner approval; no tag exists yet).
+  `B-03-07`, `B-03-08` and `B-03-09`**), **`B-03-10`** (F06 uncommitted — **commit AUTHORIZED at the
+  round-2 ACCEPT gate**; commit + fresh-clone re-check, one clone closing `B-03-02`/`B-03-04`/
+  `B-03-07`/`B-03-08`/`B-03-09`/`B-03-10`) and **`B-03-11`** (forward note to the Phase 4 `generatePlan`
+  card; non-blocking). **F01, F02, F03, F04, F05 and F06 ACCEPT (F01–F05 at rework loop 0, F06 at
+  rework loop 1 round 2); no feature in progress, no blocker.** Phases 01 and 02 are closed and approved (`m1-ready` is only eligible after
+  Phase 11 owner approval; no tag exists yet).
+- **F06 — ACCEPT at rework loop 1 (round 2)** (`docs/reports/phase-03/features/F06-volume-readiness-gate.md`;
+  QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **`D-03-F06-1` CLOSED**, **8/8
+  ACs PASS**; `D-03-F06-2` closed in the round-1 QA pass and accepted at the round-1 gate). Delivered
+  `packages/fitness/src/volume.ts` (**283** lines, imports nothing — `VolumeReadinessProfile`,
+  `VolumeReadinessConstraints`, `VolumeReadiness`, `volumeReadiness`, module-private
+  `weeksForVolume`/`weeksForLongRun`/`roundShare`/`assert*` guards + `PERCENT_SCALE`/`SHARE_SCALE`/
+  `HALF_UNIT`/`NO_WEEKS` **plus the rework's four guards**), `src/volume.test.ts` (**88** colocated
+  tests, was 79), two barrel lines and the additive `'volumeReadiness'` name in `src/index.test.ts`
+  (**eight** names); `packages/fitness/src` = exactly **16** files. **Rework 1 (DR-46 R-01) landed
+  exactly its allowed scope:** guard (a) `1 + maxWeeklyIncreasePct / PERCENT_SCALE === 1` in
+  `weeksForVolume` (tolerance-free, **no `1e-14` literal**), guard (b)
+  `!Number.isFinite(peakWeeklyKm / avgWeeklyKm4w)`, guard (c)
+  `!Number.isFinite((peakLongRunKm - longestRecentRunKm) / longRunStepKm)`, and the final
+  finite-result invariant on both week counts — all `RangeError` naming the argument and the received
+  value; **no export / signature / file-set change** (`src` **16**, runtime surface **8** names), no
+  `Math.log1p`, no formula rewrite, no clamp (grep for
+  `1e-14|log1p|1.1|1e-15|1e-13|MAX_VALUE|MAX_SAFE` → no matches), the two conditional guards still
+  accept `0`/negative/`Number.MIN_VALUE`/`1e-15` while the target is flat, nothing in `tests/**`
+  edited by the developer. QA round-2 evidence (as measured): the **two-sided repro** — the three
+  R-01 repro calls **returned `Infinity`** against the pre-rework mirror of `volume.ts` and **throw
+  `RangeError`** naming the argument + value against the delivered code (QA's new pin file 8 failed /
+  9 passed on the mirror → **17/17** delivered); **finiteness, not magnitude** (`maxWeeklyIncreasePct`
+  `1e-13` succeeds, `avgWeeklyKm4w` `1e-9` → `peakWeeklyKm` `1e9` @10 % → **435** weeks,
+  `longRunStepKm` `1e-9` → **18e9** weeks, `1e300/1e-8` finite succeeds / `1e300/1e-9` throws); a
+  **175**-call valid grid + a **10 000**-case seeded extreme-magnitude sweep → **0** non-finite fields
+  in any of the eleven fields, guard counters (a)/(b)/(c) 2 801 / 1 797 / 819, **0** unexpected throws;
+  every round-1 value unchanged (owner scenario `toEqual` 9 / 18 weeks, `missingWeeks` 0, `ready`
+  true, share **0.682**, flag true; 8-week case `missingWeeks` 10 **with the flag true**; AC-F06-4
+  table; share edges; the 72-test invalid-input matrix; determinism + 8-combination `NODE_ENV` × `TZ`
+  byte-identity; purity/source scans **14/14**; the 10 000 seeded oracle cases, pools bounded and
+  counters not weakened; barrel identity + exact eight-name surface; `tsc` probes). **F06 QA 8 files
+  / 148 tests** ×3 isolated, **Phase 3 QA 44 files / 742 tests** ×3 isolated, `node --test` **71
+  suites / 207 tests** ×3 with **zero `not ok`** (**38** F06); `tests/f01` **77/77**, `tests/f02`
+  38/38, `tests/f03…f07` **398/398** sequential (Phase 01 total **513/513**); `tests/phase-02` 2371
+  Vitest + **264/264** `node --test`; `pnpm test` **56 files / 1486 tests** ×4 `NODE_ENV`
+  (`packages/fitness` **8 / 347**), `pnpm typecheck` **8** `Done`, `pnpm lint`/`format:check` 0, build
+  = pinned baseline. **Mutation controls: targeted 7-control set for the rework hunks only — 6 killed
+  (guards (a)/(b)/(c) removed, the forbidden `1e-14` tolerance form, a magnitude ceiling instead of
+  finiteness), 1 equivalent survivor (M05, the defensive final invariant; note N8) — NO overall F06
+  mutation score is claimed** (the round-1 28-mutant harness has no complete run). Accepted in this
+  pass: the seven round-1 QA-owned pin adaptations (`tests/f01` exact `src` **14 → 16**; five
+  `f0N-package-contract.test.mjs` suites at **16** incl. `length`; five barrel arrays **7 → 8**
+  names), the dev-owned `index.test.ts` additive name, QA's new
+  `f06-nonfinite-guard.acceptance.test.ts` (**17** tests), notes N7-N12 ruled. **Records DR-47.**
+  **F06 is uncommitted → `B-03-10` now AUTHORIZED** (commit `phase-03: volume readiness [F06]`,
+  explicit paths only, never `git add -A`) + QA fresh-clone re-check (one clone also closing
+  `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`), then **Phase 03 completion**. **All six
+  Phase 03 features ACCEPT; F01–F05 do not reopen; no owner approval implied, no milestone tag.**
+- *Round-1 record (superseded) — **F06 was SEND BACK at rework loop 1 on `D-03-F06-1`*** (`docs/reports/phase-03/features/F06-volume-readiness-gate.md` §History
+  — the gate **and** rework instruction R-01; QA verdict **PASS WITH NOTES**, **0 blocker / 0 major /
+  1 minor open**, 8/8 ACs "pass with the noted edge", **mutation controls not run** — tool permission
+  denial, accepted as a limitation, no mutation score may be claimed). Delivered
+  `packages/fitness/src/volume.ts` (249 lines, imports nothing — `VolumeReadinessProfile`,
+  `VolumeReadinessConstraints`, `VolumeReadiness`, `volumeReadiness`, module-private
+  `weeksForVolume`/`weeksForLongRun`/`roundShare`/`assertFiniteNumber`/`assertFiniteNonNegative`/
+  `assertPositiveFinite`/`assertWeeksAvailable` + `PERCENT_SCALE`/`SHARE_SCALE`/`HALF_UNIT`/
+  `NO_WEEKS`), `src/volume.test.ts` (**79** colocated tests), two barrel lines and the additive
+  `'volumeReadiness'` name in `src/index.test.ts` (**eight** names); `packages/fitness/src` = exactly
+  **16** files. QA evidence: owner scenario `toEqual` (9 / 18 weeks, `missingWeeks` 0, `ready` true,
+  share **0.682**, flag true), the 8-week case (`missingWeeks` 10 **with the flag true** — the +10 %
+  rule never relaxed), the AC-F06-4 table (20→40 @10 % 8 / @20 % 4, 20→25 3, 50→60 2; long run 12→30
+  at step 1/2/0.5/5 → 18/9/36/4), share edges (30/50 with 0.6 unflagged, 601/1000 and 30/30 flagged,
+  round-before-compare), the 72-test invalid-input matrix (conditional guards accepted while flat,
+  script payloads and `null`/`undefined`/`true`/`{}` casts → `RangeError`, no `TypeError`),
+  determinism + 8-combination `NODE_ENV` × `TZ` byte-identity, purity/source scans with bite samples,
+  10 000 seeded oracle cases, barrel identity + exact eight-name surface, `tsc` positive/negative
+  probes; Phase 3 QA **43 files / 725 tests** ×3 isolated (**131** F06) + `node --test` **71 suites /
+  207 tests** with zero `not ok` (**38** F06); `tests/f01` **77/77**; `tests/phase-02` 2371 Vitest +
+  **264/264** `node --test`; `pnpm test` **56 files / 1477 tests** ×4 `NODE_ENV` (`packages/fitness`
+  **8 / 338**), `pnpm typecheck` **8** `Done`, `pnpm lint`/`format:check` 0, build = pinned baseline.
+  **`D-03-F06-1` (PM-confirmed IEEE-754 arithmetic):** three guard-valid classes return
+  **successfully with `Infinity`** — `maxWeeklyIncreasePct` in `(0, ≈1.11e-14]` makes `1 + pct/100
+  === 1` → `Math.log(1) === 0`; `avgWeeklyKm4w: Number.MIN_VALUE` overflows `peakWeeklyKm /
+  avgWeeklyKm4w`; `longRunStepKm: Number.MIN_VALUE` overflows `remainingKm / longRunStepKm` —
+  breaching REQ-F06-8 ("No `NaN`, no `Infinity`, no negative week count"), AC-F06-6 ("no
+  `NaN`/`Infinity`/negative week count in a successful result") and `volume.ts:110`. **Records
+  DR-46:** SEND BACK, **fail closed with `RangeError`** — not a clamp (F05 `B-03-03` "no clamp"
+  precedent; the card's own `avgWeeklyKm4w: 0` → `RangeError` ruling), not a `Math.log1p`/formula
+  rewrite (REQ-F06-3 states the formula literally; the developer must stop and report if they prefer
+  it), condition expressed tolerance-free (`1 + pct/PERCENT_SCALE === 1`, **no `1e-14` literal**), no
+  new upper bounds, the two conditional guards unchanged, finite-but-huge answers still accepted
+  (QA's `1e-9 → 1e9` pair → **435 / 1e9** weeks is the bite proof that the boundary is **finiteness,
+  not magnitude**). Allowed Files: `volume.ts`, `volume.test.ts`, the dev report's "## Rework 1"
+  section only — **not** `index.ts`/`index.test.ts` (`src` stays **16**, runtime surface stays **8**),
+  nothing in `tests/**`. Accepted in this pass, no action: `D-03-F06-2` **CLOSED** in QA (the
+  `peakWeeklyKm: 0` / `peakLongRunKm: 0` assertion gap + negative control, no production change), the
+  **seven QA-owned pin adaptations** (`tests/f01` exact `src` **14 → 16**; five
+  `f0N-package-contract.test.mjs` suites at **16** incl. `length` assertions; five barrel arrays
+  **7 → 8** names), the dev-owned `index.test.ts` additive name, note N2 comment-only correction.
+  Notes N1-N4/N6 accepted; **N5** → **`B-03-11`** (Phase 4 seeding / non-degenerate constraints).
+  **F06 is uncommitted and no commit is authorized while the gate is SEND BACK → `B-03-10`. F06 is
+  not accepted; F01–F05 do not reopen.**
 - **F05 — ACCEPT at rework loop 0** (`docs/reports/phase-03/features/F05-feasibility-gate.md`; QA
   **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **8/8 ACs PASS**, **20/20 mutation
   controls killed**, scratch mirror only). Delivered `packages/fitness/src/feasibility.ts`
@@ -233,23 +331,33 @@
   12 positive + 7 negative bite controls, comments stripped, no pattern removed); notes N1-N6 ruled
   (N3 `PACKAGE_NAME`-absence pin accepted, N4 → **F02 card amended** to name
   `tests/phase-03/f01-…/**`, N5/N6 accepted).
-- **Next action:** **developer builds F06** (last Phase 03 feature) — `packages/fitness/src/volume.ts`
-  + `src/volume.test.ts`, the barrel re-export lines (`volumeReadiness` + the
-  `VolumeReadinessProfile` / `VolumeReadinessConstraints` / `VolumeReadiness` types) and the one
-  additive name in the developer-owned `packages/fitness/src/index.test.ts` exact array
-  (pre-authorized by DR-41 A; **eight** names). The F06 card's QA-owned line was amended at the F05
-  gate (DR-45 B): `src` **14 → 16** and runtime surface **7 → 8** across **five** earlier suites (the
-  F05 suite's `F05_SRC_FILES` incl. its `length` assertion and `f05-barrel.acceptance.test.ts` join
-  the set), and **all four QA barrel-line regexes are already type-aware** (DR-43 C), so F06's typed
-  exports need no regex edit. Then **QA verifies F06** against `features/F06-volume-readiness.md`
-  (the owner readiness 9 / 18 weeks at +10 %, share **0.682**, the rule biting at 8 weeks, the
-  boundaries, the flag reporting without applying) → PM gate → **Phase 03 completion** (QA
-  regression, `phase-report.md`, `phase-gate.md`, `awaiting_owner` — no owner approval is implied by
-  any feature gate). Separately the orchestrator commits **`phase-03: feasibility label and B-goal
-  table [F05]`** (**`B-03-09`**, explicit paths only, never `git add -A`), then QA runs the
-  fresh-clone re-check (`state.md` §"F05 fresh-clone re-check") — **one clone recommended,
-  discharging `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08` and `B-03-09`** (`B-03-07`'s F03 commit
-  landed at `ee437ba`, `B-03-08`'s F04 commit at `7683733`).
+- **Next action:** **orchestrator commit F06 → QA fresh-clone re-check → QA Phase 03 full
+  regression → PM phase completion** (the F06 gate is **ACCEPT at rework loop 1, round 2**,
+  `docs/reports/phase-03/features/F06-volume-readiness-gate.md`; record **DR-47**; QA **PASS WITH
+  NOTES**, 0 blocker / 0 major / 0 minor, **`D-03-F06-1` CLOSED**, 8/8 ACs PASS). (1) Orchestrator
+  commits **`phase-03: volume readiness [F06]`** (**`B-03-10` AUTHORIZED** — explicit paths only, never
+  `git add -A`, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+  modification stay out): `packages/fitness/src/volume.ts`, `volume.test.ts`, `index.ts`,
+  `index.test.ts` (the DR-41 A additive name `'volumeReadiness'`, **eight** names),
+  `tests/f01/workspace-contract.test.mjs` (`src` **14 → 16**), the five earlier `tests/phase-03/f01…f05`
+  package-contract + barrel acceptance suites (**seven → eight** names), `tests/phase-03/f06-volume-readiness/**`
+  (incl. QA's new `f06-nonfinite-guard.acceptance.test.ts`, 17 tests), the F06 reports (card, dev
+  report incl. "## Rework 1", test report incl. the round-2 addendum, gate) and the PM doc updates;
+  `packages/fitness/package.json`, `packages/fitness/tsconfig.json` and `pnpm-lock.yaml` unchanged and
+  out. (2) QA runs the **fresh-clone re-check** at that HEAD (expected numbers in `state.md` §"F06
+  fresh-clone re-check": `pnpm test` **56 files / 1486 tests** ×4 `NODE_ENV`, `packages/fitness`
+  **8 / 347**, `pnpm typecheck` **8** `Done`, build = pinned baseline, `tests/f01` **77/77**,
+  `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential, `tests/phase-02` **264/264 with zero
+  `not ok`**, Phase 3 QA Vitest **44 files / 742 tests**, `node --test` **71 suites / 207 tests** with
+  zero `not ok`) — **one clone discharging `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09` and
+  `B-03-10`** (the F05 commit is at `20631fb`). (3) QA runs the **Phase 03 full regression**
+  (current + earlier phases; the phase-02 Vitest runner isolated, build-bearing suites sequential,
+  zero `not ok` lines in every `node --test` claim). (4) PM writes `phase-report.md` +
+  `phase-gate.md`, sets `state.md` to `awaiting_owner`, updates `status.md`, `backlog.md`,
+  `memory-bank/activeContext.md` and `progress.md`, and **stops for owner review** (owner gate
+  REQUIRED; **no `OWNER_APPROVED.md`**, nothing merged, **no milestone tag** — `m1-ready` is only
+  eligible after Phase 11 owner approval). Rework loop **1**, not blocked; no escalation open; no
+  code, test or git action by PM.
 
 - Phase 03 in one line: `packages/fitness` becomes a real **dependency-free pure** package — one
   frozen `FITNESS_CONFIG` threshold object plus `vdotFromResult`, `equivalentTime`,
@@ -258,7 +366,10 @@
   rule, long-run ramp, long-run share flag) — with the Appendix C vectors (tolerance 1 s / 0.05 /
   2 s/km) as the acceptance evidence. No UI, no storage, no network, no secrets.
 - Phase 03 feature order: **F01, F02, F03, F04, F05, F06** — all six cards written; **F01, F02, F03,
-  F04 and F05 ACCEPT (all at rework loop 0), F06 is the current feature** (last one).
+  F04 and F05 ACCEPT (all at rework loop 0) and F06 ACCEPT at rework loop 1 (round 2) — all six
+  features accepted, no feature in progress** — F06's round-1 SEND BACK on `D-03-F06-1` (fail-closed
+  `RangeError` for the three non-finite input classes, DR-46) was closed by rework 1 and QA round 2
+  (DR-47; gate `features/F06-volume-readiness-gate.md`).
   Guard watch: `tests/f01/workspace-contract.test.mjs` (the five `packages/fitness`
   placeholder assertions retired in F01; the exact `src` file set grows 6 → **8** → **10** → **12**
   → **14** → 16 — F01…F05 done), **plus** the point-in-time exact `src`-set and runtime-surface pins in
@@ -452,8 +563,10 @@
   re-check outstanding — `B-03-07`)**, **F04 ACCEPT (rework loop 0, committed at `7683733`,
   fresh-clone re-check outstanding — `B-03-08`)** and **F05 ACCEPT (rework loop 0, uncommitted —
   `B-03-09`)**.
-  Current feature **F06** (`volumeReadiness`), developer build not started;
-  rework loop 0; not blocked. Artifacts:
+  Current feature **none — F06 (`volumeReadiness`) ACCEPT at rework loop 1 (round 2)**
+  (`features/F06-volume-readiness-gate.md`; uncommitted, **commit now AUTHORIZED → `B-03-10`**;
+  `D-03-F06-1` CLOSED; rework loop **1** of 3 used; not blocked; **all six features ACCEPT, phase
+  completion pending**). Artifacts:
   `docs/reports/phase-03/{plan,state}.md`, `docs/reports/phase-03/features/F01…F06-*.md`; records
   **DR-37** (dependency-free package, one frozen `FITNESS_CONFIG`, structural inputs,
   units/rounding/RangeError policy), **DR-38** (the PM contract defaults, incl. the Appendix C
@@ -489,7 +602,24 @@
   four `feasibility.ts` guard sites (not reworked), **N2** unphysical guard-valid inputs fail closed
   through `equivalentTime`'s `RangeError`, no clamp → **`B-03-03` updated**, **N3** `tests/f01`
   clean-copy timing → `B-03-05` sequential rule; red-first note accepted; `tests/phase-02` guards
-  not re-measured and not invalidated; **`B-03-09` authorized**).
+  not re-measured and not invalidated; **`B-03-09` authorized**), **DR-46** (F06 gate: **SEND BACK at
+  rework loop 1**, QA **PASS WITH NOTES** 0 blocker / 0 major / **1 minor open `D-03-F06-1`**; the
+  three non-finite input classes return `Infinity` successfully, breaching REQ-F06-8 / AC-F06-6 /
+  `volume.ts:110`; ruling: **fail closed with `RangeError`**, no clamp, no `Math.log1p` rewrite, no
+  backlog; allowed files `volume.ts` + `volume.test.ts` + the dev report; closure conditions; the
+  seven QA-owned pin adaptations and `D-03-F06-2` accepted; mutation controls not run; N1-N4/N6
+  ruled, N5 → **`B-03-11`**; **`B-03-10`** opened, commit NOT authorized), **DR-47** (F06 gate
+  **round 2: ACCEPT at rework loop 1**, QA **PASS WITH NOTES** 0 blocker / 0 major / 0 minor,
+  **`D-03-F06-1` CLOSED**, 8/8 ACs PASS; rework 1 landed exactly R-01's scope in `volume.ts`
+  (249 → 283 lines: guards (a)/(b)/(c) + the final finite-result invariant, tolerance-free
+  `1 + pct/PERCENT_SCALE === 1` with **no `1e-14` literal**, no `log1p`, no clamp, `src` **16**,
+  runtime surface **8** names); the two-sided repro (three calls returned `Infinity` before, throw
+  `RangeError` naming argument + value after; QA pin file 8 fail → 17/17); finiteness-not-magnitude
+  boundaries (`1e-13` ok, `1e-9 → 1e9` → **435**, `1e-9` step → **18e9**, `1e308` ok / `1e309`
+  throws); **175**-call grid + **10 000**-case extreme sweep, 0 non-finite fields; targeted mutation
+  set **6 killed / 1 equivalent (M05)** — no overall F06 mutation score claimed; notes N7-N12 ruled;
+  **`B-03-10` AUTHORIZED**, `B-03-11` stays open non-blocking; all six Phase 03 features ACCEPT; no
+  owner approval implied).
 
 - **File layout (planned, `packages/fitness/src`):** `config.ts` (F01), `vdot.ts` (F01),
   `equivalent-time.ts` (F02), `paces.ts` (F03), `baseline.ts` (F04), `feasibility.ts` (F05),
@@ -549,7 +679,15 @@
   `7683733`**, fresh-clone re-check outstanding, discharged by the clone in `B-03-09`); and
   **`B-03-09`** (new at DR-45 — F05 uncommitted → commit `phase-03: feasibility label and B-goal
   table [F05]`, **AUTHORIZED**, explicit paths only, never `git add -A`; **one clone recommended to
-  close `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08` and `B-03-09`**).
+  close `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08` and `B-03-09`**); **`B-03-10`** (new at DR-46 —
+  F06 uncommitted **and its gate was SEND BACK at rework loop 1**; the gate is now **ACCEPT at rework
+  loop 1 (DR-47)**, so the commit `phase-03: volume readiness [F06]` + the fresh-clone re-check are
+  **AUTHORIZED**, explicit paths only, never `git add -A`, and that clone should also close
+  `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`); and **`B-03-11`** (new at DR-46 — forward note to the **Phase 4 `generatePlan`** card:
+  seed a brand-new runner's starting volume (`avgWeeklyKm4w: 0` is a `RangeError`) and resolve
+  non-degenerate `maxWeeklyIncreasePct`/`longRunStepKm`/`avgWeeklyKm4w`/`peakWeeklyKm`, because the
+  model now fails closed instead of returning an infinite horizon; finite-but-huge still succeeds;
+  the planner must not add a clamp on the model's behalf; non-blocking).
 
 ## Phase 02 Decisions In Force
 

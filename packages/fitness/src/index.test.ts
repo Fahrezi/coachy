@@ -33,6 +33,7 @@ describe('@coach/fitness public barrel (REQ-F01-5)', () => {
       'smoothVdot',
       'trainingPaces',
       'vdotFromResult',
+      'volumeReadiness',
     ]);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
