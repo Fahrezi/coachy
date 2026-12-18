@@ -3,9 +3,12 @@
 - Phase: 03
 - Title: fitness-model
 - Branch: `phase-03-fitness-model` (created from `integration` after the Phase 02 owner approval)
-- Status: **in_progress** — **all six features ACCEPT** (F01, F02, F03, F04, F05 at rework loop 0;
-  **F06 ACCEPT at rework loop 1, round 2**); phase completion pending (QA Phase 03 regression →
-  `phase-report.md` + `phase-gate.md` → `awaiting_owner`)
+- Status: **awaiting_owner** — **all six features ACCEPT** (F01, F02, F03, F04, F05 at rework loop 0;
+  **F06 ACCEPT at rework loop 1, round 2**); **phase complete** — QA Phase 03 full regression
+  **PASS** (0 defects, clean clone at `bfc0c0daeecc5f2768ac2b4a09b855f024b5a38b`),
+  `phase-report.md` + `phase-gate.md` written (**DR-48**); **stopped for owner review** (owner gate
+  **REQUIRED**; **no `OWNER_APPROVED.md`**, nothing merged into `integration`, **no milestone tag** —
+  `m1-ready` is only eligible after Phase 11 owner approval)
 - Current feature: **none — F06 (`volumeReadiness`) was ACCEPT at rework loop 1 (round 2)**
   (`features/F06-volume-readiness-gate.md`, record **DR-47**); F05 ACCEPT at rework loop 0
   (`features/F05-feasibility-gate.md`), record **DR-45**
@@ -15,16 +18,16 @@
   PM card omission resolved pre-QA by DR-41; F03's `D-03-F03-1` is a minor backlogged as `B-03-06`
   and F04's/F05's `Symbol` notes extend that same item — none of those a rework)
 - Blocked: **no**
-- Next: **orchestrator commit F06** (`phase-03: volume readiness [F06]`, **explicit paths only**,
-  never `git add -A`, **`B-03-10` AUTHORIZED at this gate**; path list and expected numbers in
-  `features/F06-volume-readiness-gate.md` §"F06 commit + fresh-clone re-check") → **QA fresh-clone
-  re-check** at that HEAD (**one clone also closes `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08` and
-  `B-03-09`**) → **QA Phase 03 full regression** (current + earlier phases, `tests/phase-02` guards,
-  root gates ×4 `NODE_ENV`, `tests/f01…f07`) → **PM** writes `docs/reports/phase-03/phase-report.md`
-  + `phase-gate.md`, sets this file to `awaiting_owner`, updates `status.md`, `backlog.md`,
-  `memory-bank/activeContext.md` and `memory-bank/progress.md`, and **stops for owner review**
-  (owner gate REQUIRED; **no `OWNER_APPROVED.md`**, nothing merged, no milestone tag — `m1-ready` is
-  only eligible after Phase 11 owner approval). One feature at a time; no escalation open.
+- Next: **STOP — owner review** (owner gate REQUIRED; `awaiting_owner`). The owner reads
+  `docs/reports/phase-03/phase-gate.md`, `phase-report.md` and
+  `docs/reports/phase-03/phase-regression-report.md`, then answers **`OA-06`**
+  (`docs/reports/owner-actions.md` §"Phase 03 owner review": confirm or override the recorded
+  defaults — DR-38 items 1-5, DR-37, DR-41 C/D, DR-46/DR-47, `B-03-01`) and either writes
+  `docs/reports/phase-03/OWNER_APPROVED.md` (then the orchestrator merges `phase-03-fitness-model`
+  into `integration`, no milestone tag, and `/phase 4` becomes allowed) or records notes in
+  `docs/reports/owner-feedback.md`. **PM wrote no `OWNER_APPROVED.md`, merged nothing, tagged
+  nothing, ran no deploy and no secret command, and made no code, test or git change.** Owner review
+  is the only open step; one feature at a time; no escalation open.
 - **F06 — ACCEPT at rework loop 1 (round 2)** (`features/F06-volume-readiness-gate.md`; QA verdict
   **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **`D-03-F06-1` CLOSED**, **8/8 ACs PASS**;
   `D-03-F06-2` closed in the round-1 QA pass and accepted at the round-1 gate). Delivered
@@ -208,6 +211,47 @@
   environment records that HEAD). Backlog **`B-03-02`**: the commit is **done**; the fresh-clone
   re-check at that commit is still outstanding and is covered by the clone in §"F02 fresh-clone
   re-check" (numbers for the F01-only commit remain in §"F01 fresh-clone re-check" below).
+
+## Phase 03 completion (gate written, `awaiting_owner` — **DR-48**)
+
+QA's full Phase 03 regression (`docs/reports/phase-03/phase-regression-report.md`, verdict **PASS**,
+**0 defects**, clean clone at `bfc0c0daeecc5f2768ac2b4a09b855f024b5a38b`) matched every expected
+number: clone `git status --porcelain` 0 lines before and after every command; `pnpm install
+--frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **56 files / 1486
+tests** ×4 `NODE_ENV` (`packages/fitness` **8 / 347**); `pnpm format:check` 0; `pnpm build` = pinned
+baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip 108.18 kB, precache 7 entries
+/ 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice); `wrangler deploy --dry-run` 0 (**no deploy, no
+secret command**); Phase 01 suites **513/513** (`tests/f01` **77/77** with the exact flat **16**-file
+`src` set and 8 runtime names, f02 38, f03 76, f04 121, f05 89, f06 56, f07 56; `tests/f03…f07`
+**398/398** sequential); Phase 02 `node --test` **264/264** ×3 with zero `not ok` and isolated
+Phase 02 Vitest **47 files / 2371 tests** ×3 (+ production); Phase 03 `node --test` **71 suites /
+207 tests** ×3 with zero `not ok`; isolated Phase 03 Vitest **44 files / 742 tests** ×3 (+
+production); `pnpm exec vitest run packages/fitness/src` 8 / 347; **95 independent spec-derived
+probe assertions / 0 failures** across four host timezones and four `NODE_ENV` values (owner example
+`ambitious` at `neededRate` 0.27265; Appendix C rows exact or within tolerance — VDOT Δ 0.0048 /
+0.0043, times Δ 0 s, paces 0/0/0/0/+1/+1 inside ±2 s/km, B-goal marathon column Δ 0 s).
+
+Feature gates: **6/6 ACCEPT** (F01–F05 at rework loop 0, **F06 at rework loop 1**); **0 blocker / 0
+major / 0 minor open**; rework loop **1** of 3 used; `D-03-F03-1` backlogged as `B-03-06`,
+`D-03-F06-1` and `D-03-F06-2` closed. Regression notes **N-R-01 … N-R-10 ruled** in DR-48 C:
+**N-R-01** (the missing `DR-46` / `DR-47` sections in `docs/reports/decisions.md`) is **FIXED at this
+gate** — both records written from the F06 gate file and the `state.md` records, nothing else in
+`decisions.md` changed; every other note is a non-blocking observation accepted as recorded. **Six
+backlog items CLOSED** on the clone at `bfc0c0d`: `B-03-02` (F01 `59dbb3a`), `B-03-04` (F02
+`377ecd8`), `B-03-07` (F03 `ee437ba`), `B-03-08` (F04 `7683733`), `B-03-09` (F05 `20631fb`),
+`B-03-10` (F06 `bfc0c0d`) — one clone closed them together; **five non-blocking items stay open**
+with later-card owners: `B-03-01` (Phase 4 README card), `B-03-03` (Phase 9 predicted-times screen),
+`B-03-05` (sequential build-bearing suites — standing procedure), `B-03-06` (`Symbol`/`TypeError`
+class, minor, backlogged not reworked), `B-03-11` (Phase 4 `generatePlan` starting-volume seeding /
+non-degenerate constraints, no clamp).
+
+Artifacts written at this gate: `docs/reports/phase-03/phase-report.md`,
+`docs/reports/phase-03/phase-gate.md`, this file (`awaiting_owner`), `docs/reports/status.md`,
+`docs/reports/backlog.md` (six closures), `docs/reports/decisions.md` (**DR-46**, **DR-47**,
+**DR-48**), `docs/reports/owner-actions.md` (**OA-06** + the Phase 03 owner-review pack),
+`memory-bank/activeContext.md`, `memory-bank/progress.md`. **Owner gate REQUIRED**; milestone tag
+**not yet**; no `OWNER_APPROVED.md` (the owner writes it), nothing merged, nothing tagged. Stopped for
+owner review (WORKFLOW §3-4). No escalation open.
 
 ## Phase Basis
 
@@ -593,6 +637,10 @@ is untouched and the developer resumes in the same build round. Record: **DR-41*
   numbers are recorded as **measured**, never predicted.
 
 ## Feature Status
+
+*(Per-feature gate-time record. The six "Uncommitted → `B-03-0N`" notes in the Notes column were
+the gate-time state; **all six items are CLOSED** — commits `59dbb3a … bfc0c0d`, fresh-clone re-check
+discharged by the regression clone at `bfc0c0d` (DR-48 D). See §"Phase 03 completion" above.)*
 
 | Id | Feature | Gate | Rework loop | Notes |
 |---|---|---|---|---|

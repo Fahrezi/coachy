@@ -96,12 +96,32 @@
   `peakKm`·`stepKm` bounds for the Phase 4 planner card; duplicated private enums for the Phase 8
   rule-engine card; `mergeRecords` instant-grammar leniency / ms resolution for the Phase 5 / Phase
   13 cards) — `B-02-06`, `B-02-14` and **`B-02-17`** are **closed**.
-- [ ] 3 Fitness model — **`in_progress`** (branch `phase-03-fitness-model`, created from
-  `integration` after the Phase 02 approval of 2026-12-17) — **all six features ACCEPT (F01–F05 at
-  rework loop 0, F06 at rework loop 1 round 2); phase completion pending** (orchestrator commit F06
-  → QA fresh-clone re-check → QA Phase 03 full regression → `phase-report.md` + `phase-gate.md` →
-  `awaiting_owner`; owner gate REQUIRED, **no `OWNER_APPROVED.md`** yet, **no milestone tag** —
-  `m1-ready` is only eligible after Phase 11 owner approval): `docs/reports/phase-03/plan.md` +
+- [ ] 3 Fitness model — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
+  `phase-03-fitness-model` at **`bfc0c0d`** (`phase-03: volume readiness [F06]`), created from
+  `integration` after the Phase 02 approval of 2026-12-17 (six Phase 03 commits `59dbb3a` F01 ·
+  `377ecd8` F02 · `ee437ba` F03 · `7683733` F04 · `20631fb` F05 · `bfc0c0d` F06): **all six features
+  ACCEPT (F01–F05 at rework loop 0, F06 at rework loop 1 round 2, `D-03-F06-1` CLOSED)**, **QA full
+  Phase 03 regression PASS, 0 defects, clean clone at `bfc0c0d`**, `phase-report.md` + `phase-gate.md`
+  written (**DR-48**), **six backlog items CLOSED** (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`,
+  `B-03-09`, `B-03-10`), **five open non-blocking** (`B-03-01`, `B-03-03`, `B-03-05`, `B-03-06`,
+  `B-03-11`), **`OA-06`** opened for the owner; owner gate **REQUIRED**, **no `OWNER_APPROVED.md`**,
+  nothing merged into `integration`, **no milestone tag** (`m1-ready` is only eligible after Phase 11
+  owner approval). Regression evidence: clone `git status --porcelain` 0 lines before and after;
+  `pnpm install --frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` **8** `Done`; `pnpm test`
+  **56 files / 1486 tests** ×4 `NODE_ENV` (`packages/fitness` **8 / 347**); `pnpm format:check` 0;
+  `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip
+  108.18 kB, precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice);
+  `wrangler deploy --dry-run` 0 (**no deploy, no secret command**); `tests/f01` **77/77** (exact flat
+  **16**-file `src` set, 8 runtime names), `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential
+  (Phase 01 total **513/513**); Phase 02 `node --test` **264/264** ×3 with zero `not ok` + isolated
+  Phase 02 Vitest **47 files / 2371 tests** ×3 (+ production); Phase 03 `node --test` **71 suites /
+  207 tests** ×3 with zero `not ok` + isolated Phase 03 Vitest **44 files / 742 tests** ×3 (+
+  production); `pnpm exec vitest run packages/fitness/src` 8 / 347; **95 independent spec-derived
+  probe assertions / 0 failures** across four host timezones and four `NODE_ENV` values (owner
+  example **`ambitious`** at `neededRate` 0.27265; Appendix C rows exact/within tolerance — VDOT
+  Δ 0.0048 / 0.0043, times Δ 0 s, paces 0/0/0/0/+1/+1 inside ±2 s/km, B-goal marathon column Δ 0 s);
+  regression notes N-R-01…N-R-10 ruled (**N-R-01 fixed at this gate** — DR-46, DR-47 and DR-48
+  written in `decisions.md`). Historical phase record below: `docs/reports/phase-03/plan.md` +
   `state.md` + **six feature cards** written (F01 skeleton/`FITNESS_CONFIG`/`vdotFromResult`,
   F02 `equivalentTime`, F03 `trainingPaces`, F04 `selectBaselineVdot` + `smoothVdot`,
   F05 `feasibility`, F06 `volumeReadiness`); **F01 ACCEPT at rework loop 0**
@@ -425,7 +445,14 @@
 - [ ] 22 Eval harness + CI gate
 - [ ] 23 Consent/privacy/CSP/release
 
-## Phase 03 Features (all six ACCEPT — F01…F05 at rework loop 0, F06 at rework loop 1 round 2; phase completion pending)
+## Phase 03 Features (all six ACCEPT — F01…F05 at rework loop 0, F06 at rework loop 1 round 2; **phase complete, `awaiting_owner`** — QA regression PASS at `bfc0c0d`)
+
+**Closure note (DR-48 D):** `B-03-02` (F01 `59dbb3a`), `B-03-04` (F02 `377ecd8`), `B-03-07` (F03
+`ee437ba`), `B-03-08` (F04 `7683733`), `B-03-09` (F05 `20631fb`) and `B-03-10` (F06 `bfc0c0d`) are
+**CLOSED** on the regression clone at `bfc0c0d` — the per-feature "Uncommitted → `B-03-…`" lines
+below are the historical gate-time record. **Open non-blocking:** `B-03-01`, `B-03-03`, `B-03-05`,
+`B-03-06`, `B-03-11`. Records **DR-37 … DR-48**; phase report + phase gate written; **no
+`OWNER_APPROVED.md`**, nothing merged, no milestone tag; the owner reviews and answers **`OA-06`**.
 
 - [x] F01 `packages/fitness` skeleton: `FITNESS_CONFIG` (one frozen threshold object) +
   `vdotFromResult`; `PACKAGE_NAME` retired, barrel + barrel test rewritten; the five
@@ -523,9 +550,10 @@
   Phase 3 QA **44 / 742** ×3 isolated + `node --test` **71 suites / 207 tests** ×3 (zero `not ok`),
   `tests/f01` **77/77**, `pnpm test` **56 files / 1486 tests** ×4 `NODE_ENV` (`packages/fitness`
   **8 / 347**), `pnpm typecheck` **8** `Done`, build = pinned baseline; targeted mutation set 6 killed
-  / 1 equivalent (M05) — no overall F06 mutation score claimed. **Uncommitted → `B-03-10`, commit
-  AUTHORIZED** (explicit paths only) + QA fresh-clone re-check closing `B-03-02`/`B-03-04`/`B-03-07`/
-  `B-03-08`/`B-03-09`/`B-03-10`; forward note `B-03-11` stays open non-blocking. Does not reopen.
+  / 1 equivalent (M05) — no overall F06 mutation score claimed. **Committed at `bfc0c0d`**
+  (`phase-03: volume readiness [F06]`) — `B-03-10` **CLOSED**, and the same one clone closed
+  `B-03-02`/`B-03-04`/`B-03-07`/`B-03-08`/`B-03-09` (DR-48 D); forward note `B-03-11` stays open
+  non-blocking. Does not reopen.
 
 ## Phase 02 Features (complete — all eleven ACCEPT: F01–F07, F09, F10, F11 at rework loop 0, F08 at rework loop 1; regression PASS at `1984cef`; owner-approved 2026-12-17)
 

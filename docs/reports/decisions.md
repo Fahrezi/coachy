@@ -2492,3 +2492,327 @@ rework loop 0, not blocked, F05 fresh-clone note), `backlog.md`, `status.md`,
 git or config change by PM. **F05 does not reopen; F04, F03, F02 and F01 do not reopen.** No owner
 approval is implied: the phase still ends at `awaiting_owner`. No escalation: no behaviour-changing
 spec contradiction surfaced.
+
+## DR-46: Phase 3 F06 gate (round 1) — SEND BACK at rework loop 1, the `D-03-F06-1` fail-closed ruling, rework instruction R-01, the scope guard, `B-03-10` / `B-03-11`
+
+F06 QA round 1: **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor open `D-03-F06-1`**
+(`D-03-F06-2` CLOSED inside QA; **mutation controls not run** — tool permission denial, accepted as
+an honest limitation, **no mutation score may be claimed for F06**). Gate **and** rework instruction:
+`docs/reports/phase-03/features/F06-volume-readiness-gate.md` (§2 = R-01, §3 = Allowed Files, §4 =
+closure conditions). Rework loop **1 of max 3**. **F06 is not accepted; F01–F05 do not reopen.** No
+owner approval implied.
+
+### A. SEND BACK, not ACCEPT-with-backlog
+
+The defect is a **breach of the invariant the criterion itself states**, not a note on an edge:
+REQ-F06-8 ("No `NaN`, no `Infinity`, no negative week count"), AC-F06-6 ("no
+`NaN`/`Infinity`/negative week count in a successful result") and `volume.ts:110`'s own docblock.
+Three guard-valid input classes return **successfully** with `Infinity`:
+
+- (a) **log collapse** — `maxWeeklyIncreasePct` in `(0, ≈1.11e-14]` makes `1 + pct/100 === 1` in
+  doubles → `Math.log(1) === 0` → the call **succeeds** with `weeksNeededVolume: Infinity`,
+  `volumeMissingWeeks: Infinity`, `missingWeeks: Infinity`;
+- (b) **volume ratio overflow** — `avgWeeklyKm4w: Number.MIN_VALUE` → `peakWeeklyKm / avgWeeklyKm4w`
+  overflows → succeeds with `weeksNeededVolume: Infinity`;
+- (c) **long-run quotient overflow** — `longRunStepKm: Number.MIN_VALUE` → `remainingKm /
+  longRunStepKm` overflows → succeeds with `weeksNeededLongRun: Infinity`.
+
+Accepting with a backlog entry would convert a stated acceptance criterion into a note (PM rule 2),
+and the backlogged `B-03-06` class does not carry: there the inputs sit outside the card's
+enumerated invalid-input list, are unreachable through the typed signature and fail **closed**; here
+the inputs are ordinary finite numbers inside the card's own accepted domain and the failure is
+**open**. Phase 4 `generatePlan` consumes `missingWeeks` / `volumeMissingWeeks` directly.
+
+### B. Ruling — fail closed with `RangeError`
+
+Not a clamp/saturation (F05 `B-03-03` "no clamp" precedent; the card's own `avgWeeklyKm4w: 0` →
+`RangeError` ruling), not a `Math.log1p`/formula rewrite (REQ-F06-3 states the formula literally; the
+developer must stop and report if they prefer it). Required outcome (`volume.ts`, one module, no new
+export/file/signature/config parameter):
+
+1. Guard (a): where the volume target rises and `1 + maxWeeklyIncreasePct / PERCENT_SCALE === 1` —
+   the condition expressed **tolerance-free**, **no `1e-14` or equivalent literal** (REQ-F06-9 /
+   QA threshold scan stays green) — throw `RangeError` naming `maxWeeklyIncreasePct` and the value.
+2. Guard (b): where the volume target rises and `peakWeeklyKm / avgWeeklyKm4w` is not finite → throw
+   `RangeError` naming `avgWeeklyKm4w` and its value.
+3. Guard (c): where the long-run target rises and `(peakLongRunKm - longestRecentRunKm) /
+   longRunStepKm` is not finite → throw `RangeError` naming `longRunStepKm` and its value.
+4. Final invariant: no successful `VolumeReadiness` carries a non-finite number in any of the eleven
+   fields.
+5. Guards run before the arithmetic they protect; `RangeError` only, never `TypeError`; message style
+   follows the module's existing form (argument name + received value).
+
+**Scope guard (explicitly NOT authorized):** no clamp / saturation / `Number.MAX_VALUE` ceiling; no
+new upper bound on `weeksAvailable` / `peakWeeklyKm` / `avgWeeklyKm4w`; no change to the two
+conditional guards (`maxWeeklyIncreasePct` / `longRunStepKm` still accept `0` or negative while the
+target is flat); no change to the share rounding, the strict `>` comparison, the flag semantics, the
+`+10 %`-never-relaxed behaviour or the eleven-field key order. **The accepted/rejected boundary is
+finiteness, not magnitude** — QA's oversized pair (`avgWeeklyKm4w` `1e-9` → `peakWeeklyKm` `1e9`
+@10 %) must still return **435 / 1e9** whole weeks and `maxWeeklyIncreasePct` `1e-13` must still
+succeed.
+
+### C. Allowed Files — rework 1 (developer)
+
+`packages/fitness/src/volume.ts`, `packages/fitness/src/volume.test.ts` and the "## Rework 1"
+section of `docs/reports/phase-03/features/F06-volume-readiness-dev-report.md`. **Not** allowed:
+`src/index.ts`, `src/index.test.ts` (no export change — `src` stays exactly **16** files, runtime
+surface stays exactly **8** names), every other `packages/fitness/src/*`, all of `tests/**`,
+package manifests, `pnpm-lock.yaml`, root configs (the package stays dependency-free, DR-37).
+
+### D. Closure conditions (round 2 evidence required)
+
+Colocated fail-before / pass-after pins for the three classes plus the finiteness-not-magnitude
+boundary; QA round 2 shows (i) the three repro calls throw `RangeError` naming argument and value and
+**succeeded with `Infinity`** against the pre-rework code (two-sided pin), (ii) a finite-invariant
+sweep over a valid grid **and** the 10 000 seeded property cases (oracle expects the throw for a
+degenerate tuple; no existing counter weakened), (iii) **every previously accepted F06 value
+unchanged** (AC-F06-1 `toEqual` owner scenario, AC-F06-2 8/18-week cases, AC-F06-3 boundaries,
+AC-F06-4 formula table, AC-F06-5 share edges, AC-F06-6 72-row invalid-input matrix, AC-F06-7
+determinism / 8-combination `NODE_ENV` × `TZ` / source scans incl. **no new threshold literal**,
+AC-F06-8 barrel + package contract), (iv) root gates **as measured** (`pnpm test` ×4 `NODE_ENV`,
+`pnpm typecheck` **8** `Done`, `tests/f01` **77/77**, Phase 3 QA Vitest isolated + `node --test` with
+**zero `not ok`** lines, DR-33 C), (v) verdict PASS / PASS WITH NOTES with **`D-03-F06-1` CLOSED**
+and no new blocker/major.
+
+### E. Accepted in this pass, no action
+
+- `D-03-F06-2` (QA closed its own `peakWeeklyKm: 0` / `peakLongRunKm: 0` assertion gap with
+  discriminating tests + a negative control) — **CLOSED**, no production change.
+- The **seven QA-owned pin adaptations** confirmed in writing (additive, exact sets, nothing
+  deleted/skipped/loosened): `tests/f01/workspace-contract.test.mjs` exact `src` set **14 → 16**; the
+  five `f0N-package-contract.test.mjs` suites `F0N_SRC_FILES` at **16** with their `length`
+  assertions; the five earlier barrel runtime-surface arrays **7 → 8** names.
+- The developer-owned `src/index.test.ts` additive pin (exactly `'volumeReadiness'`, eight names,
+  exact `toEqual` set — DR-41 A).
+- QA note N2 (comment-only docblock correction in stale `f03`/`f04`/`f05` barrel suites) accepted.
+
+### F. Mutation controls
+
+**Not run** (tool permission denial on the round-1 harness) — accepted as an honest limitation.
+**No mutation score may be claimed for F06**; the bite evidence for the fix is the two-sided repro
+pin plus the colocated pins.
+
+### G. Notes ruled
+
+N1 (M22 analysis, bite closed by `D-03-F06-2`), N2, N3 (4 QA tests added, 127 → 131), N4 and **N6**
+(the long-run share flag is reported, never applied — `longRunRampAllowed ===
+longRunShareExceedsLimit`, the +10 % rule is never relaxed) **accepted**; **N5** `avgWeeklyKm4w: 0`
+→ `RangeError` **confirmed as the contract**, and how Phase 4 seeds a brand-new runner's starting
+volume is a **Phase 4 card decision** → **`B-03-11`** (with the forward note: the planner must
+resolve `maxWeeklyIncreasePct`, `longRunStepKm`, `avgWeeklyKm4w` and `peakWeeklyKm` to
+non-degenerate values, because the fitness model now fails closed rather than returning an infinite
+horizon, and it must not add a clamp on the model's behalf). QA's PASS WITH NOTES verdict stands —
+it is the AC-F06-6 invariant breach that makes the gate SEND BACK, not a QA error.
+
+### H. Disposition
+
+**`B-03-10`** opened (F06 uncommitted) — **no commit is authorized while the gate is SEND BACK**:
+the commit `phase-03: volume readiness [F06]` + fresh-clone re-check are authorized only at an
+ACCEPT gate, and that clone should also close `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08` and
+`B-03-09`. **`B-03-11`** opened non-blocking (forward note to the Phase 4 `generatePlan` card). No
+file-set or runtime-surface movement in the rework → no QA-owned pin edit and no barrel-line regex
+edit. `state.md` (F06 **SEND BACK**, rework loop 1, blocked **no** — developer rework 1 next),
+`backlog.md`, `status.md`, `memory-bank/activeContext.md`, `memory-bank/progress.md` and the F06
+card/gate updated. No code, test, git or config change by PM. **F06 is not accepted; F01–F05 do not
+reopen.** No escalation: no behaviour-changing spec contradiction surfaced.
+
+## DR-47: Phase 3 F06 gate (round 2) — ACCEPT at rework loop 1, `D-03-F06-1` CLOSED, notes N7-N12 ruled, `B-03-10` authorized
+
+F06 QA round 2: **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **`D-03-F06-1` CLOSED**,
+**8/8 ACs PASS** (`D-03-F06-2` closed in the round-1 QA pass and accepted at the round-1 gate).
+Gate: `docs/reports/phase-03/features/F06-volume-readiness-gate.md` (round-2 section; the round-1
+SEND BACK record is retained in its §History). Rework loop **1** (1 of max 3 used); **all six Phase
+03 features are ACCEPT**; F06 does not reopen, F01–F05 do not reopen. No owner approval implied; no
+milestone tag.
+
+### A. Rework 1 landed exactly R-01's scope
+
+`packages/fitness/src/volume.ts` **249 → 283** lines: guard (a) `1 + maxWeeklyIncreasePct /
+PERCENT_SCALE === 1` in `weeksForVolume` (tolerance-free, **no `1e-14` literal**), guard (b)
+`!Number.isFinite(peakWeeklyKm / avgWeeklyKm4w)`, guard (c) `!Number.isFinite((peakLongRunKm -
+longestRecentRunKm) / longRunStepKm)` and the final finite-result invariant on both week counts — all
+`RangeError` naming the argument and the received value. **No export, no new file, no signature or
+config change** (`packages/fitness/src` still exactly **16** files, runtime surface still exactly
+**8** names, `src/index.ts` and `src/index.test.ts` untouched), **no `Math.log1p`**, no formula
+rewrite, no clamp/saturation/ceiling (`grep -n "1e-14\|log1p\|1\.1\|1e-15\|1e-13\|MAX_VALUE\|MAX_SAFE"`
+over `volume.ts` → no matches), the two conditional guards still accept `0`/negative/
+`Number.MIN_VALUE`/`1e-15` while the target is flat, nothing in `tests/**` touched by the developer,
+no manifest / lockfile / root-config change (dependency-free, DR-37). Colocated
+`src/volume.test.ts` grew **79 → 88**.
+
+### B. Closure evidence accepted (QA-produced, as measured)
+
+- **Two-sided repro:** the three R-01 calls **returned** with `Infinity` against the pre-rework
+  mirror (round-1 249-line scratch copy) and **throw `RangeError`** naming argument + value against
+  the delivered code (`maxWeeklyIncreasePct … received 1e-15`, `avgWeeklyKm4w … received 5e-324`,
+  `longRunStepKm … received 5e-324`); QA's new pin file 8 failed / 9 passed on the mirror →
+  **17/17** delivered — fail-before / pass-after on the criteria themselves.
+- **Finiteness, not magnitude:** `maxWeeklyIncreasePct: 1e-13` succeeds; `avgWeeklyKm4w: 1e-9` →
+  `peakWeeklyKm: 1e9` @10 % → **435** weeks; `longRunStepKm: 1e-9` → **18e9** weeks; a `1e300 /
+  1e-8 = 1e308` ratio succeeds while `1e309` throws.
+- **Finite-result invariant asserted, not assumed:** a **175**-call valid grid + a **10 000**-case
+  seeded extreme-magnitude sweep → **0** non-finite values in any of the eleven fields, guard
+  counters (a)/(b)/(c) **2 801 / 1 797 / 819**, **0** unexpected throws; the round-1 10 000-case
+  oracle is unchanged (pools bounded, counters not weakened, an unexpected throw remains a recorded
+  failure).
+- **Every previously accepted F06 value unchanged** — owner scenario `toEqual` (9 / 18 weeks,
+  `missingWeeks` 0, `ready` true, share **0.682**, both flags true), the 8-week case (`missingWeeks`
+  10 with the flag true — the +10 % rule never relaxed), AC-F06-3 boundaries, the AC-F06-4 table
+  (20→40 @10 % 8 / @20 % 4, 20→25 3, 50→60 2; long run 12→30 at step 1/2/0.5/5 → 18/9/36/4),
+  AC-F06-5 share edges, the **72**-row invalid-input matrix, determinism + **8**-combination
+  `NODE_ENV` × `TZ` byte-identity, purity/source scans **14/14** with bite samples, barrel identity +
+  exact eight-name surface, `tsc` probes.
+- **Root gates as measured:** `pnpm test` **56 files / 1486 tests** ×4 `NODE_ENV`
+  (`packages/fitness` **8 / 347**, `src/volume.test.ts` **88**); `pnpm typecheck` **8** `Done`;
+  `pnpm lint` / `format:check` 0; `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS
+  7.22 kB, JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB); `tests/f01` **77/77**,
+  `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential (`--test-concurrency=1`, Phase 01 total
+  **513/513**); `tests/phase-02` 2371 Vitest (isolated) + **264/264** `node --test`; Phase 3 QA
+  Vitest **44 files / 742 tests** ×3 isolated (**148** F06), `node --test` **71 suites / 207 tests**
+  ×3 with **zero `not ok`** (**38** F06).
+- The accepted seven QA-owned pin adaptations stand as confirmed in DR-46 E; **no further pin edit
+  and no barrel-line regex edit** was needed (DR-43 C held a third time). After this commit
+  `tests/phase-03/f01…f06/**` are the **six** point-in-time suites the Phase 4 cards must name.
+
+### C. Mutation controls — targeted set only
+
+A **7-control** set over the rework hunks on a scratch mirror: **6 killed** (guards (a)/(b)/(c)
+removed; the forbidden `1e-14` tolerance form; a magnitude ceiling instead of finiteness) and
+**1 equivalent survivor** (M05, the final invariant — unreachable by analysis once guards (a)-(c)
+hold; 0 invariant throws in 10 000 extreme cases). **No overall F06 mutation score is claimed**
+(the round-1 28-mutant harness has no complete run) — accepted as an honest limitation, as recorded
+in DR-46 F.
+
+### D. Notes ruled (round 2)
+
+**N7** (bounded property generator, no counter weakened; the degenerate class covered by the new
+extreme sweep whose oracle expects the `RangeError`) accepted · **N8** (the final invariant is
+defensive / M05 equivalent) **accepted as the contract**, not a coverage hole — it fails closed if a
+future change opens an uncovered path · **N9** (QA's new
+`tests/phase-03/f06-volume-readiness/f06-nonfinite-guard.acceptance.test.ts`, **17** tests; F06
+**8 files / 148** Vitest + **38** `node --test`) accepted and added to the commit paths · **N10**
+(targeted 7-control set only, 6 killed / 1 equivalent; no overall F06 mutation score) accepted and
+recorded · **N11** (F06 uncommitted at round 2, working-tree evidence at HEAD `20631fb`) confirmed
+· **N12** (forward note `B-03-11` re-confirmed: the model fails closed on degenerate magnitudes while
+finite-but-huge answers still succeed; the Phase 4 `generatePlan` card must resolve
+`maxWeeklyIncreasePct`, `longRunStepKm`, `avgWeeklyKm4w` and `peakWeeklyKm` and must not add a clamp
+on the model's behalf) accepted — `B-03-11` stays open, non-blocking, **no Phase 3 action**.
+
+### E. Disposition
+
+**`B-03-10` AUTHORIZED** — orchestrator commits F06 (`phase-03: volume readiness [F06]`, **explicit
+paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing
+`.commandcode/taste/taste.md` modification stay out): `packages/fitness/src/volume.ts`,
+`volume.test.ts`, `index.ts`, `index.test.ts`, `tests/f01/workspace-contract.test.mjs`, the five
+earlier `tests/phase-03/f01…f05` package-contract + barrel acceptance suites,
+`tests/phase-03/f06-volume-readiness/**` (incl. `f06-nonfinite-guard.acceptance.test.ts`), the F06
+reports (card, dev report incl. "## Rework 1", test report incl. the round-2 addendum, gate) and the
+PM doc updates; `packages/fitness/package.json`, `packages/fitness/tsconfig.json` and
+`pnpm-lock.yaml` unchanged and out. Then QA's fresh-clone re-check at that HEAD (`state.md` §"F06
+fresh-clone re-check") — **one clone also closing `B-03-02`, `B-03-04`, `B-03-07`, `B-03-08` and
+`B-03-09`** — then the **Phase 03 completion** (QA full regression → `phase-report.md` +
+`phase-gate.md` → `awaiting_owner`). `state.md`, `backlog.md`, `status.md`,
+`memory-bank/activeContext.md`, `memory-bank/progress.md` and the F06 gate updated. **All six Phase
+03 features ACCEPT; F06 does not reopen; F01–F05 do not reopen.** No owner approval implied; no
+milestone tag; no escalation.
+
+## DR-48: Phase 03 phase gate — QA regression PASS at `bfc0c0d`, all six feature gates ACCEPT, regression notes N-R-01…N-R-10 ruled, backlog closures, owner gate REQUIRED
+
+QA Phase 03 full regression: **PASS**, **0 defects** (0 blocker / 0 major / 0 minor), clean clone at
+`bfc0c0daeecc5f2768ac2b4a09b855f024b5a38b` (`phase-03-fitness-model`, `phase-03: volume readiness
+[F06]`). Report: `docs/reports/phase-03/phase-regression-report.md`. Phase report
+`docs/reports/phase-03/phase-report.md`; phase gate `docs/reports/phase-03/phase-gate.md`.
+
+### A. Feature gates — all six ACCEPT
+
+F01, F02, F03, F04, F05 at rework loop 0; **F06 at rework loop 1** (round 1 SEND BACK on
+`D-03-F06-1`, DR-46; round 2 ACCEPT with `D-03-F06-1` CLOSED, DR-47). 6/6 feature gates ACCEPT;
+**0 blocker / 0 major / 0 minor open** (`D-03-F03-1` backlogged as `B-03-06`, `D-03-F06-1` and
+`D-03-F06-2` closed).
+
+### B. Regression evidence accepted (QA-produced, fresh clone at `bfc0c0d`)
+
+Clone `git status --porcelain` empty before and after; `pnpm install --frozen-lockfile` 0;
+`pnpm lint` 0; `pnpm typecheck` 0 with **8** `Done`; `pnpm test` **56 files / 1486 tests** under
+`NODE_ENV` unset, `development`, `test` and `production` (`packages/fitness` **8 files / 347
+tests**); `pnpm format:check` 0; `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS
+7.22 kB, JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 with the
+Phase 9 notice; `pnpm --filter @coach/api exec wrangler deploy --dry-run` 0 (no deploy, no secret
+command). Phase 01 suites **513/513** (`tests/f01` **77/77** with the exact flat **16**-file `src`
+set and 8 runtime names, `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential —
+`--test-concurrency=1`, DR-42 C). Phase 02 `node --test` guards **264/264** ×3 with zero `not ok`
+(`f01-vite-ignore-config` **14/14** in the clone, `f02-source-scan` **14/14**, `f11-readme-phase2`
+**19/19**); isolated Phase 02 Vitest **47 files / 2371 tests** ×3 (+ `NODE_ENV=production`). Phase
+03 `node --test` guards **71 suites / 207 tests** ×3 with zero `not ok`; isolated Phase 03 Vitest
+**44 files / 742 tests** ×3 (+ production); `pnpm exec vitest run packages/fitness/src` **8 / 347**;
+independent spec-derived probe **95 assertions / 0 failures** across four host timezones and four
+`NODE_ENV` values — including the owner example `ambitious` at `neededRate` 0.27265 and the Appendix
+C rows exact/within tolerance (VDOT Δ 0.0048 / 0.0043; times Δ 0 s; paces 0/0/0/0/+1/+1 vs ±2 s/km).
+
+### C. Regression notes ruled
+
+- **N-R-01 (PM doc issue — FIXED at this gate):** `docs/reports/decisions.md` carried no `DR-46` /
+  `DR-47` sections although `state.md`, `status.md`, `backlog.md` (`B-03-10`), the F06 reports,
+  `memory-bank/**` and `activeContext.md` cited them. Documentation drift only — no product, config
+  or test effect, and PM-owned (QA correctly did not edit the file). **PM wrote both records at this
+  gate (DR-46, DR-47, above) from the F06 gate file and the `state.md` records; nothing else in
+  `decisions.md` changed.** *Lesson recorded: a gate record cited by another PM file must be written
+  in the same pass, not only referenced.*
+- **N-R-02** every Phase 03 count is a **superset** of the feature-era count (`pnpm test` 51/1190 →
+  52/1247 → 53/1275 → 54/1344 → 55/1398 → **56/1486**; Phase 03 QA Vitest 99 → 277 → 365 → 494 →
+  594 → **742**; Phase 03 `node --test` 39 → 66 → 97 → 131 → 169 → **207**; `src` 6 → 8 → 10 → 12 →
+  14 → **16**; runtime surface 2 → 3 → 4 → 6 → 7 → **8**) — accepted, every number measured, none
+  tuned.
+- **N-R-03** the captured install tail carries only the expected non-fatal
+  `Ignored build scripts: esbuild, workerd.` (`B-01-03` class); install exited 0 with
+  `pnpm-lock.yaml` unchanged — accepted (`B-01-03`/`B-01-05` stay observations).
+- **N-R-04** the isolated Phase 03 Vitest runner under DR-35 C: longest Phase 03 test 1506 ms
+  (`f02-inverse-property`), the two 10,000-case Phase 02 property suites inside the 5 s default
+  (`Duration 8.63s`) — `B-02-22` did not reproduce; the isolated-runner rule stands.
+- **N-R-05** `pnpm test:e2e` is the honest placeholder; no UI in Phase 3, so no 375 px / offline
+  manual check applies; the PWA precache is unchanged — accepted, carried to the owner review pack.
+- **N-R-06** `tsc` reports `Scope: 8 of 9 workspace projects` (the root package has no `typecheck`
+  script by contract, `B-01-01` guard) and `pnpm typecheck` printed **8** `Done` lines — accepted.
+- **N-R-07** the working repository still carries `?? .openidea/` and a modified
+  `.commandcode/taste/taste.md`; neither is Phase 03 work, neither is in any of the six Phase 03
+  commits, the clone has neither, and `.openidea/` is not covered by the tracked `.gitignore` (only
+  a forbidden `git add -A` could sweep it in) — accepted; the explicit-paths-only rule stands.
+- **N-R-08** `trainingPaces(29.7)` returns interval 356 and repetition 337 s/km where Appendix C
+  prints 5:55 / 5:36 — the documented half-up integer-rounding effect, inside ±2 s/km,
+  `trainingPaces(37.9)` exact — accepted, not a defect, nothing lowered.
+- **N-R-09** Riegel (Appendix C row 7, 4:56:49) is asserted **for comparison only**; the package
+  exports no `riegel` / `predictedTimes` helper (exact 8-name runtime surface) — accepted.
+- **N-R-10** the F06 mutation evidence is a **targeted 7-control set** (6 killed / 1 equivalent
+  `M05`), not an overall mutation score; no mutation run was performed in this regression — accepted
+  and recorded.
+
+### D. Backlog closures (regression evidence at `bfc0c0d`)
+
+**CLOSED — six items** (all were blocked only on the Phase 03 commits + the one fresh-clone
+re-check, and the single clone at `bfc0c0d` closed them together, as DR-47 E anticipated):
+**`B-03-02`** (F01 `59dbb3a`), **`B-03-04`** (F02 `377ecd8`), **`B-03-07`** (F03 `ee437ba`),
+**`B-03-08`** (F04 `7683733`), **`B-03-09`** (F05 `20631fb`) and **`B-03-10`** (F06 `bfc0c0d`). Each
+closure condition was "commit present + fresh-clone re-check matched"; every expected number matched,
+`tests/f01` **77/77**, Phase 03 layers **742 + 207**, no F01–F06 feature reopens.
+
+**Still open, non-blocking, each owned by a later card (5):** **`B-03-01`** (README drift about
+`packages/fitness` — deferred to the **Phase 4 card**, which must name the three
+`tests/phase-02/f11-readme-phase2-refresh` assertions it adapts), **`B-03-03`** (48 h bracket
+endpoint reachable only from ≈72.7 km; the **Phase 9** predicted-times screen owns display handling;
+F05 discharged its B-goal-table expectation with no clamp), **`B-03-05`** (build-bearing suites run
+sequentially — standing procedure, honoured in this regression), **`B-03-06`** (`Symbol`/`TypeError`
+class, minor, backlogged not reworked, one class-wide decision across `paces.ts`, `vdot.ts`,
+`equivalent-time.ts`, `baseline.ts` and `feasibility.ts`), **`B-03-11`** (forward note to the
+**Phase 4 `generatePlan` card**: seed a brand-new runner's starting volume and keep
+`maxWeeklyIncreasePct` / `longRunStepKm` / `avgWeeklyKm4w` / `peakWeeklyKm` non-degenerate; do not
+add a clamp on the model's behalf). No carried Phase 01/02 item reopens.
+
+### E. Disposition
+
+`docs/reports/phase-03/phase-report.md` and `docs/reports/phase-03/phase-gate.md` written;
+`docs/reports/phase-03/state.md` set to **`awaiting_owner`**; `status.md`, `backlog.md`,
+`owner-actions.md` (**OA-06** + the Phase 03 owner-review pack), `memory-bank/activeContext.md` and
+`memory-bank/progress.md` updated. **Owner gate REQUIRED**; milestone tag **not yet** (`m1-ready` is
+only eligible after Phase 11 owner approval); **no `OWNER_APPROVED.md` written by PM**, nothing
+merged, nothing tagged, no deploy, no secret command, no code/test/git action by PM. Stopping for
+owner review (WORKFLOW §3-4). No escalation open.

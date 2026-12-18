@@ -1,28 +1,31 @@
 # Active Context
 
-- Stage: **Phase 03 (roadmap phase 3 of 23) — `in_progress`, all six features ACCEPT (F01–F05 at
-  rework loop 0, **F06 ACCEPT at rework loop 1, round 2**); phase completion pending** (orchestrator
-  commits F06 → QA fresh-clone re-check → QA Phase 03 full regression → `phase-report.md` +
-  `phase-gate.md` → `awaiting_owner`). Branch `phase-03-fitness-model`,
+- Stage: **Phase 03 (roadmap phase 3 of 23) — `awaiting_owner`, phase complete (stopped for owner
+  review)** — **all six features ACCEPT** (F01–F05 at rework loop 0, **F06 ACCEPT at rework loop 1,
+  round 2**); **QA Phase 03 full regression PASS, 0 defects, clean clone at `bfc0c0d`**;
+  **`phase-report.md` + `phase-gate.md` written (DR-48)**; **owner gate REQUIRED; no
+  `OWNER_APPROVED.md`, nothing merged into `integration`, no milestone tag** (`m1-ready` is only
+  eligible after Phase 11 owner approval); **`OA-06`** opened for the owner's confirmations. Branch
+  `phase-03-fitness-model`,
   created from
   `integration` after the Phase 02 owner approval (`docs/reports/phase-02/OWNER_APPROVED.md`,
   2026-12-17, "Approved. Continue to next phase. Recorded defaults accepted as documented.",
-  authorized phase 03). Plan `docs/reports/phase-03/plan.md`, state
-  `docs/reports/phase-03/state.md`, six feature cards `docs/reports/phase-03/features/F01…F06-*.md`,
-  decisions **DR-37 … DR-47**, backlog `B-03-01`, `B-03-02` (F01 commit landed at `59dbb3a`;
-  fresh-clone re-check outstanding), `B-03-03` (non-blocking; F05 discharged its B-goal-table
-  expectation), `B-03-04` (F02 commit + fresh-clone re-check, AUTHORIZED), `B-03-05` (build-bearing
-  suites run sequentially, non-blocking), **`B-03-06`** (the `Symbol`/`TypeError` class — F03
-  `D-03-F03-1`, the two F04 `baseline.ts` guard sites **and, extended at the F05 gate, the four
-  `feasibility.ts` guard sites**; minor, backlogged not reworked, non-blocking), **`B-03-07`**
-  (F03 commit **landed at `ee437ba`**; fresh-clone re-check outstanding), **`B-03-08`** (F04 commit
-  **landed at `7683733`**; fresh-clone re-check outstanding), **`B-03-09`** (F05 uncommitted →
-  commit + fresh-clone re-check, AUTHORIZED; **one clone recommended to close `B-03-02`, `B-03-04`,
-  `B-03-07`, `B-03-08` and `B-03-09`**), **`B-03-10`** (F06 uncommitted — **commit AUTHORIZED at the
-  round-2 ACCEPT gate**; commit + fresh-clone re-check, one clone closing `B-03-02`/`B-03-04`/
-  `B-03-07`/`B-03-08`/`B-03-09`/`B-03-10`) and **`B-03-11`** (forward note to the Phase 4 `generatePlan`
-  card; non-blocking). **F01, F02, F03, F04, F05 and F06 ACCEPT (F01–F05 at rework loop 0, F06 at
-  rework loop 1 round 2); no feature in progress, no blocker.** Phases 01 and 02 are closed and approved (`m1-ready` is only eligible after
+  authorized phase 03) at `bfc0c0d` (`phase-03: volume readiness [F06]`; six Phase 03 commits
+  `59dbb3a` F01 · `377ecd8` F02 · `ee437ba` F03 · `7683733` F04 · `20631fb` F05 · `bfc0c0d` F06). Plan
+  `docs/reports/phase-03/plan.md`, state
+  `docs/reports/phase-03/state.md` (`awaiting_owner`), report
+  `docs/reports/phase-03/phase-report.md`, gate `docs/reports/phase-03/phase-gate.md`, QA regression
+  `docs/reports/phase-03/phase-regression-report.md`, six feature cards
+  `docs/reports/phase-03/features/F01…F06-*.md`, decisions **DR-37 … DR-48** (DR-46 / DR-47 / DR-48
+  written at this gate — regression note **N-R-01** fixed), backlog **`B-03-01`** (README drift →
+  Phase 4 card), **`B-03-03`** (48 h bracket reachability → Phase 9 screen), **`B-03-05`**
+  (build-bearing suites run sequentially), **`B-03-06`** (the `Symbol`/`TypeError` class — `D-03-F03-1`
+  plus the `baseline.ts` and `feasibility.ts` guard sites; minor, backlogged not reworked,
+  non-blocking) and **`B-03-11`** (forward note to the Phase 4 `generatePlan` card) stay open
+  non-blocking; **`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09` and `B-03-10` are CLOSED** on
+  the clone at `bfc0c0d`. **F01, F02, F03, F04, F05 and F06 ACCEPT (F01–F05 at rework loop 0, F06 at
+  rework loop 1 round 2); no feature in progress, no blocker.** Phases 01 and 02 are closed and
+  approved (`m1-ready` is only eligible after
   Phase 11 owner approval; no tag exists yet).
 - **F06 — ACCEPT at rework loop 1 (round 2)** (`docs/reports/phase-03/features/F06-volume-readiness-gate.md`;
   QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **`D-03-F06-1` CLOSED**, **8/8
@@ -331,8 +334,19 @@
   12 positive + 7 negative bite controls, comments stripped, no pattern removed); notes N1-N6 ruled
   (N3 `PACKAGE_NAME`-absence pin accepted, N4 → **F02 card amended** to name
   `tests/phase-03/f01-…/**`, N5/N6 accepted).
-- **Next action:** **orchestrator commit F06 → QA fresh-clone re-check → QA Phase 03 full
-  regression → PM phase completion** (the F06 gate is **ACCEPT at rework loop 1, round 2**,
+- **Next action:** **STOP — owner review of Phase 03** (`awaiting_owner`; owner gate **REQUIRED**).
+  Branch `phase-03-fitness-model` at `bfc0c0d`; **all six features ACCEPT**; **QA full regression
+  PASS, 0 defects, clean clone at `bfc0c0d`**; `docs/reports/phase-03/phase-report.md` +
+  `phase-gate.md` written (**DR-48**). The owner reads the gate / report / regression, answers
+  **`OA-06`** (`docs/reports/owner-actions.md` §"Phase 03 owner review": DR-38 items 1-5 incl. the
+  **0.15 / 0.30** label boundaries and the Appendix C composition, DR-37, DR-41 C/D incl. **0.10 at
+  1 000 m**, DR-46/DR-47, `B-03-01`), then writes `docs/reports/phase-03/OWNER_APPROVED.md`
+  (`Authorized next phase: 04`) or records notes in `docs/reports/owner-feedback.md`. **PM wrote no
+  `OWNER_APPROVED.md`, merged nothing, tagged nothing, ran no deploy or secret command, and made no
+  code, test or git change.** Rework loop **1** (F06, closed), not blocked; no escalation open.
+- *Historical (discharged — Phase 03 is complete and `awaiting_owner`; see the "Next action" bullet
+  immediately above):* **orchestrator commit F06 → QA fresh-clone re-check → QA Phase 03 full
+  regression → PM phase completion** (the F06 gate was **ACCEPT at rework loop 1, round 2**,
   `docs/reports/phase-03/features/F06-volume-readiness-gate.md`; record **DR-47**; QA **PASS WITH
   NOTES**, 0 blocker / 0 major / 0 minor, **`D-03-F06-1` CLOSED**, 8/8 ACs PASS). (1) Orchestrator
   commits **`phase-03: volume readiness [F06]`** (**`B-03-10` AUTHORIZED** — explicit paths only, never
@@ -555,18 +569,20 @@
   **required `AgentOutput.schemaVersion`**; DR-20 `B-01-01` disposition; DR-22 three-line
   root-config ignore amendment).
 
-## Phase 03 (in progress — `packages/fitness`)
+## Phase 03 (complete, `awaiting_owner` — `packages/fitness`)
 
-- **Status:** plan + state + six feature cards written; **F01 ACCEPT (rework loop 0, committed at
-  `59dbb3a`, fresh-clone re-check outstanding — `B-03-02`)**, **F02 ACCEPT (rework loop 0,
-  uncommitted — `B-03-04`)**, **F03 ACCEPT (rework loop 0, committed at `ee437ba`, fresh-clone
-  re-check outstanding — `B-03-07`)**, **F04 ACCEPT (rework loop 0, committed at `7683733`,
-  fresh-clone re-check outstanding — `B-03-08`)** and **F05 ACCEPT (rework loop 0, uncommitted —
-  `B-03-09`)**.
+- **Status:** **phase complete and stopped for owner review** — **6/6 feature gates ACCEPT** (F01–F05
+  at rework loop 0, **F06 at rework loop 1** round 2), **QA full regression PASS with 0 defects,
+  clean clone at `bfc0c0d`**, `phase-report.md` + `phase-gate.md` written (**DR-48**), state
+  `awaiting_owner` (owner gate REQUIRED; no `OWNER_APPROVED.md`, nothing merged, no tag), `OA-06`
+  opened. **Six backlog items CLOSED** (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`,
+  `B-03-10`); **five stay open non-blocking** (`B-03-01`, `B-03-03`, `B-03-05`, `B-03-06`,
+  `B-03-11`); regression notes N-R-01…N-R-10 ruled (**N-R-01 fixed at this gate** — DR-46, DR-47 and
+  DR-48 written in `decisions.md`).
   Current feature **none — F06 (`volumeReadiness`) ACCEPT at rework loop 1 (round 2)**
-  (`features/F06-volume-readiness-gate.md`; uncommitted, **commit now AUTHORIZED → `B-03-10`**;
-  `D-03-F06-1` CLOSED; rework loop **1** of 3 used; not blocked; **all six features ACCEPT, phase
-  completion pending**). Artifacts:
+  (`features/F06-volume-readiness-gate.md`; **committed at `bfc0c0d`**, fresh-clone re-check
+  discharged by the regression clone — `B-03-10` CLOSED; `D-03-F06-1` CLOSED; rework loop **1** of 3
+  used; not blocked; **all six features ACCEPT, phase complete — `awaiting_owner`**). Artifacts:
   `docs/reports/phase-03/{plan,state}.md`, `docs/reports/phase-03/features/F01…F06-*.md`; records
   **DR-37** (dependency-free package, one frozen `FITNESS_CONFIG`, structural inputs,
   units/rounding/RangeError policy), **DR-38** (the PM contract defaults, incl. the Appendix C
@@ -655,7 +671,14 @@
   (DR-42 C, note N4): build-bearing earlier-phase suites (`tests/f03/build.test.mjs`,
   `tests/f05/build-artifacts.test.mjs`) run sequentially (`--test-concurrency=1`)** in every
   regression/fresh-clone claim — `tests/f05` alone 15/15, sequential **398/398**, zero `not ok`.
-- **Phase 03 backlog:** `B-03-01` (README drift — deferred to the Phase 4 card, non-blocking);
+- **Phase 03 backlog (at the phase gate, DR-48 D):** **CLOSED — `B-03-02`, `B-03-04`, `B-03-07`,
+  `B-03-08`, `B-03-09` and `B-03-10`** (the single clean clone at `bfc0c0d` discharged all six commit
+  + fresh-clone re-checks; each closure condition was "commit present + regression re-check matched",
+  `tests/f01` **77/77**, Phase 03 layers **742 + 207**, no feature reopens); **open, non-blocking,
+  later-card owners — `B-03-01` (Phase 4 README card), `B-03-03` (Phase 9 predicted-times screen),
+  `B-03-05` (sequential build suites — procedure), `B-03-06` (`Symbol`/`TypeError` class, minor),
+  `B-03-11` (Phase 4 `generatePlan`) — no earlier item reopens.** Historical per-item terms below:
+  `B-03-01` (README drift — deferred to the Phase 4 card, non-blocking);
   `B-03-02` (F01 commit **landed at `59dbb3a`**; fresh-clone re-check outstanding — discharged by the
   clone in `B-03-04`/`B-03-07`/`B-03-08`/`B-03-09`); `B-03-03` (non-blocking — §3.2's `vo2(v)` is
   negative below ≈25.2 m/min, so the 48 h bracket endpoint is reachable only from ≈72.7 km; the Phase 9
@@ -1147,6 +1170,25 @@
   is at completion.**
 
 ## Open Backlog
+
+**Phase 03 gate closure (DR-48 D) — six items CLOSED** on the regression clone at `bfc0c0d`:
+`B-03-02` (F01 `59dbb3a`), `B-03-04` (F02 `377ecd8`), `B-03-07` (F03 `ee437ba`), `B-03-08` (F04
+`7683733`), `B-03-09` (F05 `20631fb`), `B-03-10` (F06 `bfc0c0d`) — every expected number matched,
+`tests/f01` **77/77** (exact flat **16**-file `src` set, 8 runtime names), Phase 03 QA **44 files /
+742 tests** + **71 suites / 207 tests** with zero `not ok`, `tests/phase-02` **264/264**, and no
+F01–F06 feature reopens. **Still open, non-blocking (5):** **`B-03-01`** (README still calls
+`packages/fitness` a placeholder → **Phase 4 card**, which must name the three pinned
+`tests/phase-02/f11-readme-phase2-refresh` assertions and authorize a QA-only scoping-only
+adaptation), **`B-03-03`** (48 h bracket endpoint reachable only from ≈72.7 km → **Phase 9**
+predicted-times screen; F05 discharged its B-goal-table expectation, no clamp), **`B-03-05`**
+(build-bearing earlier-phase suites run sequentially — standing procedure, honoured in the
+regression), **`B-03-06`** (`Symbol` cast throws `TypeError` instead of `RangeError` across
+`paces.ts`/`vdot.ts`/`equivalent-time.ts`/`baseline.ts`/`feasibility.ts` — minor, backlogged not
+reworked, unreachable through the typed signatures, fail-closed; a later hardening card may close it
+as "no code change"), **`B-03-11`** (forward note to the **Phase 4 `generatePlan` card**: seed a
+brand-new runner's starting volume and keep `maxWeeklyIncreasePct` / `longRunStepKm` / `avgWeeklyKm4w`
+/ `peakWeeklyKm` non-degenerate; do not add a clamp on the model's behalf). Carried Phase 01/02
+items stay open and non-blocking. The Phase 02 record below is kept as history.
 
 **Phase 02 gate closure (DR-36 C) — the twelve outstanding items are CLOSED** on the regression
 evidence at `1984cef`: `B-02-02` (F01 commit `e1eae9e`), `B-02-03` (F02 `716c708`), `B-02-04`
