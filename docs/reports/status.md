@@ -1,7 +1,63 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **03 — fitness model (VDOT, training paces, feasibility, volume readiness,
+- Current phase: **04 — planner (template engine and plan generator)** — **in_progress** (phase
+  started on branch `phase-04-planner`, created from `integration` after the Phase 03 owner
+  approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next phase: 04").
+  Plan `docs/reports/phase-04/plan.md`; state `docs/reports/phase-04/state.md` (current feature
+  **F02**, rework loop 0, not blocked); seven feature cards
+  `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50, DR-51, DR-52**.
+  **F01 ACCEPT at rework loop 0** (gate: `features/F01-planner-skeleton-and-workspace-links-gate.md`;
+  QA verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
+  `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). No production code, test or commit by PM; no
+  escalation open. `B-03-01` (README refresh) is scheduled as **F07**.
+- **Feature order (Phase 04):** F01 planner skeleton + workspace links + `PLANNER_LIMITS` → F02
+  pace-token grammar + expression parser → F03 `parseTemplate(json | csv)` → F04 `generatePlan` +
+  warnings → F05 built-in `templates/marathon-2day-v1.{json,csv}` + owner snapshot → F06 `diffPlans`
+  + `rebaselinePlan` → F07 `README.md` refresh (`B-03-01`).
+- **F01 — `packages/planner` skeleton, workspace links, `exports` keys, `PLANNER_LIMITS`** —
+  **ACCEPT at rework loop 0** (DR-52). Delivered `packages/planner/package.json` (exactly
+  `@coach/shared` + `@coach/fitness` as `workspace:*`, no dev/peer/optional, no `zod`),
+  `packages/planner/src/{config,config.test,index,index.test}.ts` (deep-frozen `PLANNER_LIMITS` with
+  the **10** contracted keys, relative re-export barrel, `PACKAGE_NAME` retired), one additive
+  `"exports": { ".": "./src/index.ts" }` key in `packages/shared/package.json` and
+  `packages/fitness/package.json`, `pnpm-lock.yaml` planner importer only — no new external
+  dependency (DR-49). Evidence (QA-run, as measured): `pnpm install --frozen-lockfile` 0; `pnpm lint`
+  0; `pnpm typecheck` **8** `Done`; `pnpm test` **57 files / 1503 tests** ×4 `NODE_ENV`
+  (`packages/planner` 2 files / 18 tests); `pnpm format:check` 0; `pnpm build` = pinned baseline
+  (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip 108.18 kB, precache 7 entries /
+  347.71 KiB); `tests/f01` **78/78** (exact flat **4**-file planner `src` set, runtime surface
+  `['PLANNER_LIMITS']`), `tests/f04` **121/121**, `tests/phase-02` `node --test` **265/265** with
+  zero `not ok`, isolated Phase 02 Vitest **47 files / 2371 tests**, isolated Phase 03 QA **44 / 742**,
+  isolated Phase 04 QA **5 files / 53 tests ×3**; seven guard-bite mutations fail closed. The four
+  pre-authorized DR-49 §C QA guard adaptations landed and are **confirmed in writing** (DR-52 D;
+  the quote-tolerant lockfile key regex is scoping, not weakening). **PM documents corrected at
+  this gate:** AC-F01-4 **11 → 10** keys + AC-F01-6 measured counts (DR-52 C); **`D-04-F01-01`
+  resolved PM-doc-side — `docs/reports/owner-actions.md` rows `OA-01`/`OA-02`/`OA-03` back to
+  `pending — not yet reported by the owner`, a QA guard adaptation of `AC-F05-11` REJECTED as a
+  weakening (DR-52 B; standing rule: an owner action is discharged only by an explicit owner report,
+  never by a phase approval alone; `OA-06`'s row corrected to discharged on the owner's explicit
+  note)**; `OA-04` still pending for Phase 12. **`B-04-01`** (F01 uncommitted → commit
+  `phase-04: planner skeleton, workspace links, PLANNER_LIMITS [F01]`, **explicit paths only, never
+  `git add -A`**, AUTHORIZED) + QA fresh-clone re-check (clone clean; install 0; lint 0;
+  `pnpm typecheck` **8** `Done`; `pnpm test` **57 / 1503** ×4 `NODE_ENV`; format 0; build = pinned
+  baseline; `test:e2e` 0; `tests/f01` **78/78**, `tests/f02` 38/38, `tests/f03…f07` **398/398**
+  sequential → Phase 01 **514/514**, in particular **`tests/f05` 89/89** after the DR-52 row
+  correction; `tests/phase-02` **265/265** zero `not ok` + isolated **2371/2371**; Phase 03 isolated
+  **742** + node **207**; Phase 04 isolated **5 / 53**). **`B-04-02`** (the `D-04-F01-01` doc
+  correction) closed on the doc edit, QA re-verification outstanding — **both must close before the
+  Phase 04 gate**. **DR-52 G forward corrections:** F02 Allowed Files "(additive: two entries)" →
+  **three**; DR-51 B runtime surface **8 → 9** names at the phase gate (1 → 4 → 6 → 7 → 7 → 9); the
+  stale `tests/f01` **77/77** prediction in the F02…F06 cards → **78/78**. **Next: developer builds
+  F02.** All six Phase 03 features below are the
+  **Phase 03 historical record — Phase 03 is closed and owner-approved** (branch
+  `phase-03-fitness-model` at `bfc0c0d`, merged into `integration` by the orchestrator).
+- **Phase 03 (approved by the owner 2026-12-17):** `docs/reports/phase-03/OWNER_APPROVED.md`
+  ("Approved. Continue to next phase. Recorded defaults accepted as documented.", authorized phase
+  04) — all six features ACCEPT (F06 at rework loop 1), QA regression PASS, 0 defects, clean clone
+  at `bfc0c0d`, `phase-report.md` + `phase-gate.md` written (DR-48), no milestone tag (`m1-ready`
+  is only eligible after Phase 11 owner approval). Historical detail:
+- Current phase (Phase 03 record): **03 — fitness model (VDOT, training paces, feasibility, volume readiness,
   Appendix C vectors)** — **`awaiting_owner`** (phase complete, stopped for owner review): **all six
   features ACCEPT** (F01, F02, F03, F04, F05 at rework loop 0; **F06 at rework loop 1, round 2**,
   `D-03-F06-1` CLOSED, **DR-46 / DR-47**); **QA Phase 03 full regression PASS, 0 defects, clean clone

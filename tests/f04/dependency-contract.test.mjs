@@ -61,8 +61,16 @@ const FORBIDDEN = [
  * same range `apps/web` declares, so pnpm resolves one copy). Every other
  * `packages/*` importer stays exactly `{}`, and any newly added package
  * importer is still required empty by default.
+ *
+ * Phase 04 F01 QA-only adaptation (DR-49 §C item 4, pre-authorized,
+ * scoping-only, additive): `packages/planner` may list exactly its two
+ * internal workspace links. The per-importer membership check, the
+ * `apps/web`/`apps/api` branches and the `FORBIDDEN` list stay byte-identical.
  */
-const PACKAGE_IMPORTER_DEPS = { 'packages/shared': ['zod'] };
+const PACKAGE_IMPORTER_DEPS = {
+  'packages/shared': ['zod'],
+  'packages/planner': ['@coach/shared', '@coach/fitness'],
+};
 
 function installedVersion(packageName) {
   return readJson(path.join(webDir, 'node_modules', packageName, 'package.json')).version;

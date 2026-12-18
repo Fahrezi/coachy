@@ -1,1 +1,2 @@
-export const PACKAGE_NAME = '@coach/planner';
+export { PLANNER_LIMITS } from './config';
+export type { PlannerLimits } from './config';

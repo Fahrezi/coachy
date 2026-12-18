@@ -212,11 +212,13 @@ describe('REQ-F01-7 placeholder packages', () => {
   // positive pinning block further down, card §"Test-Only Requirements");
   // Phase 03 F01 retires them for `packages/fitness` (the
   // `packages/fitness — positive pinning (Phase 03 F01)` block below, authorized
-  // by that card's §"Test-Only Requirements" and DR-39). The other three
-  // (`planner`, `coach-engine`, `agent`) keep the exact Phase 01 placeholder
-  // assertions unchanged until their own phase touches them.
+  // by that card's §"Test-Only Requirements" and DR-39); Phase 04 F01 retires
+  // them for `packages/planner` (the `packages/planner — positive pinning
+  // (Phase 04 F01)` block below, authorized by the F01 card §"QA-only" and
+  // DR-49 §C item 2). The other two (`coach-engine`, `agent`) keep the exact
+  // Phase 01 placeholder assertions unchanged until their own phase touches them.
   const PLACEHOLDER_PACKAGES = PACKAGES.filter(
-    ([dir]) => dir !== 'shared' && dir !== 'storage' && dir !== 'fitness',
+    ([dir]) => dir !== 'shared' && dir !== 'storage' && dir !== 'fitness' && dir !== 'planner',
   );
 
   for (const [dir, name] of PLACEHOLDER_PACKAGES) {
@@ -394,6 +396,144 @@ describe('REQ-F01-7 placeholder packages', () => {
             new RegExp(`from\\s+['"]${forbidden.replace('/', '\\/')}`).test(source),
             false,
             `${file} must not import ${forbidden}`,
+          );
+        }
+      }
+    });
+  });
+
+  // Phase 04 F01 (card §"Allowed Files" QA-only / DR-49 §C item 2): the
+  // `packages/planner` placeholder assertions retire and are replaced by this
+  // positive pinning block — scoping-only, one package, nothing deleted without
+  // a stricter replacement. The exact `src` set starts at 4 files and is
+  // extended additively by each later Phase 4 feature (DR-51 B): 4 -> 8 -> 10
+  // -> 12 -> 13 -> 17. The dependency guards above keep `packages/planner` to
+  // its two internal workspace links only (DR-49 A: no zod, no external).
+  describe('packages/planner — positive pinning (Phase 04 F01)', () => {
+    const pkgDir = join(REPO_ROOT, 'packages', 'planner');
+    const pkg = readJson(join(pkgDir, 'package.json'));
+
+    it('package.json keeps the interface contract and declares exactly the two workspace links', () => {
+      assert.equal(pkg.name, '@coach/planner');
+      assert.equal(pkg.version, '0.0.0');
+      assert.equal(pkg.private, true);
+      assert.equal(pkg.type, 'module');
+      assert.equal(pkg.scripts?.typecheck, 'tsc --noEmit');
+      assert.deepStrictEqual(pkg.scripts, { typecheck: 'tsc --noEmit' });
+      assert.deepStrictEqual(Object.keys(pkg).sort(), [
+        'dependencies',
+        'name',
+        'private',
+        'scripts',
+        'type',
+        'version',
+      ]);
+      assert.deepStrictEqual(pkg.dependencies, {
+        '@coach/shared': 'workspace:*',
+        '@coach/fitness': 'workspace:*',
+      });
+      assert.equal(
+        pkg.devDependencies,
+        undefined,
+        'packages/planner must declare no devDependencies',
+      );
+      assert.equal(
+        pkg.peerDependencies,
+        undefined,
+        'packages/planner must declare no peerDependencies',
+      );
+      assert.equal(
+        pkg.optionalDependencies,
+        undefined,
+        'packages/planner must declare no optionalDependencies',
+      );
+      assert.equal('zod' in (pkg.dependencies ?? {}), false, 'no zod declaration in the planner');
+    });
+
+    it('tsconfig.json extends the base config with noEmit', () => {
+      const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
+      assert.equal(tsconfig.extends, '../../tsconfig.base.json');
+      assert.equal(tsconfig.compilerOptions?.noEmit, true);
+      assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('src'));
+    });
+
+    it('src/index.ts is a public barrel of relative re-exports only', () => {
+      const source = readText(join(pkgDir, 'src', 'index.ts'));
+      const lines = source
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0 && !line.startsWith('//'));
+
+      assert.ok(lines.length > 0, 'the barrel must re-export the package modules');
+      for (const line of lines) {
+        assert.match(
+          line,
+          /^export\s+(?:\*(?:\s+as\s+\w+)?|(?:type\s+)?\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"];?$/,
+          `index.ts must only re-export relative modules, found: ${line}`,
+        );
+      }
+      assert.ok(
+        /['"]\.\/config['"]/.test(source),
+        'the planner barrel must re-export ./config at F01',
+      );
+      assert.match(source, /PLANNER_LIMITS/, 'the barrel must re-export PLANNER_LIMITS');
+      assert.equal(/PACKAGE_NAME/.test(source), false, 'PACKAGE_NAME must be retired');
+      assert.equal(/^\s*import\s/m.test(source), false, 'the barrel must not import anything');
+      assert.equal(
+        /from\s+['"](?:zod|@coach\/|node:)/m.test(source),
+        false,
+        'the barrel must not import another package or a node builtin',
+      );
+    });
+
+    it('index.test.ts exists as the barrel test', () => {
+      const testSource = readText(join(pkgDir, 'src', 'index.test.ts'));
+      assert.match(testSource, /from '\.\/index'/, 'index.test.ts must test the barrel');
+      assert.match(testSource, /expect\(/);
+      assert.match(testSource, /PLANNER_LIMITS/, 'the barrel test must cover PLANNER_LIMITS');
+      assert.match(testSource, /PACKAGE_NAME/, 'the barrel test must pin the retired symbol');
+      assert.match(testSource, /toBe\(false\)/, 'the barrel test must assert the symbol is absent');
+    });
+
+    // F01 pin: the exact flat `src` set (4 files). Each later Phase 4 feature
+    // extends it additively (DR-51 B: 4 -> 8 -> 10 -> 12 -> 13 -> 17).
+    it('src contains exactly the four F01 files', () => {
+      const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
+      assert.deepStrictEqual(
+        entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+        [],
+        'packages/planner/src must stay flat at F01',
+      );
+      assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'config.test.ts',
+        'config.ts',
+        'index.test.ts',
+        'index.ts',
+      ]);
+    });
+
+    it('no module in src imports zod, a node builtin or a package outside the workspace links', () => {
+      const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
+      assert.ok(
+        files.length >= 4,
+        `expected the F01 files and colocated tests, found ${files.length}`,
+      );
+      for (const file of files) {
+        const source = readText(join(pkgDir, 'src', file));
+        for (const forbidden of ['node:', 'zod', 'dexie', 'hono']) {
+          assert.equal(
+            new RegExp(`from\\s+['"]${forbidden.replace('/', '\\/')}`).test(source),
+            false,
+            `${file} must not import ${forbidden}`,
+          );
+        }
+        for (const match of source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) {
+          const specifier = match[1];
+          if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
+          if (file.endsWith('.test.ts') && specifier === 'vitest') continue;
+          assert.ok(
+            ['@coach/shared', '@coach/fitness'].includes(specifier),
+            `${file} imports ${specifier} outside the planner allowlist`,
           );
         }
       }
@@ -965,8 +1105,16 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
         `lockfile importer packages/${dir} must list its ${allowed.join(', ')} dependency`,
       );
       for (const name of allowed) {
+        // Phase 04 F01 (DR-49 §C item 1): workspace links are scoped package
+        // names (`@coach/shared`), which pnpm quotes in the lockfile, so the
+        // exact membership pin accepts the optional quotes while still
+        // requiring the exact allowlisted name at the dependency key position.
+        const exactKey = new RegExp(
+          `^ {6}'?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'?:\\s*$`,
+          'm',
+        );
         assert.ok(
-          blocks.get(`packages/${dir}`)?.includes(`      ${name}:`),
+          exactKey.test(blocks.get(`packages/${dir}`) ?? ''),
           `lockfile importer packages/${dir} must list ${name}`,
         );
       }

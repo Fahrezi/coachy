@@ -1,0 +1,135 @@
+# F05 — Built-in template `marathon-2day-v1` (JSON + CSV) + owner plan snapshot
+
+## Goal
+
+Ship the owner's 30-week marathon plan as a built-in template expressed in **relative** terms
+(`templates/marathon-2day-v1.json`, Appendix B weekly structure) plus the CSV example of the same
+session table (`templates/marathon-2day-v1.csv`), and prove the Phase 4 headline: the generated plan
+for the Appendix A owner profile is a stable, snapshot-tested 30-week plan.
+
+## Spec References
+
+- `COACH_APP_BUILD_PLAN_V2.md` "Phase 3" prompt line ("Ship the owner's 30-week marathon plan as a
+  built-in template file (`templates/marathon-2day-v1.json`) expressed in relative terms (use
+  Appendix B as the reference for the weekly structure). Add a CSV example.") and the acceptance
+  line ("the generated plan for the owner passes a snapshot test").
+- `COACH_APP_BUILD_PLAN_V2.md` §4.1 (the template JSON example: `marathon-2day-v1`, 2 runs/week,
+  `weeks` 20/30/40, the six constraints 10 / 0.6 / 4 / 0.7 / 30 / 3, `weekPattern` sat/sun +
+  mon/wed/thu, phases 0.50/0.35/0.10/0.05, `progression` long `max(longestRecentRunKm + 1, 10)` →
+  30 at step 1 and quality 6 → 14, the four example sessions, the half-marathon test at
+  `fraction:0.55`), Appendix A (owner profile + expected VDOT 29.7, `stale`, `ambitious`, week-1 5K
+  time trial), Appendix B (the weekly structure to express).
+- `docs/reports/decisions.md` DR-27, **DR-50 §A2/§A5**, DR-49, DR-51; `packages/planner` F03/F04
+  contracts.
+
+## Requirements
+
+- REQ-F05-1: `templates/marathon-2day-v1.json` is a single `Template` document that `parseTemplate`
+  (JSON) accepts with **zero** issues: `schemaVersion: 1`, `id: "marathon-2day-v1"`,
+  `name: "Marathon, 2 runs per week"`, `author: "owner"`, `target: { "distance_m": 42195 }`,
+  `runsPerWeek: 2`, `weeks: { "min": 20, "ideal": 30, "max": 40 }`, `constraints:
+  { "maxWeeklyIncreasePct": 10, "allowLongRunShareAbove": 0.6, "recoveryWeekEvery": 4,
+  "recoveryWeekFactor": 0.7, "maxLongRunKm": 30, "taperWeeks": 3 }`, `weekPattern:
+  { "quality": "sat", "long": "sun", "strength": ["mon", "wed", "thu"] }`, `phases` base 0.50 /
+  build 0.35 / peak 0.10 / taper 0.05, `progression` long `{ "startKm": "max(longestRecentRunKm + 1,
+  10)", "peakKm": 30, "stepKm": 1 }` and quality `{ "startKm": 6, "peakKm": 14 }`.
+- REQ-F05-2: The sessions express Appendix B in relative terms only (no absolute dates, no absolute
+  paces, no per-week numbers): `base` quality = easy + strides and a short tempo (warmup 1.5 km
+  `easy_slow`, tempo `progress` at `threshold+5s`, cooldown 1.5 km `easy_slow`); `build` quality =
+  a longer tempo and cruise intervals at threshold pace; `peak` quality = race-pace segments
+  (`marathon` / `goal`); `taper` quality = shorter volume with a few race-pace kilometres; the long
+  run is an easy long run (`progress`, `easy_slow`) in every phase plus, in `peak`, a version that
+  finishes with the last 8 km at `goal` pace (`progress-8` + 8 km `goal`). Every segment `pace`
+  uses the F02 token grammar; every `distanceKm` is a number or an F02 distance token.
+- REQ-F05-3: `tests` contains the half-marathon test `{ "week": "fraction:0.55", "kind": "race",
+  "distance_m": 21097, "label": "Half marathon test" }` (the week-1 5K time trial is added by
+  `generatePlan` for a stale baseline, not listed in the template).
+- REQ-F05-4: The JSON file is human-readable (2-space indent, trailing newline), ≤ 16 KB, contains
+  no control character and no absolute date.
+- REQ-F05-5: `templates/marathon-2day-v1.csv` is the **same** session table in the documented CSV
+  format: header line `week,day,kind,distance_km,segments`, then one row per template session
+  (`week` = phase name, `day` = `sat`/`sun`, `kind`, `distance_km`, `segments` as `;` separated
+  `type[:distanceKm[:pace]]` items); the template header fields for the CSV round trip are supplied
+  by the caller (REQ-F03-6) and mirrored in the test, not duplicated in the CSV. The CSV contains no
+  comment line, no quoting beyond the format, and CRLF-free LF endings.
+- REQ-F05-6: A colocated dev test (`packages/planner/src/builtin-template.test.ts`) reads both files
+  with `node:fs` (test file only — the package modules stay import-free of `node:`), asserts
+  `parseTemplate(json)` and `parseTemplate(csv, { format: 'csv', header })` succeed, and asserts the
+  JSON and CSV session lists describe the same kinds/pace tokens. Paths resolve from
+  `import.meta.url` (no `process.cwd()`), so the test passes from any working directory and in a
+  fresh clone.
+- REQ-F05-7: The owner snapshot is **QA-owned** (`tests/phase-04/f05-builtin-template/**`): the
+  Appendix A profile + this template + `now = '2026-11-23'` → `weeks.length === 30`, warnings
+  `['stale_fitness', 'long_run_share_above_limit']` (order/contents as delivered and reviewed),
+  and a full snapshot of `{ plan, warnings }` written **after** reading the delivered output.
+  The snapshot is a regression lock, not a PM-authored table.
+
+## Scope In
+
+- `templates/marathon-2day-v1.json`, `templates/marathon-2day-v1.csv`,
+  `packages/planner/src/builtin-template.test.ts`.
+
+## Scope Out
+
+- Any change to `parse-template.ts` / `generate-plan.ts` behavior (a defect found here goes back to
+  that feature's card, not into this one), `README.md` (F07), `diffPlans`/`rebaselinePlan` (F06).
+- No other file under `templates/**` (one template, one CSV example).
+
+## Interface Contract
+
+- Data files with the shapes fixed by REQ-F05-1…REQ-F05-5; nothing new is exported from
+  `@coach/planner`. The CSV round trip uses `parseTemplate(csvText, { format: 'csv', header })`
+  where `header` is `Template` minus `sessions` (built in the test from the JSON template).
+
+## Allowed Files
+
+Developer:
+
+- `templates/marathon-2day-v1.json`
+- `templates/marathon-2day-v1.csv`
+- `packages/planner/src/builtin-template.test.ts`
+- `docs/reports/phase-04/features/F05-builtin-marathon-template-dev-report.md`
+
+**QA-only (pre-authorized, DR-51):** `tests/f01/workspace-contract.test.mjs` — planner exact `src`
+set **12 → 13** files (`builtin-template.test.ts`, one file, no new module) — additive and exact.
+`tests/phase-04/f05-builtin-template/**` (incl. the snapshot) is QA's own suite. `templates/**` is
+new: no existing guard pins it (PM re-checked: `tests/f01/scope-boundary` scans `src/` only;
+`tests/f07` README pins stay green because the README is untouched until F07).
+
+## Acceptance Criteria
+
+| Id | Criterion | Planned test |
+|---|---|---|
+| AC-F05-1 | `parseTemplate(jsonText)` returns a `Template` with **zero** issues and the exact contracted field values of REQ-F05-1; the file is ≤ 16 KB and contains no control character | QA + `builtin-template.test.ts` |
+| AC-F05-2 | The sessions express Appendix B with relative terms only: no absolute date, no numeric pace, no per-week absolute distance; every pace cell uses the eight tokens (and their offsets); a `peak` long session has the 8 km goal-pace finish | QA |
+| AC-F05-3 | `tests` carries exactly the half-marathon test at `fraction:0.55` | QA |
+| AC-F05-4 | `templates/marathon-2day-v1.csv` parses with `parseTemplate(csv, { format: 'csv', header })` to a `Template` whose session kinds and pace tokens match the JSON session list (phase by phase, in order) | QA |
+| AC-F05-5 | **The owner plan snapshot:** Appendix A profile + this template + `now = '2026-11-23'` → `generatePlan` returns a plan with `weeks.length === 30`, `version === 1`, `templateId === 'marathon-2day-v1'`, valid per `planSchema`, and the snapshot of `{ plan, warnings }` matches (stored snapshot file) | `tests/phase-04/f05-builtin-template/**` (snapshot) |
+| AC-F05-6 | Snapshot invariants (also asserted independently of the snapshot): Saturday sessions are quality, Sunday sessions are long in every week, the taper is the last 3 weeks, recovery weeks every 4th non-taper week, weekly volume rises ≤ +10 % except the allowed cases, every pace token resolves to an integer in `[1, 3600]` s/km, the half test lands in week `roundHalfUp(0.55 × 30)`, the week-1 5K time trial is present | QA |
+| AC-F05-7 | The CSV example and JSON template are shipped in the repository and read by the tests via `import.meta.url` paths (working tree and fresh clone alike, no `process.cwd()`) | `builtin-template.test.ts` + clone re-check |
+| AC-F05-8 | The built-in files are the only `templates/**` content; nothing in `packages/planner/src` imports `node:fs` outside the test file; `tests/f01` measured **78/78** after the additive `src`-set extension (78 measured at the F01 gate, DR-52 G) | QA scan + `tests/f01` |
+
+## Required Test Coverage
+
+- happy path: JSON parse, CSV parse, owner plan generation + snapshot.
+- boundaries: `weeks` clamp values reachable (25-week and 40-week horizons with the same template);
+  a profile whose `longestRecentRunKm` is 11 → start 12 (expression round trip); `longestRecentRunKm`
+  = 2 → start 10 (the `max` floor).
+- invalid input: a CSV missing the header, a CSV row with a bad pace token, a JSON with an added
+  unknown field — each rejected (the model file itself must stay valid).
+- failure modes: snapshot drift is a failure with the diff; a template file edited by hand without
+  updating the snapshot fails.
+- security/XSS: the built-in files contain no executable expression beyond `max(...)`, no HTML, no
+  URLs, no secrets.
+- privacy invariants: the owner profile is the Appendix A synthetic fixture — no real health data,
+  no personal identifiers.
+- offline / 375 px: not applicable (no UI).
+
+## Risks / Notes
+
+- The snapshot locks the delivered per-week numbers. If a later Phase 4 feature legitimately changes
+  generation output, the snapshot is regenerated with the reason recorded in that feature's gate —
+  never edited silently.
+- The built-in template has no absolute paces, so it survives a VDOT change and stays usable by the
+  rebaseline (F06).
+- `templates/` is a new root directory; the README refresh (F07) mentions it in the layout region.

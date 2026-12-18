@@ -1,6 +1,67 @@
 # Active Context
 
-- Stage: **Phase 03 (roadmap phase 3 of 23) — `awaiting_owner`, phase complete (stopped for owner
+- Stage: **Phase 04 (roadmap phase 4 of 23) — `in_progress`** — branch `phase-04-planner` (created
+  from `integration` after the Phase 03 owner approval, `docs/reports/phase-03/OWNER_APPROVED.md`,
+  2026-12-17, "Authorized next phase: 04"). `plan.md`, `state.md` (`in_progress`, **current feature
+  F02**, rework loop **0**, not blocked), seven feature cards
+  `docs/reports/phase-04/features/F01…F07-*.md`, decisions **DR-49 / DR-50 / DR-51 / DR-52**.
+  Feature order: **F01** planner skeleton + workspace links + `PLANNER_LIMITS` → **F02** pace-token
+  grammar + named-function expression parser → **F03** `parseTemplate(json | csv)` → **F04**
+  `generatePlan` + the four warnings → **F05** built-in
+  `templates/marathon-2day-v1.{json,csv}` + owner snapshot → **F06** `diffPlans` +
+  `rebaselinePlan` → **F07** `README.md` refresh (`B-03-01`). One feature at a time. **Next:
+  developer builds F02.** **F01 ACCEPT at rework loop 0** (DR-52; QA **PASS WITH NOTES**, 0 blocker /
+  0 major, 1 minor pre-existing PM-doc `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). Delivered:
+  `packages/planner` wired to `@coach/shared` + `@coach/fitness` as `workspace:*` (no `zod`, no new
+  external dependency), deep-frozen `PLANNER_LIMITS` (**10** contracted keys — the card's AC-F01-4
+  "11" was corrected to 10), relative re-export barrel (`PACKAGE_NAME` retired), one additive
+  `"exports": { ".": "./src/index.ts" }` key in `packages/shared/package.json` and
+  `packages/fitness/package.json`, `pnpm-lock.yaml` planner importer only; `packages/planner/src` =
+  exactly 4 files, runtime surface `['PLANNER_LIMITS']`. Measured: `pnpm install
+  --frozen-lockfile` 0; `pnpm lint` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **57 files / 1503
+  tests** ×4 `NODE_ENV` (`packages/planner` 2 / 18); `pnpm format:check` 0; `pnpm build` = pinned
+  baseline; `tests/f01` **78/78**, `tests/f04` **121/121**, `tests/phase-02` `node --test`
+  **265/265** zero `not ok`, isolated Phase 02 Vitest **47 / 2371**, isolated Phase 03 **44 / 742**,
+  isolated Phase 04 **5 / 53** ×3. The four pre-authorized DR-49 §C QA guard adaptations landed and
+  are **confirmed in writing** (DR-52 D; the quote-tolerant lockfile key regex is scoping, not
+  weakening). **PM-doc correction at this gate (`D-04-F01-01`, DR-52 B):** `owner-actions.md` rows
+  `OA-01`/`OA-02`/`OA-03` are back to **`pending — not yet reported by the owner`** (the Phase 01
+  approval note records no run of the manual checks and `owner-feedback.md` is empty) — a QA guard
+  adaptation of `AC-F05-11` was **rejected** as a weakening; **standing rule: an owner action is
+  discharged only by an explicit owner report, never by a phase approval alone**; `OA-06`'s row
+  corrected to discharged on the owner's explicit note ("Recorded defaults accepted as documented");
+  `OA-04` pending for Phase 12. **`B-04-01`** (F01 uncommitted → commit
+  `phase-04: planner skeleton, workspace links, PLANNER_LIMITS [F01]`, **explicit paths only, never
+  `git add -A`**, AUTHORIZED) + QA fresh-clone re-check; **`B-04-02`** (the doc correction) closed on
+  the edit — its closure measurement is `tests/f05` **89/89** with zero `not ok` in the next QA pass
+  / that clone (was 88/89 in the F01 working tree). **Both must close before the Phase 04 gate.**
+  **DR-52 G forward corrections (no contract change — the per-card enumerations govern):** F02
+  Allowed Files "(additive: two entries)" → **three** runtime names; DR-51 B's runtime surface is
+  **1 → 4 → 6 → 7 → 7 → 9** names (**9** at the phase gate, not 8); the stale `tests/f01` **77/77**
+  prediction in the F02…F06 cards → **78/78**.
+  Phase 04 decisions in force: **DR-49** (`packages/planner` links `@coach/shared` +
+  `@coach/fitness` as `workspace:*`, no `zod` in the planner, no new external dependency;
+  `packages/shared/package.json` and `packages/fitness/package.json` each gain one additive
+  `"exports": { ".": "./src/index.ts" }` key; `pnpm install` once in F01 with the lockfile committed;
+  **four QA-only guard adaptations pre-authorized** — `tests/f01/lib.mjs`, `tests/f01/workspace-contract.test.mjs`
+  planner placeholder → positive pinning, `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs`,
+  `tests/f04/dependency-contract.test.mjs` — **all four landed and confirmed at the F01 gate**);
+  **DR-50** (the Phase 4 contract defaults: `parseTemplate`
+  signature + `TemplateValidationError` + control characters **rejected** = the `B-02-08` Phase 4
+  half, the 500-char doc-wide cap, CSV needing `header`, the expression/pace grammars, the
+  `generatePlan` week/phase/recovery/taper/volume/blend rules, the stale week-1 5K time trial,
+  `inputHash`/ULID determinism, `volumeReadiness` seeding = `B-03-11` **decided**, `Plan.version` and
+  progression bounds unchanged = `B-02-10` **decided, no code change**, the 3-argument
+  `rebaselinePlan` contract with `effectiveVdot = newVdot` for future weeks and `goal`/`current_race`
+  targets unchanged, the built-in template values); **DR-51** (QA layout `tests/phase-04/**` +
+  isolated runner; the `tests/f01` planner exact `src` pin 4 → 8 → 10 → 12 → 13 → 17 and the
+  dev-owned barrel pin 1 → 4 → 6 → 7 → 7 → 9 names (DR-52 G); standing gate rules); **DR-52** (this
+  gate: F01 ACCEPT, the `D-04-F01-01` PM-doc resolution, AC-F01-4 11 → 10, the four guard
+  adaptations confirmed, `B-04-01` authorized, the DR-52 G forward corrections). **No escalation
+  open; no production code, test or commit by PM; no `OWNER_APPROVED.md` for Phase 04, nothing
+  merged, no tag.**
+- *Phase 03 record (closed — approved 2026-12-17; see `docs/reports/phase-03/OWNER_APPROVED.md`):*
+  **Phase 03 (roadmap phase 3 of 23) — `awaiting_owner`, phase complete (stopped for owner
   review)** — **all six features ACCEPT** (F01–F05 at rework loop 0, **F06 ACCEPT at rework loop 1,
   round 2**); **QA Phase 03 full regression PASS, 0 defects, clean clone at `bfc0c0d`**;
   **`phase-report.md` + `phase-gate.md` written (DR-48)**; **owner gate REQUIRED; no

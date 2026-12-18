@@ -18,7 +18,10 @@
   `build` (PWA artifacts, precache 7 entries 347.71 KiB)/`test:e2e`/`wrangler deploy --dry-run`
   all exit 0, dev stub absent from `dist/**`. Phase report + phase gate written; the owner
   approved on 2026-12-15 (`OWNER_APPROVED.md`; `OA-01`/`OA-02`/`OA-03` manual checks were due
-  before approval, `OA-04` hosting/D1 clarification stays open for Phase 12). No milestone tag
+  before approval, `OA-04` hosting/D1 clarification stays open for Phase 12; **record corrected at
+  the Phase 04 F01 gate, DR-52 B: the approval note records no run of those three manual checks →
+  the rows are back to `pending — not yet reported by the owner`, optional and non-blocking, and
+  Phase 01 stays closed and approved**). No milestone tag
   — `m1-ready` is only eligible after Phase 11 owner approval.
 - [x] 2 Shared schemas + review schemas — **approved by the owner 2026-12-17**
   (`docs/reports/phase-02/OWNER_APPROVED.md`, "Approved. Continue to next phase. Recorded defaults
@@ -96,7 +99,89 @@
   `peakKm`·`stepKm` bounds for the Phase 4 planner card; duplicated private enums for the Phase 8
   rule-engine card; `mergeRecords` instant-grammar leniency / ms resolution for the Phase 5 / Phase
   13 cards) — `B-02-06`, `B-02-14` and **`B-02-17`** are **closed**.
-- [ ] 3 Fitness model — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
+- [x] 3 Fitness model — **approved by the owner 2026-12-17**
+  (`docs/reports/phase-03/OWNER_APPROVED.md`, "Approved. Continue to next phase. Recorded defaults
+  accepted as documented.", authorized phase 04; `OA-06` discharged with it): all six features
+  ACCEPT (F06 at rework loop 1), QA regression PASS, 0 defects, clean clone at `bfc0c0d`, six
+  backlog items closed (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`, `B-03-10`); five
+  non-blocking items carried to later cards (`B-03-01` → Phase 4 F07; `B-03-03` → Phase 9;
+  `B-03-05`, `B-03-06`, `B-03-11` → Phase 4 card). No milestone tag (`m1-ready` only after Phase 11).
+- [ ] 4 Planner (template engine and plan generator) — **in_progress** — branch `phase-04-planner`
+  (from `integration` after the Phase 03 approval): plan + state + **seven feature cards** written
+  (`docs/reports/phase-04/{plan,state}.md`, `features/F01…F07-*.md`); decisions **DR-49** (planner
+  workspace links `@coach/shared` + `@coach/fitness`, the additive `exports` keys on the two
+  dependency-free manifests, no new external dependency, four pre-authorized QA guard adaptations —
+  **all four landed and confirmed in writing at the F01 gate**), **DR-50** (the Phase 4 contract
+  defaults incl. `B-02-08` Phase 4 half — control characters rejected, `B-02-10` decided with no
+  code change, `B-03-11` decided), **DR-51** (test layout `tests/phase-04/**`, the `tests/f01`
+  planner `src` pin 4 → 8 → 10 → 12 → 13 → 17, the dev-owned barrel pin **1 → 4 → 6 → 7 → 7 → 9**
+  names (DR-52 G), standing gate rules), **DR-52** (the F01 gate). **F02 current, rework loop 0,
+  not blocked**; **F01 ACCEPT at rework loop 0**.
+  - **[x] F01 `packages/planner` skeleton, workspace links, `exports` keys, `PLANNER_LIMITS` —
+    ACCEPT at rework loop 0** (`features/F01-planner-skeleton-and-workspace-links-gate.md`; QA
+    verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing **PM-doc**
+    `D-04-F01-01` → `B-04-02`, **AC-F01-1 … AC-F01-8 all PASS**, seven guard-bite mutations fail
+    closed). Delivered: `packages/planner/package.json` (exactly `@coach/shared` + `@coach/fitness`
+    as `workspace:*`, no dev/peer/optional, no `zod`), `packages/planner/src/{config,config.test,
+    index,index.test}.ts` (deep-frozen `PLANNER_LIMITS` with the **10** contracted keys — the card's
+    AC-F01-4 "11 contracted keys" wording was corrected to **10**, the contract's enumeration;
+    relative re-export barrel, `PACKAGE_NAME` retired), one additive
+    `"exports": { ".": "./src/index.ts" }` key in `packages/shared/package.json` and
+    `packages/fitness/package.json`, `pnpm-lock.yaml` planner importer only (`+8 / −1`, no external
+    version change); `packages/planner/tsconfig.json`, `packages/shared/src/**`,
+    `packages/fitness/src/**`, root configs and `tests/**` untouched by the developer;
+    `packages/planner/src` = exactly **4** files, runtime surface `['PLANNER_LIMITS']`, colocated
+    2 files / 18 tests. Evidence (as measured): `pnpm install --frozen-lockfile` 0; `pnpm lint` 0;
+    `pnpm typecheck` **8** `Done`; `pnpm test` **57 files / 1503 tests** ×4 `NODE_ENV`; `pnpm
+    format:check` 0; `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS
+    348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB); `tests/f01` **78/78** (exact flat
+    4-file planner `src` set), `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**,
+    `tests/f06` 56/56, `tests/f07` 56/56, `tests/phase-02` `node --test` **265/265** with zero
+    `not ok`, isolated Phase 02 Vitest **47 files / 2371 tests**, isolated Phase 03 QA **44 / 742**,
+    isolated Phase 04 QA **5 files / 53 tests ×3** (0 flakes).
+  - **`D-04-F01-01` resolved PM-doc-side (DR-52 B) — no QA guard adaptation.** `tests/f05`
+    `AC-F05-11` requires the `| OA-03 |` row of `docs/reports/owner-actions.md` to read `pending`
+    ("must stay pending until the owner runs it"); the row read `discharged — Phase 01 owner
+    approval, 2026-12-15`, so `tests/f05` was **88/89** (1 `not ok`) at HEAD. The guard was green at
+    the Phase 01 gate (`dcc4404`: 89/89) — the `discharged` wording was a later PM doc edit, and the
+    only owner evidence is "Approved. Continue to next phase." with `owner-feedback.md` empty.
+    **The doc, not the guard, was wrong:** rows **`OA-01`/`OA-02`/`OA-03`** restored to `pending —
+    not yet reported by the owner` (status cell only; instructions verbatim), the three narrative
+    references corrected, `OA-06`'s row corrected to discharged on the owner's explicit note
+    ("Recorded defaults accepted as documented"). A QA-only adaptation of the `AC-F05-11` assertion
+    would have **weakened** the criterion (a phase record claiming the offline check with no owner
+    report) → **rejected**. **Standing rule (DR-52 B): an owner action is discharged only by an
+    explicit owner report, never by a phase approval alone.** Phase 01 stays closed and approved;
+    nothing reopens; no code/config/test change. **Closure: `tests/f05` 89/89 with zero `not ok` in
+    the next QA pass (`B-04-02`), re-verified in the `B-04-01` clone — must close before the Phase 04
+    gate.**
+  - **`B-04-01` — F01 uncommitted at gate time; commit AUTHORIZED** (`phase-04: planner skeleton,
+    workspace links, PLANNER_LIMITS [F01]`; **explicit paths only, never `git add -A`**, so
+    `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification
+    stay out). Paths: `packages/planner/{package.json,src/{config,config.test,index,index.test}.ts}`,
+    `packages/{shared,fitness}/package.json`, `pnpm-lock.yaml`, `tests/f01/{lib.mjs,
+    workspace-contract.test.mjs}`, `tests/phase-02/f01-record-envelope-and-ulid/
+    f01-workspace-manifest.test.mjs`, `tests/f04/dependency-contract.test.mjs`,
+    `tests/phase-04/vitest.config.ts`, `tests/phase-04/f01-planner-skeleton-and-workspace-links/**`,
+    the F01 reports and the PM doc updates. Then QA fresh-clone re-check: clone `git status
+    --porcelain` empty before and after; `pnpm install --frozen-lockfile` 0; `pnpm lint` 0;
+    `pnpm format:check` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **57 files / 1503 tests** ×4
+    `NODE_ENV`; `pnpm build` = pinned baseline; `pnpm test:e2e` 0 (Phase 9 notice); `tests/f01`
+    **78/78** (exact flat 4-file `src` set, runtime surface `['PLANNER_LIMITS']`), `tests/f02` 38/38,
+    `tests/f03…f07` **398/398** sequential (`--test-concurrency=1`) → Phase 01 **514/514**, in
+    particular **`tests/f05` 89/89** (`B-04-02` closure); `tests/phase-02` **265/265** zero `not ok`
+    + isolated Vitest **47 / 2371**; isolated Phase 03 **44 / 742** + Phase 03 `node --test`
+    **71 suites / 207 tests** zero `not ok`; isolated Phase 04 **5 / 53** ×3. **One clone closes
+    `B-04-01` and `B-04-02`; must close before the Phase 04 gate.**
+  - **DR-52 G forward corrections (no contract change — the per-card enumerations govern):** F02
+    Allowed Files "(additive: two entries)" → **three** runtime names (`parsePaceToken`,
+    `parseExpression`, `evaluateExpression`; surface 1 → 4); DR-51 B's phase-gate runtime surface
+    **8 → 9** names (1 → 4 → 6 → 7 → 7 → 9, F05 adds none); the stale `tests/f01` **77/77** prediction
+    in the F02…F06 cards → **78/78**.
+  Feature order: F01 skeleton/links → F02 pace tokens + expressions → F03 `parseTemplate` →
+  F04 `generatePlan` → F05 built-in `templates/marathon-2day-v1.{json,csv}` + owner snapshot → F06
+  `diffPlans` + `rebaselinePlan` → F07 README refresh (`B-03-01`).
+- [ ] 3 Fitness model (historical record) — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
   `phase-03-fitness-model` at **`bfc0c0d`** (`phase-03: volume readiness [F06]`), created from
   `integration` after the Phase 02 approval of 2026-12-17 (six Phase 03 commits `59dbb3a` F01 ·
   `377ecd8` F02 · `ee437ba` F03 · `7683733` F04 · `20631fb` F05 · `bfc0c0d` F06): **all six features
@@ -1063,7 +1148,9 @@ Backlog item `B-02-01` (untracked `apps/web/.vite/` + `.openidea/`) is decided b
 - Owner review checklist at the Phase 01 gate (`docs/reports/owner-actions.md` §"Phase 01
   owner review"): `OA-01` (health visible in the browser), `OA-02` (375 px manual check) and
   `OA-03` (offline app shell — `AC-F05-11`) were due before approval and the owner approved;
-  `OA-04` (hosting target / real D1 id) stays open for Phase 12.
+  `OA-04` (hosting target / real D1 id) stays open for Phase 12. **Corrected at the Phase 04 F01
+  gate (DR-52 B):** no owner report of the three manual checks exists, so those rows are
+  `pending — not yet reported by the owner` again; Phase 01 remains closed and approved.
 - Open backlog carried into Phase 2 planning (none blocking): `B-01-01` — **closed at the
   Phase 02 F01 gate** (DR-20 satisfied: no root script change, QA-owned workspace guard in
   `tests/f01/workspace-contract.test.mjs`, `pnpm typecheck` 8 `Done`), `B-01-03`/`B-01-05`/
