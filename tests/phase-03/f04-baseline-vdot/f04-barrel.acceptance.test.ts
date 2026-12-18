@@ -21,10 +21,11 @@ describe('AC-F04-8 — the barrel re-exports both F04 functions by identity', ()
     expect(barrel.smoothVdot).toBe(smoothVdot);
   });
 
-  it('exposes exactly the six contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the seven contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'feasibility',
       'selectBaselineVdot',
       'smoothVdot',
       'trainingPaces',

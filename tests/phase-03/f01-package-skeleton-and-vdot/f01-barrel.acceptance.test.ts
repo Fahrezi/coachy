@@ -17,10 +17,11 @@ describe('AC-F01-8 — the barrel is the pass-through of the F01 modules', () =>
     expect(barrel.vdotFromResult).toBe(vdotFromResult);
   });
 
-  it('exposes exactly the six F01 + F02 + F03 + F04 runtime symbols', () => {
+  it('exposes exactly the seven F01 + F02 + F03 + F04 + F05 runtime symbols', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'feasibility',
       'selectBaselineVdot',
       'smoothVdot',
       'trainingPaces',

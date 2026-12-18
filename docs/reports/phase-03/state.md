@@ -4,29 +4,75 @@
 - Title: fitness-model
 - Branch: `phase-03-fitness-model` (created from `integration` after the Phase 02 owner approval)
 - Status: **in_progress**
-- Current feature: **F05** — `feasibility` + B-goal table (`features/F05-feasibility.md`);
-  F04 gate written, **F04 ACCEPT at rework loop 0** (`features/F04-baseline-vdot-gate.md`), record
-  **DR-44**
+- Current feature: **F06** — `volumeReadiness` (+10 % weekly rule, long-run ramp, long-run share
+  flag) (`features/F06-volume-readiness.md`), developer build not started; **F05 ACCEPT at rework
+  loop 0** (`features/F05-feasibility-gate.md`), record **DR-45**
 - Feature order: F01, F02, F03, F04, F05, F06
-- Rework loop: **0** (F01, F02, F03 and F04 all accepted at rework loop 0; F02's round 0 was a PM card
-  omission resolved pre-QA by DR-41, F03's `D-03-F03-1` is a minor backlogged as `B-03-06` and F04's
-  `Symbol` note extends that same item — **none** a rework)
+- Rework loop: **0** (F01, F02, F03, F04 and F05 all accepted at rework loop 0; F02's round 0 was a
+  PM card omission resolved pre-QA by DR-41, F03's `D-03-F03-1` is a minor backlogged as `B-03-06`
+  and F04's/F05's `Symbol` notes extend that same item — **none** a rework)
 - Blocked: **no**
-- Next: **developer builds F05** (`packages/fitness/src/feasibility.ts` + `src/feasibility.test.ts`,
-  the four barrel lines — `feasibility` + the three `FeasibilityLabel` / `BGoalRow` / `Feasibility`
-  types — and the one additive name in the developer-owned `packages/fitness/src/index.test.ts`
-  exact array, pre-authorized by DR-41 A). Expected headline evidence: the owner scenario
-  `feasibility(vdotFromResult(21097.5, 8542), 42195, 14400, 30)` → `label: 'ambitious'`,
-  `goalVdot` 37.90 ±0.05, `neededGain` 8.18 ±0.1, `neededRate` 0.2727 ±0.002, `bGoalTable.length
-  === 5` with rates `[0.10, 0.15, 0.20, 0.25, 0.30]`; the Appendix C row 8 marathon column within
-  ±1 s of 16 223 / 15 647 / 15 113 / 14 615 / 14 149 and the `vdotAfterWeeks` column within ±0.05 of
-  32.7 / 34.2 / 35.7 / 37.2 / 38.7; the four label boundaries (0.15 and 0.30 pinned on both sides,
-  `<= 0.15` realistic / `<= 0.30` ambitious, negative → realistic); config override honoured;
-  `weeksAvailable` `0` / `-1` / `1.5` / `NaN` → `RangeError`; `smoothVdot`-style purity scan;
-  `packages/fitness/src` exactly **14** files; root `pnpm test` expected **55 files / ~1430 tests**
-  ×4 `NODE_ENV` (measured, never predicted — DR-39). Then **QA verifies F05** against the card (its
-  own `tests/phase-03/f05-feasibility/**` plus the additive pin extensions of §Guard Watch, DR-42 D /
-  DR-44 C — **four** earlier suites now) → PM gate. One feature at a time; no escalation open.
+- Next: **developer builds F06** — `packages/fitness/src/volume.ts` + `src/volume.test.ts`, the
+  barrel re-export lines (`volumeReadiness` + the `VolumeReadinessProfile` /
+  `VolumeReadinessConstraints` / `VolumeReadiness` types) and the one additive name in the
+  developer-owned `packages/fitness/src/index.test.ts` exact array (pre-authorized by DR-41 A; now
+  **eight** names). Expected headline evidence: the owner readiness (`weeksNeededVolume` 9,
+  `weeksNeededLongRun` 18 at +10 %, `ready === true`, long-run share **0.682**,
+  `longRunShareExceedsLimit === true`), the +10 % rule biting at 8 weeks (`missingWeeks` 10),
+  the boundaries (`peakWeeklyKm === avgWeeklyKm4w` → 0 weeks, one week short → `missingWeeks` 1),
+  the flag reporting without applying; `packages/fitness/src` exactly **16** files; root `pnpm test`
+  measured, never predicted (DR-39). Then **QA verifies F06** against the card (its own
+  `tests/phase-03/f06-volume-readiness/**` plus the additive pin extensions of §Guard Watch, DR-42 D
+  / DR-45 — **five** earlier suites now) → PM gate → Phase 03 completion (regression,
+  `phase-report.md`, `phase-gate.md`, `awaiting_owner`). One feature at a time; no escalation open.
+- **F05 is ACCEPT at rework loop 0** (`features/F05-feasibility-gate.md`; QA verdict **PASS WITH
+  NOTES**, 0 blocker / 0 major / 0 minor, **8/8 ACs PASS**, **20/20 mutation controls killed**).
+  Delivered `packages/fitness/src/feasibility.ts` (`FeasibilityLabel = 'realistic' | 'ambitious' |
+  'unlikely'`, `BGoalRow`, `Feasibility`, `feasibility(currentVdot, goalDistance, goalTime,
+  weeksAvailable, config = FITNESS_CONFIG)` — `goalVdot = vdotFromResult(goalDistance, goalTime)`,
+  `neededGain = goalVdot - currentVdot`, `neededRate = neededGain / weeksAvailable` all unrounded,
+  `classifyRate` with `neededRate <= 0 → 'realistic'` then `<= config.realisticMaxRate` →
+  `'realistic'`, `<= config.ambitiousMaxRate` → `'ambitious'`, else `'unlikely'`, `buildBGoalTable`
+  over `config.bGoalRates` at the four `config.predictionDistancesM` via `equivalentTime`, module-private
+  `resolveConfig` / `assertCurrentVdot` / `assertGoalDistance` / `assertGoalTime` /
+  `assertWeeksAvailable` throwing `RangeError` naming argument and value, `MAX_DISTANCE_M = 200_000`
+  and `MAX_TIME_S = 604_800` as the DR-18 sanity bounds mirroring `vdot.ts`), `src/feasibility.test.ts`
+  (54 colocated tests), two barrel lines (one value + one typed line for the three types) and the
+  **DR-41 A** additive name in `src/index.test.ts` (`'feasibility'`; runtime surface now exactly
+  `['FITNESS_CONFIG','equivalentTime','feasibility','selectBaselineVdot','smoothVdot','trainingPaces',
+  'vdotFromResult']`, seven names). `packages/fitness/src` = exactly **14** files;
+  `package.json`/`tsconfig.json`/`pnpm-lock.yaml` unchanged. Evidence (QA-run): the Phase 3 headline
+  — `feasibility(vdotFromResult(21097.5, 8542), 42195, 14400, 30)` → `label === 'ambitious'`,
+  `goalVdot` 37.904316 (Δ 0.004 vs 37.90, band 0.05), `neededGain` 8.179544 (Δ 0.00046 vs 8.18, band
+  0.1), `neededRate` 0.272651 (Δ 0.00005 vs 0.2727, band 0.002), five rows at `[0.1, 0.15, 0.2, 0.25,
+  0.3]`; Appendix C row 8 marathon column **16 223 / 15 647 / 15 113 / 14 615 / 14 149** (Δ 0 s) and
+  `vdotAfterWeeks` 32.7248 … 38.7248 (Δ ≤ 0.025), half/10K/5K columns Δ 0 s, strict per-row ordering,
+  table independent of the goal; the four label boundaries on both sides (exactly 0.15 → realistic,
+  0.1500000012 → ambitious — the **unrounded** comparison proven, exactly 0.30 → ambitious, 0.30001 →
+  unlikely, zero gain → realistic), negative gain (`v0, 5000, 2400, 30` → −8.048) → realistic with
+  five finite rows; three config overrides change only the label/row count (`goalVdot`/`neededGain`/
+  `neededRate` identical by `toBe`), `null` cast and `undefined` fall back to `FITNESS_CONFIG`; the
+  full AC-F05-6 `RangeError` matrix (weeks `0/-1/1.5/2.5/-0.5/-0/NaN/±Infinity`, distance `200 001`/
+  `1e9`, time `604 801`, script payloads, `null`/`undefined`/boolean casts) with endpoints **1 m** /
+  **200 000 m** / **604 800 s** accepted; fresh objects, mutating a result does not leak, **8**-
+  combination `NODE_ENV` × `TZ` byte-identity, source scan (no threshold literal, no rate-list array
+  literal, only the three label ids as quoted literals) and purity scan over all 14 src files, **10 000**
+  seeded property cases against an independent oracle with 0 failures; Phase 3 QA **36 files / 594
+  tests** ×3 isolated (F05 **8 files / 100 tests**) + `node --test` **169/169** ×3 (**38** F05), zero
+  `not ok`; `tests/f01` **77/77**, `tests/phase-02` / `tests/f02…f07` not re-measured and **not
+  invalidated** (only `packages/fitness/src`, `tests/f01/workspace-contract.test.mjs` and
+  `tests/phase-03/**` changed); `pnpm test` **55 files / 1398 tests** ×4 `NODE_ENV` (`packages/fitness`
+  7 files / 259 tests), `pnpm typecheck` **8** `Done`, `pnpm lint` / `format:check` 0, build = pinned
+  baseline. Records **DR-45** (A accept evidence; B the nine QA-owned pin adaptations confirmed in
+  writing, no barrel-line regex edit needed, F06 card arithmetic **eight** names + **five** earlier
+  suites; C assumptions 1-7 and gaps ruled, incl. the forward notes that Phase 4 keeps the four
+  ascending prediction distances and that `equivalentTime`'s no-config signature is F02's contract; D
+  notes N1-N3 ruled — N1 → **`B-03-06` extended** to the four `feasibility.ts` guard sites, N2 →
+  **`B-03-03` updated** (F05 discharged it, no clamp added), N3 → `B-03-05` covers the `tests/f01`
+  clean-copy timing; E **`B-03-09` authorized**). **F05 is uncommitted → `B-03-09`** (commit
+  `phase-03: feasibility label and B-goal table [F05]`, explicit paths only, **AUTHORIZED**, then
+  QA's fresh-clone re-check — one clone recommended to close `B-03-02`, `B-03-04`, `B-03-07`,
+  `B-03-08` and `B-03-09`; the F04 commit landed at `7683733`). **F05 does not reopen.**
 - **F04 is ACCEPT at rework loop 0** (`features/F04-baseline-vdot-gate.md`; QA verdict **PASS WITH
   NOTES**, 0 blocker / 0 major / 0 minor, **8/8 ACs PASS**, **20/20 mutation controls killed**).
   Delivered `packages/fitness/src/baseline.ts` (`RunResultLike`, `BaselineConfidence`, `BaselineVdot`,
@@ -202,18 +248,28 @@ is untouched and the developer resumes in the same build round. Record: **DR-41*
   + the three earlier `f0N-package-contract.test.mjs` exact sets incl. their `length` assertions +
   the three earlier barrel runtime-surface arrays), measured `tests/f01` **77/77** (same count — the
   red pins flip green, no test added) and **no barrel-line regex edit was needed** (DR-43 C held).
-  **F05 next:** the set moves **12 → 14** and the runtime surface **6 → 7** (`feasibility`) across
-  **four** earlier suites — `tests/phase-03/f04-baseline-vdot/`'s `F04_SRC_FILES` (`length === 12`) and
-  `f04-barrel.acceptance.test.ts:25` join the set; the F04 purity scan is safe by construction
-  (`ALL_SRC_FILES.length >= 12`, threshold scan scoped to `baseline.ts`).
-- **Point-in-time pins, all five of them (standing, DR-42 D):** every feature from F03 on invalidates
-  the exact `src`-set pin in **each** earlier `tests/phase-03/fNN-…` contract suite (`F0N_SRC_FILES`,
-  incl. its `length` assertion) **and** the exact runtime-surface array in each earlier barrel suite
-  (`f01-barrel.acceptance.test.ts:21`, `f02-barrel.acceptance.test.ts:20`, …). The F03–F06 cards now
-  name all of them (amended at the F02 gate), additive extension only, always exact
-  `deepStrictEqual`/`toEqual` sets. Measured growth: `src` **8 → 10 → 12 → 14 → 16**; runtime surface
+  **F05 done (DR-45):** the set moved **12 → 14** and the runtime surface **6 → 7** (`feasibility`)
+  across the **nine** QA-owned pins — `tests/f01/workspace-contract.test.mjs` (file 56/57 → 57/57),
+  the four earlier `f0N-package-contract.test.mjs` exact sets (the f04 suite's `F04_SRC_FILES` incl.
+  `length === 14` **and** its `RUNTIME_SURFACE` 6 → 7; 68/73 → 73/73) and the four earlier barrel
+  runtime-surface arrays (22/26 → 26/26) — measured `tests/f01` **77/77** (same count — the red pins
+  flip green, no test added) and **no barrel-line regex edit was needed** (DR-43 C held a second
+  time; DR-44 B's predicted F04 pins were exactly the reds).
+  **F06 next (last feature):** the set moves **14 → 16** and the runtime surface **7 → 8**
+  (`volumeReadiness`) across **five** earlier suites — the F05 suite's `F05_SRC_FILES` (incl. its
+  `length` assertion) and `f05-barrel.acceptance.test.ts` join the set (F06 card amended at the F05
+  gate: **eight** names, **five** suites). After F06 the `src` set is **16** files, the runtime
+  surface **8** names and the six `tests/phase-03/f01…f06/**` suites become the point-in-time suites
+  the Phase 4 cards must name.
+- **Point-in-time pins (standing, DR-42 D; five QA-owned suites at F06):** every feature from F03 on
+  invalidates the exact `src`-set pin in **each** earlier `tests/phase-03/fNN-…` contract suite
+  (`F0N_SRC_FILES`, incl. its `length` assertion) **and** the exact runtime-surface array in each
+  earlier barrel suite (`f01-barrel.acceptance.test.ts:21`, `f02-barrel.acceptance.test.ts:20`, …).
+  The F03–F06 cards name all of them (amended at the F02 gate; F06's set stated as **five** suites at
+  the F05 gate, DR-45 B), additive extension only, always exact `deepStrictEqual`/`toEqual` sets.
+  Measured growth: `src` **8 → 10 → 12 → 14 → 16**; runtime surface
   **3 → 4** (`trainingPaces`) **→ 6** (`selectBaselineVdot`, `smoothVdot`) **→ 7** (`feasibility`)
-  **→ 8** (`volumeReadiness`).
+  **→ 8** (`volumeReadiness`). **F05 measured 14 / 7 across nine QA-owned files** (DR-45 B).
 - **New at DR-41 A:** the **developer-owned** colocated pin `packages/fitness/src/index.test.ts:28`
   (exact runtime-surface array) is invalidated by every barrel export a later card adds. It is
   **not** a QA file; each card names it in Allowed Files with the single additive name (F02:
@@ -234,6 +290,40 @@ is untouched and the developer resumes in the same build round. Record: **DR-41*
 
 ## Phase 03 Records In Force
 
+- **DR-45** — F05 gate **ACCEPT at rework loop 0** (QA **PASS WITH NOTES**, **0 blocker / 0 major /
+  0 minor**, **8/8 ACs PASS**, **20/20 mutants killed**, scratch mirror only). **(A)** Accepted on the
+  QA evidence in §"F05 is ACCEPT" above (the owner scenario → `ambitious` at `neededRate` 0.272651
+  inside 0.002, Appendix C row 8 marathon column Δ 0 s, the four label boundaries with the
+  **unrounded** comparison proven by 0.1500000012 → `ambitious`, negative and zero gain →
+  `realistic`, three config overrides leaving the arithmetic untouched, the full AC-F05-6
+  `RangeError` matrix with 1 m / 200 000 m / 604 800 s accepted, 8-combination `NODE_ENV` × `TZ`
+  identity, purity scan over 14 files, 10 000 oracle cases, `src` exactly 14, seven-name barrel, root
+  gates green). **(B)** The **nine QA-owned pin adaptations confirmed in writing** (DR-10 / DR-42 D /
+  DR-43 C / DR-44 B — additive, exact sets, red-before measured): `tests/f01/workspace-contract.test.mjs`
+  `src` **12 → 14** (56/57 → 57/57), `F01_`/`F02_`/`F03_`/`F04_SRC_FILES` **12 → 14** (the latter three
+  incl. `length === 14`), the f04 suite's `RUNTIME_SURFACE` **6 → 7**, the four earlier barrel arrays
+  **6 → 7** (`feasibility`), 68/73 → 73/73 and 22/26 → 26/26, measured `tests/f01` **77/77**, and **no
+  barrel-line regex edit was needed** (DR-43 C held). The dev-owned `index.test.ts` carries exactly
+  the one additive name (DR-41 A). **F06 card amended:** "seven names at F06" → **eight** and the
+  earlier-suite set stated as **five** (the F05 suite's two pins join it). No card arithmetic
+  correction was needed for F05 itself. **(C)** Assumptions 1-7 confirmed (module-private
+  `resolveConfig` without widening the signature; zero/negative rate short-circuited to `'realistic'`
+  per the literal REQ-F05-3 sentence; thresholds/rates/distances only from the config with
+  `200_000`/`604_800` as the named DR-18 bounds; `predictionDistancesM` read **by position** —
+  forward note for Phase 4; `equivalentTime` called without a config argument because that is F02's
+  contract; message naming; no extra export); Known Gaps 1-2 correct, 3 → `B-03-09`, 4 covered by
+  QA's `tsc` probes, 5 out of scope; QA's over-strict `<script>`-in-message assertion self-corrected
+  and M13 re-applied to code (comment-stripping rule working). **(D)** Notes ruled: **N1** verbatim
+  value echo in `RangeError` messages **confirmed as the contract** → **`B-03-06` EXTENDED** to the
+  four `feasibility.ts` guard sites; **N2** unphysical guard-valid inputs fail closed through
+  `equivalentTime` **confirmed, no clamp** → **`B-03-03` updated** (F05 discharged its expectation);
+  **N3** `tests/f01` clean-copy timing accepted → covered by the DR-42 C sequential rule (`B-03-05`);
+  the red-first note accepted. **(E)** **`B-03-09` AUTHORIZED** (commit `phase-03: feasibility label
+  and B-goal table [F05]`, explicit paths only, never `git add -A`,
+  `package.json`/`tsconfig.json`/`pnpm-lock.yaml` out) + QA fresh-clone re-check (§"F05 fresh-clone
+  re-check" below); the F03 commit recorded as landed at `ee437ba` and the F04 commit at `7683733`.
+  `tests/phase-02` guards **not re-measured and not invalidated** by F05 — re-measured at the Phase 03
+  regression. **F05 does not reopen; F04, F03, F02 and F01 do not reopen.** No owner approval implied.
 - **DR-44** — F04 gate **ACCEPT at rework loop 0** (QA **PASS WITH NOTES**, **0 blocker / 0 major /
   0 minor**, **8/8 ACs PASS**, **20/20 mutants killed**, scratch mirror only). **(A)** Accepted on the
   QA evidence in §"F04 is ACCEPT" above (owner result → `stale` at 29.72 ±0.05 with `result` by
@@ -374,10 +464,46 @@ is untouched and the developer resumes in the same build round. Record: **DR-41*
 | F02 | `equivalentTime` (bisection, 200 iterations) | **ACCEPT** | 0 | gate `features/F02-equivalent-time-gate.md`; QA **PASS WITH NOTES**, 0/0/0, **8/8 ACs PASS**, **21 mutants / 20 killed / 1 equivalent (M09)**, Appendix C rows 2 + 5 exact (Δ 0 s), 36-cell grid 0 nearest-second violations (worst 0.07266 @1 km band 0.10, 0.04311 @5 km band **0.05**), Phase 3 QA **15 files / 277 tests** ×3 isolated + **66/66** node ×3 (zero `not ok`), `tests/f01` **77/77** (red before → green after), `tests/f03…f07` 398/398 sequential, `tests/phase-02` 264/264, `pnpm test` **52 files / 1247 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, build = pinned baseline, `packages/fitness/src` = exactly **8** files. Card amended at the F01 gate and at DR-41 (discharged). **Uncommitted → `B-03-04`** |
 | F03 | `trainingPaces` (six paces, s/km) | **ACCEPT** | 0 | gate `features/F03-training-paces-gate.md`; QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor `D-03-F03-1` → `B-03-06`**, **8/8 ACs PASS**, **10/10 mutants killed**; `trainingPaces(29.7)` = 526 / 443 / 415 / 387 / 356 / 337 (±2 s/km, worst +1), `trainingPaces(37.9)` exact (437 / 366 / 341 / 319 / 293 / 277), §3.3b composition at 29.72 ±0.05, strict ordering on the grid + 10 000 seeded VDOTs, monotonicity, full `RangeError` matrix, 8-combination `NODE_ENV` × `TZ` identity; Phase 3 QA **22 files / 365 tests** ×3 isolated + F03 `node --test` **31/31** ×3, zero `not ok`; `tests/f01` **77/77**, `tests/f03…f07` 398/398 sequential, `tests/phase-02` 264/264; `pnpm test` **53 files / 1275 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, build = pinned baseline; `packages/fitness/src` = exactly **10** files. Records **DR-43**. **Uncommitted → `B-03-07`** (commit AUTHORIZED) |
 | F04 | `selectBaselineVdot` + `smoothVdot` | **ACCEPT** | 0 | gate `features/F04-baseline-vdot-gate.md`; QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, **8/8 ACs PASS**, **20/20 mutants killed**; owner result → `stale` at 29.72 ±0.05 (`vdot === vdotFromResult(21097.5, 8542)`), inclusive 56-day window (10-22 in / 10-21 out), 10 000/10 000 property cases vs an independent oracle, 63 date tests with no rollover, `smoothVdot(30, 33, false)` = 30.9 and `(30, 33, true)` = 33, deep-frozen immutability, 8-combination `NODE_ENV` × `TZ` identity; Phase 3 QA **28 files / 494 tests** ×3 isolated + `node --test` **131/131** ×3 (F04 **34/34**), zero `not ok`; `tests/f01` **77/77**, `tests/f03…f07` 436/436 sequential; `pnpm test` **54 files / 1344 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, build = pinned baseline; `packages/fitness/src` = exactly **12** files. Records **DR-44**. **Uncommitted → `B-03-08`** (commit AUTHORIZED) |
-| F05 | `feasibility` (+ B-goal table) | **current** — pending developer round 1 | 0 | card written (QA-owned line carries the DR-42 D standing form and now names **four** earlier suites; its "six names at F05" corrected to **seven**, DR-44 B): `src` 12 → 14 in `tests/f01/workspace-contract.test.mjs` and in each of the four earlier `fNN-package-contract.test.mjs`, runtime surface **6 → 7** in each of the four earlier barrel suites; the dev-owned `index.test.ts` addition (one name, `feasibility`) pre-authorized (DR-41 A); no barrel-line regex edit needed (DR-43 C) |
-| F06 | `volumeReadiness` (+10 % rule, long-run ramp, share flag) | pending | 0 | card written (QA-owned line amended at the F02 gate, DR-42 D) |
+| F05 | `feasibility` (+ B-goal table) | **ACCEPT** | 0 | gate `features/F05-feasibility-gate.md`; QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, **8/8 ACs PASS**, **20/20 mutants killed**; owner scenario → `ambitious` (`goalVdot` 37.904316 ±0.05 of 37.90, `neededGain` 8.179544 ±0.1 of 8.18, `neededRate` 0.272651 ±0.002 of 0.2727, five rows `[0.1,0.15,0.2,0.25,0.3]`), Appendix C row 8 marathon column **16 223 / 15 647 / 15 113 / 14 615 / 14 149** (Δ 0 s) and `vdotAfterWeeks` 32.7248 … 38.7248 (±0.05), four label boundaries on both sides (unrounded comparison proven), negative/zero gain → `realistic`, three config overrides, full AC-F05-6 `RangeError` matrix, 8-combination `NODE_ENV` × `TZ` identity, purity scan over 14 src files, 10 000 oracle cases; Phase 3 QA **36 files / 594 tests** ×3 isolated (F05 **8 / 100**) + `node --test` **169/169** ×3 (**38** F05), zero `not ok`; `tests/f01` **77/77**; `pnpm test` **55 files / 1398 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, build = pinned baseline; `packages/fitness/src` = exactly **14** files, runtime surface seven names. Records **DR-45**. **Uncommitted → `B-03-09`** (commit AUTHORIZED) |
+| F06 | `volumeReadiness` (+10 % rule, long-run ramp, share flag) | **current** — pending developer round 1 | 0 | card written; QA-owned line amended at the F05 gate (DR-45 B): `src` **14 → 16** and runtime surface **7 → 8** (**eight** names) across **five** earlier suites (the F05 suite's `F05_SRC_FILES` incl. `length` and `f05-barrel.acceptance.test.ts` join the set); the dev-owned `index.test.ts` addition (one name, `volumeReadiness`) pre-authorized (DR-41 A); no barrel-line regex edit needed (DR-43 C) |
 
-## F04 fresh-clone re-check (QA, after the orchestrator commit — `B-03-08`; one clone also closes `B-03-02`, `B-03-04` and `B-03-07`)
+## F05 fresh-clone re-check (QA, after the orchestrator commit — `B-03-09`; one clone also closes `B-03-02`, `B-03-04`, `B-03-07` and `B-03-08`)
+
+F05 evidence is **working-tree evidence** at HEAD `7683733` (the **F04 commit**; QA "Clean clone: no";
+`packages/fitness/src/feasibility.ts`, `feasibility.test.ts` and `tests/phase-03/f05-feasibility/**`
+are uncommitted). After the commit `phase-03: feasibility label and B-goal table [F05]`, QA re-runs
+from a fresh `git clone` at that HEAD and expects:
+
+- clone `git status --porcelain` empty before and after; `pnpm install --frozen-lockfile` 0 (no
+  dependency change — DR-37); `pnpm lint` 0; `pnpm format:check` 0;
+- `pnpm typecheck` 0 with **8** `Done`;
+- `pnpm test` **55 files / 1398 tests** with `NODE_ENV` unset, `development`, `test` and
+  `production`; `packages/fitness` **7 files / 259 tests**;
+- `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip
+  108.18 kB, precache 7 entries / 347.71 KiB); `pnpm test:e2e` 0 with the Phase 9 notice;
+- `tests/f01` **77/77** (exact flat **14**-file `src` set; the barrel-line regex is type-aware),
+  `tests/f02` 38/38, `tests/f03…f07` **436/436** run **sequentially** (`--test-concurrency=1` —
+  DR-42 C note N4; total **513/513**);
+- `tests/phase-02` **264/264 with zero `not ok`** (not re-measured in F05 and **not invalidated** —
+  only `packages/fitness/src`, `tests/f01/workspace-contract.test.mjs` and `tests/phase-03/**`
+  changed);
+- Phase 3 QA Vitest **36 files / 594 tests** (isolated, ×3) and Phase 3 QA `node --test`
+  **169/169** ×3 (**38** F05) with zero `not ok`.
+
+Commit paths (explicit only, never `git add -A`; `apps/web/.vite/`, `.openidea/` and the pre-existing
+`.commandcode/taste/taste.md` modification stay out): `packages/fitness/src/feasibility.ts`,
+`packages/fitness/src/feasibility.test.ts`, `packages/fitness/src/index.ts`,
+`packages/fitness/src/index.test.ts`, `tests/f01/workspace-contract.test.mjs`,
+`tests/phase-03/f01-package-skeleton-and-vdot/{f01-package-contract.test.mjs,f01-barrel.acceptance.test.ts}`,
+`tests/phase-03/f02-equivalent-time/{f02-package-contract.test.mjs,f02-barrel.acceptance.test.ts}`,
+`tests/phase-03/f03-training-paces/**`, `tests/phase-03/f04-baseline-vdot/**`,
+`tests/phase-03/f05-feasibility/**`, the F05 reports (card, dev report, test report, gate) and the PM
+doc updates. `packages/fitness/package.json`, `packages/fitness/tsconfig.json` and `pnpm-lock.yaml`
+are **unchanged and must stay out**. **One clone after this commit discharges `B-03-02` (F01,
+`59dbb3a`), `B-03-04` (F02), `B-03-07` (F03, `ee437ba`), `B-03-08` (F04, `7683733`) and `B-03-09`
+(F05)**; the earlier-only expected numbers remain recorded in the four sections below.
+
+## F04 fresh-clone re-check (QA, after the orchestrator commit — `B-03-08`; **commit landed at `7683733`**, re-check discharged by the clone in `B-03-09`; one clone also closes `B-03-02`, `B-03-04` and `B-03-07`)
 
 F04 evidence is **working-tree evidence** at HEAD `ee437ba` (the **F03 commit**; QA "Clean clone: no";
 `packages/fitness/src/baseline.ts`, `baseline.test.ts` and `tests/phase-03/f04-baseline-vdot/**` are

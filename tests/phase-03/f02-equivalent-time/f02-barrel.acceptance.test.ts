@@ -17,10 +17,11 @@ describe('AC-F02-8 — the barrel re-exports equivalentTime by identity', () => 
     expect(barrel.equivalentTime).toBe(equivalentTime);
   });
 
-  it('exposes exactly the six contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the seven contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'feasibility',
       'selectBaselineVdot',
       'smoothVdot',
       'trainingPaces',

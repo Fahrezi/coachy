@@ -20,10 +20,11 @@ describe('AC-F03-8 — the barrel re-exports trainingPaces by identity', () => {
     expect(barrel.trainingPaces).toBe(trainingPaces);
   });
 
-  it('exposes exactly the six contracted runtime symbols (exact set)', () => {
+  it('exposes exactly the seven contracted runtime symbols (exact set)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
       'equivalentTime',
+      'feasibility',
       'selectBaselineVdot',
       'smoothVdot',
       'trainingPaces',

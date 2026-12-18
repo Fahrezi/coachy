@@ -2384,3 +2384,111 @@ rework loop 0, not blocked, F04 fresh-clone note), `backlog.md`, `status.md`,
 `memory-bank/activeContext.md`, `memory-bank/progress.md` and both cards updated. No code, test, git
 or config change by PM. **F04 does not reopen; F03, F02 and F01 do not reopen.** No escalation: no
 behaviour-changing spec contradiction surfaced.
+
+## DR-45: Phase 3 F05 gate — ACCEPT at rework loop 0, the nine confirmed QA-owned pin adaptations, note rulings N1-N3, `B-03-06` extended, `B-03-03` updated, `B-03-09`
+
+F05 QA round: **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **8/8 ACs PASS**, **20/20
+mutation controls killed** (scratch mirror only). Gate:
+`docs/reports/phase-03/features/F05-feasibility-gate.md`. Rework loop stays **0**; F05 does not
+reopen.
+
+### A. ACCEPT — decisive evidence (QA-produced)
+
+- Owner acceptance (Phase 3 headline): `feasibility(vdotFromResult(21097.5, 8542), 42195, 14400, 30)`
+  → `label === 'ambitious'`, `goalVdot = 37.904316…` (Δ 0.004 vs 37.90, band 0.05), `neededGain =
+  8.179544…` (Δ 0.00046 vs 8.18, band 0.1), `neededRate = 0.272651…` (Δ 0.00005 vs 0.2727, band
+  0.002), five rows at rates exactly `[0.1, 0.15, 0.2, 0.25, 0.3]`; second easy goal → `'realistic'`.
+- Appendix C row 8 / §3.3b composed from the measured VDOT: marathon column **16 223 / 15 647 /
+  15 113 / 14 615 / 14 149** (Δ 0 s, tolerance ±1 s), `vdotAfterWeeks` 32.7248 … 38.7248 (within
+  ±0.05 of 32.7/34.2/35.7/37.2/38.7), half/10K/5K columns Δ 0 s, all positive whole integers strictly
+  ordered, table independent of the goal (3 goals share it).
+- Label boundaries (DR-38 item 2) on **both** sides, with the fixture arithmetic asserted first:
+  exactly 0.15 → `'realistic'`; 0.1500000012 (which rounds to 0.15 at 2 dp) → `'ambitious'` — proving
+  the comparison uses the **unrounded** rate; exactly 0.30 → `'ambitious'`; 0.30001 → `'unlikely'`;
+  zero gain → `'realistic'` with `neededRate === 0`; negative gain (`feasibility(v0, 5000, 2400, 30)`
+  → −8.048) → `'realistic'`, no throw, five finite rows.
+- Config override: three overrides change the label / row count only — `goalVdot`/`neededGain`/
+  `neededRate` **identical** (`toBe`) in all cases and equal to the default; `null` cast and explicit
+  `undefined` fall back to `FITNESS_CONFIG`; frozen config unchanged, no leak to the next call.
+- Failure modes: the full AC-F05-6 matrix (incl. `-0`, `2.5`, `1e9`, `±Infinity`, script payloads,
+  `null`/`undefined`/boolean casts) → `RangeError` naming argument **and** value; endpoints **1 m**,
+  **200 000 m**, **604 800 s** accepted; no `NaN`/`Infinity` on any valid grid.
+- Determinism/purity: fresh objects, mutating a result does not affect later calls, **8**-combination
+  `NODE_ENV` × `TZ` child-process byte-identity with env-echo anti-vacuity; source scan proves config
+  reads, no threshold literal / rate-list array literal, **only the three label ids** as quoted
+  literals; purity scan over all **14** `src` files (24 patterns, bite samples);
+  **10 000** seeded property cases against an independent oracle, 0 failures, every branch reached.
+- Barrel runtime surface exactly `['FITNESS_CONFIG','equivalentTime','feasibility',
+  'selectBaselineVdot','smoothVdot','trainingPaces','vdotFromResult']`; `packages/fitness/src` exactly
+  **14** flat files; dependency-free, lockfile importer `{}`; `tsc --strict` positive probe passes,
+  negative probe fails.
+- Root gates: install 0, lint 0, format 0, `pnpm typecheck` **8** `Done`, `pnpm test` **55 files /
+  1398 tests** ×4 `NODE_ENV` (+1 file / +54 tests vs F04's 54 / 1344), `packages/fitness` **7 files /
+  259 tests**, `pnpm build` = pinned baseline; Phase 3 QA **36 files / 594 tests** ×3 isolated (was
+  28 / 494) and `node --test` **169/169** (F05 **38/38**) ×3, `tests/f01` **77/77**, every
+  `node --test` claim with **zero `not ok`**.
+- The developer stopped and reported the red QA-owned pins instead of touching `tests/**` (Known
+  Gaps 1-2) — the `D-01-F06-1` class did not recur. PM read the delivered barrel (`src/index.ts`, the
+  two contracted lines) and the dev-owned `index.test.ts` pin (seven names, exact, sorted).
+
+### B. QA-owned pin adaptations — CONFIRMED in writing (DR-10 / DR-42 D / DR-43 C / DR-44 B)
+
+Nine files, all named in the card's QA-owned line, all additive, all still exact sets:
+`tests/f01/workspace-contract.test.mjs` exact `src` set **12 → 14** (file 56/57 → **57/57**,
+`tests/f01` **77/77**); the four earlier package-contract suites `F01_`/`F02_`/`F03_`/`F04_SRC_FILES`
+**12 → 14** (the latter three incl. `length === 14`) plus the f04 suite's `RUNTIME_SURFACE` **6 → 7**
+(68/73 → **73/73**, the five reds being exactly the four exact-src `it`s and that runtime-surface
+pin); the four earlier barrel runtime-surface arrays **6 → 7** names (`feasibility`; 22/26 →
+**26/26**). Red-before measured by QA. **No barrel-line regex edit was needed** — DR-43 C held a
+second time with F05's `export type { … }` line. DR-44 B's prediction that the F04 suite's two pins
+would join the set was exact. `packages/fitness/src/index.test.ts` (developer-owned, DR-41 A forward
+rule) carries exactly the one additive runtime name. No card arithmetic correction was needed at this
+gate (src **14** ✓, **seven** names ✓). **F06 card amended:** "seven names at F06" → **eight**
+(7 + 1) and the earlier-suite set is now stated as **five** (the F05 suite's two pins join it).
+
+### C. Assumption / known-gap rulings
+
+- Assumptions 1-7 confirmed: `config ?? FITNESS_CONFIG` via a module-private `resolveConfig` (the
+  public signature is **not** widened); zero/negative `neededRate` classified `'realistic'` **before**
+  the threshold comparison (the literal REQ-F05-3 sentence, safe against a sign error); thresholds,
+  rates and distances read only from the config with `200_000`/`604_800` as the named DR-18 bounds
+  mirroring `vdot.ts`; `bGoalTable` reads `config.predictionDistancesM` **by position** (forward:
+  Phase 4 keeps the four ascending distances or brings its own record); `equivalentTime` is called
+  without a config argument (F02's contracted signature — no implicit contract change); `RangeError`
+  messages name argument and value; no extra export invented.
+- Known Gaps 1-2 (nine red QA pins reported, not patched) correct; 3 → `B-03-09`; 4 covered by QA's
+  `tsc --strict` probes; 5 out of scope confirmed. QA's own over-strict `<script>`-in-message
+  assertion self-corrected, no production change; M13's doc-comment hit re-applied to code (the
+  comment-stripping scan rule working).
+
+### D. Notes ruled
+
+**N1** `RangeError` messages echo the received value verbatim — **confirmed as the contract**
+(AC-F05-6 / REQ-F05-5 require the value to be named; never parsed, executed, returned or rendered;
+QA's leaf check sees only the label id) and **`B-03-06` EXTENDED** to the four `feasibility.ts` guard
+sites (`assertCurrentVdot`, `assertGoalDistance`, `assertGoalTime`, `assertWeeksAvailable`) — the
+class now spans `paces.ts`, `vdot.ts`, `equivalent-time.ts`, `baseline.ts` and `feasibility.ts`,
+one class-wide decision, non-blocking, **not a rework** · **N2** unphysical yet guard-valid inputs
+(`Number.MAX_VALUE` VDOT, `Number.MAX_SAFE_INTEGER` weeks) fail closed through `equivalentTime`'s
+`RangeError` — **confirmed correct, no clamp and no second guard**, the `B-03-03` class;
+**`B-03-03` updated** (F05 discharged its expectation for the B-goal table; Phase 9 still owns the
+display handling) · **N3** `tests/f01` clean-copy timing (~59 s; a concurrent-with-build launch hit
+the wall clock, not a test) — accepted, covered by the DR-42 C sequential rule → `B-03-05`, no new
+item · **red-first note accepted** (bite proven by 20/20 mutants plus the red-before pin
+measurement).
+
+### E. Disposition
+
+**`B-03-09`** opened (F05 uncommitted — commit `phase-03: feasibility label and B-goal table [F05]`
+**AUTHORIZED**, explicit paths only, never `git add -A`,
+`packages/fitness/package.json`/`tsconfig.json`/`pnpm-lock.yaml` unchanged and out; then QA's
+fresh-clone re-check with the numbers in the gate §7 — **one clone recommended to close `B-03-02`,
+`B-03-04`, `B-03-07`, `B-03-08` and `B-03-09`**; the F03 commit is recorded as landed at `ee437ba`
+and the F04 commit at `7683733`). `tests/phase-02` guards **not re-measured and not invalidated** by
+F05 (only `packages/fitness/src`, `tests/f01/workspace-contract.test.mjs` and `tests/phase-03/**`
+changed) — re-measured at the Phase 03 regression. `state.md` (F05 **ACCEPT**, current **F06**,
+rework loop 0, not blocked, F05 fresh-clone note), `backlog.md`, `status.md`,
+`memory-bank/activeContext.md`, `memory-bank/progress.md` and the F06 card updated. No code, test,
+git or config change by PM. **F05 does not reopen; F04, F03, F02 and F01 do not reopen.** No owner
+approval is implied: the phase still ends at `awaiting_owner`. No escalation: no behaviour-changing
+spec contradiction surfaced.

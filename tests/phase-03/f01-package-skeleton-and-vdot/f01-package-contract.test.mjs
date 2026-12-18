@@ -31,7 +31,7 @@ const TSC = join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 + F02 + F03 + F04 `src` set: `index.ts` + `index.test.ts` + two files per module. */
+/** The F01 + F02 + F03 + F04 + F05 `src` set: `index.ts` + `index.test.ts` + two files per module. */
 const F01_SRC_FILES = [
   'baseline.test.ts',
   'baseline.ts',
@@ -39,6 +39,8 @@ const F01_SRC_FILES = [
   'config.ts',
   'equivalent-time.test.ts',
   'equivalent-time.ts',
+  'feasibility.test.ts',
+  'feasibility.ts',
   'index.test.ts',
   'index.ts',
   'paces.test.ts',
@@ -171,13 +173,13 @@ describe('AC-F01-8 — src/index.test.ts exists as the barrel test (REQ-F01-8)',
   });
 });
 
-describe('AC-F01-8 — src contains exactly the twelve F01 + F02 + F03 + F04 files', () => {
+describe('AC-F01-8 — src contains exactly the fourteen F01 + F02 + F03 + F04 + F05 files', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat (F01 + F02 + F03 + F04)',
+      'packages/fitness/src must stay flat (F01 + F02 + F03 + F04 + F05)',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F01_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F01_SRC_FILES);

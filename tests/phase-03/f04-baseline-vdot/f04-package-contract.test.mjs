@@ -27,7 +27,7 @@ const TSC = join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readText = (path) => readFileSync(path, 'utf8');
 
-/** The F01 + F02 + F03 + F04 `src` set — ten earlier files + the two F04 files. */
+/** The F01 + F02 + F03 + F04 + F05 `src` set — twelve earlier files + the two F05 files. */
 const F04_SRC_FILES = [
   'baseline.test.ts',
   'baseline.ts',
@@ -35,6 +35,8 @@ const F04_SRC_FILES = [
   'config.ts',
   'equivalent-time.test.ts',
   'equivalent-time.ts',
+  'feasibility.test.ts',
+  'feasibility.ts',
   'index.test.ts',
   'index.ts',
   'paces.test.ts',
@@ -46,6 +48,7 @@ const F04_SRC_FILES = [
 const RUNTIME_SURFACE = [
   'FITNESS_CONFIG',
   'equivalentTime',
+  'feasibility',
   'selectBaselineVdot',
   'smoothVdot',
   'trainingPaces',
@@ -132,18 +135,18 @@ describe('AC-F04-8 — tsconfig.json is unchanged', () => {
   });
 });
 
-describe('AC-F04-8 — src contains exactly the twelve F04 files, flat', () => {
+describe('AC-F04-8 — src contains exactly the fourteen F04 + F05 files, flat', () => {
   it('has no subdirectory and exactly the contracted file set', () => {
     const entries = readdirSync(SRC_DIR, { withFileTypes: true });
 
     assert.deepStrictEqual(
       entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       [],
-      'packages/fitness/src must stay flat at F04',
+      'packages/fitness/src must stay flat at F05',
     );
     assert.deepStrictEqual(readdirSync(SRC_DIR).sort(), F04_SRC_FILES);
     assert.deepStrictEqual(listSrcFiles(), F04_SRC_FILES);
-    assert.equal(F04_SRC_FILES.length, 12);
+    assert.equal(F04_SRC_FILES.length, 14);
   });
 
   it('includes the colocated baseline test', () => {
@@ -211,7 +214,7 @@ describe('AC-F04-8 / REQ-F04-6 — src/index.ts re-exports ./baseline (values an
   });
 });
 
-describe('AC-F04-8 / DR-41 A — index.test.ts pins the six-name runtime surface', () => {
+describe('AC-F04-8 / DR-41 A — index.test.ts pins the seven-name runtime surface', () => {
   const source = readText(join(SRC_DIR, 'index.test.ts'));
   const arrayMatches = [...source.matchAll(/toEqual\(\s*\[([\s\S]*?)\]\s*\)/g)];
   const pinnedArrays = arrayMatches.map((match) =>
@@ -225,10 +228,10 @@ describe('AC-F04-8 / DR-41 A — index.test.ts pins the six-name runtime surface
     assert.match(source, /smoothVdot/, 'the barrel test must pin smoothVdot');
   });
 
-  it('keeps an exact six-name toEqual set', () => {
+  it('keeps an exact seven-name toEqual set', () => {
     assert.ok(
       pinnedArrays.some((names) => JSON.stringify(names) === JSON.stringify(RUNTIME_SURFACE)),
-      `expected an exact six-name toEqual set, found ${JSON.stringify(pinnedArrays)}`,
+      `expected an exact seven-name toEqual set, found ${JSON.stringify(pinnedArrays)}`,
     );
   });
 
