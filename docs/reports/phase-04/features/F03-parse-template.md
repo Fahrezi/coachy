@@ -118,6 +118,28 @@ Developer:
 set **8 → 10** files (`parse-template{,.test}.ts`), additive and exact. `tests/phase-04/f03-*` is
 QA's own suite.
 
+**QA-only (standing rule, DR-53 C — added at the F02 gate-prep):** the F01 phase-04 suite carries the
+same point-in-time facts and **must** be extended in this feature's QA pass, additively and exactly,
+nothing removed or lowered:
+
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts` — exact
+  `SRC_FILES` **8 → 10** (both usage arms, still a flat exact `toEqual` set).
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-barrel.test.ts` — exact runtime
+  surface **4 → 6** names, per this card's REQ/Interface Contract enumeration (the enumeration
+  governs the names; DR-51 B gives the count).
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts` — title/comment
+  text only ("eight-file pin" → "ten-file pin"); assertions unchanged.
+- **Also authorized (DR-54, added at the F02 gate):** `f01-package-and-purity.test.ts`'s **import
+  arm** — the raw-text `importSpecifiers()` scan false-positives on string-literal payloads (F02's
+  AC-F02-4 `require("fs")` / `import("fs")`), leaving the F01 suite 55/56 and the phase-04 runner
+  336/337 (`D-04-F02-1`, pre-existing, not F02 code). If the fix has not landed before this QA pass,
+  apply it here: TypeScript-AST detection (`ImportDeclaration` / `ExportDeclaration` specifiers,
+  `ImportEqualsDeclaration` external refs, `import()`/`require()` `CallExpression` nodes) over the
+  same exact file set, allowing the exact same specifiers, **plus a bite control** (a real
+  `import 'fs'` written as code still fails) — stricter, nothing lowered; naive literal-stripping is
+  **rejected** as vacuous. Report as measured: F01 suite **56/56**, phase-04 runner green, `tests/f01`
+  **78/78**.
+
 ## Acceptance Criteria
 
 | Id | Criterion | Planned test |

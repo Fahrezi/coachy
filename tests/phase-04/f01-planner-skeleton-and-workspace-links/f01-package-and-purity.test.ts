@@ -24,7 +24,123 @@ import {
   readText,
 } from './helpers';
 
-const SRC_FILES = ['config.test.ts', 'config.ts', 'index.test.ts', 'index.ts'];
+/**
+ * The exact, flat `packages/planner/src` set after the F02 growth (F02 card
+ * §"Allowed Files"; DR-53 B1: 4 -> exact 8, additive only). Stays an exact
+ * `toEqual` set: no wildcard, no prefix match, no `>=`, no length-only check.
+ */
+const SRC_FILES = [
+  'config.test.ts',
+  'config.ts',
+  'expression.test.ts',
+  'expression.ts',
+  'index.test.ts',
+  'index.ts',
+  'pace-token.test.ts',
+  'pace-token.ts',
+];
+
+/**
+ * The four production modules, pinned as an exact list (DR-53 B2) rather than
+ * "whatever happens to be in `src`, minus tests".
+ */
+const PRODUCTION_MODULES = ['config.ts', 'expression.ts', 'index.ts', 'pace-token.ts'];
+
+/** The four colocated test files that carry AC-F02-4's hostile literals. */
+const COLOCATED_TEST_FILES = [
+  'config.test.ts',
+  'expression.test.ts',
+  'index.test.ts',
+  'pace-token.test.ts',
+];
+
+/**
+ * The F01 purity table: byte-identical to the F01 version, all 18 patterns,
+ * none removed or softened (DR-53 B2).
+ */
+const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bDate\.now\b/, 'Date.now'],
+  [/\bnew\s+Date\b/, 'new Date'],
+  [/\bperformance\.now\b/, 'performance.now'],
+  [/\bMath\.random\b/, 'Math.random'],
+  [/\beval\s*\(/, 'eval'],
+  [/\bnew\s+Function\b/, 'new Function'],
+  [/\bFunction\s*\(/, 'Function('],
+  [/\bconsole\./, 'console.'],
+  [/from\s+['"]node:/, 'node: import'],
+  [/\bprocess\./, 'process.'],
+  [/\brequire\s*\(/, 'require('],
+  [/\bfetch\s*\(/, 'fetch('],
+  [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],
+  [/\bdangerouslySetInnerHTML\b/, 'dangerouslySetInnerHTML'],
+  [/\binnerHTML\s*=/, 'innerHTML sink'],
+  [/\blocalStorage\b/, 'localStorage'],
+  [/\bwindow\./, 'window.'],
+  [/\bdocument\./, 'document.'],
+];
+
+/**
+ * Replace string/template literals and comments with a space so the purity
+ * table is applied to CODE only.
+ *
+ * Required by DR-53 B2: F02's card-mandated rejection matrix legitimately
+ * contains the *string literals* `eval('1')`, `Function('return 1')()`,
+ * `process.exit(1)` in `expression.test.ts` — a raw-text scan of test files
+ * would forbid the very payloads AC-F02-4 requires. Single pass with an
+ * explicit string state (not a regex) so a literal such as
+ * `'1 + 2 // comment'` is not mistaken for a comment. A regex-literal slash
+ * that is not `//` or `/*` is passed through unchanged, so the `eval` bite
+ * below still lands.
+ */
+function stripLiteralsAndComments(source: string): string {
+  let out = '';
+  let index = 0;
+  while (index < source.length) {
+    const char = source[index];
+    const next = source[index + 1];
+
+    if (char === '/' && next === '/') {
+      while (index < source.length && source[index] !== '\n') index += 1;
+      out += ' ';
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      index += 2;
+      while (index < source.length && !(source[index] === '*' && source[index + 1] === '/')) {
+        index += 1;
+      }
+      index += 2;
+      out += ' ';
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      const quote = char;
+      index += 1;
+      while (index < source.length) {
+        if (source[index] === '\\') {
+          index += 2;
+          continue;
+        }
+        if (source[index] === quote) {
+          index += 1;
+          break;
+        }
+        index += 1;
+      }
+      out += ' ';
+      continue;
+    }
+
+    out += char;
+    index += 1;
+  }
+  return out;
+}
+
+/** Labels of every purity pattern the given source still violates. */
+function violationLabels(source: string): string[] {
+  return FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
+}
 
 describe('AC-F01-6 — packages/planner/src is the exact flat four-file F01 set', () => {
   it('has no subdirectories and exactly config{,.test}.ts + index{,.test}.ts', () => {
@@ -46,35 +162,71 @@ describe('AC-F01-6 — packages/planner/src is the exact flat four-file F01 set'
 describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   const files = listFiles(PLANNER_SRC);
 
-  it('has no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
-    expect(files.length).toBeGreaterThanOrEqual(4);
-    const forbidden: Array<[RegExp, string]> = [
-      [/\bDate\.now\b/, 'Date.now'],
-      [/\bnew\s+Date\b/, 'new Date'],
-      [/\bperformance\.now\b/, 'performance.now'],
-      [/\bMath\.random\b/, 'Math.random'],
-      [/\beval\s*\(/, 'eval'],
-      [/\bnew\s+Function\b/, 'new Function'],
-      [/\bFunction\s*\(/, 'Function('],
-      [/\bconsole\./, 'console.'],
-      [/from\s+['"]node:/, 'node: import'],
-      [/\bprocess\./, 'process.'],
-      [/\brequire\s*\(/, 'require('],
-      [/\bfetch\s*\(/, 'fetch('],
-      [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],
-      [/\bdangerouslySetInnerHTML\b/, 'dangerouslySetInnerHTML'],
-      [/\binnerHTML\s*=/, 'innerHTML sink'],
-      [/\blocalStorage\b/, 'localStorage'],
-      [/\bwindow\./, 'window.'],
-      [/\bdocument\./, 'document.'],
-    ];
+  it('pins the four production modules and the four colocated tests exactly', () => {
+    expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
+    expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
+    expect(COLOCATED_TEST_FILES.every((file) => file.endsWith('.test.ts'))).toBe(true);
+    // The two exact lists together are the exact on-disk set (no extra module
+    // could dodge the scan by being unlisted).
+    expect(listFiles(PLANNER_SRC)).toEqual([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort());
+  });
 
-    for (const file of files) {
+  it('the four production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
+    for (const file of PRODUCTION_MODULES) {
       const source = readText(join(PLANNER_SRC, file));
-      for (const [pattern, label] of forbidden) {
+      for (const [pattern, label] of FORBIDDEN_TOKENS) {
         expect(pattern.test(source), `${file} must not use ${label}`).toBe(false);
       }
     }
+  });
+
+  it('the colocated tests pass the same table once literals and comments are stripped (DR-53 B2)', () => {
+    for (const file of COLOCATED_TEST_FILES) {
+      const stripped = stripLiteralsAndComments(readText(join(PLANNER_SRC, file)));
+      expect(
+        violationLabels(stripped),
+        `${file} must not use the forbidden tokens as CODE`,
+      ).toEqual([]);
+    }
+  });
+
+  it('the stripped scan still bites on planted code (bite control)', () => {
+    // AC-F02-4 requires the hostile payloads to exist as literals; the
+    // stripped scan must not be a no-op. Written as CODE it still fails.
+    const plantedCode = stripLiteralsAndComments("const x = eval('1');");
+    expect(violationLabels(plantedCode)).toContain('eval');
+
+    for (const [label, payload] of [
+      ['new Function', "const f = new Function('return 1');"],
+      ['console.', 'console.log(1);'],
+      ['process.', 'process.exit(1);'],
+      ['Math.random', 'const n = Math.random();'],
+      ['Date.now', 'const t = Date.now();'],
+      ['fetch(', "fetch('https://example.test');"],
+    ] as ReadonlyArray<readonly [string, string]>) {
+      expect(violationLabels(stripLiteralsAndComments(payload)), label).toContain(label);
+    }
+
+    // The 18th pattern (`from ['"]node:`) necessarily matches the CONTENT of a
+    // module specifier, i.e. a string literal. It therefore bites on the RAW
+    // text, which is exactly how the four production modules are scanned; on
+    // stripped test text a bare `node:` can only appear as an identifier.
+    expect(violationLabels("import fs from 'node:fs';")).toContain('node: import');
+    expect(violationLabels(stripLiteralsAndComments("import fs from 'node:fs';"))).toEqual([]);
+    expect(
+      violationLabels(stripLiteralsAndComments('const s = "import fs from \'node:fs\';";')),
+    ).toEqual([]);
+
+    // The same payloads as STRING literals are data, not code, and are clean.
+    expect(violationLabels(stripLiteralsAndComments('const s = "eval(\'1\')";'))).toEqual([]);
+    expect(
+      violationLabels(stripLiteralsAndComments('const s = \'Function("return 1")()\';')),
+    ).toEqual([]);
+    // Comment stripping and string-first ordering both hold.
+    expect(violationLabels(stripLiteralsAndComments("// eval('1')\nconst a = 1;"))).toEqual([]);
+    expect(
+      violationLabels(stripLiteralsAndComments("const a = '1 // 2'; /* console.log */")),
+    ).toEqual([]);
   });
 
   it('only imports relative modules, @coach/shared, @coach/fitness and vitest in tests', () => {
@@ -122,10 +274,16 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   });
 
   it('no module other than config.ts re-declares the frozen limit literals (REQ-F01-4)', () => {
+    // DR-53 B3: `longestRecentRunKm` is a VOCABULARY token, not a limit, so it
+    // is no longer scanned here (expression.ts legitimately mirrors the four
+    // variable names because REQ-F02-7 forbids imports). The mirror is pinned
+    // behaviourally against PLANNER_LIMITS in the F02 suite
+    // (`f02-mirror-equality.test.ts`) instead. The three limit literals stay
+    // exactly as F01 pinned them.
     for (const file of files) {
       if (file === 'config.ts' || file.endsWith('.test.ts')) continue;
       const source = readText(join(PLANNER_SRC, file));
-      for (const literal of ['262144', '262_144', 'longestRecentRunKm', 'compressed_plan']) {
+      for (const literal of ['262144', '262_144', 'compressed_plan']) {
         expect(source.includes(literal), `${file} must not re-declare ${literal}`).toBe(false);
       }
     }

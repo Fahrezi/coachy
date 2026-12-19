@@ -115,8 +115,42 @@
   defaults incl. `B-02-08` Phase 4 half — control characters rejected, `B-02-10` decided with no
   code change, `B-03-11` decided), **DR-51** (test layout `tests/phase-04/**`, the `tests/f01`
   planner `src` pin 4 → 8 → 10 → 12 → 13 → 17, the dev-owned barrel pin **1 → 4 → 6 → 7 → 7 → 9**
-  names (DR-52 G), standing gate rules), **DR-52** (the F01 gate). **F02 current, rework loop 0,
-  not blocked**; **F01 ACCEPT at rework loop 0**.
+  names (DR-52 G), standing gate rules), **DR-52** (the F01 gate), **DR-53** (F02 gate-prep: the
+  QA-only scoping authorization for the three `tests/phase-04/f01-…` pin files + the standing
+  `tests/phase-04/f01-…` guard rule for F03…F07 + the `ExpressionNode` `binary`-variant contract
+  amendment; rework loop stays 0), **DR-54** (the F02 gate: **ACCEPT at rework loop 0**, DR-53
+  confirmed in writing, `D-04-F02-1` fixed now QA-only — TypeScript-AST import detection in the F01
+  phase-04 guard, `B-04-03`/`B-04-04`). **F02 ACCEPT; F03 current; rework loop 0, not blocked**;
+  **F01 ACCEPT at rework loop 0**.
+  - **[x] F02 `pace-token` grammar + named-function expression parser — ACCEPT at rework loop 0**
+    (gate `features/F02-pace-tokens-and-expressions-gate.md`; QA **PASS WITH NOTES**, **0 blocker /
+    0 major**, **1 minor `D-04-F02-1`** = a pre-existing **QA-owned** F01 guard overreach, **not F02
+    code**, **AC-F02-1 … AC-F02-8 all PASS**, F02 QA suite **6 files / 281 tests ×3 green**).
+    Delivered `packages/planner/src/{pace-token,expression}{,.test}.ts` + additive barrel and
+    `index.test.ts` names: `packages/planner/src` **4 → 8** files, runtime surface
+    `['PLANNER_LIMITS']` → **1 → 4**; single anchored pace regex (eight tokens, signed offset 1…600 s,
+    `null` for everything else); recursive-descent expression parser over the **closed six-variant**
+    `ExpressionNode` union (DR-53 D `binary` included; `max`/`min` ≥ 2, `round` exactly 1; 500 chars,
+    depth 8; **zero imports**, no `eval`/`Function`/dynamic `RegExp`); pure `typeof`-first evaluator
+    with **no precedence logic** (`2 + 3 * 4` = 14 through the tree), `RangeError` fail-closed incl.
+    malformed `binary`, no mutation. Measured (QA-run): install 0, lint 0, `pnpm typecheck` **8**
+    `Done`, `pnpm test` **59 files / 1704 tests** ×4 `NODE_ENV` (planner **4 / 219**), format 0,
+    build = pinned baseline, `tests/f01` **78/78**, `tests/f04` **121/121**, **`tests/f05` 89/89 zero
+    `not ok`** (`B-04-02` working-tree half), Phase 02 **265/265** + isolated **2371/2371**, Phase 03
+    isolated **742** + node **207**, phase-04 runner **11 files / 337 tests — 336 passed, 1 failed**.
+    **DR-53 confirmed in writing** (five edits scoping-only/stricter; DR-53 C in F03…F06; DR-53 D
+    satisfied); notes N-01 … N-07 ruled (**N-05** cosmetic title authorized, **N-07** six → **seven**
+    reds measured); **`G-04-F02-01` CLOSED**. **`D-04-F02-1` fixed now, QA-only (DR-54) → `B-04-04`:**
+    the F01 import arm scanned raw text and false-positived on AC-F02-4's own `require("fs")` /
+    `import("fs")` string literals; authorized form is **TypeScript-AST import detection** over the
+    same exact 8-file set (string literals ignored by construction — stricter; naive stripping
+    rejected as vacuous; bite control required; plus the cosmetic title fix); closure = F01 phase-04
+    suite **56/56**, phase-04 runner green (337 expected, as measured) ×3, `tests/f01` **78/78**,
+    **before the Phase 04 gate**. **`B-04-03`** — F02 uncommitted at gate time; commit
+    `phase-04: pace tokens and expression parser [F02]` **AUTHORIZED** (explicit paths only, never
+    `git add -A`; the DR-54 fix preferably its own commit) + fresh-clone re-check (expected numbers in
+    the gate §6 / `state.md`); one clone closes `B-04-01`, `B-04-02` (clone half) and `B-04-03`.
+    **No rework loop consumed; F02 does not reopen.**
   - **[x] F01 `packages/planner` skeleton, workspace links, `exports` keys, `PLANNER_LIMITS` —
     ACCEPT at rework loop 0** (`features/F01-planner-skeleton-and-workspace-links-gate.md`; QA
     verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing **PM-doc**
@@ -172,7 +206,27 @@
     particular **`tests/f05` 89/89** (`B-04-02` closure); `tests/phase-02` **265/265** zero `not ok`
     + isolated Vitest **47 / 2371**; isolated Phase 03 **44 / 742** + Phase 03 `node --test`
     **71 suites / 207 tests** zero `not ok`; isolated Phase 04 **5 / 53** ×3. **One clone closes
-    `B-04-01` and `B-04-02`; must close before the Phase 04 gate.**
+    `B-04-01` and `B-04-02`; must close before the Phase 04 gate.** *(F02 gate update, DR-54: the
+    clone is now expected at the F02 HEAD — use the cumulative `B-04-03` numbers, not the F01-era
+    `5 / 53` Phase 04 figure.)*
+  - **`B-04-03` — F02 uncommitted at gate time; commit AUTHORIZED** (`phase-04: pace tokens and
+    expression parser [F02]`; **explicit paths only, never `git add -A`**): planner
+    `src/{pace-token,pace-token.test,expression,expression.test,index,index.test}.ts`,
+    `tests/f01/workspace-contract.test.mjs` (planner `src` **4 → 8**), the three
+    `tests/phase-04/f01-planner-skeleton-and-workspace-links/*` files (DR-53 B + the DR-54/N-05 edit
+    if landed), `tests/phase-04/f02-pace-tokens-and-expressions/**`, the F02 reports and the PM doc
+    updates; the DR-54 fix preferably its own commit (`phase-04: AST import detection in F01 QA
+    guard [gate]`). Fresh-clone expectations: `pnpm test` **59 files / 1704 tests** ×4 `NODE_ENV`
+    (planner **4 / 219**), `tests/f01` **78/78**, `tests/f02` 38/38, `tests/f03…f07` **398/398**
+    sequential → Phase 01 **514/514**, `tests/f04` **121/121**, `tests/f05` **89/89**,
+    `tests/phase-02` **265/265** + isolated **2371/2371**, Phase 03 isolated **742** + node **207**,
+    Phase 04 isolated **11 / 337** (green with the DR-54 fix). One clone closes `B-04-01`,
+    `B-04-02` (clone half) and this item.
+  - **`B-04-04` — `D-04-F02-1` QA-only AST fix, AUTHORIZED** (DR-54): the F01 import arm scanned raw
+    text and false-positived on AC-F02-4's `require("fs")` / `import("fs")` string literals →
+    TypeScript-AST import detection over the same exact 8-file set, **stricter**, bite control
+    required, naive literal-stripping rejected; closure = F01 phase-04 suite **56/56**, phase-04
+    runner green (337 expected, as measured) ×3, `tests/f01` **78/78**, **before the Phase 04 gate**.
   - **DR-52 G forward corrections (no contract change — the per-card enumerations govern):** F02
     Allowed Files "(additive: two entries)" → **three** runtime names (`parsePaceToken`,
     `parseExpression`, `evaluateExpression`; surface 1 → 4); DR-51 B's phase-gate runtime surface

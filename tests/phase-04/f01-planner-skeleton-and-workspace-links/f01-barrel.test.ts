@@ -49,8 +49,13 @@ describe('AC-F01-5 — the barrel runtime surface is exact', () => {
     expect(Object.isFrozen(barrel.PLANNER_LIMITS.paceTokens)).toBe(true);
   });
 
-  it('exposes exactly the single F01 runtime symbol', () => {
-    expect(Object.keys(barrel).sort()).toEqual(['PLANNER_LIMITS']);
+  it('exposes exactly the four runtime names after F02 (1 -> 4, DR-53 B4)', () => {
+    expect(Object.keys(barrel).sort()).toEqual([
+      'PLANNER_LIMITS',
+      'evaluateExpression',
+      'parseExpression',
+      'parsePaceToken',
+    ]);
   });
 
   it('has retired PACKAGE_NAME', () => {

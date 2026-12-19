@@ -3156,4 +3156,219 @@ are corrected in the documents, not in any contract:
    `tests/f01` is expected to stay **78/78** through F02…F06 unless a card's QA adds tests (report
    the number as measured).
 
+## DR-53: Phase 4 F02 — QA-only scoping authorization for the F01 phase-04 QA pins, and the `ExpressionNode` binary-variant contract amendment (rework loop stays 0)
+
+**A. Situation (reported by QA and the developer; PM made no code, test or git change).** F02
+delivered `packages/planner/src/{pace-token,expression}{,.test}.ts` plus the additive barrel and
+`index.test.ts` runtime names (`packages/planner/src` **4 → 8** files, runtime surface
+`['PLANNER_LIMITS']` → **1 → 4** names), measured by the developer as: `pnpm install
+--frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`, `pnpm test` **59 files / 1704
+tests** ×4 `NODE_ENV`, `pnpm format:check` 0, `pnpm build` = pinned baseline, planner project **4
+files / 219 tests** (config 15, index 5, pace-token 73, expression 126), `tests/f04` **8/8**.
+QA's own F02 suite (`tests/phase-04/f02-pace-tokens-and-expressions/**`, **268** tests) passes, but
+**six tests in `tests/phase-04/f01-planner-skeleton-and-workspace-links/` are red** — all six are
+point-in-time pins written against the F01 state of `packages/planner/src` (4 files, 1 runtime name),
+and the F02 card named only `tests/f01/workspace-contract.test.mjs` as QA-owned, so QA correctly
+stopped instead of editing files the card did not authorize. The six, by cause (PM source review of
+the F01 suite; QA reports them as measured):
+
+1. `f01-package-and-purity.test.ts` — `SRC_FILES` is the exact flat **4**-file set
+   (`readdirSync`/`listFiles` arm).
+2. `f01-package-and-purity.test.ts` — the same `SRC_FILES` pin in the "the virtual probe never
+   touches production sources on disk" arm.
+3. `f01-package-and-purity.test.ts` — the 18-pattern forbidden-token purity scan walks **every**
+   `src` file including `*.test.ts`, and F02's card-mandated rejection matrix legitimately carries
+   the **string literals** `eval('1')`, `Function('return 1')()`, `process.exit(1)` in
+   `expression.test.ts`.
+4. `f01-package-and-purity.test.ts` — "no module other than `config.ts` re-declares the frozen limit
+   literals" scans non-test modules for `longestRecentRunKm`, which `expression.ts` legitimately
+   holds as a module-local variable vocabulary: the F02 card's REQ-F02-7 / AC-F02-6 require **zero
+   imports** in both modules, so the vocabularies cannot be read from `./config`.
+5. `f01-barrel.test.ts` — the exact runtime surface is pinned `toEqual(['PLANNER_LIMITS'])`.
+6. `f01-guard-bite.test.ts` — the baseline leg runs `tests/f01/workspace-contract.test.mjs`, which is
+   **57/58** until its own already-authorized planner `src` `4 → 8` extension
+   (`tests/f01/workspace-contract.test.mjs`, card QA-only line, DR-51 B) is applied in the same pass.
+
+**These are not QA defects and not a developer defect** (the developer edited no `tests/**` file and
+flagged both gaps before the gate). The gap is a **PM card omission**: the F02 card named one of the
+guards its own additive change invalidates instead of all of them. Recorded as **`G-04-F02-01`** (PM
+card guard-scope omission, closed by this record) — **no defect id, no rework instruction, rework
+loop stays 0/3, state not blocked.**
+
+**B. AUTHORIZED — QA-only, scoping-only, stricter; nothing deleted, skipped, focused or lowered.**
+Five edits, and only these:
+
+1. `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts` —
+   `SRC_FILES` **4 → exact 8** (`config{,.test}.ts`, `expression{,.test}.ts`, `index{,.test}.ts`,
+   `pace-token{,.test}.ts`), **both** usage arms; the assertion stays an exact, flat,
+   `toEqual`/`deepStrictEqual` set — no wildcard, no prefix match, no `>=`, no length-only check, no
+   subdirectory allowance.
+2. Same file — **purity scan scoped, pattern table byte-identical (all 18 patterns, no pattern
+   removed or softened):** applied to the **four production modules**
+   (`config.ts`, `index.ts`, `pace-token.ts`, `expression.ts`) as an **exact pinned list** (stricter
+   than "whatever is in `src`"); the two colocated test files stay in the scan with the **same**
+   table after **string/template-literal and comment stripping**, plus a **bite control** proving
+   the stripped scan still flags a planted `const x = eval('1');` written as code. Rationale: a
+   raw-text scan of test files forbids the very hostile literals AC-F02-4 *requires* to exist and be
+   rejected. No production assertion is relaxed; the production arm gains an exact file pin.
+3. Same file — the literal re-declaration scan keeps `262144` / `262_144` / `compressed_plan` over
+   **all non-test `src` modules** (unchanged) and its `longestRecentRunKm` arm is replaced by a
+   **stricter behavioural equality pin** (in the F02 suite): `parseExpression` accepts exactly
+   `PLANNER_LIMITS.expressionVariables` (each of the four evaluates to its supplied value; a fifth
+   identifier is `ok: false`), `parsePaceToken` accepts exactly `PLANNER_LIMITS.paceTokens` (all
+   eight parse, `'easy'` → `null`), and the mirrored bounds are pinned by behaviour (`500`/`501`
+   length, depth `8`/`9`, offset `600`/`601`). The mirror is now provably equal to the F01 authority
+   instead of merely absent from prose. `longestRecentRunKm` is a **vocabulary token, not a limit**;
+   the scan overreached on it.
+4. `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-barrel.test.ts` — the exact runtime
+   surface becomes `['PLANNER_LIMITS','evaluateExpression','parseExpression','parsePaceToken']`
+   (exact sorted `toEqual`; no `toContain`, no subset, no `length` check). `PACKAGE_NAME` absence and
+   the frozen-limit assertions stay byte-identical.
+5. `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts` — **no
+   assertion change**; only the title/comment text "exact four-file pin" → "exact eight-file pin".
+   The bite still bites: a planted `packages/planner/src/extra.ts` breaks the exact 8-file set. The
+   baseline leg turns green from edit 1 + the already-authorized `tests/f01` extension.
+
+**No other QA file is opened:** `f01-manifest-and-exports.test.ts`, `f01-config-limits.test.ts` and
+`helpers.ts` need no change (`helpers.ts` may gain one **additive** exported constant only; every
+existing helper stays byte-identical). `tests/phase-04/f02-*` is QA's own suite and may carry the
+extra pins of edit 3. `tests/f01/workspace-contract.test.mjs` keeps exactly its already-authorized
+`4 → 8` change and must measure **78/78** after this pass. No developer action, no production file,
+no `tests/f01`/`tests/phase-02`/`tests/f04` change beyond what was already authorized.
+
+**C. Standing rule adopted (applies F03 … F07).** A feature that grows `packages/planner/src` or its
+runtime surface invalidates the **point-in-time exact pins in `tests/phase-04/f01-…/**` too**, not
+only `tests/f01/workspace-contract.test.mjs`. Every later card must name, in its QA-only line, all
+three F01 phase-04 suite files and the expected **exact** values (src set, runtime surface) — the
+DR-32 "name every guard the feature invalidates" rule, extended to Phase 04's own suite. Applied
+now, additively, to the F03, F04, F05 and F06 cards.
+
+**D. `ExpressionNode` contract gap — RULED: amend the card additively; no alternative, no AC
+change, no rework.** REQ-F02-3's own grammar is `expr := term (('+'|'-') term)*` and
+`term := factor (('*'|'/') factor)*`, and AC-F02-3 requires `max(longestRecentRunKm + 1, 10)`,
+`1 + 2 * 3` = 7 and `(1 + 2) * 3` = 9 to parse **and evaluate**; no combination of the five
+contracted variants can represent a sum or a product. The Interface Contract's union was therefore
+incomplete — a **PM card defect** (the developer flagged it in Assumptions 1 / Known Gaps 1 before
+the gate, exactly as required, instead of shipping a silent deviation). The sixth variant is added
+to the F02 card (and to `plan.md`'s surface sketch), **byte-identical to the delivered type**:
+
+```ts
+| { kind: 'binary'; operator: '+' | '-' | '*' | '/'; left: ExpressionNode; right: ExpressionNode }
+```
+
+Terms, binding on the developer, QA and the gate:
+
+- The union is **closed at six variants**; the five contracted variants keep their exact `kind`
+  strings, field names and shapes; no name, signature or export changes.
+- The evaluator carries **no precedence logic** — structure is decided by the parser (`expr`/`term`
+  levels, left-associative; no unary operator except a leading `-` on a numeric literal; no
+  exponent, no strings, no booleans). `2 + 3 * 4` must be 14 through structure, not through an
+  evaluator rule.
+- A `binary` node with any other `operator` (`%`, `Symbol`), or a missing/`null`/`undefined`/`Symbol`
+  `left`/`right`, is a **malformed node → `RangeError` naming the problem, never a `TypeError`**
+  (`B-03-06` precedent; AC-F02-5 unchanged). `%` can only arrive by cast — `parseExpression` still
+  rejects it (AC-F02-4 unchanged).
+- **No tolerance, threshold, guardrail or acceptance criterion is changed.** AC-F02-3's numeric
+  assertions (7, 9, `max(...)` = 11 at `longestRecentRunKm: 10`, 13.5 at 12.5), AC-F02-4's rejection
+  list, AC-F02-5's `RangeError` matrix, AC-F02-6's purity scan and AC-F02-7's exact surface all
+  stand as written. QA must pin the AST by **deep equality including the `binary` nodes** (no
+  normalisation, no "contains a node of this kind"), and must pin the malformed-binary matrix.
+- **No rework:** the delivered code already matches the amended contract; rework loop stays **0**.
+
+**E. Unchanged / not decided here.** `tests/f04/dependency-contract.test.mjs`, the `tests/phase-02`
+guards and `tests/f01`'s other pins are unaffected (no manifest, dependency or lockfile change;
+`packages/shared/src` and `packages/fitness/src` untouched). `B-04-01` and `B-04-02` stand unchanged
+and must still close before the Phase 04 gate. The `D-04-F01-01` / `B-04-02` closure measurement
+(`node --test tests/f05/*.test.mjs` → **89/89**, zero `not ok`) remains part of this QA pass.
+
+**F. Next.** QA applies B (edits 1-5) plus the already-authorized `tests/f01` planner `4 → 8`
+extension, re-runs, and writes `docs/reports/phase-04/features/F02-pace-tokens-and-expressions-test-report.md`
+with the AC-F02-1 … AC-F02-8 map and the measured numbers; PM then gates F02. **The six reds consume
+no rework loop and open no defect against QA or the developer.**
+
+## DR-54: Phase 4 F02 gate — ACCEPT at rework loop 0; DR-53 confirmed in writing; `D-04-F02-1` fixed now by a QA-only TypeScript-AST import guard (not backlogged, no rework)
+
+**A. Situation (PM read the dev report, the QA test report and the diffs; PM made no code, test or git
+change).** F02 delivered `packages/planner/src/{pace-token,expression}{,.test}.ts` plus the additive
+barrel and `index.test.ts` names (`packages/planner/src` **4 → 8** files, runtime surface
+`['PLANNER_LIMITS']` → **1 → 4**), measured by QA as: `pnpm install --frozen-lockfile` 0, `pnpm lint`
+0, `pnpm typecheck` **8 `Done`**, `pnpm test` **59 files / 1704 tests** ×4 `NODE_ENV`, `pnpm
+format:check` 0, `pnpm build` = pinned baseline, planner project **4 files / 219 tests**, `tests/f01`
+**78/78**, `tests/f04` **121/121** (8/8), `tests/f05` **89/89** (zero `not ok` — the `D-04-F01-01` /
+`B-04-02` closure measurement reproduces), Phase 02 node guards **265/265**, isolated Phase 02 Vitest
+**47 / 2371**, isolated Phase 03 QA **44 / 742** + `node --test` **71 suites / 207 tests**. QA verdict
+**PASS WITH NOTES**, **0 blocker / 0 major**, **AC-F02-1 … AC-F02-8 PASS**; QA's own suite
+`tests/phase-04/f02-pace-tokens-and-expressions/**` is **6 files / 281 tests, 3× green**. One **minor**
+defect remains: **`D-04-F02-1`** — `tests/phase-04/f01-planner-skeleton-and-workspace-links/
+f01-package-and-purity.test.ts` › "only imports relative modules, @coach/shared, @coach/fitness and
+vitest in tests" scans **raw text** with `importSpecifiers()`, whose regex also matches
+`require("fs")` / `import("fs")` inside the **string literals** AC-F02-4 *requires* to exist in
+`packages/planner/src/expression.test.ts:304-305,346-347` → that file **55/56**, phase-04 runner
+**336/337**, deterministic 3/3. **Pre-existing and not F02 code:** `git show HEAD:…` carries the
+identical arm and `expression.test.ts` is unchanged by QA (it is the first planner feature whose
+colocated tests legitimately carry eval-like literals).
+
+**B. RULED — fix now, QA-only, scoping-only and strictly stronger (not backlogged, not a rework).**
+Two alternatives rejected: **(1) backlog only** — the phase-04 suite would still be red at the Phase 04
+phase gate, and a false positive must not make a correct feature look red (`B-01-06` precedent: a QA
+suite cannot be red at a phase gate); **(2) "strip string/template literals, then scan"** — QA's own
+analysis is right that this is wrong here: every genuine module specifier in that arm *is* inside a
+string literal, so stripping would make the guard vacuous (always `[]`). **Authorized:** in that one
+arm of that one file, replace the raw-text `importSpecifiers()` call with **TypeScript-AST detection**
+over the same exact 8-file set — `ts.createSourceFile` + a walk for `ImportDeclaration` /
+`ExportDeclaration` module specifiers, `ImportEqualsDeclaration` external references, and
+`import()` / `require()` **CallExpression** nodes — which ignores string literals **by construction**
+(so AC-F02-4's payloads stop being counted while every real specifier still is). Terms:
+
+- **Scope:** `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts`
+  only — that arm, the cosmetic N-05 title text, and removal of the now-dead raw-text helper **only
+  if** no other arm in the file uses it. Nothing else in `tests/phase-04/f01-…/**`, `tests/f01/**`,
+  `tests/phase-02/**`, `tests/f04/**`, `tests/phase-03/**` or the F02 suite changes.
+- **Nothing lowered:** exact flat **8**-file `SRC_FILES` set (both arms), the exact import allowlist
+  (relative, `@coach/shared`, `@coach/fitness`, `vitest` in tests), the 18-pattern purity table
+  **byte-identical** with its scoped production/test-file arms and 14 bite controls, the
+  `262144`/`262_144`/`compressed_plan` literal arms, the barrel assertions and the guard-bite suite.
+- **Stricter, provably:** the AST arm keeps a **bite control** — a real `import … from 'fs'` /
+  `require('fs')` / `import('fs')` written as **code** still fails, while the same text as a string
+  literal is clean; no `skip`/`todo`/`only`, no early return, no empty-set shortcut.
+- **Closure (must close before the Phase 04 phase gate; reported as measured, never tuned):** the F01
+  phase-04 suite **56/56**, the whole phase-04 runner **green (337 expected)**, ×3 isolated, zero
+  flakes, `tests/f01` stays **78/78**. Applied by QA in the next QA pass (F03 QA) or in a dedicated QA
+  pass the orchestrator schedules first.
+- **No F02 production change, no rework instruction, rework loop stays 0, state not blocked.** Noted
+  in the F02 card §Risks/Notes and added to the **F03 card's QA-only line** so the next pass carries it.
+
+**C. DR-53 confirmed in writing (A, B, C, D all verified by PM diff review).** The **five DR-53 B
+edits** are scoping-only, additive and stricter — exact `SRC_FILES` **4 → 8** in both arms as a flat
+exact `toEqual`; the 18-pattern table byte-identical over an **exact pinned four-module production
+list** plus a literal-stripped test-file arm with a bite control; the `longestRecentRunKm` literal arm
+replaced by the **behavioural equality pin** (`f02-mirror-equality.test.ts`); exact runtime surface
+**1 → 4**; guard-bite title text only. **DR-53 C** was applied to F03/F04/F05/F06 (src
+**8 → 10 → 12 → 13 → 17**, runtime **4 → 6 → 7 → 7 → 9**). **DR-53 D** is satisfied: the delivered
+`ExpressionNode` is the closed **six-variant** union byte-identical to the amended card, the evaluator
+carries no precedence logic (`2 + 3 * 4` = 14 through the tree), malformed `binary` → `RangeError`
+never `TypeError`, and QA pinned the AST by deep equality incl. `binary` plus the 20-case
+malformed-binary matrix. **No tolerance, threshold, guardrail or acceptance criterion was changed.**
+Notes ruled: **N-01** five edits confirmed; **N-02** exact deep-equality AST pins accepted (suite
+268 → 281); **N-03** the behavioural mirror-equality pin accepted as the preferred DR-53 B3 form;
+**N-04** QA's own scope-boundary arm scoped off PM-owned `plan.md`/`state.md` accepted (QA's own new
+file, no production assertion removed); **N-05** QA **authorized** to correct the stale "exact flat
+four-file F01 set" describe title — **cosmetic only, no assertion change**; **N-06** QA reproduced
+every developer number; **N-07** DR-53 A's "six reds" corrected to the **measured seven**, the seventh
+being `D-04-F02-1`. Dev assumptions 1-8 / Known Gaps 1-3 accepted (the `ExpressionNode` gap was a PM
+card defect closed by DR-53 D; the `tests/f01` red was the pre-authorized extension and is green).
+
+**D. Outcome.** **F02 ACCEPT at rework loop 0** (gate
+`docs/reports/phase-04/features/F02-pace-tokens-and-expressions-gate.md`). Backlog: **`B-04-03`** —
+F02 uncommitted at gate time; commit `phase-04: pace tokens and expression parser [F02]` **AUTHORIZED**
+with explicit paths only, never `git add -A`, plus the fresh-clone re-check numbers recorded in the gate
+§6 (one clone also closes `B-04-01` and `B-04-02`); **`B-04-04`** — the DR-54 fix + its closure
+measurement. `B-04-02`'s working-tree half is now measured green (`tests/f05` **89/89**, zero
+`not ok`); only its clone re-verification remains. `B-03-06` gains no member (F02's guards are
+`typeof`-first by contract). No escalation open; nothing merged, no tag, no `OWNER_APPROVED.md`.
+
+**E. Next.** **F03** — `parseTemplate(json | csv)`: developer builds it; the next QA pass applies the
+DR-54 fix (or a dedicated QA pass does, first) and re-measures the phase-04 suite green. `B-04-01`,
+`B-04-02` (clone half) and `B-04-04` must all close before the Phase 04 phase gate.
+
 

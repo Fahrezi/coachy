@@ -3,15 +3,20 @@
 - Stage: **Phase 04 (roadmap phase 4 of 23) — `in_progress`** — branch `phase-04-planner` (created
   from `integration` after the Phase 03 owner approval, `docs/reports/phase-03/OWNER_APPROVED.md`,
   2026-12-17, "Authorized next phase: 04"). `plan.md`, `state.md` (`in_progress`, **current feature
-  F02**, rework loop **0**, not blocked), seven feature cards
-  `docs/reports/phase-04/features/F01…F07-*.md`, decisions **DR-49 / DR-50 / DR-51 / DR-52**.
+  F03**, rework loop **0**, not blocked), seven feature cards
+  `docs/reports/phase-04/features/F01…F07-*.md`, decisions **DR-49 / DR-50 / DR-51 / DR-52 / DR-53 /
+  DR-54**.
   Feature order: **F01** planner skeleton + workspace links + `PLANNER_LIMITS` → **F02** pace-token
   grammar + named-function expression parser → **F03** `parseTemplate(json | csv)` → **F04**
   `generatePlan` + the four warnings → **F05** built-in
   `templates/marathon-2day-v1.{json,csv}` + owner snapshot → **F06** `diffPlans` +
-  `rebaselinePlan` → **F07** `README.md` refresh (`B-03-01`). One feature at a time. **Next:
-  developer builds F02.** **F01 ACCEPT at rework loop 0** (DR-52; QA **PASS WITH NOTES**, 0 blocker /
-  0 major, 1 minor pre-existing PM-doc `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). Delivered:
+  `rebaselinePlan` → **F07** `README.md` refresh (`B-03-01`). One feature at a time. **Next: the
+  developer builds F03**, and the next QA pass (F03 QA, or a dedicated QA pass the orchestrator
+  schedules first) applies the **DR-54** QA-only fix and re-measures the phase-04 runner green.
+  **F02 ACCEPT at rework loop 0** (DR-54; QA **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor
+  pre-existing QA-owned F01 guard `D-04-F02-1`, AC-F02-1 … AC-F02-8 all PASS) and **F01 ACCEPT at
+  rework loop 0** (DR-52; QA **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
+  `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). F01 delivered:
   `packages/planner` wired to `@coach/shared` + `@coach/fitness` as `workspace:*` (no `zod`, no new
   external dependency), deep-frozen `PLANNER_LIMITS` (**10** contracted keys — the card's AC-F01-4
   "11" was corrected to 10), relative re-export barrel (`PACKAGE_NAME` retired), one additive
@@ -60,6 +65,54 @@
   adaptations confirmed, `B-04-01` authorized, the DR-52 G forward corrections). **No escalation
   open; no production code, test or commit by PM; no `OWNER_APPROVED.md` for Phase 04, nothing
   merged, no tag.**
+- **F02 ACCEPT at rework loop 0 (DR-54)** — gate
+  `docs/reports/phase-04/features/F02-pace-tokens-and-expressions-gate.md`; QA **PASS WITH NOTES**,
+  **0 blocker / 0 major**, **1 minor `D-04-F02-1`** (pre-existing **QA-owned** guard overreach in an
+  F01 pin — **not F02 code**), **AC-F02-1 … AC-F02-8 all PASS**, F02 QA suite
+  `tests/phase-04/f02-pace-tokens-and-expressions/**` **6 files / 281 tests ×3 green, 0 flakes**.
+  Delivered `packages/planner/src/{pace-token,expression}{,.test}.ts` + additive barrel and
+  `index.test.ts` names: `packages/planner/src` **4 → 8** files, runtime surface
+  `['PLANNER_LIMITS']` → **1 → 4** (`parsePaceToken`, `parseExpression`, `evaluateExpression`); a
+  single anchored pace regex (eight tokens, signed offset **1…600 s**, `null` for everything else,
+  never throws/coerces), a hand-written recursive-descent expression parser over the **closed
+  six-variant** `ExpressionNode` union (the DR-53 D `binary` node included; `max`/`min` ≥ 2 args,
+  `round` exactly 1; 500-char length, depth 8; no `eval`/`Function`/dynamic `RegExp`, **zero
+  imports** — the `PLANNER_LIMITS` values are mirrored module-locally and pinned behaviourally) and a
+  pure `typeof`-first evaluator with **no precedence logic** (`2 + 3 * 4` = 14 through the tree) that
+  fails closed with `RangeError` (never `TypeError`, incl. malformed `binary`) and mutates nothing;
+  the developer edited no `tests/**` file and flagged both gaps before the gate. Measured (QA-run):
+  install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **59 files / 1704 tests** ×4
+  `NODE_ENV` (planner project **4 / 219**: config 15, index 5, pace-token 73, expression 126),
+  format 0, build = pinned baseline, `tests/f01` **78/78**, `tests/f04` **121/121**
+  (`dependency-contract` 8/8), **`tests/f05` 89/89 with zero `not ok`** (`D-04-F01-01` closure — the
+  `B-04-02` working-tree half), Phase 02 `node --test` **265/265** zero `not ok` + isolated Vitest
+  **47 / 2371**, isolated Phase 03 QA **44 / 742** + `node --test` **71 suites / 207 tests** zero
+  `not ok`, phase-04 runner **11 files / 337 tests — 336 passed, 1 failed (`D-04-F02-1`)**.
+  **DR-53 confirmed in writing** (DR-54 C): the five QA-only test edits are scoping-only, additive and
+  stricter; **DR-53 C** is in F03/F04/F05/F06 (plus the DR-54 bullet added to F03); **DR-53 D** is
+  satisfied by the delivered six-variant AST (no precedence logic, malformed `binary` → `RangeError`)
+  and by QA's exact deep-equality pins; notes N-01 … N-07 ruled (**N-05** cosmetic describe-title fix
+  authorized, **N-07** DR-53 A's red count six → **seven** measured); **`G-04-F02-01` CLOSED**, **no
+  rework loop consumed**. **`D-04-F02-1` — fixed now, QA-only (DR-54), NOT backlog-only:** the
+  `f01-package-and-purity.test.ts` import arm scanned raw text and false-positived on the string
+  literals AC-F02-4 requires (`require("fs")` / `import("fs")` in `expression.test.ts`); the
+  authorized form is **TypeScript-AST import detection** (`ImportDeclaration` / `ExportDeclaration`
+  specifiers, `ImportEqualsDeclaration` external refs, `import()`/`require()` `CallExpression`
+  nodes) over the same exact 8-file set — string literals ignored by construction, **stricter**;
+  naive literal-stripping rejected as vacuous; a bite control required (a real `import 'fs'` written
+  as code still fails) plus the cosmetic title correction. Closure: F01 phase-04 suite **56/56**,
+  phase-04 runner green (337 expected, reported as measured) ×3, `tests/f01` **78/78** — **before the
+  Phase 04 gate** → **`B-04-04`**. **`B-04-03`** — F02 uncommitted at gate time; commit
+  `phase-04: pace tokens and expression parser [F02]` **AUTHORIZED** (explicit paths only, never
+  `git add -A`; the DR-54 fix preferably its own commit `phase-04: AST import detection in F01 QA
+  guard [gate]`) plus the QA fresh-clone re-check (clone clean; install 0; lint 0; format 0;
+  `pnpm typecheck` **8** `Done`; `pnpm test` **59 / 1704** ×4 `NODE_ENV`, planner **4 / 219**; build =
+  pinned baseline; `test:e2e` 0; `tests/f01` **78/78**, `tests/f02` 38/38, `tests/f03…f07`
+  **398/398** sequential → Phase 01 **514/514**, `tests/f04` **121/121**, `tests/f05` **89/89**;
+  `tests/phase-02` **265/265** zero `not ok` + isolated **2371/2371**; Phase 03 isolated **742** +
+  node **207**; Phase 04 isolated **11 / 337**, green with the DR-54 fix). **`B-04-01`**,
+  **`B-04-02`** (clone half), **`B-04-03`** and **`B-04-04`** must all close before the Phase 04
+  gate; **one clone closes the first three**.
 - *Phase 03 record (closed — approved 2026-12-17; see `docs/reports/phase-03/OWNER_APPROVED.md`):*
   **Phase 03 (roadmap phase 3 of 23) — `awaiting_owner`, phase complete (stopped for owner
   review)** — **all six features ACCEPT** (F01–F05 at rework loop 0, **F06 ACCEPT at rework loop 1,

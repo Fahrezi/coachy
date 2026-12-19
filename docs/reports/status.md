@@ -5,11 +5,16 @@
   started on branch `phase-04-planner`, created from `integration` after the Phase 03 owner
   approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next phase: 04").
   Plan `docs/reports/phase-04/plan.md`; state `docs/reports/phase-04/state.md` (current feature
-  **F02**, rework loop 0, not blocked); seven feature cards
-  `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50, DR-51, DR-52**.
+  **F03**, rework loop 0, not blocked); seven feature cards
+  `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50, DR-51, DR-52,
+  DR-53, DR-54**.
   **F01 ACCEPT at rework loop 0** (gate: `features/F01-planner-skeleton-and-workspace-links-gate.md`;
   QA verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
-  `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). No production code, test or commit by PM; no
+  `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). **F02 ACCEPT at rework loop 0** (gate:
+  `features/F02-pace-tokens-and-expressions-gate.md`; QA verdict **PASS WITH NOTES**, 0 blocker /
+  0 major, 1 minor pre-existing QA-owned F01 guard `D-04-F02-1`, AC-F02-1 … AC-F02-8 all PASS;
+  **DR-54** confirms DR-53 and authorizes the QA-only AST import guard fix). No production code,
+  test or commit by PM; no
   escalation open. `B-03-01` (README refresh) is scheduled as **F07**.
 - **Feature order (Phase 04):** F01 planner skeleton + workspace links + `PLANNER_LIMITS` → F02
   pace-token grammar + expression parser → F03 `parseTemplate(json | csv)` → F04 `generatePlan` +
@@ -48,8 +53,50 @@
   correction) closed on the doc edit, QA re-verification outstanding — **both must close before the
   Phase 04 gate**. **DR-52 G forward corrections:** F02 Allowed Files "(additive: two entries)" →
   **three**; DR-51 B runtime surface **8 → 9** names at the phase gate (1 → 4 → 6 → 7 → 7 → 9); the
-  stale `tests/f01` **77/77** prediction in the F02…F06 cards → **78/78**. **Next: developer builds
-  F02.** All six Phase 03 features below are the
+  stale `tests/f01` **77/77** prediction in the F02…F06 cards → **78/78**.
+- **F02 — pace-token grammar + named-function expression parser** — **ACCEPT at rework loop 0**
+  (gate: `docs/reports/phase-04/features/F02-pace-tokens-and-expressions-gate.md`; **DR-54**). QA
+  verdict **PASS WITH NOTES**, **0 blocker / 0 major**, **1 minor `D-04-F02-1`** (pre-existing
+  QA-owned guard overreach in an F01 pin, **not F02 code**), **AC-F02-1 … AC-F02-8 all PASS**, F02 QA
+  suite **6 files / 281 tests ×3 green, 0 flakes**. Delivered
+  `packages/planner/src/{pace-token,expression}{,.test}.ts` + additive barrel and `index.test.ts`
+  names: `packages/planner/src` **4 → 8** files, runtime surface `['PLANNER_LIMITS']` → **1 → 4**
+  (`parsePaceToken`, `parseExpression`, `evaluateExpression`); a single anchored pace regex (eight
+  tokens, signed offset `1…600 s`, `null` for everything else), a hand-written recursive-descent
+  expression parser over the **closed six-variant** `ExpressionNode` union (incl. the DR-53 D
+  `binary` node; `max`/`min` ≥ 2 args, `round` exactly 1; 500-char and depth-8 limits; no `eval`, no
+  `Function`, no dynamic `RegExp`, zero imports) and a pure `typeof`-first evaluator with **no
+  precedence logic** (`2 + 3 * 4` = 14 through the tree) that fails closed with `RangeError` and
+  never mutates its inputs; the developer edited no `tests/**` file and flagged both gaps pre-gate.
+  Measured (QA-run): install 0; lint 0; `pnpm typecheck` **8** `Done`; `pnpm test` **59 files / 1704
+  tests** ×4 `NODE_ENV` (planner project **4 / 219**: config 15, index 5, pace-token 73,
+  expression 126); format 0; build = pinned baseline; `tests/f01` **78/78**, `tests/f04` **121/121**
+  (`dependency-contract` 8/8), **`tests/f05` 89/89 with zero `not ok`** (`D-04-F01-01` closure
+  reproduces — the `B-04-02` working-tree half), Phase 02 `node --test` **265/265** zero `not ok` +
+  isolated Vitest **47 / 2371**, isolated Phase 03 QA **44 / 742** + `node --test` **71 suites / 207
+  tests** zero `not ok`, phase-04 runner **11 files / 337 tests — 336 passed, 1 failed
+  (`D-04-F02-1`)**. **DR-53 confirmed in writing** by DR-54 (the five QA-only test edits are
+  scoping-only, additive and stricter; **DR-53 C** in F03…F06; **DR-53 D** satisfied by the delivered
+  six-variant AST, no precedence logic, malformed `binary` → `RangeError`); notes N-01 … N-07 ruled
+  (**N-05** cosmetic describe-title fix authorized, **N-07** DR-53 A's red count six → **seven**
+  measured); **`G-04-F02-01` CLOSED**, no rework loop consumed. **`D-04-F02-1` — fixed now, QA-only
+  (DR-54), NOT backlog-only:** the `f01-package-and-purity.test.ts` import arm scanned raw text and
+  false-positived on the string literals AC-F02-4 requires (`require("fs")` / `import("fs")`); the
+  authorized form is **TypeScript-AST import detection** over the same exact 8-file set (string
+  literals ignored by construction — **stricter**; naive literal-stripping rejected as vacuous) plus a
+  bite control and the cosmetic title correction — closure = F01 phase-04 suite **56/56**, phase-04
+  runner green (337 expected, as measured) ×3, `tests/f01` **78/78**, **before the Phase 04 gate**,
+  tracked as **`B-04-04`** and carried in the F03 card. **`B-04-03`** — F02 uncommitted at gate time;
+  commit `phase-04: pace tokens and expression parser [F02]` **AUTHORIZED** (explicit paths only,
+  never `git add -A`; the DR-54 fix preferably its own commit
+  `phase-04: AST import detection in F01 QA guard [gate]`) + QA fresh-clone re-check (clone clean;
+  install 0; lint 0; format 0; `pnpm typecheck` **8** `Done`; `pnpm test` **59 / 1704** ×4 `NODE_ENV`,
+  planner **4 / 219**; build = pinned baseline; `test:e2e` 0; `tests/f01` **78/78**, `tests/f02`
+  38/38, `tests/f03…f07` **398/398** sequential → Phase 01 **514/514**, `tests/f04` **121/121**,
+  `tests/f05` **89/89**; `tests/phase-02` **265/265** zero `not ok` + isolated **2371/2371**; Phase 03
+  isolated **742** + node **207**; Phase 04 isolated **11 / 337**, green with the DR-54 fix) — one
+  clone closes `B-04-01`, `B-04-02` (clone half) and `B-04-03`; **all still must close before the
+  Phase 04 gate**. All six Phase 03 features below are the
   **Phase 03 historical record — Phase 03 is closed and owner-approved** (branch
   `phase-03-fitness-model` at `bfc0c0d`, merged into `integration` by the orchestrator).
 - **Phase 03 (approved by the owner 2026-12-17):** `docs/reports/phase-03/OWNER_APPROVED.md`

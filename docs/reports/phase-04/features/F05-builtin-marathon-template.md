@@ -96,6 +96,17 @@ set **12 → 13** files (`builtin-template.test.ts`, one file, no new module) �
 new: no existing guard pins it (PM re-checked: `tests/f01/scope-boundary` scans `src/` only;
 `tests/f07` README pins stay green because the README is untouched until F07).
 
+**QA-only (standing rule, DR-53 C — added at the F02 gate-prep):** the F01 phase-04 suite carries the
+same point-in-time facts and **must** be extended in this feature's QA pass, additively and exactly,
+nothing removed or lowered:
+
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts` — exact
+  `SRC_FILES` **8 → 13** (both usage arms, still a flat exact `toEqual` set).
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-barrel.test.ts` — runtime surface
+  stays **7** names (this feature adds no runtime export); pin it exactly as it stands.
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts` — title/comment
+  text only ("eight-file pin" → "thirteen-file pin"); assertions unchanged.
+
 ## Acceptance Criteria
 
 | Id | Criterion | Planned test |

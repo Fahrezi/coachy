@@ -96,6 +96,8 @@ export type PaceBase = 'easy_slow' | 'easy_fast' | 'marathon' | 'threshold' | 'i
 export interface PaceToken { base: PaceBase; offsetSeconds: number }
 export function parsePaceToken(source: string): PaceToken | null;
 export type ExpressionNode = /* number | variable | call */ ...;
+// closed at SIX variants (DR-53 D): number, variable, max, min, round plus
+// { kind: 'binary'; operator: '+' | '-' | '*' | '/'; left: ExpressionNode; right: ExpressionNode }
 export function parseExpression(source: string):
   | { ok: true; node: ExpressionNode } | { ok: false; message: string };
 export function evaluateExpression(node: ExpressionNode, variables: ExpressionVariables): number;

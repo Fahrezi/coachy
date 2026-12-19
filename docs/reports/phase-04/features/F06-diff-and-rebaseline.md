@@ -131,6 +131,18 @@ set **13 → 17** files (`diff{,.test}.ts`, `rebaseline{,.test}.ts`); `tests/pha
 regenerated **only if** the REQ-F06-7 label form changes labels (recorded in the F06 gate, with the
 reason). `tests/phase-04/f06-*` is QA's own suite.
 
+**QA-only (standing rule, DR-53 C — added at the F02 gate-prep):** the F01 phase-04 suite carries the
+same point-in-time facts and **must** be extended in this feature's QA pass, additively and exactly,
+nothing removed or lowered:
+
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts` — exact
+  `SRC_FILES` **8 → 17** (both usage arms, still a flat exact `toEqual` set).
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-barrel.test.ts` — exact runtime
+  surface **7 → 9** names, per this card's REQ/Interface Contract enumeration (`diffPlans`,
+  `rebaselinePlan`; the phase-gate total is **9**, not 8 — DR-52 G).
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts` — title/comment
+  text only ("eight-file pin" → "seventeen-file pin"); assertions unchanged.
+
 ## Acceptance Criteria
 
 | Id | Criterion | Planned test |

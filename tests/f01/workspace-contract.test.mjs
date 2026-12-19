@@ -497,26 +497,35 @@ describe('REQ-F01-7 placeholder packages', () => {
 
     // F01 pin: the exact flat `src` set (4 files). Each later Phase 4 feature
     // extends it additively (DR-51 B: 4 -> 8 -> 10 -> 12 -> 13 -> 17).
-    it('src contains exactly the four F01 files', () => {
+    //
+    // F02 extension (F02 card §"Allowed Files" QA-only / DR-51 B, additive and
+    // exact-set only, nothing removed or lowered): the exact `src` set gains
+    // `expression.test.ts`, `expression.ts`, `pace-token.test.ts` and
+    // `pace-token.ts` — 4 -> 8 files, still exact `deepStrictEqual`.
+    it('src contains exactly the eight F02 files', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/planner/src must stay flat at F01',
+        'packages/planner/src must stay flat at F02',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'config.test.ts',
         'config.ts',
+        'expression.test.ts',
+        'expression.ts',
         'index.test.ts',
         'index.ts',
+        'pace-token.test.ts',
+        'pace-token.ts',
       ]);
     });
 
     it('no module in src imports zod, a node builtin or a package outside the workspace links', () => {
       const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
       assert.ok(
-        files.length >= 4,
-        `expected the F01 files and colocated tests, found ${files.length}`,
+        files.length >= 8,
+        `expected the F01 + F02 files and colocated tests, found ${files.length}`,
       );
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));

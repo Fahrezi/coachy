@@ -190,6 +190,17 @@ Developer:
 set **10 → 12** files (`generate-plan{,.test}.ts`), additive and exact. `tests/phase-04/f04-*` is
 QA's own suite; the owner-plan snapshot belongs to F05.
 
+**QA-only (standing rule, DR-53 C — added at the F02 gate-prep):** the F01 phase-04 suite carries the
+same point-in-time facts and **must** be extended in this feature's QA pass, additively and exactly,
+nothing removed or lowered:
+
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts` — exact
+  `SRC_FILES` **8 → 12** (both usage arms, still a flat exact `toEqual` set).
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-barrel.test.ts` — exact runtime
+  surface **4 → 7** names, per this card's REQ/Interface Contract enumeration.
+- `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts` — title/comment
+  text only ("eight-file pin" → "twelve-file pin"); assertions unchanged.
+
 ## Acceptance Criteria
 
 | Id | Criterion | Planned test |
