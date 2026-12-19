@@ -502,12 +502,17 @@ describe('REQ-F01-7 placeholder packages', () => {
     // exact-set only, nothing removed or lowered): the exact `src` set gains
     // `expression.test.ts`, `expression.ts`, `pace-token.test.ts` and
     // `pace-token.ts` — 4 -> 8 files, still exact `deepStrictEqual`.
-    it('src contains exactly the eight F02 files', () => {
+    //
+    // F03 extension (F03 card §"Allowed Files" QA-only / DR-51 B / DR-55,
+    // additive and exact-set only, nothing removed or lowered): the exact `src`
+    // set gains `parse-template.test.ts` and `parse-template.ts` — 8 -> 10
+    // files, still exact `deepStrictEqual`.
+    it('src contains exactly the ten F03 files', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/planner/src must stay flat at F02',
+        'packages/planner/src must stay flat at F03',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'config.test.ts',
@@ -518,6 +523,8 @@ describe('REQ-F01-7 placeholder packages', () => {
         'index.ts',
         'pace-token.test.ts',
         'pace-token.ts',
+        'parse-template.test.ts',
+        'parse-template.ts',
       ]);
     });
 

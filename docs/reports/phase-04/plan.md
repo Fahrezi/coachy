@@ -51,6 +51,11 @@ become real in Phase 04 (`B-03-01`). No UI, no storage, no network, no AI.
   `tests/f01/lib.mjs`, `tests/f01/workspace-contract.test.mjs` (planner placeholder → positive
   pinning), `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs`,
   `tests/f04/dependency-contract.test.mjs`, and the three Phase 02 F11 README assertions.
+- Pre-authorized **QA-only, scoping-only, stricter** updates to **every earlier phase-04 QA pin**
+  (`tests/phase-04/f01-…/**`, `f02-…/**`, … `f0N-…/**`) in each feature's own QA pass, **no PM round
+  trip** — five mandatory conditions (exact sets; no deletions/skips/loosening; pin new symbols;
+  preserve bite controls; report before → after diffs for PM review), anything outside them → QA stops
+  and reports. **DR-55**; the blanket bullet is in the F03, F04, F05 and F06 cards.
 
 ## Scope Out
 

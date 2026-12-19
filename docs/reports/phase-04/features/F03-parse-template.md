@@ -69,9 +69,14 @@ Unknown fields, control characters and eval-like strings are **rejected**, never
   with a `row <n>` path). Cell grammar: `week` = a phase name declared in `header.phases` (the
   `phase` of the produced session); `day` = a weekday id that equals `header.weekPattern.quality`
   (slot `quality`) or `header.weekPattern.long` (slot `long`) — any other weekday is an issue;
-  `kind` = a non-empty string; `distance_km` = a number or a distance token; `segments` = `;`
+  `kind` = a non-empty string; `distance_km` = a number or a distance token, **validated on every row,
+  unconditionally, before the value is used or discarded** (an off-grammar token, a control character
+  or an empty cell is an issue at `row <n>` — never silently dropped); `segments` = `;`
   separated items `type[:distanceKm[:pace]]` with a non-empty `type` (a `pace` cell must parse via
-  `parsePaceToken`, a `distanceKm` cell as in REQ-F03-5). Session ids are `csv-<rowNumber>` (the
+  `parsePaceToken`, a `distanceKm` cell as in REQ-F03-5). **CSV `distance_km` mapping** (PM default,
+  DR-50 §A2 / the F03 gate N-04): a valid row value becomes `segments[0].distanceKm` **only when that
+  first item declares none**; an explicit `type:<distanceKm>` in the segments cell wins; a valid but
+  unused cell is discarded without an issue. Session ids are `csv-<rowNumber>` (the
   1-based data-row index; ≤ 100 chars). The assembled document (header + rows) then goes through
   **the same** schema + semantic pipeline as JSON, and the result is a `Template`.
 - REQ-F03-7: The returned `Template` is a fresh object (no shared references with the input, no
@@ -140,6 +145,37 @@ nothing removed or lowered:
   **rejected** as vacuous. Report as measured: F01 suite **56/56**, phase-04 runner green, `tests/f01`
   **78/78**.
 
+**QA-only (standing rule, DR-55 — added at the F03 QA authorization; supersedes the DR-53 C
+enumeration):** **every** earlier phase-04 QA pin file is in scope for this feature's QA pass —
+`tests/phase-04/f01-…/**`, `tests/phase-04/f02-…/**` and, going forward,
+`tests/phase-0N/f0M-…/**` for every `M < N` — because each carries the same point-in-time facts this
+feature invalidates. QA may extend them **additively, exactly and strictly, without another PM round
+trip**, under all five of: **(1) exact sets** — each exact `SRC_FILES` / `src` set /
+`PRODUCTION_MODULES` / `COLOCATED_TEST_FILES` / `ALLOWED_PRODUCTION_PATHS` / `RUNTIME_SURFACE` /
+barrel array extended to the exact post-feature list, still a flat exact `toEqual` / `deepStrictEqual`
+/ `length` pin, never a wildcard, `>=`, "contains at least", or a set derived from the filesystem or
+from the module's own exports; **(2) no deletions, skips or loosening** — nothing deleted,
+`skip`/`todo`/`only`, early-returned or swallowed, no tolerance/threshold/timeout change, no allowlist
+widened beyond this card's enumerated paths, and no assertion that is not a point-in-time fact
+touched; **(3) pin new symbols** — every runtime symbol this card's Interface Contract enumerates
+added to every exact surface/barrel array, every new file to every exact file set; **(4) preserve bite
+controls** — every negative control, bad sample and guard-bite/mutant proof kept and still biting on a
+removed **or** extra entry; **(5) report diffs** — the QA test report lists each edited file with the
+before → after value per assertion and states that (1)-(4) hold, and the PM gate reviews that diff.
+Anything that cannot be done under (1)-(4) — a genuine loosening, a production-behaviour dispute, or a
+red caused by delivered code — is **not** edited: QA **stops and reports** it. Production code,
+`tests/f01/**`, `tests/f02…f07/**`, `tests/f04/**`, `tests/phase-02/**`, `tests/phase-03/**`, the F05
+snapshot and every AC/tolerance/threshold are **out of scope**.
+
+**Measured reds this QA pass must close (DR-55 §D; the `f02` reds are the `G-04-F03-01` card
+omission):** the 6 card-named `f01` reds above, plus the **5 not previously named** —
+`tests/phase-04/f02-pace-tokens-and-expressions/f02-barrel.test.ts` (2: "dev-owned index.test.ts pins
+the exact four runtime names"; "exposes exactly the four runtime names (1 -> 4, additive)" → **6**
+names) and `f02-scope-boundary.test.ts` (3: "exact flat 8-file F02 set"; "stays flat (no nested
+files)" — `SRC_FILES` **8 → 10**; "changed and untracked paths under watched production roots stay
+inside the allowed list" — `ALLOWED_PRODUCTION_PATHS` `+parse-template.ts`, `+parse-template.test.ts`).
+
+
 ## Acceptance Criteria
 
 | Id | Criterion | Planned test |
@@ -155,6 +191,7 @@ nothing removed or lowered:
 | AC-F03-9 | No input mutation (the `header` object is byte-identical after the call); `TemplateValidationError` is an `Error` instance with `name`, `issues` readonly and a bounded message; non-string sources rejected with a `RangeError`-free issue | `parse-template.test.ts` |
 | AC-F03-10 | Purity scan (no `eval`/`Function`/clock/randomness/`node:`/`console.`) and no `zod` import in `packages/planner/src` | QA source scan |
 | AC-F03-11 | Barrel gains exactly `parseTemplate`, `TemplateValidationError` (runtime) + the four types; `packages/planner/src/index.test.ts` runtime-surface array grows by exactly two names; `tests/f01` measured **78/78** after the additive `src`-set extension (78 measured at the F01 gate, DR-52 G) | `index.test.ts` + `tests/f01` |
+| AC-F03-12 | **Added at the F03 gate (rework 1, `D-04-F03-1`).** The CSV `distance_km` cell is validated **unconditionally**: an off-grammar token (`miles`), a control character (`fi\u0000ll`) and an empty cell are each an issue at `row <n>` and are never silently dropped, **including when the first segment item declares its own `distanceKm`**; a valid cell is applied to `segments[0].distanceKm` only when that item declares none, and a valid unused cell is discarded without an issue | QA `f03-csv.test.ts` › `[D-04-F03-1] …` (must flip PASS **unedited**) + the dev colocated cases in R-01 |
 
 ## Required Test Coverage
 
@@ -186,3 +223,17 @@ nothing removed or lowered:
   and the JSON file human-editable.
 - `options.header` for CSV is a PM default (DR-50 §A2): one `Template` type, no hidden built-in
   coupling.
+- **Gate amendment (rework 1, `D-04-F03-1`, AC-F03-12):** the CSV `distance_km` cell grammar is
+  unconditional. The delivered round-0 code validated the cell only when it was used, so an off-grammar
+  token, a control character or an empty cell was silently dropped when the first segment item
+  declared its own distance — fail-open untrusted input at the trust boundary. Fixed in `parseRow`
+  (validate before `buildCsvSegments`, reuse the REQ-F03-5 token predicate, issue at `row <n>`,
+  return `null`); no new export, file or runtime name. QA's red test was the acceptance test and must
+  flip PASS **unedited**.
+- **Note (F03 gate N-01):** the shared schema bounds `constraints.taperWeeks` at `MAX_TAPER_WEEKS = 16`
+  (`packages/shared/src/domain/template.ts:59`), so the `taperWeeks < weeks.max` rule above is only
+  reachable with `weeks.max ≤ 16`; the §4.1 `weeks.max = 40` template exercises the **schema** bound
+  instead. No criterion changed.
+- **Ergonomics tension recorded** (backlog `B-04-05`): a table whose first segment declares its own
+  distance still needs a grammar-valid `distance_km` cell (e.g. `fill`); a future template-format
+  revision may allow an empty cell — not this phase.

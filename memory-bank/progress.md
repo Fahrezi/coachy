@@ -120,8 +120,78 @@
   `tests/phase-04/f01-…` guard rule for F03…F07 + the `ExpressionNode` `binary`-variant contract
   amendment; rework loop stays 0), **DR-54** (the F02 gate: **ACCEPT at rework loop 0**, DR-53
   confirmed in writing, `D-04-F02-1` fixed now QA-only — TypeScript-AST import detection in the F01
-  phase-04 guard, `B-04-03`/`B-04-04`). **F02 ACCEPT; F03 current; rework loop 0, not blocked**;
-  **F01 ACCEPT at rework loop 0**.
+  phase-04 guard, `B-04-03`/`B-04-04`), **DR-55** (F03 QA authorization: `G-04-F03-01` CLOSED — the
+  `tests/phase-04/f02-…/**` pins the F03 card did not name are the `G-04-F02-01` class; standing
+  QA-only, scoping-only, stricter authorization to extend **all** earlier phase-04 QA pins f01 … f0N
+  in one pass with **no PM round trip**, five mandatory conditions; DR-54 folded into the F03 QA pass;
+  rework loop stays 0), **DR-56** (the F03 gate: **SEND BACK at rework loop 1** — `D-04-F03-1`, the CSV
+  `distance_km` cell validated only when used, so an off-grammar token/control character/empty cell was
+  silently dropped; **R-01** authorizes one row-level validation step with no new export/file/runtime
+  name; the QA pin edits confirmed in writing, `B-04-04` measured closed, `B-04-05`/`B-04-06` opened),
+  **DR-57** (the F03 gate **round 2: ACCEPT at rework loop 1**, the loop spent and closed —
+  `D-04-F03-1` **CLOSED** on evidence: unconditional CSV `distance_km` cell validation, one `row <n>`
+  issue, control characters rejected never stripped, mapping unchanged, `src` **10** / surface **6**,
+  QA's round-1 red test PASS **unedited** and failing on a round-0 mutant copy; `D-04-F03-2` → `B-04-08`
+  with the **Phase 04 timeout policy**; `B-02-08` Phase 4 half CLOSED; `B-04-07` commit + clone
+  AUTHORIZED).
+  **F01, F02 and F03 ACCEPT; current feature F04 (`generatePlan`) — rework loop 1 (F03) spent and
+  closed, not blocked.**
+  - **[x] F03 `parseTemplate(json | csv)` — ACCEPT at rework loop 1 (round 2); the loop is spent and
+    closed, not blocked (DR-57; the round-1 DR-56 SEND BACK is superseded).** Gate
+    `docs/reports/phase-04/features/F03-parse-template-gate.md` §1-§7; QA round 2 verdict **PASS WITH
+    NOTES**, **0 blocker / 0 major / 0 open F03 minor**, **AC-F03-1 … AC-F03-12 PASS**, **`D-04-F03-1`
+    CLOSED**.
+    QA's pass closed the 11 point-in-time reds under DR-55 (`G-04-F03-01` stays CLOSED, no rework loop
+    consumed by the pins) and discharged the DR-54 AST-import fix (**`B-04-04` / `D-04-F02-1` measured
+    closed**, F01 phase-04 suite **57/57**; `tests/f01` **78/78**). Measured: install 0, lint 0,
+    `pnpm typecheck` **8** `Done`, `pnpm test` **60 files / 1759 tests** ×4 `NODE_ENV` (planner
+    **5 / 274**), format 0, build = pinned baseline, `tests/f04` **121/121**, `tests/f05` **89/89** zero
+    `not ok`, `tests/phase-02` **265/265** zero `not ok` + isolated **2371**, isolated Phase 03 **742**
+    + **207** zero `not ok`, phase-04 runner **22 files / 581 tests — 580 pass, 1 fail**.
+    **`D-04-F03-1`** — the CSV `distance_km` cell is only assigned when the first segment item declares
+    no distance (`parse-template.ts:382-385`) and `parseDistanceCell` (`:390-393`) never validates, so
+    `miles` / `fi\u0000ll` / an empty cell is **silently dropped** and a `Template` is returned →
+    REQ-F03-6's unconditional cell grammar + REQ-F03-3 "fail closed, do not strip". **Ruled SEND BACK,
+    fix now (R-01)** — ACCEPT+backlog would need QA to weaken/delete its red test (and a QA suite cannot
+    be red at a phase gate); ACCEPT+card amendment would delete the unconditional half of REQ-F03-6 (a
+    guardrail weakening). **R-01 allowed files:** `parse-template.ts`, `parse-template.test.ts`, the dev
+    report's `## Rework 1` — validate the cell unconditionally in `parseRow` before `buildCsvSegments`
+    (decimal `> 0` or a distance token reusing the existing REQ-F03-5 predicate from
+    `PLANNER_LIMITS.distanceTokens`, `progress-<N>` `N` in `1..200`), one issue at `row <n>` with a fixed
+    message and `null`, control characters rejected never stripped, mapping rule unchanged, no new
+    export/file/runtime name (`src` **10**, surface **6**). **Closure (QA round 2):** `[D-04-F03-1]`
+    flips PASS **unedited**, F03 suite **243/243**, phase-04 runner **581/581 ×3**, planner + root gates
+    green, `tests/f01` **78/78** / `tests/f04` **121/121** / `tests/f05` **89/89** / phase-02
+    **265/265** / Phase 03 **742 + 207** zero `not ok` — **before the Phase 04 gate**. Card amended
+    (REQ-F03-6 clarification, **AC-F03-12**, the `taperWeeks`/`MAX_TAPER_WEEKS = 16` note); QA notes
+    N-01 … N-09 and dev assumptions 1-11 ruled (N-04 confirms the CSV mapping default; N-07 = this SEND
+    BACK); **`B-04-05`**, **`B-04-06`** opened non-blocking; `B-02-08`'s Phase 4 half closes at the F03
+    ACCEPT gate.
+    **Round 2 outcome (DR-57):** rework 1 landed exactly R-01's scope — the CSV `distance_km` cell is
+    validated **unconditionally** in `buildCsvSession` (`parse-template.ts:313-321`, before
+    `buildCsvSegments` :323) through the module-private `parseRowDistanceCell` (:417-426) reusing
+    `isValidDistance` (:573-597) + `DECIMAL_CELL_PATTERN` with only `Number.isFinite` added; one
+    `row <n>` issue with a fixed 72-char message and `null`; control characters rejected never stripped;
+    mapping unchanged; **no** new export/file/import/signature (`src` **10**, surface **6**). QA's
+    round-1 red test flipped PASS **unedited** (mtime proof) and **fails** on a scratchpad round-0 mutant
+    copy (24 AC-F03-12 cases). Measured (round 2): install 0, lint 0, `pnpm typecheck` **8** `Done`,
+    `pnpm test` **60 files / 1765 tests** ×4 `NODE_ENV` (planner **5 / 280**), format 0, build = pinned
+    baseline, `tests/f01` **78/78**, `tests/f04` **121/121**, `tests/f05` **89/89** zero `not ok`,
+    phase-02 **265/265** (69 suites) + isolated **47 / 2371**, isolated Phase 03 **44 / 742** + node
+    **71 suites / 207** zero `not ok`, F03 QA **12 files / 281** (round-1 set 11 / 243), phase-04 runner
+    gate set **22 / 581 ×3** and full set **23 / 619** (11/13 invocations). **`D-04-F03-2`** (minor,
+    pre-existing **QA-owned** phase-04 infra, not F03 code: the F01 `f01-guard-bite` stale-lockfile
+    subtest copies the tree and spawns a cold `pnpm install` → 120 s timeout in 2/13 full-parallel
+    invocations, 8/8 isolated) → **`B-04-08`** with the **Phase 04 timeout policy** (timeout unchanged,
+    no skip/retry/deletion/assertion change, runner claims reported in both forms, the **phase
+    regression runs the phase-04 runner isolated**, a QA-only timeout-headroom raise or serialization
+    AUTHORIZED at the phase regression if it reproduces, runner green in the form it is run at the
+    gate). **`B-02-08` Phase 4 half CLOSED** (Phase 8 half open); `B-04-05` / `B-04-06` stay open
+    non-blocking; round-2 notes N-10 … N-14 ruled (N-12 = QA's self-inflicted unformatted-file reds,
+    self-disclosed and fixed on its own file only, re-measured 78/78 + 89/89); round-1 rulings and dev
+    assumptions stand. **`B-04-07` — F03 commit `phase-04: parse template from JSON and CSV [F03]` +
+    fresh-clone re-check AUTHORIZED** (explicit paths only, never `git add -A`); `B-04-01` … `B-04-04`
+    still due before the Phase 04 gate — **one clone closes all five**. **F04 is unblocked and current.**
   - **[x] F02 `pace-token` grammar + named-function expression parser — ACCEPT at rework loop 0**
     (gate `features/F02-pace-tokens-and-expressions-gate.md`; QA **PASS WITH NOTES**, **0 blocker /
     0 major**, **1 minor `D-04-F02-1`** = a pre-existing **QA-owned** F01 guard overreach, **not F02

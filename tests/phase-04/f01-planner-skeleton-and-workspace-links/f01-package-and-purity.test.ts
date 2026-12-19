@@ -25,9 +25,10 @@ import {
 } from './helpers';
 
 /**
- * The exact, flat `packages/planner/src` set after the F02 growth (F02 card
- * §"Allowed Files"; DR-53 B1: 4 -> exact 8, additive only). Stays an exact
- * `toEqual` set: no wildcard, no prefix match, no `>=`, no length-only check.
+ * The exact, flat `packages/planner/src` set after the F03 growth (F03 card
+ * §"Allowed Files"; DR-53 B1 / DR-55 condition 1: 8 -> exact 10, additive
+ * only). Stays an exact `toEqual` set: no wildcard, no prefix match, no `>=`,
+ * no length-only check.
  */
 const SRC_FILES = [
   'config.test.ts',
@@ -38,20 +39,29 @@ const SRC_FILES = [
   'index.ts',
   'pace-token.test.ts',
   'pace-token.ts',
+  'parse-template.test.ts',
+  'parse-template.ts',
 ];
 
 /**
- * The four production modules, pinned as an exact list (DR-53 B2) rather than
+ * The five production modules, pinned as an exact list (DR-53 B2) rather than
  * "whatever happens to be in `src`, minus tests".
  */
-const PRODUCTION_MODULES = ['config.ts', 'expression.ts', 'index.ts', 'pace-token.ts'];
+const PRODUCTION_MODULES = [
+  'config.ts',
+  'expression.ts',
+  'index.ts',
+  'pace-token.ts',
+  'parse-template.ts',
+];
 
-/** The four colocated test files that carry AC-F02-4's hostile literals. */
+/** The five colocated test files (F03 adds `parse-template.test.ts`). */
 const COLOCATED_TEST_FILES = [
   'config.test.ts',
   'expression.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
+  'parse-template.test.ts',
 ];
 
 /**
@@ -142,7 +152,57 @@ function violationLabels(source: string): string[] {
   return FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
 }
 
-describe('AC-F01-6 — packages/planner/src is the exact flat four-file F01 set', () => {
+/**
+ * Every static/dynamic import, require and re-export specifier in a TypeScript
+ * source, detected from the **TypeScript AST** (DR-54, `D-04-F02-1`).
+ *
+ * The former raw-text `importSpecifiers()` scan matched `require("fs")` /
+ * `import("fs")` inside the string literals AC-F02-4 / AC-F03-5 *require* to
+ * exist as rejected payloads. The AST ignores string literals by construction,
+ * so this is **stricter**, not weaker: every real `ImportDeclaration`,
+ * `ExportDeclaration`, `ImportEqualsDeclaration` external reference and
+ * `import()` / `require()` call is still counted (the bite control below proves
+ * it), while data is not.
+ */
+function codeImports(source: string): string[] {
+  const file = ts.createSourceFile(
+    'f01-import-probe.ts',
+    source,
+    ts.ScriptTarget.ES2022,
+    true,
+    ts.ScriptKind.TS,
+  );
+  const specifiers: string[] = [];
+
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      const specifier = node.moduleSpecifier;
+      if (specifier !== undefined && ts.isStringLiteral(specifier)) specifiers.push(specifier.text);
+    } else if (ts.isImportEqualsDeclaration(node)) {
+      const reference = node.moduleReference;
+      if (
+        ts.isExternalModuleReference(reference) &&
+        reference.expression !== undefined &&
+        ts.isStringLiteral(reference.expression)
+      ) {
+        specifiers.push(reference.expression.text);
+      }
+    } else if (ts.isCallExpression(node)) {
+      const isDynamicImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
+      const isRequire = ts.isIdentifier(node.expression) && node.expression.text === 'require';
+      const first = node.arguments[0];
+      if ((isDynamicImport || isRequire) && first !== undefined && ts.isStringLiteral(first)) {
+        specifiers.push(first.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(file);
+  return specifiers;
+}
+
+describe('AC-F01-6 — packages/planner/src is the exact flat ten-file Phase 04 set', () => {
   it('has no subdirectories and exactly config{,.test}.ts + index{,.test}.ts', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
@@ -162,7 +222,7 @@ describe('AC-F01-6 — packages/planner/src is the exact flat four-file F01 set'
 describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   const files = listFiles(PLANNER_SRC);
 
-  it('pins the four production modules and the four colocated tests exactly', () => {
+  it('pins the five production modules and the five colocated tests exactly', () => {
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
     expect(COLOCATED_TEST_FILES.every((file) => file.endsWith('.test.ts'))).toBe(true);
@@ -171,7 +231,7 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
     expect(listFiles(PLANNER_SRC)).toEqual([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort());
   });
 
-  it('the four production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
+  it('the five production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
     for (const file of PRODUCTION_MODULES) {
       const source = readText(join(PLANNER_SRC, file));
       for (const [pattern, label] of FORBIDDEN_TOKENS) {
@@ -209,7 +269,7 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
 
     // The 18th pattern (`from ['"]node:`) necessarily matches the CONTENT of a
     // module specifier, i.e. a string literal. It therefore bites on the RAW
-    // text, which is exactly how the four production modules are scanned; on
+    // text, which is exactly how the five production modules are scanned; on
     // stripped test text a bare `node:` can only appear as an identifier.
     expect(violationLabels("import fs from 'node:fs';")).toContain('node: import');
     expect(violationLabels(stripLiteralsAndComments("import fs from 'node:fs';"))).toEqual([]);
@@ -234,7 +294,7 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
 
     for (const file of files) {
       const source = readText(join(PLANNER_SRC, file));
-      for (const specifier of importSpecifiers(source)) {
+      for (const specifier of codeImports(source)) {
         if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
         if (/\.test\.ts$/.test(file) && specifier === 'vitest') continue;
         expect(
@@ -243,6 +303,20 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
         ).toBe(true);
       }
     }
+  });
+
+  it('the AST import scan is stricter than raw text: real specifiers bite, literals do not (DR-54)', () => {
+    // A real import written as CODE is still caught in every form.
+    expect(codeImports("import fs from 'fs';")).toContain('fs');
+    expect(codeImports("import 'fs';")).toContain('fs');
+    expect(codeImports("export * from 'node:fs';")).toContain('node:fs');
+    expect(codeImports("const fs = require('fs');")).toContain('fs');
+    expect(codeImports("const mod = await import('fs');")).toContain('fs');
+    // The hostile payloads AC-F02-4 / AC-F03-5 require to exist as data are
+    // not import declarations, so they no longer false-positive.
+    expect(codeImports('const s = \'require("fs")\';')).toEqual([]);
+    expect(codeImports('const s = "import(\'fs\')";')).toEqual([]);
+    expect(codeImports("// import fs from 'fs';")).toEqual([]);
   });
 
   it('never imports zod directly (REQ-F01-1) and never imports another workspace package', () => {

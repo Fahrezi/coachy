@@ -107,6 +107,30 @@ nothing removed or lowered:
 - `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts` — title/comment
   text only ("eight-file pin" → "thirteen-file pin"); assertions unchanged.
 
+**QA-only (standing rule, DR-55 — added at the F03 QA authorization; supersedes the DR-53 C
+enumeration):** **every** earlier phase-04 QA pin file is in scope for this feature's QA pass —
+`tests/phase-04/f01-…/**` and `tests/phase-04/f02-…/**`, `f03-…/**`, `f04-…/**` and, going forward,
+`tests/phase-0N/f0M-…/**` for every `M < N` — because each carries the same point-in-time facts this
+feature invalidates. QA may extend them **additively, exactly and strictly, without another PM round
+trip**, under all five of: **(1) exact sets** — each exact `SRC_FILES` / `src` set /
+`PRODUCTION_MODULES` / `COLOCATED_TEST_FILES` / `ALLOWED_PRODUCTION_PATHS` / `RUNTIME_SURFACE` /
+barrel array extended to the exact post-feature list, still a flat exact `toEqual` / `deepStrictEqual`
+/ `length` pin, never a wildcard, `>=`, "contains at least", or a set derived from the filesystem or
+from the module's own exports; **(2) no deletions, skips or loosening** — nothing deleted,
+`skip`/`todo`/`only`, early-returned or swallowed, no tolerance/threshold/timeout change, no allowlist
+widened beyond this card's enumerated paths, and no assertion that is not a point-in-time fact
+touched; **(3) pin new symbols** — every runtime symbol this card's Interface Contract enumerates
+added to every exact surface/barrel array (this card adds none: the surface stays **7**), every new
+file to every exact file set; **(4) preserve bite controls** — every negative control, bad sample and
+guard-bite/mutant proof kept and still biting on a removed **or** extra entry; **(5) report diffs** —
+the QA test report lists each edited file with the before → after value per assertion and states that
+(1)-(4) hold, and the PM gate reviews that diff. Anything that cannot be done under (1)-(4) — a
+genuine loosening, a production-behaviour dispute, or a red caused by delivered code — is **not**
+edited: QA **stops and reports** it. Production code, `tests/f01/**`, `tests/f02…f07/**`,
+`tests/f04/**`, `tests/phase-02/**`, `tests/phase-03/**`, the snapshot (written after reading the
+delivered output, per REQ-F05-7 — never to make a red go away) and every AC/tolerance/threshold are
+**out of scope**.
+
 ## Acceptance Criteria
 
 | Id | Criterion | Planned test |

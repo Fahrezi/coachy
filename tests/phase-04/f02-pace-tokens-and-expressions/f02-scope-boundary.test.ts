@@ -1,9 +1,9 @@
 /**
  * Phase 04 F02 QA acceptance — scope boundary (AC-F02-8).
  *
- * Written from the feature card: the exact flat 8-file planner `src` set and
- * no production file outside the card's Allowed Files changed. Read-only git
- * queries (no commits, no writes).
+ * Written from the feature card: the exact flat planner `src` set (extended
+ * 8 -> 10 by F03 under DR-55) and no production file outside the cards' Allowed
+ * Files changed. Read-only git queries (no commits, no writes).
  */
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -21,6 +21,8 @@ const SRC_FILES = [
   'index.ts',
   'pace-token.test.ts',
   'pace-token.ts',
+  'parse-template.test.ts',
+  'parse-template.ts',
 ];
 
 const ALLOWED_PRODUCTION_PATHS = new Set([
@@ -30,6 +32,8 @@ const ALLOWED_PRODUCTION_PATHS = new Set([
   'packages/planner/src/expression.test.ts',
   'packages/planner/src/pace-token.ts',
   'packages/planner/src/pace-token.test.ts',
+  'packages/planner/src/parse-template.ts',
+  'packages/planner/src/parse-template.test.ts',
   'docs/reports/phase-04/features/F02-pace-tokens-and-expressions-dev-report.md',
 ]);
 
@@ -57,8 +61,8 @@ const WATCHED_PREFIXES = [
  * `ALLOWED_PRODUCTION_PATHS` over the production roots.
  */
 
-describe('AC-F02-8 — packages/planner/src is the exact flat 8-file F02 set', () => {
-  it('has no subdirectories and exactly the eight files', () => {
+describe('AC-F02-8 — packages/planner/src is the exact flat 10-file Phase 04 set (F02 + F03, DR-55)', () => {
+  it('has no subdirectories and exactly the ten files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(entries.map((entry) => entry.name).sort()).toEqual(SRC_FILES);

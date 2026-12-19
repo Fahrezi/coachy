@@ -24,9 +24,11 @@ import { PLANNER_SRC, readText } from './helpers';
 
 const RUNTIME_SURFACE = [
   'PLANNER_LIMITS',
+  'TemplateValidationError',
   'evaluateExpression',
   'parseExpression',
   'parsePaceToken',
+  'parseTemplate',
 ];
 
 describe('AC-F02-7 — index.ts re-exports the F02 symbols relatively', () => {
@@ -75,7 +77,7 @@ describe('AC-F02-7 — the three runtime symbols are re-exported by identity', (
     expect(barrel.evaluateExpression).toBe(evaluateExpressionModule);
   });
 
-  it('exposes exactly the four runtime names (1 -> 4, additive)', () => {
+  it('exposes exactly the six runtime names (1 -> 6, additive; F03 +2, DR-55)', () => {
     expect(Object.keys(barrel).sort()).toEqual(RUNTIME_SURFACE);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
@@ -100,14 +102,20 @@ describe('AC-F02-7 — the three runtime symbols are re-exported by identity', (
     expect(barrel.PLANNER_LIMITS.maxExpressionDepth).toBe(8);
   });
 
-  it('dev-owned index.test.ts pins the exact four runtime names (array extended, not length)', () => {
+  it('dev-owned index.test.ts pins the exact six runtime names (array extended, not length)', () => {
     const testSource = readText(`${PLANNER_SRC}/index.test.ts`);
     const arrays = [...testSource.matchAll(/\[\s*((?:'[^'\n]*'\s*,?\s*)+)\]/g)]
       .map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]).sort())
       .filter((names) => names.length > 0);
 
     expect(arrays).toContainEqual(RUNTIME_SURFACE);
-    for (const name of ['parsePaceToken', 'parseExpression', 'evaluateExpression']) {
+    for (const name of [
+      'parsePaceToken',
+      'parseExpression',
+      'evaluateExpression',
+      'parseTemplate',
+      'TemplateValidationError',
+    ]) {
       expect(testSource).toContain(name);
     }
     expect(testSource).toMatch(/PACKAGE_NAME/);
