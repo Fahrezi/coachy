@@ -30,8 +30,9 @@ import {
   readText,
 } from './helpers';
 
-/** The exact flat `packages/planner/src` set after F04 (`src` 10 -> 12). */
+/** The exact flat `packages/planner/src` set after F05 (`src` 12 -> 13). */
 const SRC_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
   'expression.test.ts',
@@ -80,6 +81,7 @@ const PRODUCTION_MODULES = [
 ];
 
 const COLOCATED_TEST_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
@@ -87,6 +89,18 @@ const COLOCATED_TEST_FILES = [
   'pace-token.test.ts',
   'parse-template.test.ts',
 ];
+
+/**
+ * DR-60 A (QA-only, scoped, exact; DR-55 conditions (1)-(5)): the card's single
+ * read seam may import exactly `node:fs` — no wildcard, no `node:fs/promises`,
+ * no second `node:` specifier and no other exempt file.
+ */
+const NODE_FS_SEAM_FILE = 'builtin-template.test.ts';
+const NODE_FS_SEAM_SPECIFIER = 'node:fs';
+
+function isNodeFsSeam(file: string, specifier: string): boolean {
+  return file === NODE_FS_SEAM_FILE && specifier === NODE_FS_SEAM_SPECIFIER;
+}
 
 function violations(source: string): string[] {
   return FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
@@ -136,8 +150,8 @@ function stripLiteralsAndComments(source: string): string {
   return out;
 }
 
-describe('AC-F04-11 — packages/planner/src is the exact flat twelve-file set', () => {
-  it('lists exactly the twelve files, flat, with the exact production/test split', () => {
+describe('AC-F04-11 — packages/planner/src is the exact flat thirteen-file set', () => {
+  it('lists exactly the thirteen files, flat, with the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
@@ -185,10 +199,18 @@ describe('AC-F04-11 — the F04 modules are pure', () => {
   });
 
   it('imports only relative modules, @coach/shared, @coach/fitness and vitest in tests', () => {
+    // DR-60 A (2): positive pin of the single allowance before it is relied on.
+    const seamSpecifiers = codeSpecifiers(readText(join(PLANNER_SRC, NODE_FS_SEAM_FILE)));
+    expect(seamSpecifiers).toContain(NODE_FS_SEAM_SPECIFIER);
+    expect(seamSpecifiers.filter((specifier) => specifier.startsWith('node:'))).toEqual([
+      NODE_FS_SEAM_SPECIFIER,
+    ]);
+
     for (const file of SRC_FILES) {
       for (const specifier of codeSpecifiers(readText(join(PLANNER_SRC, file)))) {
         if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
         if (file.endsWith('.test.ts') && specifier === 'vitest') continue;
+        if (isNodeFsSeam(file, specifier)) continue;
         expect(
           ['@coach/shared', '@coach/fitness'].includes(specifier),
           `${file} imports disallowed specifier "${specifier}"`,
@@ -201,6 +223,7 @@ describe('AC-F04-11 — the F04 modules are pure', () => {
     for (const file of SRC_FILES) {
       for (const specifier of codeSpecifiers(readText(join(PLANNER_SRC, file)))) {
         expect(specifier, `${file} must not import zod`).not.toMatch(/^zod(\/|$)/);
+        if (isNodeFsSeam(file, specifier)) continue;
         expect(specifier, `${file} must not import node:`).not.toMatch(/^node:/);
         if (specifier.startsWith('@coach/')) {
           expect(['@coach/shared', '@coach/fitness']).toContain(specifier);

@@ -25,12 +25,14 @@ import {
 } from './helpers';
 
 /**
- * The exact, flat `packages/planner/src` set after the F04 growth (F04 card
+ * The exact, flat `packages/planner/src` set after the F05 growth (F05 card
  * §"Allowed Files" + DR-55 standing rule; DR-53 B1 / DR-55 condition 1:
- * 10 -> exact 12, additive only). Stays an exact `toEqual` set: no wildcard,
- * no prefix match, no `>=`, no length-only check.
+ * 12 -> exact 13, additive only — `builtin-template.test.ts`, one colocated
+ * test, no new module and no new runtime export). Stays an exact `toEqual` set:
+ * no wildcard, no prefix match, no `>=`, no length-only check.
  */
 const SRC_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
   'expression.test.ts',
@@ -47,7 +49,7 @@ const SRC_FILES = [
 
 /**
  * The six production modules, pinned as an exact list (DR-53 B2) rather than
- * "whatever happens to be in `src`, minus tests".
+ * "whatever happens to be in `src`, minus tests". F05 adds no module.
  */
 const PRODUCTION_MODULES = [
   'config.ts',
@@ -58,8 +60,9 @@ const PRODUCTION_MODULES = [
   'parse-template.ts',
 ];
 
-/** The six colocated test files (F04 adds `generate-plan.test.ts`). */
+/** The seven colocated test files (F05 adds `builtin-template.test.ts`). */
 const COLOCATED_TEST_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
@@ -67,6 +70,18 @@ const COLOCATED_TEST_FILES = [
   'pace-token.test.ts',
   'parse-template.test.ts',
 ];
+
+/**
+ * DR-60 A (QA-only, scoped, exact; DR-55 conditions (1)-(5)): the card's single
+ * read seam may import exactly `node:fs` — no wildcard, no `node:fs/promises`,
+ * no second `node:` specifier, and no other file is exempt.
+ */
+const NODE_FS_SEAM_FILE = 'builtin-template.test.ts';
+const NODE_FS_SEAM_SPECIFIER = 'node:fs';
+
+function isNodeFsSeam(file: string, specifier: string): boolean {
+  return file === NODE_FS_SEAM_FILE && specifier === NODE_FS_SEAM_SPECIFIER;
+}
 
 /**
  * The F01 purity table: byte-identical to the F01 version, all 18 patterns,
@@ -206,8 +221,8 @@ function codeImports(source: string): string[] {
   return specifiers;
 }
 
-describe('AC-F01-6 — packages/planner/src is the exact flat twelve-file Phase 04 set', () => {
-  it('has no subdirectories and exactly the twelve F04 files', () => {
+describe('AC-F01-6 — packages/planner/src is the exact flat thirteen-file Phase 04 set', () => {
+  it('has no subdirectories and exactly the thirteen F05 files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(readdirSync(PLANNER_SRC).sort()).toEqual(SRC_FILES);
@@ -296,11 +311,20 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   it('only imports relative modules, @coach/shared, @coach/fitness and vitest in tests', () => {
     const allowedExternal = new Set(['@coach/shared', '@coach/fitness']);
 
+    // DR-60 A (2): the one allowance is positive-pinned — the seam file must
+    // really import exactly `node:fs`, so the exemption cannot go unused.
+    const seamImports = codeImports(readText(join(PLANNER_SRC, NODE_FS_SEAM_FILE)));
+    expect(seamImports).toContain(NODE_FS_SEAM_SPECIFIER);
+    expect(seamImports.filter((specifier) => specifier.startsWith('node:'))).toEqual([
+      NODE_FS_SEAM_SPECIFIER,
+    ]);
+
     for (const file of files) {
       const source = readText(join(PLANNER_SRC, file));
       for (const specifier of codeImports(source)) {
         if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
         if (/\.test\.ts$/.test(file) && specifier === 'vitest') continue;
+        if (isNodeFsSeam(file, specifier)) continue;
         expect(
           allowedExternal.has(specifier),
           `${file} imports disallowed specifier "${specifier}"`,

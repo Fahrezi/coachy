@@ -150,9 +150,47 @@
   floor clause means the **reachable** minimum and the shrink stops at the first point where **(c1)**
   holds; a literal reading contradicts the same sentence's stop rule and AC-F04-13's pinned default
   week-17 long **15.2** km, and the 0.1 km floor is unreachable for that class by construction;
-  nothing binding moved, **no code and no test change**), **`B-04-10`** F04 commit AUTHORIZED).
-  **F01, F02, F03 and F04 ACCEPT; current feature F05 (built-in template + owner snapshot) — pending
-  dev**; F03's and F04's rework loop 1s are spent and closed; not blocked.
+  nothing binding moved, **no code and no test change**), **`B-04-10`** F04 commit AUTHORIZED),
+  **DR-60** (F05 pre-QA rulings, **rework loop stays 0** — **(A)** a QA-only, scoped, **exact**
+  `node:fs` allowance for `builtin-template.test.ts` in the `tests/f01/workspace-contract.test.mjs`
+  `node:`-import guard, positive-pinned, everything else byte-identical, two bite proofs + diff
+  reported, with the `ALLOWED_PRODUCTION_PATHS` **+3** confirmed additive; **(B)** the taper long run
+  **amended** to `progress-16` / `progress-20` / `progress-24` → **14 / 10 / 6** km with **new
+  AC-F05-9**, after the literal `progress` form put a 30 km Sunday long run in weeks 28-30 (the last on
+  race day `2027-06-20`); **(C)** CSV `count`/`seconds` **accepted JSON-only** → `B-04-12`; `B-04-13`
+  opened), and **DR-61** (the **F05 gate: ACCEPT at rework loop 0** — QA PASS WITH NOTES, 0/0/0, AC-F05-1
+  … AC-F05-9 PASS, no delivery defect; `DR-60 A` confirmed by reading the guard (one file, one exact
+  specifier, positive pin, floor unchanged), `DR-55` (1)-(5) confirmed for the seven QA pin files (four
+  bite proofs, per-assertion diffs, surface stays 7); notes N-01 → `B-04-14`, N-02 → `B-04-15`, N-03 →
+  `B-04-16`, N-04 confirmed, **N-05 standing rule: F06 must be output-neutral for `generatePlan`**, N-06
+  → `B-04-06`; **`B-04-17`** = F05 commit + fresh-clone re-check AUTHORIZED, one clone closing
+  `B-04-01`/`B-04-02`/`B-04-03`/`B-04-04`/`B-04-07`/`B-04-10`/`B-04-17` with the F05-era numbers
+  superseding the earlier per-feature ones).
+  **F01, F02, F03, F04 and F05 ACCEPT; current feature F06 (`diffPlans` + `rebaselinePlan`) — pending
+  dev**; F03's and F04's rework loop 1s are spent and closed, F05 closed at loop **0**; not blocked.
+  - **F05 `templates/marathon-2day-v1.{json,csv}` + owner snapshot — ACCEPT at rework loop 0 (DR-61).**
+    Gate `docs/reports/phase-04/features/F05-builtin-marathon-template-gate.md`; QA **PASS WITH NOTES**,
+    **0 blocker / 0 major / 0 minor**, **AC-F05-1 … AC-F05-9 PASS** — no defect in the delivery (its only
+    defect was the card's own, fixed **before** any QA round by `DR-60 B`). Accepted: JSON **4 573 B**
+    (§4.1 header verbatim + **13** sessions, taper longs `l-taper-16/20/24` → **14 / 10 / 6** km,
+    `plannedKm` **18 / 14 / 10**, week 30 Sunday **6 km**), CSV **896 B** (header + **13** rows, LF,
+    comma-free), `builtin-template.test.ts` (**12** colocated tests, the only `node:` importer,
+    `import.meta.url` paths), QA snapshot **75 222 B**; `src` **12 → 13**, surface stays **7**, no
+    `tests/**` edit by the developer. Measured (QA): phase-04 runner **34 / 837 with the 12 authorised
+    reds → 39 files / 927 tests green ×3**; `pnpm test` **62 / 1856** ×4 `NODE_ENV` (planner **7 / 371**);
+    `tests/f01` **76/78 → 78/78**; `tests/f04` **121/121**; `tests/f05` **89/89**; phase-02 **265/265**
+    zero `not ok` + isolated **47 / 2371**; Phase 03 **44 / 742** + **71 suites / 207** zero `not ok`;
+    install/lint/format 0; typecheck **8** `Done`; build = pinned baseline. **PM read the guard itself:**
+    `DR-60 A` landed exactly (one file, one exact specifier, positive pin to `['node:fs']`, allowlist arm
+    + `files.length >= 8` floor unchanged, `zod`/`dexie`/`hono` still biting) and **DR-55 (1)-(5) hold for
+    all seven** edited QA files (four bite proofs, per-assertion diffs, barrel pins correctly unedited at
+    7). Notes ruled: N-01 → `B-04-14`, N-02 → `B-04-15`, N-03 → `B-04-16` (none an AC violation);
+    N-04 `B-04-12`/`B-04-13` confirmed; **N-05 standing rule — F06 must be output-neutral for
+    `generatePlan`** (a legitimate change regenerates the snapshot with the reason in its gate + before →
+    after); N-06 → folded into `B-04-06`. **`B-04-17` = F05 commit + fresh-clone re-check AUTHORIZED**
+    (explicit paths only, never `git add -A`); **that one clone closes `B-04-01`, `B-04-02` (clone half),
+    `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10` and `B-04-17`**, and the F05-era expected
+    numbers **supersede** the earlier per-feature ones. **Next: F06** (`src` 13 → 17, surface 7 → 9).
   - **F04 `generatePlan` + the four warnings — ACCEPT at rework loop 1 (round 2); the loop is spent and
     closed, not blocked (DR-59; the round-1 DR-58 SEND BACK is superseded).** *(Round-1 record, kept as
     history:)*

@@ -141,7 +141,7 @@ describe('F01 guard bite — a forbidden dependency field fails closed', () => {
     expect(result.output).toMatch(/not ok/);
   }, 60_000);
 
-  it('an extra src file in packages/planner fails the exact twelve-file pin', () => {
+  it('an extra src file in packages/planner fails the exact thirteen-file pin', () => {
     writeFileSync(join(workDir, 'packages/planner/src/extra.ts'), 'export const extra = 1;\n');
     const result = runNodeTest(workDir, F01_GUARD);
     restoreTemp();

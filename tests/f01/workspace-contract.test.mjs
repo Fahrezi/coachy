@@ -512,14 +512,21 @@ describe('REQ-F01-7 placeholder packages', () => {
     // additive and exact-set only, nothing removed or lowered): the exact `src`
     // set gains `generate-plan.test.ts` and `generate-plan.ts` — 10 -> 12
     // files, still exact `deepStrictEqual`.
-    it('src contains exactly the twelve F04 files', () => {
+    //
+    // F05 extension (F05 card §"Allowed Files" QA-only / DR-51 + DR-55,
+    // additive and exact-set only, nothing removed or lowered): the exact `src`
+    // set gains `builtin-template.test.ts` — 12 -> 13 files, still exact
+    // `deepStrictEqual`. That file is the card's single `node:fs` read seam
+    // (DR-60 A); it adds no module and no runtime export.
+    it('src contains exactly the thirteen F05 files', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/planner/src must stay flat at F04',
+        'packages/planner/src must stay flat at F05',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'builtin-template.test.ts',
         'config.test.ts',
         'config.ts',
         'expression.test.ts',
@@ -535,15 +542,44 @@ describe('REQ-F01-7 placeholder packages', () => {
       ]);
     });
 
+    // DR-60 A (QA-only, scoped, EXACT; DR-55 conditions (1)-(5) hold): the card's
+    // single read seam `builtin-template.test.ts` may import exactly `node:fs`.
+    // No wildcard, no `node:*`, no `node:fs/promises`, no second `node:`
+    // specifier and no other exempt file; `zod` / `dexie` / `hono` still apply to
+    // it, and the positive pin below keeps the allowance from decaying into an
+    // unused hole.
+    const NODE_FS_SEAM_FILE = 'builtin-template.test.ts';
+    const NODE_FS_SEAM_SPECIFIER = 'node:fs';
+    const isNodeFsSeam = (file, specifier) =>
+      file === NODE_FS_SEAM_FILE && specifier === NODE_FS_SEAM_SPECIFIER;
+
     it('no module in src imports zod, a node builtin or a package outside the workspace links', () => {
       const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
       assert.ok(
         files.length >= 8,
         `expected the F01 + F02 files and colocated tests, found ${files.length}`,
       );
+
+      // DR-60 A (2): the allowance is positive-pinned and exact.
+      const seamSource = readText(join(pkgDir, 'src', NODE_FS_SEAM_FILE));
+      assert.equal(
+        new RegExp(`from\\s+['"]${NODE_FS_SEAM_SPECIFIER}['"]`).test(seamSource),
+        true,
+        `${NODE_FS_SEAM_FILE} must import ${NODE_FS_SEAM_SPECIFIER} (DR-60 A positive pin)`,
+      );
+      const seamNodeSpecifiers = [...seamSource.matchAll(/\bfrom\s+['"](node:[^'"]+)['"]/g)].map(
+        (match) => match[1],
+      );
+      assert.deepStrictEqual(
+        [...new Set(seamNodeSpecifiers)].sort(),
+        [NODE_FS_SEAM_SPECIFIER],
+        `${NODE_FS_SEAM_FILE} may import exactly ${NODE_FS_SEAM_SPECIFIER}`,
+      );
+
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));
         for (const forbidden of ['node:', 'zod', 'dexie', 'hono']) {
+          if (file === NODE_FS_SEAM_FILE && forbidden === 'node:') continue;
           assert.equal(
             new RegExp(`from\\s+['"]${forbidden.replace('/', '\\/')}`).test(source),
             false,
@@ -554,6 +590,7 @@ describe('REQ-F01-7 placeholder packages', () => {
           const specifier = match[1];
           if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
           if (file.endsWith('.test.ts') && specifier === 'vitest') continue;
+          if (isNodeFsSeam(file, specifier)) continue;
           assert.ok(
             ['@coach/shared', '@coach/fitness'].includes(specifier),
             `${file} imports ${specifier} outside the planner allowlist`,

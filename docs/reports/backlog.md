@@ -370,6 +370,117 @@ one commit item is authorized, and the Phase 04 closure list is unchanged.
   week" rule stays **accepted-stricter** and is preserved by the delivered rework (it pins week 17's
   15.2 km).
 
+## Phase 04 F05 pre-QA rulings (2026-12-17 — DR-60)
+
+F05 (`templates/marathon-2day-v1.{json,csv}` + owner snapshot) went from dev-delivered to a **pre-QA
+card-correction round** with **no rework loop consumed** (loop stays **0**): `DR-60 A` authorizes a
+QA-only, scoped, exact `node:fs` allowance in the `tests/f01/workspace-contract.test.mjs` `node:`-import
+guard (AC-F05-8's own "outside the test file" wording), `DR-60 B` amends the card's taper long run to
+`progress-16` / `progress-20` / `progress-24` (14 / 10 / 6 km) with **new AC-F05-9**, and `DR-60 C`
+accepts the CSV's inability to carry `count`/`seconds`. Two new items, none of them blocking.
+
+- **`B-04-12` (new, non-blocking)** — **the CSV cell grammar cannot carry a repetition `count` or a
+  `seconds` duration.** REQ-F03-5 / DR-50 A2 fix the cell as `type[:distanceKm[:pace]]`, so the §4.1
+  strides (`count: 4`, `seconds: 20`) and the build-phase cruise `count: 3` exist in the JSON only; the
+  CSV example is the *session table* (order + `phase`/`slot`/`kind` + pace tokens, AC-F05-4), not a
+  byte-equivalent serialization. **PM ruling (DR-60 C): accepted as delivered** — widening the cell
+  grammar is `parse-template`'s contract (F03, closed at AC-F03-12) and out of F05's scope. **Owner: a
+  later CSV-format / import-export card** if a CSV round trip of strides ever has to be lossless; it
+  would need a new cell form plus its own F03-card change, pins and bite controls. Related:
+  `B-04-05` (cell ergonomics) and `B-04-06` (dialect breadth).
+- **`B-04-13` (new, non-blocking)** — **the goal-race Sunday still carries a generated session.** The
+  plan's last taper week ends on the race date (`2027-06-20`, a Sunday), and the generator places the
+  Sunday long-slot session on every week including that one — **6 km** after the `DR-60 B` amendment
+  (it was a 30 km long run before, which is why the amendment was ordered). Nothing in the plan marks
+  the race itself. **Owner: the Phase 8 rule-engine card (race-week handling) or the Phase 9 calendar /
+  dashboard card** — the fix is a generation-time race-day rule (a race session instead of, or beside,
+  the taper long run), which needs its own card, `Plan`-shape decision and pin updates; **not** an F05
+  data change and **not** a defect of the delivered template.
+- **Recorded, not opened:** the **taper amendment** itself (`DR-60 B`) is a **PM card correction +
+  developer edit** — no defect record, no rework loop; the corrected template must be re-verified by
+  QA under **AC-F05-2 / AC-F05-9** and locked by the snapshot **after** the edit. `B-04-06` (the CSV
+  dialect rule: comma-free cells, LF, no padding, exact header) still constrains the delivered CSV.
+- **Unchanged, still due before the Phase 04 gate:** `B-04-01`, `B-04-02` (clone half), `B-04-03`,
+  `B-04-04` (clone half), `B-04-07` and `B-04-10` — **one clone closes all of them**. `B-04-08`
+  (QA-owned 120 s F01 guard-bite timeout, Phase 04 timeout policy), `B-04-05`, `B-04-06`, `B-04-09` and
+  `B-04-11` stay open and non-blocking.
+
+## Phase 04 F05 gate — ACCEPT at rework loop 0 (2026-12-17 — DR-61)
+
+F05 (`templates/marathon-2day-v1.{json,csv}` + the QA-owned owner snapshot) is **ACCEPT**: QA **PASS
+WITH NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F05-1 … AC-F05-9 PASS**, no defect in the delivery
+(its only defect was the card's own, corrected **before** QA by `DR-60 B`; loop stayed **0**). Four new
+items, none blocking; the closure list for the phase gate is unchanged except for the F05 commit.
+
+- **`B-04-17` (new — F05 commit + fresh-clone re-check, AUTHORIZED)** — every F05 number is working-tree
+  evidence (HEAD `88e660d`, QA Environment "clean clone: no"). Orchestrator commits
+  **`phase-04: built-in marathon template and owner snapshot [F05]`** with **explicit paths only, never
+  `git add -A`** (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+  modification stay out): `templates/marathon-2day-v1.{json,csv}`,
+  `packages/planner/src/builtin-template.test.ts`, `tests/f01/workspace-contract.test.mjs`, the six
+  edited `tests/phase-04/f01-…f04-…/**` pin files, `tests/phase-04/f05-builtin-template/**` (incl.
+  `owner-plan.snapshot.json`), the F05 reports and the PM doc updates; `packages/planner/src/{index,
+  index.test,config,config.test,parse-template,generate-plan}{,*.test}.ts`,
+  `packages/planner/{package,tsconfig}.json`, `pnpm-lock.yaml`, `packages/shared/**`,
+  `packages/fitness/**` and root configs stay out. Then QA's fresh `git clone` re-check at that HEAD —
+  **one clone closes `B-04-01`, `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`,
+  `B-04-10` and `B-04-17`**, expected: clone clean before and after; install 0; lint 0; format 0;
+  `pnpm typecheck` **8** `Done`; `pnpm test` **62 files / 1856 tests** ×4 `NODE_ENV` (planner **7 /
+  371**); build = pinned baseline; `test:e2e` 0; `tests/f01` **78/78** (exact flat **13**-file `src`,
+  surface **7**), `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential → Phase 01 **514/514**,
+  `tests/f04` **121/121**, `tests/f05` **89/89**; `tests/phase-02` **265/265** zero `not ok` + isolated
+  **47 / 2371**; isolated Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests** zero `not ok`;
+  isolated phase-04 runner **39 files / 927 tests** ×3. **These F05-era numbers supersede the
+  per-feature expectations still quoted in the `B-04-01` / `B-04-03` / `B-04-07` / `B-04-10` rows** — the
+  closure condition for those four remains "commit present + the regression re-check matched", not "the
+  stale numbers matched".
+- **`B-04-14` (new, non-blocking — QA note N-01)** — **the strides week generates a quality session with
+  no targets.** `q-base-strides` is `COACH_APP_BUILD_PLAN_V2.md` §4.1-verbatim and declares no `pace`, so
+  every base-phase `q-base-strides` week yields a 6 km `sat`/`quality` session with **zero `targets`** and
+  no stride structure (the `Plan` model carries no per-segment detail — Phase 02 DR-18). Not an AC-F05
+  violation (AC-F05-1 requires the §4.1 header verbatim and `parseTemplate`/`generatePlan` are outside
+  F05's scope); inventing a pace for the strides would change the delivered contract. **Owner: the Phase 9
+  plan-display card** (or a later planner card that widens the `Plan` shape) — the fix is either a display
+  treatment ("strides: no targets") or a `Plan`-shape extension plus its own card/pins; no F05 action.
+- **`B-04-15` (new, non-blocking — QA note N-02)** — **the 30 km long-run peak is reached in week 18 and
+  held through week 27** (Appendix B says "peak around week 24 of 30"). The ramp is the card's own and
+  §4.1-verbatim: `progression.long.startKm = max(longestRecentRunKm + 1, 10)` → **13** for the Appendix A
+  profile, `peakKm` 30, `stepKm` 1, so 13 + 17 = week 18 is **arithmetically forced**, and the +10 % rule
+  bounds weekly volume rather than the long-run segment (the contracted `long_run_share_above_limit`
+  warning fires for week 18, share 30/36 = 0.83). **Not a defect and not behaviour-changing on the current
+  spec precedence** (build plan §4.1 fixes the progression numbers; Appendix B's "about 1 km/week" and
+  "peak around week 24" cannot both hold with a 13 km start). **Owner: the owner at the Phase 04 review**
+  (a template-data change — e.g. a smaller `stepKm` or a later `startKm` — is a **card change**, not a
+  delivery fix), or a later template-authoring card; no F05 action.
+- **`B-04-16` (new, non-blocking — QA note N-03)** — **the week after the half-marathon race test carries
+  the 30 km long run.** No AC covers the week after a test, Appendix B trims only the Saturday quality
+  volume, and `generatePlan`'s only scaling axis is the recovery week (every 4th, F04/DR-59), so the
+  Sunday long run proceeds normally in week 18 after the week-17 half test. **Owner: the Phase 8
+  rule-engine card** (race/test handling — the same owner and card class as `B-04-13`, which covers the
+  race-day session itself), as a generation-time rule with its own card, `Plan`-shape decision and pins;
+  not an F05 data change.
+- **`B-04-12` / `B-04-13` — confirmed as recorded at this gate (non-blocking).** `B-04-13`'s measurement
+  stands post-amendment: the race-week Sunday now carries a generated **6 km** session on `2027-06-20`
+  (was 30 km before `DR-60 B`). `B-04-12`: the CSV cell grammar `type[:distanceKm[:pace]]` still cannot
+  carry a repetition `count` or a `seconds` duration, so the §4.1 strides (`count: 4` / `seconds: 20`) and
+  the cruise `count: 3` are JSON-only; AC-F05-4's round trip is order + `phase`/`slot`/`kind` + pace
+  tokens, as delivered and verified.
+- **`B-04-06` — extended (still non-blocking):** the shipped CSV is **not covered by `pnpm format:check`**
+  (Prettier has no CSV parser, so directory expansion skips it — QA note N-06). It is pinned instead by the
+  12 colocated developer tests (exact header/row/cell forms, LF, no quoting) and the QA `f05-csv-parity`
+  suite; a later CSV-format / import-export card may add a formatter or checker alongside the dialect-breadth
+  work already recorded here (comma-free cells, LF, no padding, exact header).
+- **Unchanged and non-blocking:** `B-04-05` (CSV `distance_km` ergonomics), `B-04-06` (above),
+  `B-04-08` (QA-owned 120 s F01 guard-bite timeout; Phase 04 timeout policy in force), `B-04-09` (no
+  user-facing spike-week signal — Phase 8 R01 `volume_jump`, its "shrinks every shrinkable session to the
+  0.1 km floor" phrasing superseded by `B-04-11`), `B-04-11` (`shrinkWeekToCap` retained class, accepted
+  as clarified). **Discharged, not defects:** `B-02-10` and `B-03-11` (F04); `B-02-08` Phase 4 half stays
+  **CLOSED**. **Standing rule recorded at this gate (N-05):** the QA-owned F05 snapshot
+  (`tests/phase-04/f05-builtin-template/owner-plan.snapshot.json`, 75 222 B) is a regression lock — any
+  later Phase 4 feature that legitimately changes `generatePlan` output must regenerate it **with the
+  reason recorded in that feature's gate** and report before → after; **F06 is expected to be
+  output-neutral for `generatePlan`, so a snapshot change in F06 is a finding, not a formality.**
+
 
 
 

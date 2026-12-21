@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANNER_DIR, PLANNER_SRC, REPO_ROOT, listFiles, readText } from './helpers';
 
 const SRC_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
   'expression.test.ts',
@@ -38,6 +39,11 @@ const ALLOWED_PRODUCTION_PATHS = new Set([
   'packages/planner/src/parse-template.test.ts',
   'packages/planner/src/generate-plan.ts',
   'packages/planner/src/generate-plan.test.ts',
+  // F05 card Scope In (DR-60 A item 3 / DR-55 (2)-(3)): the colocated template
+  // test and the two shipped data files are this feature's own deliverables.
+  'packages/planner/src/builtin-template.test.ts',
+  'templates/marathon-2day-v1.json',
+  'templates/marathon-2day-v1.csv',
   'docs/reports/phase-04/features/F02-pace-tokens-and-expressions-dev-report.md',
 ]);
 
@@ -65,8 +71,8 @@ const WATCHED_PREFIXES = [
  * `ALLOWED_PRODUCTION_PATHS` over the production roots.
  */
 
-describe('AC-F02-8 — packages/planner/src is the exact flat 12-file Phase 04 set (F02 + F03 + F04, DR-55)', () => {
-  it('has no subdirectories and exactly the twelve files', () => {
+describe('AC-F02-8 — packages/planner/src is the exact flat 13-file Phase 04 set (F02 + F03 + F04 + F05, DR-55)', () => {
+  it('has no subdirectories and exactly the thirteen files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(entries.map((entry) => entry.name).sort()).toEqual(SRC_FILES);

@@ -1,0 +1,14 @@
+week,day,kind,distance_km,segments
+base,sat,easy,fill,easy;strides
+base,sat,quality,1.5,warmup:1.5:easy_slow;tempo:progress:threshold+5s;cooldown:1.5:easy_slow
+base,sun,long,progress,easy:progress:easy_slow
+build,sat,quality,1.5,warmup:1.5:easy_slow;tempo:progress:threshold;cooldown:1:easy_slow
+build,sat,quality,1.5,warmup:1.5:easy_slow;cruise:progress:threshold;cooldown:1.5:easy_slow
+build,sun,long,progress,easy:progress:easy_slow
+peak,sat,quality,1.5,warmup:1.5:easy_slow;marathon:2:marathon;marathon:progress:goal;cooldown:1.5:easy_slow
+peak,sun,long,progress,easy:progress:easy_slow
+peak,sun,long,progress-8,easy:progress-8:easy_slow;marathon:8:goal
+taper,sat,quality,1,warmup:1:easy_slow;marathon:2:goal;cooldown:1:easy_slow
+taper,sun,long,progress-16,easy:progress-16:easy_slow
+taper,sun,long,progress-20,easy:progress-20:easy_slow
+taper,sun,long,progress-24,easy:progress-24:easy_slow

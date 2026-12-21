@@ -23,8 +23,9 @@ const PRODUCTION_MODULES = [
   'parse-template.ts',
 ];
 
-/** The exact flat twelve-file `src` set after F04 (DR-51 B / DR-55: 10 -> 12). */
+/** The exact flat thirteen-file `src` set after F05 (DR-51 B / DR-55: 12 -> 13). */
 const SRC_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
   'expression.test.ts',
@@ -40,6 +41,7 @@ const SRC_FILES = [
 ];
 
 const COLOCATED_TEST_FILES = [
+  'builtin-template.test.ts',
   'config.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
@@ -47,6 +49,18 @@ const COLOCATED_TEST_FILES = [
   'pace-token.test.ts',
   'parse-template.test.ts',
 ];
+
+/**
+ * DR-60 A (QA-only, scoped, exact; DR-55 conditions (1)-(5)): the card's single
+ * read seam may import exactly `node:fs` — no wildcard, no `node:fs/promises`,
+ * no second `node:` specifier and no other exempt file.
+ */
+const NODE_FS_SEAM_FILE = 'builtin-template.test.ts';
+const NODE_FS_SEAM_SPECIFIER = 'node:fs';
+
+function isNodeFsSeam(file: string, specifier: string): boolean {
+  return file === NODE_FS_SEAM_FILE && specifier === NODE_FS_SEAM_SPECIFIER;
+}
 
 /** AC-F03-10 / AC-F03-5 purity table (the F01 18-pattern table + dynamic RegExp). */
 const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -74,8 +88,8 @@ const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
 const violations = (source: string): string[] =>
   FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
 
-describe('AC-F03-10 — packages/planner/src is the exact flat twelve-file set', () => {
-  it('lists exactly the twelve files, flat, and the exact production/test split', () => {
+describe('AC-F03-10 — packages/planner/src is the exact flat thirteen-file set', () => {
+  it('lists exactly the thirteen files, flat, and the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
@@ -114,11 +128,19 @@ describe('AC-F03-10 — import allowlist and no zod dependency', () => {
   const files = SRC_FILES;
 
   it('every import specifier is relative, @coach/shared, @coach/fitness or vitest in tests', () => {
+    // DR-60 A (2): positive pin of the single allowance before it is relied on.
+    const seamSpecifiers = codeSpecifiers(readText(join(PLANNER_SRC, NODE_FS_SEAM_FILE)));
+    expect(seamSpecifiers).toContain(NODE_FS_SEAM_SPECIFIER);
+    expect(seamSpecifiers.filter((specifier) => specifier.startsWith('node:'))).toEqual([
+      NODE_FS_SEAM_SPECIFIER,
+    ]);
+
     for (const file of files) {
       const specifiers = codeSpecifiers(readText(join(PLANNER_SRC, file)));
       for (const specifier of specifiers) {
         if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
         if (file.endsWith('.test.ts') && specifier === 'vitest') continue;
+        if (isNodeFsSeam(file, specifier)) continue;
         expect(
           ['@coach/shared', '@coach/fitness'].includes(specifier),
           `${file} imports disallowed specifier "${specifier}"`,
@@ -131,6 +153,7 @@ describe('AC-F03-10 — import allowlist and no zod dependency', () => {
     for (const file of files) {
       for (const specifier of codeSpecifiers(readText(join(PLANNER_SRC, file)))) {
         expect(specifier, `${file} must not import zod`).not.toMatch(/^zod(\/|$)/);
+        if (isNodeFsSeam(file, specifier)) continue;
         expect(specifier, `${file} must not import node:`).not.toMatch(/^node:/);
         if (specifier.startsWith('@coach/')) {
           expect(['@coach/shared', '@coach/fitness']).toContain(specifier);

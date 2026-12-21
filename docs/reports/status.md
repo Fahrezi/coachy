@@ -5,10 +5,10 @@
   started on branch `phase-04-planner`, created from `integration` after the Phase 03 owner
   approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next phase: 04").
   Plan `docs/reports/phase-04/plan.md`; state `docs/reports/phase-04/state.md` (current feature
-  **F05 — built-in `marathon-2day-v1` template + owner snapshot**, **pending dev**; **F04 ACCEPT at
-  rework loop 1**, F03's rework loop 1 spent and closed); seven feature
+  **F06 — `diffPlans` + `rebaselinePlan`**, pending dev; **F05 ACCEPT at rework loop 0**, **F04 ACCEPT
+  at rework loop 1**, F03's rework loop 1 spent and closed); seven feature
   cards `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50, DR-51, DR-52,
-  DR-53, DR-54, DR-55, DR-56, DR-57, DR-58, DR-59**.
+  DR-53, DR-54, DR-55, DR-56, DR-57, DR-58, DR-59, DR-60, DR-61**.
   **F01 ACCEPT at rework loop 0** (gate: `features/F01-planner-skeleton-and-workspace-links-gate.md`;
   QA verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
   `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). **F02 ACCEPT at rework loop 0** (gate:
@@ -53,6 +53,41 @@
   paths only, never `git add -A`) + QA fresh-clone re-check, which also closes `B-04-01`, `B-04-02`
   (clone half), `B-04-03`, `B-04-04` (clone half) and `B-04-07`. No production code, test, config or
   commit by PM; no escalation open; no rework loop 2.
+- **F05 — built-in `templates/marathon-2day-v1.{json,csv}` + owner plan snapshot** — **ACCEPT at rework
+  loop 0** (gate `features/F05-builtin-marathon-template-gate.md`, **DR-61**; the pre-QA `DR-60` rulings
+  are discharged). QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor** — the delivery has
+  **no defect** at all; its only defect was the card's own, corrected **before** QA by `DR-60 B` (loop
+  stayed 0) — **AC-F05-1 … AC-F05-9 PASS**. Accepted:
+  `templates/marathon-2day-v1.json` (**4 573 B**, §4.1 header verbatim + **13** sessions),
+  `templates/marathon-2day-v1.csv` (**896 B**, header + **13** rows, LF, comma-free cells),
+  `packages/planner/src/builtin-template.test.ts` (**12** colocated tests, the **only** `node:` importer,
+  `import.meta.url` paths) and the QA-owned owner snapshot
+  (`tests/phase-04/f05-builtin-template/owner-plan.snapshot.json`, **75 222 B**); `src` **12 → 13**,
+  runtime surface stays **7**, no `tests/**` edit by the developer. Measured (QA, independently
+  reproduced): phase-04 runner **34 / 837 with the 12 authorised reds → 39 files / 927 tests green ×3**;
+  `pnpm test` **62 files / 1856 tests** ×4 `NODE_ENV` (planner **7 / 371**); `tests/f01` **76/78 →
+  78/78**; `tests/f04` **121/121**; `tests/f05` **89/89**; phase-02 **265/265** zero `not ok` + isolated
+  **47 / 2371**; Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests** zero `not ok`;
+  install/lint/format 0; `pnpm typecheck` **8** `Done`; build = pinned baseline.
+  **`DR-60 A` landed exactly as authorised** (PM read the guard: `NODE_FS_SEAM_FILE` /
+  `NODE_FS_SEAM_SPECIFIER` / `isNodeFsSeam` at `tests/f01/workspace-contract.test.mjs:551-554`, only that
+  file's `node:` arm exempt so `zod`/`dexie`/`hono` still bite, allowance positive-pinned to exactly
+  `['node:fs']`, allowlist arm + `files.length >= 8` floor unchanged) and **`DR-55` (1)-(5) confirmed for
+  all seven** edited QA files (exact flat sets, nothing lowered, no new runtime symbol — the four barrel
+  pins correctly unedited at **7**, all bite controls kept plus **four** bite proofs, per-assertion
+  before → after diffs); the `ALLOWED_PRODUCTION_PATHS` **+3** confirmed additive. Notes ruled:
+  **N-01** strides week emits a quality session with zero `targets` → **`B-04-14`**; **N-02** the 30 km
+  peak is reached in week 18 and held to week 27 (ramp is §4.1 verbatim: 13 + 17; share warning fires) →
+  **`B-04-15`**; **N-03** the week after the half test holds the 30 km long run → **`B-04-16`**; **N-04**
+  `B-04-12`/`B-04-13` confirmed; **N-05** the snapshot is a regression lock — **standing rule: F06 must
+  be output-neutral for `generatePlan`**, a legitimate change regenerates it with the reason in the F06
+  gate + before → after; **N-06** the CSV's `format:check` invisibility accepted → folded into
+  **`B-04-06`**. **`B-04-17`** (F05 commit `phase-04: built-in marathon template and owner snapshot
+  [F05]`, explicit paths only, never `git add -A`, + the fresh-clone re-check) **AUTHORIZED**; that one
+  clone **closes `B-04-01`, `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`,
+  `B-04-10` and `B-04-17`**, and the F05-era expected numbers **supersede** the earlier per-feature ones.
+  **Next: F06 — `diffPlans` + `rebaselinePlan`** (PM plans the feature; `src` 13 → 17, surface 7 → 9).
+  No production code, test, config or commit by PM; no escalation open; not blocked.
 - **Feature order (Phase 04):** F01 planner skeleton + workspace links + `PLANNER_LIMITS` → F02
   pace-token grammar + expression parser → F03 `parseTemplate(json | csv)` → F04 `generatePlan` +
   warnings → F05 built-in `templates/marathon-2day-v1.{json,csv}` + owner snapshot → F06 `diffPlans`

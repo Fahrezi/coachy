@@ -3849,6 +3849,180 @@ developer next (expected planner `src` **12 → 13** — `builtin-template.test.
 **7**; `templates/**` is new and unpinned; **`B-04-06` constrains the CSV**). Nothing merged, no tag, no
 `OWNER_APPROVED.md` (only the owner can create it), no production code/test/config/git write by PM.
 
+## DR-60: Phase 4 F05 pre-QA rulings — the `node:` guard allowance for the colocated template test, the taper long-run card amendment (`progress-16/20/24`), CSV `count`/`seconds` accepted JSON-only
+
+Phase 4 **F05** = `templates/marathon-2day-v1.{json,csv}` + the owner plan snapshot. The developer
+delivered both data files (4 180 B JSON, 782 B CSV, **11** sessions + the `fraction:0.55` half-marathon
+test), `packages/planner/src/builtin-template.test.ts` (396 lines, 10 colocated tests, the **only**
+`node:` importer in the package, paths from `import.meta.url`) and its dev report; **no QA round has
+run yet** (`src` **12 → 13**, runtime surface stays **7**, no `tests/**` edit by the developer). The
+dev-measured root gates are green (install/lint/format 0; `pnpm typecheck` **8** `Done`; `pnpm test`
+**62 files / 1854 tests** ×4 `NODE_ENV`, planner **7 / 369**; build = pinned baseline; `tests/f04`
+**121/121**; phase-02 isolated **47 / 2371**; phase-03 isolated **44 / 742**) with two **expected** red
+groups (`tests/f01` **76/78**, isolated phase-04 runner **825 / 837**) plus two PM rulings requested by
+the developer. PM rulings, both **before** QA and **without consuming a rework loop**.
+
+**A. The `tests/f01` `node:`-import guard — QA-only, scoped, EXACT allowance AUTHORIZED.** The guard
+`tests/f01/workspace-contract.test.mjs` §"packages/planner — positive pinning", `no module in src
+imports zod, a node builtin or a package outside the workspace links` (~line 538), iterates **every**
+`.ts` file in `packages/planner/src` and rejects any `from 'node:…'` specifier unconditionally, so the
+new colocated test reads red. **The card's own criterion intends exactly this exception:** AC-F05-8
+says "nothing in `packages/planner/src` imports `node:fs` **outside the test file**", and REQ-F05-6
+names `packages/planner/src/builtin-template.test.ts` as the read seam (`node:fs` + `import.meta.url`).
+Authorized form (DR-55 conditions (1)-(5) still apply; condition (2) is satisfied because the card's
+Scope In enumerates the file):
+
+1. **One file, one specifier.** Only `file === 'builtin-template.test.ts'` is exempt from the `node:`
+   arm, and only for the **exact string `node:fs`** — no wildcard, no `node:*`, no
+   `node:fs/promises`, no second `node:` specifier in that file.
+2. **Positive pin.** That file must actually import `node:fs` (assert present), so the allowance cannot
+   decay into an unused hole.
+3. **Everything else byte-identical.** Every other file keeps the `['node:','zod','dexie','hono']` loop;
+   `zod`/`dexie`/`hono` still bite on the exempt file; the `@coach/shared` / `@coach/fitness` /
+   `vitest`-for-`.test.ts` allowlist arm and the `files.length >= 8` floor are unchanged; the exact
+   `src` set **12 → 13** extension in the same file is the card's own pre-authorized DR-51/DR-55 edit.
+4. **Bite proofs reported** (scratch copies): plant `node:path` in `builtin-template.test.ts` → red;
+   plant `node:fs` in `generate-plan.ts` → red.
+5. **Diff reported** per assertion (before → after) in the F05 test report; the PM gate reviews it.
+
+Also confirmed in writing: `tests/phase-04/f02-…/f02-scope-boundary.test.ts`'s
+`ALLOWED_PRODUCTION_PATHS` **+3** (`builtin-template.test.ts`, `templates/marathon-2day-v1.json`,
+`templates/marathon-2day-v1.csv`) is authorized under DR-55 (2)-(3) — all three are this card's Scope
+In, so the exact-set extension is additive, not a widening. Rejected alternatives: **moving the read
+out of `packages/planner/src`** (contradicts REQ-F05-6 / AC-F05-7, which name the colocated test and
+the `import.meta.url` seam; a QA-suite-only read would also lose the developer-side guard) and a
+**blanket "test files may import `node:`" allowance** (a real loosening of a purity guardrail).
+
+**B. The `taper` long run — CARD AMENDMENT, and a developer edit that is NOT a rework (loop stays 0).**
+The card's literal REQ-F05-2 ("the long run is an easy long run (`progress`, `easy_slow`) in every
+phase") resolves `progress` to the held `progression.long.peakKm` **30**, so the delivered plan carries
+a **30 km Sunday long run in each of weeks 28-30**, the last one on the **race date `2027-06-20`**
+(F04 has no taper scaling — only recovery weeks scale). Appendix B (`COACH_APP_BUILD_PLAN_V2.md:667`)
+requires "a **3-week taper**" with "**shorter volume**", and the Phase 3 acceptance line
+(`:404`) plus §4.2 item 2 (`:224`) make the taper a real phase; a 30 km long run two days before /
+on race day is a plan-quality/safety defect **in the card**, not in the delivery — the developer did
+not deviate and reported it. Amended: **three** `taper` long sessions using relative distance tokens —
+`progress-16` / `progress-20` / `progress-24` → **14 / 10 / 6 km** against the 30 km peak — one per
+taper week through the existing `pickTemplateSession` rotation (`phaseIndex % count` → w28 **14**,
+w29 **10**, w30 **6**), each with `easy_slow` on its first segment. **Nothing new is invented:**
+`progress-<N>` with `N` in `1..200` is the F03/F04 grammar and `generate-plan.ts:1178` computes
+`max(0.1, targetTenths − N)` (`parseProgressOffset`, `:1183-1193`), so 30 − 16/20/24 are exactly the
+three values; the taper **quality** session stays the fixed 4 km one. **Nothing weakened:** REQ-F05-2's
+base/build/peak content, the peak 8 km `goal` finish, every pace-token rule, the size/control-character
+rules, every CSV rule and AC-F05-1, 3, 4, 5, 6, 7, 8 are byte-unchanged, and the new **AC-F05-9**
+asserts strictly more (14.0 > 10.0 > 6.0 km taper long runs, no bare `progress` in a taper long
+session, every taper week below the last non-taper week, week 30's Sunday session ≤ 6 km).
+Allowed files for the correction: `templates/marathon-2day-v1.json`,
+`templates/marathon-2day-v1.csv`, `packages/planner/src/builtin-template.test.ts`, plus the dev
+report's `## Card Correction 1 (DR-60)` addendum — **not** `parse-template.ts`/`generate-plan.ts`, no
+`tests/**`, `src` stays **13**, runtime surface stays **7**, no new dependency. Expected shape after
+the edit: **13** sessions (CSV header + 13 rows), JSON ↔ CSV signature still identical.
+**Rework accounting: none — F05's rework loop stays 0.** This is a PM card correction ordered before
+any QA round ever ran on F05 (the DR-41 F02-round-1 and DR-56 narrowing precedents: a PM-ordered
+requirement fix does not consume a loop); F05's first QA verify is still **round 0**.
+
+**C. The CSV cell grammar cannot carry `count`/`seconds` — ACCEPTED, JSON-only.** REQ-F03-5 / DR-50 A2
+fix the cell grammar as `type[:distanceKm[:pace]]`, so the §4.1 strides (`count: 4`, `seconds: 20`) and
+the cruise `count: 3` exist in the JSON only. Widening the cell grammar is `parse-template`'s contract
+(F03, closed at AC-F03-12) and outside F05's scope; the round-trip guarantee that **must** hold is
+order + `phase`/`slot`/`kind` + pace tokens (AC-F05-4), which the developer documented in the test's
+`SessionSignature` comment. Recorded as the delivered behaviour → **`B-04-12`** (non-blocking).
+
+**D. Sequencing and state.** (1) **Developer** applies **B** in the four allowed paths and re-runs the
+checks, appending the addendum; (2) **QA** then runs the **full F05 pass** — applies **A** and the
+DR-55 pin extensions (exact `src` **13** in `tests/f01/workspace-contract.test.mjs`, the phase-04
+`f01`/`f02`/`f03`/`f04` pins, `ALLOWED_PRODUCTION_PATHS` +3, `RUNTIME_SURFACE` stays **7**), verifies
+**AC-F05-1 … AC-F05-9**, and **locks the owner snapshot on the corrected output** (never to make a red
+go away); (3) **PM** gates. Backlog: **`B-04-12`** (CSV cannot carry `count`/`seconds`) and
+**`B-04-13`** (the goal-race Sunday still carries a generated session — 6 km after this amendment; a
+Phase 8/9 card should model race day as a race) — both non-blocking. **No escalation open, nothing
+merged, no tag, no `OWNER_APPROVED.md`, no production code/test/config/git write by PM, no rework loop
+consumed.**
+
+## Phase 04 — F05 gate (ACCEPT)
+
+**DR-61 — Phase 4 F05 gate: ACCEPT at rework loop 0** (2026-12-17). Gate
+`docs/reports/phase-04/features/F05-builtin-marathon-template-gate.md`.
+
+**A. Decision and evidence.** QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor** (no defect
+at all — the delivery's only defect was the card's own, fixed **before** QA by `DR-60 B`),
+**AC-F05-1 … AC-F05-9 PASS**. The workflow default applies with no PM override: no criterion, tolerance,
+threshold, pace-token rule, size rule, CSV dialect rule, warning code or guardrail moved, nothing waived,
+nothing backlogged in place of a fix, no test or guard weakened. Independent QA reproduction of the F05-era
+numbers (dev → QA): `pnpm test` **62 files / 1854 → 1856 tests** ×4 `NODE_ENV` (planner **7 / 369 → 371**);
+phase-04 runner **34 / 837 with the 12 authorised reds → 39 files / 927 tests green ×3**; `tests/f01`
+**76/78 → 78/78**; `tests/f04` **121/121**; `tests/f05` **89/89**; phase-02 **265/265** zero `not ok` +
+isolated **47 / 2371**; Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests** zero `not ok`;
+install/lint/format 0; `pnpm typecheck` **8** `Done`; build = pinned baseline. PM re-verified the two
+load-bearing facts in the repository itself, not from the report: `grep -rn "from 'node:"
+packages/planner/src` → **1 hit**, `builtin-template.test.ts:1` importing exactly `node:fs`; planner `src` =
+exactly **13** files; and `templates/marathon-2day-v1.csv` = **14** lines (header + 13 rows) with the three
+`taper` long rows `progress-16 / -20 / -24`.
+
+**B. `DR-55` / `DR-60 A`/`DR-51` QA-only adaptations confirmed in writing.** `DR-60 A` landed exactly as
+authorised — PM read the guard: `tests/f01/workspace-contract.test.mjs:551-554`
+(`NODE_FS_SEAM_FILE = 'builtin-template.test.ts'`, `NODE_FS_SEAM_SPECIFIER = 'node:fs'`,
+`isNodeFsSeam = (file, specifier) => file === NODE_FS_SEAM_FILE && specifier === NODE_FS_SEAM_SPECIFIER`),
+the `['node:','zod','dexie','hono']` loop exempting **only** that file's `node:` arm (`:581-582`) so
+`zod`/`dexie`/`hono` still bite on it, the **positive pin** (`:564-577`) requiring the file to import
+`node:fs` **and** its node-specifier set to deep-equal exactly `['node:fs']` (no `node:*`, no
+`node:fs/promises`, no second specifier), the allowlist arm gaining only
+`if (isNodeFsSeam(file, specifier)) continue;` (`:593`), and the `files.length >= 8` floor plus the flat
+exact **13**-file `deepStrictEqual` `src` set unchanged. `DR-55` conditions (1)-(5) hold for all **seven**
+edited QA files: exact flat sets, nothing deleted/skipped/focused/lowered, the new file added to every exact
+set with **no** new runtime symbol (the surface stays **7**, so the four barrel pins are correctly unedited),
+all pre-existing bite controls kept **and four bite proofs reported** (`node:path` in the seam → red;
+`node:fs` in `generate-plan.ts` → red; the unmutated copy green; the same mutation reding `f03-purity` and
+`f01-package-and-purity` on exactly their two allowance arms), and the before → after value per assertion
+reported. The `f02-`/`f03-scope-boundary` `ALLOWED_PRODUCTION_PATHS` **+3** is additive (all three paths are
+F05's Scope In). No new guard-scope omission arose; `G-04-F02-01` / `G-04-F03-01` stay CLOSED.
+
+**C. Notes N-01 … N-06 ruled.** **N-01** (the §4.1-verbatim strides week emits a 6 km quality session with
+zero `targets`) accepted — not an AC violation, the `Plan` model has no per-segment detail and the card
+requires the §4.1 header verbatim → **`B-04-14`** (Phase 9 plan-display / a later `Plan`-shape card).
+**N-02** (the 30 km peak is reached in week 18 and held to week 27, vs Appendix B's "peak around week 24")
+**not a defect** — the ramp is §4.1 verbatim (`startKm = max(longestRecentRunKm + 1, 10)` = 13, `peakKm`
+30, `stepKm` 1 ⇒ week 18 = 13 + 17, arithmetically forced), the +10 % rule bounds weekly volume not the
+long-run segment, and the contracted `long_run_share_above_limit` warning fires → **`B-04-15`** for the
+owner at the Phase 04 review / a template-data card. **N-03** (the week after the half-marathon test holds
+the 30 km long run) **not a defect** — no AC covers the post-test week, Appendix B trims only the Saturday,
+and the generator's only scaling axis is the recovery week → **`B-04-16`**, same owner class as `B-04-13`
+(Phase 8 race/test handling). **N-04** `B-04-12` / `B-04-13` confirmed as recorded (the race-week Sunday is
+now a generated **6 km** session, not 30 km). **N-05** the **75 222-byte** QA-owned snapshot is a regression
+lock generated after reading the corrected output — **standing rule:** a later Phase 4 feature that
+legitimately changes `generatePlan` output must regenerate it **with the reason in that feature's gate** and
+report before → after; **F06 is expected to be output-neutral for `generatePlan`, so a snapshot change there
+is a finding, not a formality**. **N-06** the CSV is invisible to `pnpm format:check` (no Prettier CSV
+parser) accepted, pinned instead by the 12 colocated dev tests and the QA `f05-csv-parity` suite; recorded as
+a clause on **`B-04-06`**. The dev report's delivery-time `## Files Changed` (11 sessions) is accepted as the
+point-in-time record, with the appended `## Card Correction 1 (DR-60)` authoritative (13 sessions, 4 573 B /
+896 B, 12 colocated tests) — the card ordered an **append**, not a rewrite.
+
+**D. `B-04-17` — F05 commit + fresh-clone re-check AUTHORIZED; the one-clone rule re-stated.** F05 is
+uncommitted (HEAD `88e660d`; QA Environment "clean clone: no"). Orchestrator commits
+**`phase-04: built-in marathon template and owner snapshot [F05]`** with **explicit paths only, never
+`git add -A`** (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+modification stay out): `templates/marathon-2day-v1.{json,csv}`,
+`packages/planner/src/builtin-template.test.ts`, `tests/f01/workspace-contract.test.mjs`, the six edited
+`tests/phase-04/f01…f04/**` pin files, `tests/phase-04/f05-builtin-template/**` (incl.
+`owner-plan.snapshot.json`), the F05 reports and the PM doc updates (`packages/planner/src/index.test.ts`,
+`index.ts`, `config.ts`, `parse-template.ts`, `generate-plan.ts`, `packages/planner/{package,tsconfig}.json`,
+`pnpm-lock.yaml` are unchanged and out). Then QA's fresh `git clone` re-check at that HEAD, which **closes
+`B-04-01`, `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10` and `B-04-17`
+together**, expected: clone clean before and after; install 0; lint 0; format 0; `pnpm typecheck` **8**
+`Done`; `pnpm test` **62 / 1856** ×4 `NODE_ENV` (planner **7 / 371**); build = pinned baseline;
+`test:e2e` 0; `tests/f01` **78/78** (exact flat **13**-file `src`, surface **7**), `tests/f02` 38/38,
+`tests/f03…f07` **398/398** sequential → Phase 01 **514/514**, `tests/f04` **121/121**, `tests/f05`
+**89/89**; phase-02 **265/265** zero `not ok` + isolated **47 / 2371**; isolated Phase 03 **44 / 742** +
+**71 suites / 207 tests** zero `not ok`; isolated phase-04 runner **39 / 927** ×3. **The earlier per-feature
+expected numbers in the `B-04-01`/`B-04-03`/`B-04-07`/`B-04-10` rows are superseded by these F05-era
+numbers** — a clone must not be failed against a stale expectation.
+
+**E. Next.** **F06 — `diffPlans` + `rebaselinePlan`** is current (`features/F06-diff-and-rebaseline.md`);
+F01–F05 do not reopen. Rework loop **0** for F06. Nothing merged, no tag, **no `OWNER_APPROVED.md`** for
+Phase 04 (`m1-ready` is only eligible after Phase 11 owner approval), no code/test/config/git write by PM,
+no escalation open.
+
 
 
 
