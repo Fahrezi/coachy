@@ -25,16 +25,18 @@ import {
 } from './helpers';
 
 /**
- * The exact, flat `packages/planner/src` set after the F03 growth (F03 card
- * §"Allowed Files"; DR-53 B1 / DR-55 condition 1: 8 -> exact 10, additive
- * only). Stays an exact `toEqual` set: no wildcard, no prefix match, no `>=`,
- * no length-only check.
+ * The exact, flat `packages/planner/src` set after the F04 growth (F04 card
+ * §"Allowed Files" + DR-55 standing rule; DR-53 B1 / DR-55 condition 1:
+ * 10 -> exact 12, additive only). Stays an exact `toEqual` set: no wildcard,
+ * no prefix match, no `>=`, no length-only check.
  */
 const SRC_FILES = [
   'config.test.ts',
   'config.ts',
   'expression.test.ts',
   'expression.ts',
+  'generate-plan.test.ts',
+  'generate-plan.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -44,21 +46,23 @@ const SRC_FILES = [
 ];
 
 /**
- * The five production modules, pinned as an exact list (DR-53 B2) rather than
+ * The six production modules, pinned as an exact list (DR-53 B2) rather than
  * "whatever happens to be in `src`, minus tests".
  */
 const PRODUCTION_MODULES = [
   'config.ts',
   'expression.ts',
+  'generate-plan.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
 ];
 
-/** The five colocated test files (F03 adds `parse-template.test.ts`). */
+/** The six colocated test files (F04 adds `generate-plan.test.ts`). */
 const COLOCATED_TEST_FILES = [
   'config.test.ts',
   'expression.test.ts',
+  'generate-plan.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
@@ -202,8 +206,8 @@ function codeImports(source: string): string[] {
   return specifiers;
 }
 
-describe('AC-F01-6 — packages/planner/src is the exact flat ten-file Phase 04 set', () => {
-  it('has no subdirectories and exactly config{,.test}.ts + index{,.test}.ts', () => {
+describe('AC-F01-6 — packages/planner/src is the exact flat twelve-file Phase 04 set', () => {
+  it('has no subdirectories and exactly the twelve F04 files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(readdirSync(PLANNER_SRC).sort()).toEqual(SRC_FILES);
@@ -222,7 +226,7 @@ describe('AC-F01-6 — packages/planner/src is the exact flat ten-file Phase 04 
 describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   const files = listFiles(PLANNER_SRC);
 
-  it('pins the five production modules and the five colocated tests exactly', () => {
+  it('pins the six production modules and the six colocated tests exactly', () => {
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
     expect(COLOCATED_TEST_FILES.every((file) => file.endsWith('.test.ts'))).toBe(true);
@@ -231,7 +235,7 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
     expect(listFiles(PLANNER_SRC)).toEqual([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort());
   });
 
-  it('the five production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
+  it('the six production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
     for (const file of PRODUCTION_MODULES) {
       const source = readText(join(PLANNER_SRC, file));
       for (const [pattern, label] of FORBIDDEN_TOKENS) {
@@ -354,11 +358,44 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
     // behaviourally against PLANNER_LIMITS in the F02 suite
     // (`f02-mirror-equality.test.ts`) instead. The three limit literals stay
     // exactly as F01 pinned them.
+    //
+    // F04 scoping (F04 card Interface Contract + DR-55 C(1)-(4), dev report
+    // Known Gaps 1): `generate-plan.ts` must declare the contracted
+    // `PlanWarningCode = 'compressed_plan' | ...` union and look the code's
+    // fixed message up, so `compressed_plan` is allowed in exactly those four
+    // warning-code positions and nowhere else in the module. The two byte/char
+    // limit literals stay forbidden everywhere outside config.ts, and every
+    // other module still forbids all three literals.
+    const GENERATE_PLAN_LITERAL_LINES: ReadonlyArray<readonly [RegExp, string]> = [
+      [
+        /^\s*'compressed_plan' \| 'stale_fitness' \| 'long_run_share_above_limit' \| 'volume_ramp_unreachable';$/,
+        'PlanWarningCode union',
+      ],
+      [/^\s*compressed_plan:$/, 'WARNING_MESSAGES key'],
+      [/^\s*code: 'compressed_plan',$/, 'code literal'],
+      [/^\s*message: WARNING_MESSAGES\.compressed_plan,$/, 'message lookup'],
+    ];
+
     for (const file of files) {
       if (file === 'config.ts' || file.endsWith('.test.ts')) continue;
       const source = readText(join(PLANNER_SRC, file));
-      for (const literal of ['262144', '262_144', 'compressed_plan']) {
+      for (const literal of ['262144', '262_144']) {
         expect(source.includes(literal), `${file} must not re-declare ${literal}`).toBe(false);
+      }
+      if (file !== 'generate-plan.ts') {
+        expect(
+          source.includes('compressed_plan'),
+          `${file} must not re-declare compressed_plan`,
+        ).toBe(false);
+        continue;
+      }
+      const lines = source.split('\n').filter((line) => line.includes('compressed_plan'));
+      expect(lines.length, 'generate-plan.ts compressed_plan occurrence count').toBe(4);
+      for (const line of lines) {
+        expect(
+          GENERATE_PLAN_LITERAL_LINES.some(([pattern]) => pattern.test(line)),
+          `generate-plan.ts re-declares compressed_plan outside the warning-code contract: ${line.trim()}`,
+        ).toBe(true);
       }
     }
   });

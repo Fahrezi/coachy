@@ -26,6 +26,7 @@ const RUNTIME_SURFACE = [
   'PLANNER_LIMITS',
   'TemplateValidationError',
   'evaluateExpression',
+  'generatePlan',
   'parseExpression',
   'parsePaceToken',
   'parseTemplate',
@@ -77,7 +78,7 @@ describe('AC-F02-7 — the three runtime symbols are re-exported by identity', (
     expect(barrel.evaluateExpression).toBe(evaluateExpressionModule);
   });
 
-  it('exposes exactly the six runtime names (1 -> 6, additive; F03 +2, DR-55)', () => {
+  it('exposes exactly the seven runtime names (1 -> 7, additive; F03 +2, F04 +1, DR-55)', () => {
     expect(Object.keys(barrel).sort()).toEqual(RUNTIME_SURFACE);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
@@ -102,7 +103,7 @@ describe('AC-F02-7 — the three runtime symbols are re-exported by identity', (
     expect(barrel.PLANNER_LIMITS.maxExpressionDepth).toBe(8);
   });
 
-  it('dev-owned index.test.ts pins the exact six runtime names (array extended, not length)', () => {
+  it('dev-owned index.test.ts pins the exact seven runtime names (array extended, not length)', () => {
     const testSource = readText(`${PLANNER_SRC}/index.test.ts`);
     const arrays = [...testSource.matchAll(/\[\s*((?:'[^'\n]*'\s*,?\s*)+)\]/g)]
       .map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]).sort())

@@ -507,18 +507,25 @@ describe('REQ-F01-7 placeholder packages', () => {
     // additive and exact-set only, nothing removed or lowered): the exact `src`
     // set gains `parse-template.test.ts` and `parse-template.ts` — 8 -> 10
     // files, still exact `deepStrictEqual`.
-    it('src contains exactly the ten F03 files', () => {
+    //
+    // F04 extension (F04 card §"Allowed Files" QA-only + DR-55 standing rule,
+    // additive and exact-set only, nothing removed or lowered): the exact `src`
+    // set gains `generate-plan.test.ts` and `generate-plan.ts` — 10 -> 12
+    // files, still exact `deepStrictEqual`.
+    it('src contains exactly the twelve F04 files', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/planner/src must stay flat at F03',
+        'packages/planner/src must stay flat at F04',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'config.test.ts',
         'config.ts',
         'expression.test.ts',
         'expression.ts',
+        'generate-plan.test.ts',
+        'generate-plan.ts',
         'index.test.ts',
         'index.ts',
         'pace-token.test.ts',

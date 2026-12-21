@@ -1,19 +1,131 @@
 # Active Context
 
+- **Current (2026-12-17 — F04 gate round 2, `DR-59`): Phase 04 `in_progress`; F04 ACCEPT at rework
+  loop 1 (loop spent and **closed**), current feature **F05 — built-in
+  `templates/marathon-2day-v1.{json,csv}` + owner plan snapshot — pending dev.** Branch
+  `phase-04-planner` (from `integration` after the Phase 03 owner approval). Gates:
+  `docs/reports/phase-04/features/F01…F07-*-gate.md`; decisions **DR-49 … DR-59** for Phase 04
+  (DR-58 = the F04 round-1 SEND BACK, **DR-59 = this ACCEPT**).
+  **F04 (`generatePlan` + the four warnings) — ACCEPT at rework loop 1** (gate §R2): QA **PASS WITH
+  NOTES**, **0 blocker / 0 major**, **AC-F04-1 … AC-F04-14 PASS**; `D-04-F04-1` + `D-04-F04-2`
+  **CLOSED** on evidence (three round-1 reds flipped PASS **unedited**, 277 → **0** grid recovery
+  violations, `every=2 / factor=0.5` week 2 **6.5** / week 18 **7.6**, 26 km fixture week 6 = **26.1**
+  with the long run at the reachable floor, published pins unmoved: week 1 = 18.0, week 4 = 14.7,
+  week-17 long 15.2; `src` **12** files, runtime surface **7** names, no new export/file/signature/
+  `PLANNER_LIMITS` key, no fifth warning code, developer edited no `tests/**`). The QA re-baseline is
+  exactly the two files DR-58 §4 authorized (`helpers.ts` + `f04-volume-rule.test.ts`, 215 → 217
+  tests, other nine F04 files byte-identical, two bite controls added, diff reported).
+  **`D-04-F04-3` (minor) — CLOSED as a card clarification, not fixed → `B-04-11`:** the
+  `shrinkWeekToCap` "retained class" (a template session whose **own fixed segments** hold it above
+  0.1 km keeps the template targets: `stepKm = 0` week 17 **34.1 / long 13.0**, `40 km test` week 17
+  **69.0 / long 29.0**) is **compliant** because AC-F04-14's floor clause means the **reachable**
+  minimum and the shrink **stops at the first point where (c1) holds**, so template-authored volume
+  already inside (c1)/(c2) is not shrunk further. Four evidenced reasons: the literal reading
+  contradicts the same sentence's stop rule; the 0.1 km floor is arithmetically unreachable for that
+  class (the card's own Stop-and-report case, reported by the developer instead of clamped);
+  AC-F04-13's pinned default-plan week 17 long **15.2** km is the *same* fixture shape, so a literal
+  reading would make AC-F04-13 and AC-F04-14 mutually unsatisfiable; and nothing is left unbounded —
+  (c1) caps planner-chosen volume and a planner-caused overshoot is still a violation (QA `56.3`
+  control fires c1 **and** c2). The "unconditional floor build" alternative reds `f04-warnings:101`
+  (1 of 835) with no authorized re-baseline and no guardrail gain → rejected. **Nothing binding moved**
+  (cap, c1, c2, **0.11** km tolerance, 0.1 km floors, the two original exceptions, four warning codes,
+  the 26 km arm's `26.1` / floor list / `≤ 26.2` / both controls byte-unchanged); **no code change, no
+  test change** at this gate; **no rework loop 2**.
+  **Measured (QA round 2):** F04 suite **11 / 217** green ×3; phase-04 runner **34 files / 837 tests**
+  green ×3; install 0; lint 0; `pnpm typecheck` **8** `Done`; `pnpm test` **61 files / 1844 tests** ×4
+  `NODE_ENV` (planner **6 / 359**); format 0; `pnpm build` = pinned baseline; `tests/f01` **78/78**,
+  `tests/f04` **121/121**, `tests/f05` **89/89**, `tests/f02` 38/38, `tests/f03…f07` **398/398**
+  sequential (`--test-concurrency=1`); `tests/phase-02` **265/265** zero `not ok` + isolated Vitest
+  **47 / 2371**; isolated Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests** zero
+  `not ok`.
+  **Next action: orchestrator commits F04** (`phase-04: generate plan [F04]`) — **`B-04-10`
+  AUTHORIZED**, explicit paths only, **never `git add -A`** (`apps/web/.vite/`, `.openidea/` and the
+  pre-existing `.commandcode/taste/taste.md` modification stay out; `packages/planner/{package,
+  tsconfig}.json`, `pnpm-lock.yaml`, `packages/shared/**`, `packages/fitness/**`, `templates/**` are
+  unchanged and out) — then QA's fresh-clone re-check (**one clone closes `B-04-01`, `B-04-02` clone
+  half, `B-04-03`, `B-04-04` clone half, `B-04-07` and `B-04-10`**), then **F05 dev**
+  (`features/F05-builtin-marathon-template.md`: planner `src` **12 → 13** via
+  `builtin-template.test.ts`, runtime surface stays **7**, `templates/**` new and unpinned, **`B-04-06`
+  constrains the CSV** — no comma inside a cell, no quoting, no CRLF, no padding, header exactly
+  `week,day,kind,distance_km,segments`).
+  **Open, non-blocking:** `B-04-05` (CSV `distance_km` ergonomics), `B-04-06`, `B-04-08` (QA-owned 120 s
+  F01 guard-bite timeout; Phase 04 timeout policy — runner reported in both forms, phase regression runs
+  it isolated, QA-only headroom raise authorized at the phase regression if it reproduces), `B-04-09`
+  (spike-week warning → Phase 8 R01; its "0.1 km floor" phrasing superseded by `B-04-11`), `B-04-11`.
+  All six commit/clone items above are **due before the Phase 04 gate**. **No escalation open; no code,
+  test, config or git write by PM; no `OWNER_APPROVED.md` for Phase 04, nothing merged, no tag.**
+- *(Superseded record — F04 round 1, DR-58, kept as history:)*
+
 - Stage: **Phase 04 (roadmap phase 4 of 23) — `in_progress`** — branch `phase-04-planner` (created
   from `integration` after the Phase 03 owner approval, `docs/reports/phase-03/OWNER_APPROVED.md`,
   2026-12-17, "Authorized next phase: 04"). `plan.md`, `state.md` (`in_progress`, **current feature
-  F04**, rework loop **1** for F03 — spent and closed — not blocked), seven feature cards
+  F04 — SEND BACK at rework loop 1/3, not blocked**; F03's loop 1 spent and closed), seven feature cards
   `docs/reports/phase-04/features/F01…F07-*.md`, decisions **DR-49 / DR-50 / DR-51 / DR-52 / DR-53 /
-  DR-54 / DR-55 / DR-56 / DR-57**.
+  DR-54 / DR-55 / DR-56 / DR-57 / DR-58**.
   Feature order: **F01** planner skeleton + workspace links + `PLANNER_LIMITS` → **F02** pace-token
   grammar + named-function expression parser → **F03** `parseTemplate(json | csv)` → **F04**
   `generatePlan` + the four warnings → **F05** built-in
   `templates/marathon-2day-v1.{json,csv}` + owner snapshot → **F06** `diffPlans` +
-  `rebaselinePlan` → **F07** `README.md` refresh (`B-03-01`). One feature at a time. **Next: the
-  developer builds F04 to its card** (`packages/planner/src` **10 → 12** files, runtime surface
-  **6 → 7** names; `B-03-11` seed-volume + no clamp, `B-02-10` no `Plan.version` ceiling), then QA,
-  then the PM F04 gate.
+  `rebaselinePlan` → **F07** `README.md` refresh (`B-03-01`). One feature at a time. **Next: F04
+  rework 1 — R-01 + R-02 in one pass, then QA re-verify** (see the F04 gate bullet below; surface after
+  the rework: `src` **12** files, runtime surface **7** names, so **no QA pin churn**).
+  **F04 SEND BACK at rework loop 1 (DR-58, 2026-12-17)** — gate
+  `docs/reports/phase-04/features/F04-generate-plan-gate.md` §1-§7. QA **FAIL**, **0 blocker / 2 major /
+  0 minor**; AC-F04-1, 2, 5, 6, 7, 8, 9, 10, 11, 12 **PASS**, **AC-F04-3 / AC-F04-4 FAIL**; phase-04
+  runner **34 files / 835 tests — 832 pass / 3 fail** (3/3 identical); root gates green (`pnpm test`
+  **61 / 1834** ×4 `NODE_ENV`, planner **6 / 349**; `tests/f01` **78/78**, `tests/f04` **121/121**,
+  `tests/f05` **89/89**, phase-02 **265/265** zero `not ok` + isolated **47 / 2371**, Phase 03
+  **44 / 742** + **71 suites / 207**). Delivered `packages/planner/src/generate-plan.ts` +
+  `generate-plan.test.ts` (67 colocated tests) + additive barrel/`index.test.ts` names
+  (`src` **10 → 12**, surface **6 → 7**); the developer edited no `tests/**` file and flagged both gaps
+  before the gate. **`D-04-F04-1` (major, delivered code, AC-F04-4 / REQ-F04-3) — fix now, R-01, not
+  backlog and not a criterion waiver:** a recovery week re-derives its **own phase's** slot targets from
+  the previous week's targets with independent per-segment rounding (`generate-plan.ts:369-379, 1181,
+  1186-1238`), so a phase boundary drifts (non-linear shapes like `q-peak` = `2 + progress-2 + 2`), a
+  quality slot the previous week did not deliver (a `tests[]` entry or the stale 5K TT) is re-introduced
+  and scaled in, and rounding accumulates — measured `week 2 9.5 vs 6.50`, `week 18 10.6 vs 7.60`,
+  **277** recovery violations of the 500-case grid (267 phase-boundary, 10 drift 0.11–0.15 km). R-01
+  binding behaviour: base = the previous non-recovery week's **delivered template-derived** run distance
+  (`templateSessionId !== null`; fixed test/TT distances **excluded**, never scaled, never re-introduced),
+  `|scalable(recovery) − base × factor| ≤ 0.11 km` in **every** case, week-level reconciliation of the
+  0.1 km residual into the last variable segment, a recovery week never larger than the week it recovers,
+  AC-F04-2's one-quality-one-long + the 0.1 km floors + the `plannedKm` definition unchanged, determinism
+  unchanged, and the green pins preserved (week 1 = 18.0, week 4 = 14.7, week-17 long 15.2,
+  `longKm(recovery)`/`qualityKm(recovery)`); QA's two red tests must flip PASS **unedited** (mtime proof
+  + a scratchpad pre-fix copy re-reds them). **`D-04-F04-2` (major, delivered code, AC-F04-3 /
+  REQ-F04-5) — fix now, R-02, plus a narrowing card amendment:** a template-declared fixed 26 km test in
+  week 6 yields 23.0 → 44.0 km (**+91 %**, long-run share 0.59 < the 0.6 flag, so neither existing
+  exception applies) because `shrinkWeekToCap` (`:1284-1290`) keeps the template targets once the floor
+  still exceeds the cap (an 18 km long run beside the test). PM verified **no fully compliant plan exists**
+  for that fixture (26.0 + the 0.1 km floor = 26.1 needs a preceding week ≥ 23.63 km, while the template's
+  own ramp — REQ-F04-4, `long = 13 + 4×1`, `quality = 6` — fixes week 5 at 23.0 and forbids raising it),
+  so the ruling is **exception (c)** with **(c1)** `plannedKm − fixedTestKm ≤ cap × prev + 0.11` and
+  **(c2)** `plannedKm ≤ cap × prev + fixedTestKm + 0.11`, plus **shrink-to-floor** (long run then quality,
+  0.1 km steps, stop as soon as the week fits; the QA fixture must yield week 6 = **26.1**) — **not** a
+  blanket test exemption, **not** fail-closed (a schema-valid template must still yield a plan; AC-F04-8
+  depends on it), **not** a fifth warning code (`PlanWarningCode` is contracted; a new code would need
+  `PLANNER_LIMITS.warningCodes` in `config.ts`, outside F04's allowed files, plus every exact config pin);
+  spike signalling → **`B-04-09`** (Phase 8 rule R01 `volume_jump`). **Card amended additively**:
+  REQ-F04-3 recovery base, REQ-F04-5 (c1)/(c2) + shrink-first, AC-F04-3 exception (c), AC-F04-4 base,
+  **new AC-F04-13 / AC-F04-14** — the factor, the 0.11 km tolerance, the 0.1 km floors, the two original
+  exceptions and the four warning codes are untouched, and the amended form asserts **more**, so nothing is
+  weakened; the spec hook is §4.2 item 3 / line 144 / line 519 ("unless the template allows it", "not
+  silently break the 10% rule"). **QA re-baseline authorized** for exactly
+  `tests/phase-04/f04-generate-plan/f04-volume-rule.test.ts` + the `volumeRuleViolations`/`fixedTestKm`
+  checkers in `.../helpers.ts`, under five conditions (amended form exactly; the 26 km arm asserts
+  `plannedKm(week 6) ≤ 26.2`; bite controls preserved **and extended**; nothing else touched; before →
+  after diff + a red-on-pre-fix / green-on-fix measurement). **Closure:** AC-F04-1 … AC-F04-14 all PASS
+  with 0 blocker / 0 major and the whole root/regression gate list green; a surviving major → rework loop
+  2 (max 3, then owner escalation). **`B-04-09`** and **`B-04-10`** opened (`B-04-10` = F04 uncommitted,
+  HEAD `8fdb9b8`, clean clone no, **no commit while the gate is SEND BACK** — the commit decision belongs
+  to the ACCEPT gate, explicit paths only, never `git add -A`); `B-04-01`, `B-04-02` (clone half),
+  `B-04-03`, `B-04-04` (clone half) and `B-04-07` unchanged and due before the Phase 04 gate (**one clone
+  closes all five**); `B-04-05`, `B-04-06`, `B-04-08` unchanged, non-blocking; `B-02-10` (no
+  `Plan.version` ceiling) and `B-03-11` (non-degenerate `volumeReadiness` seeding) **discharged in F04**;
+  the dev's own stricter "compare a post-recovery week with the previous **non-recovery** week" rule is
+  **accepted-stricter** and must survive the rework (it is what pins week 17's 15.2 km). **No escalation
+  open; no production code, test, config or git write by PM; no `OWNER_APPROVED.md` for Phase 04, nothing
+  merged, no tag; not blocked.**
   **F03 ACCEPT at rework loop 1, round 2 (DR-57)** — QA **PASS WITH NOTES**, **0 blocker / 0 major /
   0 open F03 minor**, **AC-F03-1 … AC-F03-12 PASS**, **`D-04-F03-1` CLOSED on evidence**; the round-1
   SEND BACK (DR-56) is superseded. Rework 1 validated the CSV `distance_km` cell **unconditionally** in

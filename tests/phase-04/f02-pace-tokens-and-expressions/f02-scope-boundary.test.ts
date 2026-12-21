@@ -17,6 +17,8 @@ const SRC_FILES = [
   'config.ts',
   'expression.test.ts',
   'expression.ts',
+  'generate-plan.test.ts',
+  'generate-plan.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -34,6 +36,8 @@ const ALLOWED_PRODUCTION_PATHS = new Set([
   'packages/planner/src/pace-token.test.ts',
   'packages/planner/src/parse-template.ts',
   'packages/planner/src/parse-template.test.ts',
+  'packages/planner/src/generate-plan.ts',
+  'packages/planner/src/generate-plan.test.ts',
   'docs/reports/phase-04/features/F02-pace-tokens-and-expressions-dev-report.md',
 ]);
 
@@ -61,8 +65,8 @@ const WATCHED_PREFIXES = [
  * `ALLOWED_PRODUCTION_PATHS` over the production roots.
  */
 
-describe('AC-F02-8 — packages/planner/src is the exact flat 10-file Phase 04 set (F02 + F03, DR-55)', () => {
-  it('has no subdirectories and exactly the ten files', () => {
+describe('AC-F02-8 — packages/planner/src is the exact flat 12-file Phase 04 set (F02 + F03 + F04, DR-55)', () => {
+  it('has no subdirectories and exactly the twelve files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(entries.map((entry) => entry.name).sort()).toEqual(SRC_FILES);

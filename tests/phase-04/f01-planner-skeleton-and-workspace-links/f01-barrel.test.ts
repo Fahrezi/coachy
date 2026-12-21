@@ -49,11 +49,12 @@ describe('AC-F01-5 — the barrel runtime surface is exact', () => {
     expect(Object.isFrozen(barrel.PLANNER_LIMITS.paceTokens)).toBe(true);
   });
 
-  it('exposes exactly the six runtime names after F03 (1 -> 6, DR-53 B4 / DR-55)', () => {
+  it('exposes exactly the seven runtime names after F04 (1 -> 7, DR-53 B4 / DR-55)', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'PLANNER_LIMITS',
       'TemplateValidationError',
       'evaluateExpression',
+      'generatePlan',
       'parseExpression',
       'parsePaceToken',
       'parseTemplate',

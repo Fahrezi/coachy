@@ -133,9 +133,81 @@
   issue, control characters rejected never stripped, mapping unchanged, `src` **10** / surface **6**,
   QA's round-1 red test PASS **unedited** and failing on a round-0 mutant copy; `D-04-F03-2` → `B-04-08`
   with the **Phase 04 timeout policy**; `B-02-08` Phase 4 half CLOSED; `B-04-07` commit + clone
-  AUTHORIZED).
-  **F01, F02 and F03 ACCEPT; current feature F04 (`generatePlan`) — rework loop 1 (F03) spent and
-  closed, not blocked.**
+  AUTHORIZED), **DR-58** (the F04 gate: **SEND BACK at rework loop 1** — QA **FAIL**, 0 blocker / **2
+  major**; `D-04-F04-1` recovery-week volume re-derives its own phase's targets, re-introduces a quality
+  slot the previous week did not deliver and accumulates per-segment rounding (277/500 grid cases) →
+  **R-01** base = the previous non-recovery week's delivered **template-derived** distance, fixed test/TT
+  excluded, `≤ 0.11 km` everywhere, week-level reconciliation; `D-04-F04-2` a template-declared fixed
+  26 km test bypasses the +10 % cap (23.0 → 44.0) → **R-02** exception **(c)** with (c1)
+  `plannedKm − fixedTestKm ≤ cap × prev + 0.11` and (c2) `plannedKm ≤ cap × prev + fixedTestKm + 0.11`
+  plus **shrink-to-floor** (fixture must yield week 6 = **26.1**); card amended additively (REQ-F04-3
+  base, REQ-F04-5 (c1)/(c2), AC-F04-3 exception (c), AC-F04-4 base, **new AC-F04-13 / AC-F04-14**), QA
+  re-baseline authorized for one file pair, `B-04-09` / `B-04-10` opened), **DR-59** (the F04 gate
+  **round 2: ACCEPT at rework loop 1**, the loop spent and **closed** — QA **PASS WITH NOTES**, 0
+  blocker / 0 major, `D-04-F04-1` + `D-04-F04-2` **CLOSED** on evidence, **`D-04-F04-3` closed as a
+  card clarification** (`B-04-11`: the `shrinkWeekToCap` retained class — a template session whose own
+  fixed segments hold it above 0.1 km keeps the template targets — is compliant because AC-F04-14's
+  floor clause means the **reachable** minimum and the shrink stops at the first point where **(c1)**
+  holds; a literal reading contradicts the same sentence's stop rule and AC-F04-13's pinned default
+  week-17 long **15.2** km, and the 0.1 km floor is unreachable for that class by construction;
+  nothing binding moved, **no code and no test change**), **`B-04-10`** F04 commit AUTHORIZED).
+  **F01, F02, F03 and F04 ACCEPT; current feature F05 (built-in template + owner snapshot) — pending
+  dev**; F03's and F04's rework loop 1s are spent and closed; not blocked.
+  - **F04 `generatePlan` + the four warnings — ACCEPT at rework loop 1 (round 2); the loop is spent and
+    closed, not blocked (DR-59; the round-1 DR-58 SEND BACK is superseded).** *(Round-1 record, kept as
+    history:)*
+    Gate `docs/reports/phase-04/features/F04-generate-plan-gate.md` §1-§7; QA **FAIL**, **0 blocker /
+    2 major / 0 minor**; AC-F04-1, 2, 5, 6, 7, 8, 9, 10, 11, 12 **PASS**, **AC-F04-3 / AC-F04-4 FAIL**;
+    phase-04 runner **34 files / 835 tests — 832 pass / 3 fail** (3/3 identical); root gates green
+    (`pnpm test` **61 / 1834** ×4 `NODE_ENV`, planner **6 / 349**, `tests/f01` **78/78**, `tests/f04`
+    **121/121**, `tests/f05` **89/89**, phase-02 **265/265** zero `not ok` + isolated **47 / 2371**,
+    Phase 03 **44 / 742** + **71 suites / 207**). Delivered `generate-plan.ts` +
+    `generate-plan.test.ts` (67 colocated tests) + additive barrel/`index.test.ts` names → `src`
+    **10 → 12**, runtime surface **6 → 7**; no `tests/**` edit by the developer.
+    `D-04-F04-1` — `week 2 recovery km 9.5 vs 6.50`, `week 18 recovery km 10.6 vs 7.60`, **277**
+    recovery violations in the 500-case grid (267 phase-boundary, 10 rounding drift 0.11–0.15 km).
+    R-01 allowed files `generate-plan.ts`, `generate-plan.test.ts`, the dev report: base = the previous
+    non-recovery week's **delivered template-derived** run distance (`templateSessionId !== null`; fixed
+    test/TT distances excluded, never scaled or re-introduced), `|scalable − base × factor| ≤ 0.11 km`
+    in every case (same phase, phase boundary, after a test/TT), week-level reconciliation of the
+    0.1 km residual, recovery never larger than the week it recovers, AC-F04-2 + the 0.1 km floors +
+    `plannedKm` unchanged, green pins preserved (week 1 = 18.0, week 4 = 14.7, week-17 long 15.2); QA's
+    two red tests must flip PASS **unedited**; no new export/file/signature (`src` **12**, surface
+    **7**). `D-04-F04-2` — 23.0 → 44.0 km (+91 %, share 0.59 < 0.6) because `shrinkWeekToCap` keeps the
+    template targets once the floor still exceeds the cap. PM verified **no fully compliant plan exists**
+    for that fixture (26.1 needs week 5 ≥ 23.63, the template's ramp fixes 23.0), so: **not** a blanket
+    test exemption, **not** fail-closed (AC-F04-8 needs a plan), **not** a fifth warning code (Phase 8
+    R01 → **`B-04-09`**) — exception **(c)** with (c1)/(c2) + **shrink-to-floor** (week 6 = **26.1**).
+    Card amended additively (REQ-F04-3 recovery base; REQ-F04-5 (c1)/(c2) + shrink-first; AC-F04-3
+    exception (c); AC-F04-4 base; **AC-F04-13**, **AC-F04-14**); factor, 0.11 tolerance, floors, the two
+    original exceptions and the four warning codes untouched → nothing weakened. QA re-baseline
+    authorized for exactly `f04-volume-rule.test.ts` + the `volumeRuleViolations`/`fixedTestKm` checkers
+    in `.../helpers.ts` under five conditions (amended form; `plannedKm(week 6) ≤ 26.2`; bite controls
+    preserved and extended; nothing else touched; before → after diff + red-on-pre-fix / green-on-fix).
+    **Closure:** AC-F04-1 … AC-F04-14 PASS with 0 blocker / 0 major + the whole root/regression gate
+    list; a surviving major → rework loop 2 (max 3). **`B-04-10`** = F04 uncommitted (HEAD `8fdb9b8`,
+    clean clone **no**) → **no commit while the gate is SEND BACK**; decided at the ACCEPT gate,
+    explicit paths only, never `git add -A`. The dev's stricter "post-recovery week vs the previous
+    **non-recovery** week" rule is accepted-stricter and must survive (it pins week 17's 15.2 km).
+    **Round-2 outcome (DR-59):** rework 1 landed exactly R-01/R-02 scope and the three round-1 reds
+    flipped PASS **unedited** (mtime proof), `recoveryViolations ≡ []` on the owner plan, the every=2 and
+    every=1 arms and the 500-case grid (277 → **0**), `every=2 / factor=0.5` week 2 **6.5** / week 18
+    **7.6**, the 26 km fixture week 6 = **26.1** with the long run at the reachable floor and both bounds
+    satisfied, the published pins unmoved, `src` **12** / surface **7**, `config.ts`/`index.ts` untouched,
+    no `tests/**` edit by the developer; the QA re-baseline is exactly `helpers.ts` +
+    `f04-volume-rule.test.ts` (215 → 217 tests, other nine files byte-identical, two bite controls added).
+    QA round 2 verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-04-F04-3`**, **AC-F04-1 …
+    AC-F04-14 PASS**; F04 suite **11 / 217** green ×3, phase-04 runner **34 files / 837 tests** green ×3,
+    `pnpm test` **61 / 1844** ×4 `NODE_ENV` (planner **6 / 359**), `tests/f01` **78/78**, `tests/f04`
+    **121/121**, `tests/f05` **89/89**, `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential,
+    phase-02 **265/265** + isolated **47 / 2371**, Phase 03 **44 / 742** + **71 suites / 207** zero
+    `not ok`, build = pinned baseline. **`D-04-F04-3` closed as a card clarification → `B-04-11`** (the
+    retained class keeps the template targets; AC-F04-14's floor clause = the reachable minimum, stop at
+    the first (c1) fit; a literal reading contradicts its own stop rule and AC-F04-13's pinned week-17
+    long 15.2, and is arithmetically unreachable for a session with template fixed segments); nothing
+    binding moved and **no code/test change**. **`B-04-10`** F04 commit (`phase-04: generate plan [F04]`)
+    **AUTHORIZED** — explicit paths only, never `git add -A`; its fresh-clone re-check closes `B-04-01`,
+    `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half) and `B-04-07`. **F05 is next (dev).**
   - **[x] F03 `parseTemplate(json | csv)` — ACCEPT at rework loop 1 (round 2); the loop is spent and
     closed, not blocked (DR-57; the round-1 DR-56 SEND BACK is superseded).** Gate
     `docs/reports/phase-04/features/F03-parse-template-gate.md` §1-§7; QA round 2 verdict **PASS WITH

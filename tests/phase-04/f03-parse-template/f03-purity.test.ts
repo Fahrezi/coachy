@@ -13,21 +13,24 @@ import { describe, expect, it } from 'vitest';
 
 import { PLANNER_SRC, codeSpecifiers, listFiles, readText } from './helpers';
 
-/** The exact five production modules after F03 (the card adds `parse-template.ts`). */
+/** The exact six production modules after F04 (F04 adds `generate-plan.ts`). */
 const PRODUCTION_MODULES = [
   'config.ts',
   'expression.ts',
+  'generate-plan.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
 ];
 
-/** The exact flat ten-file `src` set after F03 (DR-51 B: 8 -> 10). */
+/** The exact flat twelve-file `src` set after F04 (DR-51 B / DR-55: 10 -> 12). */
 const SRC_FILES = [
   'config.test.ts',
   'config.ts',
   'expression.test.ts',
   'expression.ts',
+  'generate-plan.test.ts',
+  'generate-plan.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -39,6 +42,7 @@ const SRC_FILES = [
 const COLOCATED_TEST_FILES = [
   'config.test.ts',
   'expression.test.ts',
+  'generate-plan.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
@@ -70,8 +74,8 @@ const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
 const violations = (source: string): string[] =>
   FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
 
-describe('AC-F03-10 — packages/planner/src is the exact flat ten-file set', () => {
-  it('lists exactly the ten files, flat, and the exact production/test split', () => {
+describe('AC-F03-10 — packages/planner/src is the exact flat twelve-file set', () => {
+  it('lists exactly the twelve files, flat, and the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);

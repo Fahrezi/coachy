@@ -57,6 +57,16 @@ added, tests placed (plus the stale-fitness 5K time trial in week 1) — and the
   `recoveryWeekEvery`-th week counting from week 1 (`weekNo % recoveryWeekEvery === 0`), **never a
   taper week**; `isRecovery: true` and that week's run distances are scaled by
   `recoveryWeekFactor` (rounded half-up to 0.1 km, never below 0.1 km).
+  **Recovery base (clarified at the rework-1 gate, DR-58; AC-F04-4 / AC-F04-13):** the base of that
+  scale is the nearest earlier week **P** with `isRecovery === false`, measured on **P's delivered
+  template-derived run sessions** (`templateSessionId !== null`) — not on the recovery week's own
+  ramped targets and not on P's slot targets. Fixed test / time-trial sessions
+  (`templateSessionId === null`, `slot !== 'strength'`) are excluded: REQ-F04-9 fixes their
+  `distance_m`, so they can be neither scaled nor re-introduced. A slot P did not deliver as a
+  template session (its quality day carried a test or the stale week-1 5K TT) is **not** re-added on
+  top of the scale: the recovery week still carries one quality and one long session (AC-F04-2) and
+  its total is reconciled down to `base(P) × recoveryWeekFactor`. Per-segment rounding must not
+  accumulate — the residual goes to the last variable segment so the week lands on the 0.1 km grid.
 - REQ-F04-4: **Distances.** Long-run target for week `w`: start at `progression.long.startKm`
   (a number, or the F02 expression evaluated over the profile variables, rounded half-up to 0.1 km),
   then grow by `progression.long.stepKm` per progression week toward `progression.long.peakKm`
@@ -72,7 +82,22 @@ added, tests placed (plus the stale-fitness 5K time trial in week 1) — and the
   the ramp is built (a required rise the template's step asks for but the cap forbids is achieved by
   holding/adjusting the targets rather than by exceeding the cap); the allowed exceptions are
   (a) the return from a recovery week to the prior level and (b) a rise justified by the template's
-  long-run share flag (`constraints.allowLongRunShareAbove`). Strength sessions contribute 0 km.
+  long-run share flag (`constraints.allowLongRunShareAbove`) and **(c) a rise attributable to a
+  template-declared fixed test / time-trial distance** (`tests[].distance_m`, and the stale week-1
+  5K TT) — added at the rework-1 gate, DR-58, with two bounds that are part of the rule:
+  (c1) the cap still applies to everything the planner chooses,
+  `plannedKm(w) − fixedTestKm(w) ≤ maxWeeklyIncreasePct/100 × plannedKm(prev non-recovery week) + 0.11`;
+  (c2) `plannedKm(w) ≤ cap × plannedKm(prev) + fixedTestKm(w) + 0.11` — the week may exceed the cap
+  by at most the fixed distance itself. **Shrink first:** the shrinkable run sessions (long run, then
+  quality, 0.1 km steps) are reduced toward the 0.1 km floor and the shrink **stops as soon as the
+  week fits**; only when the floor is reached and the week still cannot fit may (c) be used. A
+  planner-caused overshoot is always a violation. No fifth warning code (spike signalling is Phase 8
+  rule R01, backlog `B-04-09`). Strength sessions contribute 0 km.
+  **Clarified at the gate round 2 (DR-59; AC-F04-14):** "the floor" is the **reachable** minimum
+  (0.1 km for a pure `fill`/`progress` session, more when the session's own template-declared fixed
+  segments bind), "fits" is the **(c1)** test, and the shrink stops at the first point where the week
+  fits — a week whose template targets already satisfy (c1)/(c2) is **not** shrunk further, and no
+  session is ever shrunk below the template's own declared segments.
 - REQ-F04-6: **Paces and tokens.** Every `PlannedTarget.label` is the **source pace token string
   including its optional `±N s` offset** exactly as the template spelled it (`easy_slow`,
   `threshold+5s`, `marathon-10s`, `goal`, `current_race`; it parses via `parsePaceToken` and is
@@ -230,8 +255,8 @@ every AC/tolerance/threshold are **out of scope**.
 |---|---|---|
 | AC-F04-1 | With the Appendix A profile, a valid template, `now = '2026-11-23'` and `raceDate = '2027-06-20'` the plan has **30 weeks** starting Monday `2026-11-23` and ending with the race week `2027-06-14`; `planSchema.safeParse(plan).success === true`; the same inputs give a byte-identical plan | QA (`f04`) |
 | AC-F04-2 | Every week carries one `quality` session on `weekPattern.quality` (Saturday) and one `long` session on `weekPattern.long` (Sunday), except a week whose quality day is replaced by a test/5K TT (still exactly one session on that day) | QA |
-| AC-F04-3 | No two consecutive non-recovery weeks rise by more than `maxWeeklyIncreasePct` (+10 %) in `plannedKm`, except the return from a recovery week and a rise justified by the long-run share flag — asserted over the owner plan and over a 500-case seeded grid | QA |
-| AC-F04-4 | Recovery weeks: `isRecovery === true` exactly at every `recoveryWeekEvery`-th week that is not a taper week; their `plannedKm` ≈ the previous non-recovery week × `recoveryWeekFactor` (within the 0.1 km rounding) | QA |
+| AC-F04-3 | No two consecutive non-recovery weeks rise by more than `maxWeeklyIncreasePct` (+10 %) in `plannedKm`, except the return from a recovery week, a rise justified by the long-run share flag, and — since the rework-1 gate (DR-58) — exception **(c)**: a rise attributable to a template-declared fixed test/time-trial distance, bounded by REQ-F04-5 (c1) `plannedKm − fixedTestKm ≤ cap × prev + 0.11` and (c2) `plannedKm ≤ cap × prev + fixedTestKm + 0.11` — asserted over the owner plan, over a 500-case seeded grid, and over the fixed-test arm | QA |
+| AC-F04-4 | Recovery weeks: `isRecovery === true` exactly at every `recoveryWeekEvery`-th week that is not a taper week; their `plannedKm` ≈ the previous non-recovery week × `recoveryWeekFactor` (within the 0.1 km rounding), where — since the rework-1 gate (DR-58) — the base is the previous non-recovery week's **delivered template-derived** run distance (fixed test/TT distances excluded, never scaled or re-introduced), and a recovery week never exceeds the week it recovers | QA |
 | AC-F04-5 | Taper: the last `taperWeeks` weeks have `phase === 'taper'`, the plan ends exactly at the race week, and every earlier week has `base|build|peak` | QA |
 | AC-F04-6 | All pace tokens resolve: every run session has ≥ 1 target, each `label` parses via `parsePaceToken` (token + optional offset, the template's own string), each `paceSecPerKm` is an integer in `[1, 3600]`; `trainingPaces(29.7)`-derived values appear at week 1 and the goal-line values at the race week; the VDOT blend is monotone non-decreasing within the realistic cap (`FITNESS_CONFIG.realisticMaxRate`) | QA |
 | AC-F04-7 | Strength sessions: one per `profile.strengthDays` day that is not a run day, templates `A`/`B`/`C` by position, `plannedDistanceM === 0`, `targets === []`, `strengthTemplate` non-null (the shared cross-field rule holds) | QA |
@@ -240,6 +265,8 @@ every AC/tolerance/threshold are **out of scope**.
 | AC-F04-10 | Fail-closed inputs: invalid `now`, `raceDate` before the first week, `currentVdot` ≤ 0 / `NaN` / `Infinity`, `time_s`/`distance_m` non-positive, non-object casts, a `Symbol` cast → `RangeError` naming the argument and value (never `TypeError`); inputs not mutated | QA matrix |
 | AC-F04-11 | Determinism and purity: 8-combination `NODE_ENV` × `TZ` byte-identity of `JSON.stringify(plan)`; purity scan over all planner `src` files (no `Date`, `Math.random`, `eval`, `Function`, `console.`, `node:`, `zod`, `fetch`); no `any` | QA |
 | AC-F04-12 | Barrel gains `generatePlan` + the six types; `packages/planner/src/index.test.ts` runtime surface grows by exactly one name; `tests/f01` measured **78/78** after the additive `src`-set extension (78 measured at the F01 gate, DR-52 G) | `index.test.ts` + `tests/f01` |
+| AC-F04-13 | Recovery reconciliation (added at the rework-1 gate, DR-58): for every generated plan, `scalable(recovery) ≈ base(previous non-recovery) × recoveryWeekFactor` within **0.11 km** in every case — same phase, phase boundary, and directly after a test/5K time-trial week; the recovery week still carries one quality and one long session (AC-F04-2); every run session stays ≥ 0.1 km; `plannedKm` stays `roundHalfUp(sum/1000)` to 0.1 km; the measured pins do not move (week 1 = 18.0, week 4 = 14.7, week-17 long 15.2, `longKm(recovery)` = `roundToTenth(longKm(P) × factor)`, `qualityKm(recovery)` = 4.2 where P has no test) | QA (`recoveryViolations` + the 500-case grid) |
+| AC-F04-14 | Fixed-test carve-out (added at the rework-1 gate, DR-58; **floor clause clarified at the gate round 2, DR-59**): the +10 % cap holds on `plannedKm − fixedTestKm` (c1) and the week exceeds the cap by at most `fixedTestKm` (c2); when the shrink is required the other run sessions of that week are delivered at their **reachable minimum** (shrink long run then quality, 0.1 km steps, **stopping at the first point where (c1) holds**; a session is never shrunk below its template-declared fixed segments), so a template-declared fixed distance never lets the planner add volume of its own — a week whose template targets already satisfy (c1)/(c2) is **not** shrunk further (see §"Gate round 2", `B-04-11`); the four warning codes and their fixed messages are unchanged | QA (amended `volumeRuleViolations` + the shrink assertion + the bite controls) |
 
 ## Required Test Coverage
 
@@ -274,3 +301,72 @@ every AC/tolerance/threshold are **out of scope**.
   `B-03-03`).
 - Performance: a 40-week, 14-session-per-week plan is ~500 sessions — the generator must stay
   linear (no re-validating the plan per week; one `planSchema.parse` at the end).
+
+## Rework 1 (SEND BACK at the F04 gate — DR-58, 2026-12-17)
+
+QA verdict **FAIL**, **0 blocker / 2 major / 0 minor**; AC-F04-1, 2, 5, 6, 7, 8, 9, 10, 11, 12 PASS;
+**AC-F04-3 / AC-F04-4 FAIL**. Gate and full reasoning:
+`features/F04-generate-plan-gate.md` (§2 R-01, §3 R-02, §5 closure, §4 QA re-baseline
+authorization).
+
+**Developer Allowed Files (this rework only):**
+`packages/planner/src/generate-plan.ts`, `packages/planner/src/generate-plan.test.ts`, and the dev
+report's `## Rework 1` section. **Out of scope:** `packages/planner/src/index.ts`,
+`index.test.ts`, `config.ts` (no new `PLANNER_LIMITS` key, no fifth warning code), `parse-template.ts`,
+everything under `tests/**`, and every other package.
+
+**R-01 (`D-04-F04-1`, AC-F04-4 / REQ-F04-3 / AC-F04-13).** Derive a recovery week from the previous
+non-recovery week's **delivered template-derived** run distance (`templateSessionId !== null`), exclude
+fixed test/TT distances (never scaled, never re-introduced), reconcile the week total to the 0.1 km grid
+at the last variable segment, and hit `|scalable(recovery) − base(P) × factor| ≤ 0.11 km` in every case
+(same phase, phase boundary, after a test/TT week). Factor, tolerance, floors, session selection,
+`plannedKm` definition and determinism unchanged; no new export/file/signature (`src` **12**, runtime
+surface **7**).
+
+**R-02 (`D-04-F04-2`, AC-F04-3 / REQ-F04-5 / AC-F04-14).** The +10 % cap applies to
+`plannedKm − fixedTestKm` (c1), the week may exceed it by at most `fixedTestKm` (c2), and
+`shrinkWeekToCap` must shrink the shrinkable sessions to the **0.1 km floor** (stopping as soon as the
+week fits) instead of keeping the template targets — the QA fixture must yield week 6 = 26.0 + 0.1 =
+**26.1 km**, not 44.0. The two original exceptions, the four warning codes, the shrink order and the
+0.1 km floor are unchanged.
+
+**Preserved pins (must stay green, measured):** week 1 = 18.0, week 4 = 14.7, week-17 long run = 15.2,
+`longKm(recovery) = roundToTenth(longKm(P) × factor)`, `qualityKm(recovery)` = 4.2 where P has no test,
+every other week of the default plan and of the QA fixtures unchanged, and the dev-side stricter rule
+that compares a post-recovery week with the previous **non-recovery** week.
+
+**Stop-and-report:** if a template shape makes R-01's equality or the 0.1 km floors arithmetically
+unreachable, stop and report the fixture — do not clamp the factor and do not deviate silently.
+
+## Gate round 2 — ACCEPT at rework loop 1 (DR-59, 2026-12-17)
+
+QA round 2: **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor** (`D-04-F04-3`), **AC-F04-1 …
+AC-F04-14 PASS**; gate `features/F04-generate-plan-gate.md` §R2. `D-04-F04-1` and `D-04-F04-2` are
+**CLOSED**; rework loop **1/3** is spent and closed. **No rework loop 2, no code change, no test
+change at this gate.**
+
+**The one ruling (PM):** `D-04-F04-3` — the "retained class" of `shrinkWeekToCap` (a template session
+whose own fixed segments hold it above 0.1 km keeps the template targets when the floor build still
+exceeds the cap: `stepKm = 0` week 17 **34.1 km / long 13.0**, `40 km test` week 17 **69.0 / long
+29.0**) — is **ACCEPTED as a clarification**, not fixed. Both amended bounds hold in that class
+(c1 `13.0 ≤ 20.9` and `29.0 ≤ 36.3`; c2 `34.1 ≤ 42.11` and `69.0 ≤ 76.41`), the shrink **stops as soon
+as the week fits**, and the 0.1 km floor read literally would (a) contradict that stop rule,
+(b) require 4.1 km where the template declared 13 km, and (c) contradict AC-F04-13's own pinned
+default-plan week 17 (long **15.2** km — the same fixture shape). AC-F04-14's floor clause therefore
+means the **reachable** minimum, reached only while the week does not fit (see REQ-F04-5's
+clarification above). Nothing binding moved: the cap, (c1), (c2), the 0.11 km tolerance, the 0.1 km
+floors, the two original exceptions, the four warning codes and the 26 km arm (`26.1`, floor list,
+`fixedTestKm 26.0`, `≤ 26.2`, both bite controls) are byte-unchanged, and a planner-caused overshoot
+is still a violation. Residual scope → backlog **`B-04-11`** (non-blocking; owner: the owner at the
+Phase 04 review, or a later planner/hardening card).
+
+**Measured (QA round 2):** F04 suite **11 files / 217 tests** green ×3; phase-04 runner **34 files /
+837 tests** green ×3; `pnpm test` **61 files / 1844 tests** ×4 `NODE_ENV` (planner **6 / 359**);
+install/lint/format 0; `pnpm typecheck` **8** `Done`; `pnpm build` = pinned baseline; `tests/f01`
+**78/78**, `tests/f04` **121/121**, `tests/f05` **89/89**, `tests/f02` 38/38, `tests/f03…f07`
+**398/398** sequential; `tests/phase-02` **265/265** zero `not ok` + isolated **47 / 2371**; isolated
+Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests** zero `not ok`. Surface: `src` **12**
+files, runtime surface **7** names, no new export/file/signature/`PLANNER_LIMITS` key, no fifth
+warning code, `tests/**` untouched by the developer. **`B-04-10`: F04 commit AUTHORIZED**
+(`phase-04: generate plan [F04]`, explicit paths only, never `git add -A`) + QA fresh-clone re-check.
+

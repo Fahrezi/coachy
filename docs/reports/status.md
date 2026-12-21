@@ -5,9 +5,10 @@
   started on branch `phase-04-planner`, created from `integration` after the Phase 03 owner
   approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next phase: 04").
   Plan `docs/reports/phase-04/plan.md`; state `docs/reports/phase-04/state.md` (current feature
-  **F04 — `generatePlan`**, rework loop 1 for F03 spent and closed, not blocked); seven feature
+  **F05 — built-in `marathon-2day-v1` template + owner snapshot**, **pending dev**; **F04 ACCEPT at
+  rework loop 1**, F03's rework loop 1 spent and closed); seven feature
   cards `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50, DR-51, DR-52,
-  DR-53, DR-54, DR-55, DR-56, DR-57**.
+  DR-53, DR-54, DR-55, DR-56, DR-57, DR-58, DR-59**.
   **F01 ACCEPT at rework loop 0** (gate: `features/F01-planner-skeleton-and-workspace-links-gate.md`;
   QA verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
   `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). **F02 ACCEPT at rework loop 0** (gate:
@@ -24,6 +25,34 @@
   timeout policy; **`B-02-08` Phase 4 half CLOSED**; **`B-04-07`** (F03 commit + fresh-clone re-check)
   AUTHORIZED. No production code, test or commit by PM; no escalation open. `B-03-01` (README refresh)
   is scheduled as **F07**.
+- **F04 — `generatePlan` + the four warnings** — **ACCEPT at rework loop 1 (round 2); the loop is
+  spent and closed, not blocked** (gate `features/F04-generate-plan-gate.md` §R2, **DR-59**). QA round 2
+  verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor** (`D-04-F04-3`), **AC-F04-1 … AC-F04-14
+  PASS**; phase-04 runner **34 files / 837 tests** green ×3; F04 suite **11 files / 217 tests** green ×3;
+  `pnpm test` **61 files / 1844 tests** ×4 `NODE_ENV` (planner **6 / 359**); `tests/f01` **78/78**,
+  `tests/f04` **121/121**, `tests/f05` **89/89**, `tests/f02` 38/38, `tests/f03…f07` **398/398**
+  sequential; phase-02 **265/265** zero `not ok` + isolated **47 / 2371**; isolated Phase 03 **44 / 742**
+  + **71 suites / 207 tests** zero `not ok`; install/lint/format 0, `pnpm typecheck` **8** `Done`, build =
+  pinned baseline. Delivered `packages/planner/src/generate-plan.ts` + `generate-plan.test.ts` + the
+  additive barrel/`index.test.ts` names → `src` **10 → 12**, runtime surface **6 → 7**; the developer
+  edited no `tests/**` file. **`D-04-F04-1` (R-01, AC-F04-4 / AC-F04-13) CLOSED** — the three round-1
+  reds flipped PASS **unedited**, 277 → **0** grid violations, `every=2 / factor=0.5` week 2 **6.5**,
+  week 18 **7.6**, `recoveryViolations ≡ []`, pins unmoved (week 1 = 18.0, week 4 = 14.7, week-17 long
+  15.2). **`D-04-F04-2` (R-02, AC-F04-3 / AC-F04-14) CLOSED** — the 26 km fixture now yields week 6 =
+  **26.1** km with the long run at the reachable floor, both bounds satisfied, the QA re-baseline exactly
+  the two authorized files (215 → 217 tests) with two added bite controls. **`D-04-F04-3` (minor) CLOSED
+  as a card clarification (`B-04-11`)** — the `shrinkWeekToCap` "retained class" (a template session
+  whose own fixed segments hold it above 0.1 km keeps the template targets) is compliant: AC-F04-14's
+  floor clause means the **reachable** minimum and the shrink stops at the first point where **(c1)**
+  holds, so template-authored volume already inside (c1)/(c2) is not shrunk further (a literal reading
+  would contradict the same sentence's stop rule, require 4.1 km where the template declared 13 km, and
+  contradict AC-F04-13's pinned default week-17 long **15.2** km — the same fixture shape). Nothing
+  binding moved (cap, c1, c2, **0.11** km, floors, the two original exceptions, four warning codes, the
+  26 km arm's `26.1` / floor list / `≤ 26.2` / both controls byte-unchanged); **no code change, no test
+  change** at this gate. **`B-04-10` — F04 commit AUTHORIZED** (`phase-04: generate plan [F04]`, explicit
+  paths only, never `git add -A`) + QA fresh-clone re-check, which also closes `B-04-01`, `B-04-02`
+  (clone half), `B-04-03`, `B-04-04` (clone half) and `B-04-07`. No production code, test, config or
+  commit by PM; no escalation open; no rework loop 2.
 - **Feature order (Phase 04):** F01 planner skeleton + workspace links + `PLANNER_LIMITS` → F02
   pace-token grammar + expression parser → F03 `parseTemplate(json | csv)` → F04 `generatePlan` +
   warnings → F05 built-in `templates/marathon-2day-v1.{json,csv}` + owner snapshot → F06 `diffPlans`

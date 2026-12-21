@@ -18,6 +18,8 @@ const SRC_FILES = [
   'config.ts',
   'expression.test.ts',
   'expression.ts',
+  'generate-plan.test.ts',
+  'generate-plan.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -31,6 +33,8 @@ const ALLOWED_PRODUCTION_PATHS = new Set([
   'packages/planner/src/index.test.ts',
   'packages/planner/src/parse-template.ts',
   'packages/planner/src/parse-template.test.ts',
+  'packages/planner/src/generate-plan.ts',
+  'packages/planner/src/generate-plan.test.ts',
 ]);
 
 const WATCHED_PREFIXES = [
@@ -47,8 +51,8 @@ const WATCHED_PREFIXES = [
   'vitest.config.ts',
 ];
 
-describe('scope — packages/planner/src is the exact flat ten-file F03 set', () => {
-  it('has no subdirectories and exactly the ten files', () => {
+describe('scope — packages/planner/src is the exact flat twelve-file F04 set', () => {
+  it('has no subdirectories and exactly the twelve files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(entries.map((entry) => entry.name).sort()).toEqual(SRC_FILES);

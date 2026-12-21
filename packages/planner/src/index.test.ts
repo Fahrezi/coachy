@@ -5,6 +5,15 @@ import {
   evaluateExpression as evaluateExpressionModule,
   parseExpression as parseExpressionModule,
 } from './expression';
+import { generatePlan as generatePlanModule } from './generate-plan';
+import type {
+  FitnessProfileLike,
+  GeneratePlanResult,
+  GoalLike,
+  PlanWarning,
+  PlanWarningCode,
+  VdotInfo,
+} from './generate-plan';
 import * as barrel from './index';
 import type {
   ExpressionNode,
@@ -62,6 +71,47 @@ const BARREL_EXAMPLE_JSON = JSON.stringify({
   tests: [{ week: 'fraction:0.55', kind: 'race', distance_m: 21097, label: 'Half marathon test' }],
 });
 
+/** A one-week template, so the barrel can generate a minimal `Plan` end to end (F04). */
+const BARREL_MINIMAL_JSON = JSON.stringify({
+  schemaVersion: 1,
+  id: 'barrel-minimal-v1',
+  name: 'One week',
+  target: { distance_m: 10000 },
+  runsPerWeek: 2,
+  weeks: { min: 1, ideal: 1, max: 1 },
+  constraints: {
+    maxWeeklyIncreasePct: 10,
+    allowLongRunShareAbove: 1,
+    recoveryWeekEvery: 4,
+    recoveryWeekFactor: 0.7,
+    maxLongRunKm: 20,
+    taperWeeks: 0,
+  },
+  weekPattern: { quality: 'sat', long: 'sun', strength: [] },
+  phases: [{ name: 'base', fraction: 1 }],
+  progression: {
+    long: { startKm: 8, peakKm: 10, stepKm: 1 },
+    quality: { startKm: 4, peakKm: 6 },
+  },
+  sessions: [
+    {
+      id: 'q-easy',
+      phase: 'base',
+      slot: 'quality',
+      kind: 'easy',
+      segments: [{ type: 'easy', distanceKm: 'fill', pace: 'easy_fast' }],
+    },
+    {
+      id: 'l-easy',
+      phase: 'base',
+      slot: 'long',
+      kind: 'long',
+      segments: [{ type: 'easy', distanceKm: 'progress', pace: 'easy_slow' }],
+    },
+  ],
+  tests: [],
+});
+
 describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () => {
   it('re-exports the one frozen limits object by identity', () => {
     expect(barrel.PLANNER_LIMITS).toBe(plannerLimitsModule);
@@ -108,11 +158,54 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
       'PLANNER_LIMITS',
       'TemplateValidationError',
       'evaluateExpression',
+      'generatePlan',
       'parseExpression',
       'parsePaceToken',
       'parseTemplate',
     ]);
     expect('PACKAGE_NAME' in barrel).toBe(false);
+  });
+
+  it('re-exports the F04 runtime function by identity and generates through the barrel', () => {
+    expect(barrel.generatePlan).toBe(generatePlanModule);
+
+    const result: GeneratePlanResult = barrel.generatePlan(
+      barrel.parseTemplate(BARREL_MINIMAL_JSON),
+      {
+        longestRecentRunKm: 8,
+        avgWeeklyKm4w: 16,
+        runsPerWeek: 2,
+        runDays: ['sat', 'sun'],
+        strengthDays: ['mon'],
+      },
+      { distance_m: 10000, time_s: 3600, raceDate: '2026-11-29' },
+      { currentVdot: 30, confidence: 'measured' },
+      '2026-11-23',
+    );
+
+    expect(result.plan.templateId).toBe('barrel-minimal-v1');
+    expect(result.plan.weeks).toHaveLength(1);
+    expect(result.plan.weeks[0].sessions.length).toBeGreaterThan(0);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('re-exports the F04 types for a consumer (erased at runtime)', () => {
+    const profile: FitnessProfileLike = {
+      longestRecentRunKm: 8,
+      avgWeeklyKm4w: 16,
+      runsPerWeek: 2,
+      runDays: ['sat', 'sun'],
+      strengthDays: [],
+    };
+    const goal: GoalLike = { distance_m: 10000, time_s: 3600, raceDate: '2026-11-29' };
+    const vdotInfo: VdotInfo = { currentVdot: 30, confidence: 'measured' };
+    const code: PlanWarningCode = 'stale_fitness';
+    const warning: PlanWarning = { code, message: 'Fitness estimate is stale', weekNo: 1 };
+
+    expect(profile.runsPerWeek).toBe(2);
+    expect(goal.distance_m).toBe(10000);
+    expect(vdotInfo.confidence).toBe('measured');
+    expect(warning.weekNo).toBe(1);
   });
 
   it('re-exports the F03 runtime pair by identity and parses through the barrel', () => {
