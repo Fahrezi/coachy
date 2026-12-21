@@ -106,11 +106,30 @@
   backlog items closed (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`, `B-03-10`); five
   non-blocking items carried to later cards (`B-03-01` → Phase 4 F07; `B-03-03` → Phase 9;
   `B-03-05`, `B-03-06`, `B-03-11` → Phase 4 card). No milestone tag (`m1-ready` only after Phase 11).
-- [ ] 4 Planner (template engine and plan generator) — **in_progress** (feature work complete: **all
-  seven features ACCEPT** — F07 at rework loop 0; phase completion pending the F07 commit, the QA full
-  regression and the PM phase report/gate) — branch `phase-04-planner`
-  (from `integration` after the Phase 03 approval): plan + state + **seven feature cards** written
-  (`docs/reports/phase-04/{plan,state}.md`, `features/F01…F07-*.md`); decisions **DR-49** (planner
+- [ ] 4 Planner (template engine and plan generator) — **phase complete, `awaiting_owner`** (stopped
+  for owner review; owner gate **REQUIRED**, no `OWNER_APPROVED.md`, nothing merged, no tag) — branch
+  `phase-04-planner` at **`e0862d4`** (`phase-04: README Phase 4 refresh [F07]`; seven Phase 04 commits
+  `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06 ·
+  `e0862d4` F07; 123 files, `+38 749/−77`). **All seven features ACCEPT** (F01, F02, F05, F06, F07 at
+  rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed), **0 blocker / 0 major /
+  0 minor open**; **QA Phase 04 full regression PASS, 0 defects** in a clean clone at `e0862d4`
+  (`docs/reports/phase-04/phase-regression-report.md`): install 0, lint 0, `pnpm typecheck` **8**
+  `Done`, `pnpm test` **64 files / 1951 tests** ×4 `NODE_ENV` (planner **9 / 466**), format 0,
+  `pnpm build` = pinned baseline, `test:e2e` 0, `wrangler deploy --dry-run` 0 (no deploy); `tests/f01`
+  **78/78** … `tests/f07` **56/56** = Phase 01 **514/514** sequential, Phase 02 **265/265** node +
+  isolated **47 / 2371**, Phase 03 **71 suites / 207 tests** node + isolated **44 / 742**, isolated
+  Phase 04 runner **48 files / 1100 tests ×3**, plus **43 independent spec-derived probe assertions
+  ×3** stable across `NODE_ENV` × `TZ`. **`phase-report.md` + `phase-gate.md` written (DR-64)**;
+  **nine backlog items CLOSED** on that one clone (`B-04-01`, `B-04-02`, `B-04-03`, `B-04-04`,
+  `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18`, `B-04-21`), `B-03-01` closed at the F07 gate, `B-02-10`
+  and `B-03-11` discharged (F04), `B-02-08`'s Phase 4 half CLOSED (Phase 8 half open); twelve items
+  stay open non-blocking (`B-04-05`, `B-04-06`, `B-04-08`, `B-04-09`, `B-04-11`, `B-04-12`, `B-04-13`,
+  `B-04-14`, `B-04-15`, `B-04-16`, `B-04-19`, `B-04-20` + carried earlier items) — **both
+  load-sensitive QA-owned F01 arms did not reproduce**, so nothing was changed in either. **Next:
+  owner review — `OA-07`** (`docs/reports/owner-actions.md` §"Phase 04 owner review"); **`N-R-03`**
+  (`rebaselinePlan` re-paces future weeks from `newVdot` with no reconstructed goal blend) is flagged
+  for the owner. Historical feature record below —
+  decisions **DR-49** (planner
   workspace links `@coach/shared` + `@coach/fitness`, the additive `exports` keys on the two
   dependency-free manifests, no new external dependency, four pre-authorized QA guard adaptations —
   **all four landed and confirmed in writing at the F01 gate**), **DR-50** (the Phase 4 contract
@@ -194,9 +213,10 @@
   the F07-era numbers superseding the F06-era ones).
   **F01 … F07 ACCEPT — ALL SEVEN Phase 04 features accepted** (F01, F02, F05, F06 and F07 at rework
   loop 0; F03's and F04's rework loop 1s spent and closed); **no feature in progress**; not blocked.
-  **Next: F07 commit (`phase-04: README Phase 4 refresh [F07]`) → QA fresh-clone re-check → QA Phase 04
-  full regression (phase-04 runner isolated) → PM `phase-report.md` + `phase-gate.md` and
-  `awaiting_owner` → owner review.** No tag (`m1-ready` only after Phase 11 owner approval).
+  **DISCHARGED — the F07 commit landed at `e0862d4`, QA ran the Phase 04 full regression in a clean
+  clone (verdict **PASS**, **0 defects**, isolated phase-04 runner **48 / 1100 ×3**), PM wrote
+  `phase-report.md` + `phase-gate.md` (**DR-64**) and this checklist item is now `awaiting_owner`.**
+  No tag (`m1-ready` only after Phase 11 owner approval).
   - **F07 `README.md` Phase 4 refresh — ACCEPT at rework loop 0 (DR-63).**
     Gate `docs/reports/phase-04/features/F07-readme-phase4-refresh-gate.md`; QA **PASS WITH NOTES**,
     **0 blocker / 0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**. Accepted: `README.md` in the three

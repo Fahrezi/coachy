@@ -1,31 +1,46 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **04 — planner (template engine and plan generator)** — **in_progress** (phase
-  started on branch `phase-04-planner`, created from `integration` after the Phase 03 owner
-  approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next phase: 04").
-  Plan `docs/reports/phase-04/plan.md`; state `docs/reports/phase-04/state.md` (**F07 — the last Phase
-  04 feature — ACCEPT at rework loop 0 (DR-63); ALL SEVEN Phase 04 FEATURES ACCEPT** — F01, F02, F05,
-  F06, F07 at loop 0, F03 and F04 at loop 1, both closed — **no feature in progress**; next: F07 commit
-  + fresh-clone re-check, then the Phase 04 full regression and `phase-report.md` / `phase-gate.md`);
-  seven feature cards `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50,
-  DR-51, DR-52, DR-53, DR-54, DR-55, DR-56, DR-57, DR-58, DR-59, DR-60, DR-61, DR-62, DR-63**.
-  **F01 ACCEPT at rework loop 0** (gate: `features/F01-planner-skeleton-and-workspace-links-gate.md`;
-  QA verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
-  `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). **F02 ACCEPT at rework loop 0** (gate:
-  `features/F02-pace-tokens-and-expressions-gate.md`; QA verdict **PASS WITH NOTES**, 0 blocker /
-  0 major, 1 minor pre-existing QA-owned F01 guard `D-04-F02-1`, AC-F02-1 … AC-F02-8 all PASS;
-  **DR-54** confirms DR-53 and authorizes the QA-only AST import guard fix). **F03 ACCEPT at rework
-  loop 1 (round 2)** (gate: `features/F03-parse-template-gate.md`; QA verdict **PASS WITH NOTES**, **0
-  blocker / 0 major / 0 open F03 minor**, **AC-F03-1 … AC-F03-12 PASS**, **`D-04-F03-1` CLOSED**) —
-  **DR-57**: rework 1 validated the CSV `distance_km` cell unconditionally (one `row <n>` issue, control
-  characters rejected never stripped, mapping unchanged, `src` **10** / surface **6**, QA's round-1 red
-  test flipped PASS **unedited** and fails on a round-0 mutant copy), so the round-1 SEND BACK (DR-56)
-  is superseded; **`D-04-F03-2`** (pre-existing QA-owned phase-04 infra, load-sensitive 120 s F01
-  guard-bite timeout, 2/13 full-runner invocations / 8/8 isolated) → **`B-04-08`** with the Phase 04
-  timeout policy; **`B-02-08` Phase 4 half CLOSED**; **`B-04-07`** (F03 commit + fresh-clone re-check)
-  AUTHORIZED. No production code, test or commit by PM; no escalation open. `B-03-01` (README refresh)
-  is scheduled as **F07**.
+- Current phase: **04 — planner (template engine and plan generator)** — **`awaiting_owner`** (phase
+  complete, **stopped for owner review**): **all seven features ACCEPT** (F01, F02, F05, F06, F07 at
+  rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed); **QA Phase 04 full regression
+  PASS, 0 defects, clean clone at `e0862d4`** (`docs/reports/phase-04/phase-regression-report.md`);
+  **`phase-report.md` + `phase-gate.md` written (DR-64)**; **owner gate REQUIRED; no
+  `OWNER_APPROVED.md`, nothing merged into `integration`, no milestone tag** (`m1-ready` is only
+  eligible after Phase 11 owner approval). Branch `phase-04-planner` (created from `integration` after
+  the Phase 03 owner approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next
+  phase: 04") at `e0862d4` (`phase-04: README Phase 4 refresh [F07]`); seven Phase 04 commits
+  `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06 ·
+  `e0862d4` F07. Plan `docs/reports/phase-04/plan.md`; state
+  `docs/reports/phase-04/state.md` (`awaiting_owner`); report `docs/reports/phase-04/phase-report.md`;
+  gate `docs/reports/phase-04/phase-gate.md`; features
+  `docs/reports/phase-04/features/F01…F07-*.md`; decisions **DR-49 … DR-64**; backlog **`B-04-05`**,
+  **`B-04-06`**, **`B-04-08`**, **`B-04-09`**, **`B-04-11`**, **`B-04-12`**, **`B-04-13`**, **`B-04-14`**,
+  **`B-04-15`**, **`B-04-16`**, **`B-04-19`**, **`B-04-20`** stay open non-blocking with later-card
+  owners; **`B-04-01`, `B-04-02`, `B-04-03`, `B-04-04`, `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18`
+  and `B-04-21` are CLOSED** on the single clone at `e0862d4`; **`B-03-01`** closed at the F07 gate;
+  **`B-02-10`** and **`B-03-11`** discharged (F04), `B-02-08`'s Phase 4 half CLOSED (Phase 8 half
+  open).
+- **Phase 04 completion evidence (DR-64):** QA full regression **PASS**, **0 defects**, clean clone at
+  `e0862d4bfb42b5a3acda3735f6d096601bd38c46` — clone `git status --porcelain` 0 lines before and after
+  every command; `pnpm install --frozen-lockfile` 0; `pnpm lint` 0; `pnpm format:check` 0;
+  `pnpm typecheck` **8** `Done`; `pnpm test` **64 files / 1951 tests** ×4 `NODE_ENV` (`packages/planner`
+  **9 / 466**); `pnpm build` = pinned baseline (0.57 kB HTML / 7.22 kB CSS / 348.14 kB JS gzip
+  108.18 kB / precache 7 entries 347.71 KiB); `pnpm test:e2e` 0 (Phase 9 notice);
+  `wrangler deploy --dry-run` 0 (**no deploy, no secret command**); `tests/f01` **78/78** (exact flat
+  **17**-file planner `src`, **9**-name surface), `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04`
+  **121/121**, `tests/f05` 89/89, `tests/f06` 56/56, `tests/f07` 56/56 → Phase 01 **514/514**
+  sequential (`--test-concurrency=1`), zero `not ok`; Phase 02 `node --test` **265/265** zero `not ok`
+  + isolated Vitest **47 / 2371**; Phase 03 `node --test` **71 suites / 207 tests** zero `not ok` +
+  isolated Vitest **44 / 742**; **isolated Phase 04 runner 48 files / 1100 tests ×3**; plus **43
+  independent spec-derived probe assertions ×3**, stable across `NODE_ENV` × `TZ` (owner plan **30
+  weeks**, recovery **4/8/12/16/20/24**, taper **14 / 10 / 6** km, owner snapshot byte-identical,
+  `rebaselinePlan` freezing the past). **`D-04-F06-1`/`B-04-19` and `D-04-F03-2`/`B-04-08` did not
+  reproduce** — nothing was changed in either. Regression notes **N-R-01 … N-R-10** ruled; **N-R-03**
+  (`rebaselinePlan` re-paces future weeks from `newVdot` with **no reconstructed goal blend**, DR-50
+  A9) is flagged for the owner. **Next action: STOP — owner review** (`OA-07` in
+  `docs/reports/owner-actions.md` §"Phase 04 owner review"); only the owner writes
+  `OWNER_APPROVED.md`. No production code, test, config or git write by PM; no escalation open.
 - **F07 — `README.md` Phase 4 refresh (`B-03-01`) — the last Phase 04 feature** — **ACCEPT at rework
   loop 0** (gate `features/F07-readme-phase4-refresh-gate.md`, **DR-63**). QA verdict **PASS WITH
   NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**; nothing waived, nothing

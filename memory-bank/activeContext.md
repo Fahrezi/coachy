@@ -1,6 +1,67 @@
 # Active Context
 
-- **Current (2026-12-17 — F07 gate, `DR-63`): Phase 04 `in_progress`; F07 ACCEPT at rework loop 0 —
+- **Current (2026-12-21 — Phase 04 phase gate, `DR-64`): Phase 04 COMPLETE and `awaiting_owner` —
+  STOPPED FOR OWNER REVIEW.** Branch `phase-04-planner` at
+  `e0862d4bfb42b5a3acda3735f6d096601bd38c46` (`phase-04: README Phase 4 refresh [F07]`; seven Phase 04
+  commits `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06
+  · `e0862d4` F07; range `f5de866..e0862d4` = **123 files, +38 749/−77**). Artifacts:
+  `docs/reports/phase-04/phase-gate.md`, `phase-report.md`, `phase-regression-report.md`, `plan.md`,
+  `state.md` (**`awaiting_owner`**), `features/F01…F07-*.md`; decision **DR-64** in
+  `docs/reports/decisions.md`; **`OA-07`** + the Phase 04 review section in
+  `docs/reports/owner-actions.md`.
+  **Feature gates: 7/7 ACCEPT** (F01, F02, F05, F06, F07 at rework loop 0; **F03 and F04 at rework loop
+  1**, both rounds closed) with **0 blocker / 0 major / 0 minor open** — nothing waived, nothing
+  backlogged in place of a fix, no acceptance criterion, tolerance, threshold, guardrail or test
+  weakened anywhere in the phase.
+  **QA Phase 04 full regression: PASS, 0 defects**, clean clone at `e0862d4`: clone
+  `git status --porcelain` 0 lines before and after every command; `pnpm install --frozen-lockfile` 0;
+  `pnpm lint` 0; `pnpm format:check` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **64 files / 1951
+  tests** ×4 `NODE_ENV` (planner **9 / 466**); `pnpm build` = pinned baseline (0.57 kB HTML / 7.22 kB
+  CSS / 348.14 kB JS gzip 108.18 kB / precache 7 entries 347.71 KiB); `pnpm test:e2e` 0;
+  `wrangler deploy --dry-run` 0 (**no deploy, no secret command**); `tests/f01` **78/78** (exact flat
+  **17**-file planner `src`, **9**-name surface), f02 38/38, f03 76/76, f04 **121/121**, f05 **89/89**,
+  f06 56/56, f07 56/56 → Phase 01 **514/514** sequential (`--test-concurrency=1`), zero `not ok`;
+  Phase 02 `node --test` **265/265** zero `not ok` (adapted F11 **19/19**) + isolated Vitest **47 /
+  2371**; Phase 03 `node --test` **71 suites / 207 tests** zero `not ok` + isolated Vitest **44 / 742**;
+  **isolated Phase 04 runner 48 files / 1100 tests in 3 of 3 runs**; plus **43 independent
+  spec-derived probe assertions ×3**, stable across `NODE_ENV` × `TZ` (owner plan **30 weeks**
+  `2026-11-23` → `2027-06-14`, recovery **4/8/12/16/20/24**, taper long runs **14 / 10 / 6** km,
+  `plannedKm` **18 / 14 / 10**, owner `{plan, warnings}` byte-identical to the 75 222 B snapshot,
+  `rebaselinePlan` freezing the 10 past weeks and re-pricing the 20 future ones).
+  **Regression notes N-R-01 … N-R-10 ruled, none a defect:** **N-R-01** `D-04-F06-1`/`B-04-19` and
+  `D-04-F03-2`/`B-04-08` **did not reproduce** (1100/1100 ×3; standalone `f01` 57/57), so the QA-only
+  load-headroom fix — authorized only if an arm reproduces — **was not applied**: timeouts,
+  assertions and bite controls byte-unchanged, no `skip`, no retry, nothing serialized, both items stay
+  open non-blocking; **N-R-02** `B-04-04` measured **57/57** where its closure asked 56/56 (QA's own
+  DR-55 additions — met and exceeded, recorded as measured); **N-R-03** `rebaselinePlan` re-paces every
+  future week from `trainingPaces(newVdot)` with **no reconstructed goal blend** (DR-50 A9), so a
+  *faster* rebaseline can make late-plan **easy** paces numerically slower where the plan had blended
+  toward the goal (measured taper-week `easy_slow` 475 → **498** s/km at `newVdot 32`) — the recorded
+  contract, **flagged for owner review** in `OA-07`; **N-R-04** at `newVdot 32` `changedWeeks` lists 29
+  of 30 because one week's blended pace coincides exactly with `trainingPaces(32).easySlow` (still
+  re-paced; at `newVdot 40` all 30) — a value coincidence, not a frozen-week defect; **N-R-05** the
+  delivery-shape observations stand as recorded; **N-R-06** only the expected non-fatal pnpm notice +
+  8 `Done` lines; **N-R-07** the Phase 02 property suites did not time out isolated; **N-R-08**
+  `pnpm test:e2e` is the honest Phase 9 placeholder and no 375 px / offline check applies (no UI);
+  **N-R-09** `?? .openidea/` and the modified `.commandcode/taste/taste.md` are pre-existing, in no
+  Phase 04 commit and absent from the clone; **N-R-10** probe fingerprints recorded (`inputHash` of the
+  owner plan `fnv1a32:3fa935e1`).
+  **Backlog: CLOSED on the single clone at `e0862d4` — `B-04-01`, `B-04-02`, `B-04-03`, `B-04-04`,
+  `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18`, `B-04-21`** (one clone discharged all nine commit +
+  fresh-clone re-checks); `B-03-01` closed at the F07 gate. **Open, non-blocking:** `B-04-05`,
+  `B-04-06`, `B-04-08`, `B-04-09` (Phase 8 R01), `B-04-11`, `B-04-12`, `B-04-13`, `B-04-14`, `B-04-15`,
+  `B-04-16`, `B-04-19`, `B-04-20` + carried Phase 01/02/03 items. **Discharged, not defects:**
+  `B-02-10`, `B-03-11` (F04); `B-02-08`'s Phase 4 half stays CLOSED (its Phase 8 half belongs to the
+  Phase 8 rule-engine / diff-undo UI card).
+  **Next action: STOP — owner review of Phase 04** (`phase-gate.md`, `phase-report.md`,
+  `phase-regression-report.md`, **`OA-07`**). The owner either writes
+  `docs/reports/phase-04/OWNER_APPROVED.md` (`Authorized next phase: 05`; the orchestrator then merges
+  `phase-04-planner` into `integration`, **no milestone tag** — `m1-ready` is only eligible after the
+  Phase 11 owner approval) or records notes in `docs/reports/owner-feedback.md` (the phase stays on the
+  branch; PM opens a rework loop). **No `OWNER_APPROVED.md` exists; nothing is merged; no tag; no
+  deploy or secret command; no code, test, config or git write by PM; no escalation open.**
+- *(Superseded by the Phase 04 gate above — kept as history:)* **F07 gate (`DR-63`, 2026-12-17): Phase
+  04 `in_progress`; F07 ACCEPT at rework loop 0 —
   ALL SEVEN Phase 04 FEATURES ACCEPT; no feature in progress.** Branch `phase-04-planner`. Gate:
   `docs/reports/phase-04/features/F07-readme-phase4-refresh-gate.md` §1-§8; state
   `docs/reports/phase-04/state.md` (§"F07 gate record", §"F07 commit and the one-clone group",

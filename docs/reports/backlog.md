@@ -615,6 +615,63 @@ One item added (the F07 commit), one policy deferral restated; nothing is blocki
   byte-identical, 12 negative controls kept with 3 anchor re-points that each re-pin the new positive
   fact, fixture and `tests/f07/**` untouched, DR-55 (1)-(5) satisfied).
 
+## Phase 04 phase gate — `awaiting_owner` (2026-12-21 — DR-64)
+
+Phase 04 is **complete and stopped for owner review**: **7/7 feature gates ACCEPT** (F03 and F04 at
+rework loop 1, both closed), **QA full regression PASS with 0 defects** in a clean clone at
+`e0862d4`, `phase-report.md` + `phase-gate.md` written, `state.md` `awaiting_owner`. **No
+`OWNER_APPROVED.md`, nothing merged, no tag.** One clone discharged the whole commit/clone group; no
+new defect was opened and **no item was closed on anything but measured evidence**.
+
+- **CLOSED at this gate (9) — the single clone at `e0862d4` matched every expected number:**
+  **`B-04-01`** (F01 `c8931d9`), **`B-04-02`** (the `D-04-F01-01` clone half — `node --test
+  tests/f05/*.test.mjs` → `# tests 89 # pass 89 # fail 0`, zero `not ok`; the `OA-03` row reads
+  `pending`), **`B-04-03`** (F02 `5ddd74f`), **`B-04-04`** (the DR-54 AST-import fix — F01 phase-04
+  suite **57/57**, whole runner **48 / 1100** ×3, `tests/f01` **78/78**; the closure asked 56/56, met
+  and exceeded by QA's own DR-55 additions, reported as measured), **`B-04-07`** (F03 `8fdb9b8`),
+  **`B-04-10`** (F04 `88e660d`), **`B-04-17`** (F05 `cef4551` — the snapshot is tracked and the probe's
+  `{plan, warnings}` is byte-identical to it), **`B-04-18`** (F06 `bbdb127` — `packages/planner`
+  **9 / 466**), **`B-04-21`** (F07 `e0862d4`, the clone's HEAD — the clone's README is the **Phase 4**
+  README, adapted F11 **19/19**, `tests/f07` **56/56** byte-untouched). `B-03-01` was already closed at
+  the F07 gate.
+- **`B-04-08`** (`D-04-F03-2`) — **stays open, non-blocking: it did not reproduce.** The isolated
+  Phase 04 runner was **1100/1100 in 3 of 3** runs and the standalone `f01` suite 57/57, so under the
+  F03 gate §4 / DR-57 D policy the QA-only headroom fix could not be authorized (it is authorized
+  **only if** the arm reproduces) — **the 120 s timeout, the assertion and the bite control are
+  byte-unchanged**, no `skip`/retry, nothing serialized. Owner: a later QA-infra card.
+- **`B-04-19`** (`D-04-F06-1`) — **stays open, non-blocking: it did not reproduce**, same policy and
+  the same outcome (3/3 isolated runs `1100/1100`; no `testTimeout` change, no serialization, no
+  `skip`, no retry). Owner: a later QA-infra card.
+- **`B-04-05`** (CSV `distance_km` ergonomics), **`B-04-06`** (CSV dialect breadth + `format:check`
+  invisibility), **`B-04-09`** (no user-facing spike-week signal → Phase 8 R01 `volume_jump`),
+  **`B-04-11`** (`shrinkWeekToCap` retained class, accepted as clarified → the owner at this review or
+  a later planner card), **`B-04-12`** (CSV cannot carry `count`/`seconds`), **`B-04-13`** (race-week
+  Sunday carries a generated 6 km session), **`B-04-14`** (strides week emits a quality session with no
+  targets), **`B-04-15`** (30 km peak reached in week 18, held to week 27), **`B-04-16`** (post-half
+  week holds the 30 km long run) and **`B-04-20`** (diff display order) — **all unchanged and
+  non-blocking**, each still with its later-card owner.
+- **Discharged, not defects (unchanged):** **`B-02-10`** and **`B-03-11`** (F04; `B-02-10` reconfirmed
+  at F06), and **`B-02-08`'s Phase 4 half stays CLOSED** (control characters rejected, never stripped,
+  in JSON and every CSV cell) — its **Phase 8 half** (`Adjustment.params` string values) stays open with
+  the Phase 8 rule-engine / diff-undo UI card.
+- **Regression notes ruled at this gate (no defect, nothing lowered):** **N-R-01** both load-sensitive
+  QA-owned F01 arms did not reproduce (see `B-04-08` / `B-04-19`); **N-R-02** `B-04-04` measured 57/57;
+  **N-R-03** `rebaselinePlan` re-paces every future week from `trainingPaces(newVdot)` with **no
+  reconstructed goal blend** (DR-50 A9) — a *faster* rebaseline can make late-plan **easy** paces
+  numerically slower where the original plan had blended toward the goal (measured taper-week
+  `easy_slow` 475 → **498** s/km at `newVdot 32`); this is the recorded contract, **flagged for owner
+  review** (`OA-07`), and it is the same surface `B-03-11` / `B-04-20` already flag for Phase 8/9;
+  **N-R-04** at `newVdot 32` `changedWeeks` lists 29 of 30 because week 16's blended `easy_slow`
+  coincides exactly with `trainingPaces(32).easySlow` (still re-paced; at `newVdot 40` all 30 weeks are
+  listed) — a value coincidence, not a frozen-week defect; **N-R-05** the delivery-shape observations
+  stand exactly as recorded; **N-R-06** only the expected non-fatal pnpm notice and 8 `Done` lines
+  (`Scope: 8 of 9` — the root package has no `typecheck` script by contract, `B-01-01`); **N-R-07** the
+  Phase 02 property suites did not time out isolated (`B-02-22`); **N-R-08** `pnpm test:e2e` remains the
+  honest Phase 9 placeholder and no 375 px / offline check applies (no UI in Phase 4); **N-R-09**
+  `?? .openidea/` and the modified `.commandcode/taste/taste.md` are pre-existing, in **no** Phase 04
+  commit and absent from the clone; **N-R-10** the probe fingerprints are recorded for future diffs
+  (`inputHash` of the owner plan `fnv1a32:3fa935e1`).
+
 
 
 

@@ -4184,6 +4184,61 @@ yet:** the F07 commit, QA's full phase regression (Phase 01-04, phase-04 runner 
 for Phase 04 (`m1-ready` only after Phase 11 owner approval), no code/test/config/git write by PM, no
 escalation open.
 
+**DR-64 — Phase 4 phase gate: complete, `awaiting_owner`** (2026-12-21). Gate
+`docs/reports/phase-04/phase-gate.md`; report `docs/reports/phase-04/phase-report.md`; state
+`docs/reports/phase-04/state.md` → `awaiting_owner`. **Feature gates 7/7 ACCEPT** (F01, F02, F05, F06,
+F07 at rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed) with **0 blocker / 0 major
+/ 0 minor open** — nothing waived, nothing backlogged in place of a fix, and no acceptance criterion,
+tolerance, threshold, guardrail or test weakened anywhere in the phase. **QA Phase 04 full regression
+PASS, 0 defects**, clean clone at `e0862d4bfb42b5a3acda3735f6d096601bd38c46` on branch
+`phase-04-planner` (seven Phase 04 commits `c8931d9 … e0862d4`, 123 files, `+38 749/−77`): clone
+`git status --porcelain` 0 lines before and after every command; `pnpm install --frozen-lockfile` 0;
+`pnpm lint` 0; `pnpm format:check` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **64 files / 1951
+tests** ×4 `NODE_ENV` (planner **9 / 466**); `pnpm build` = pinned baseline; `pnpm test:e2e` 0;
+`wrangler deploy --dry-run` 0 (**no deploy, no secret command**); Phase 01 suites **514/514**
+sequential (f01 **78/78** exact flat **17**-file planner `src` / **9**-name surface, f02 38, f03 76,
+f04 **121**, f05 **89**, f06 56, f07 **56**), Phase 02 `node --test` **265/265** zero `not ok` +
+isolated Vitest **47 / 2371**, Phase 03 `node --test` **71 suites / 207 tests** zero `not ok` +
+isolated Vitest **44 / 742**, **isolated Phase 04 runner 48 files / 1100 tests in 3 of 3 runs**, plus
+**43 independent spec-derived probe assertions ×3**, stable across `NODE_ENV` × `TZ` — owner plan **30
+weeks** (recovery **4/8/12/16/20/24**, taper long runs **14 / 10 / 6** km, `plannedKm` **18 / 14 /
+10**), owner `{plan, warnings}` byte-identical to the 75 222 B snapshot, `rebaselinePlan` freezing the
+past (10 past weeks byte-identical and absent from `changedWeeks`). **Regression notes N-R-01 … N-R-10
+ruled, none a defect:** **N-R-01** both load-sensitive QA-owned F01 arms (`D-04-F06-1` / `B-04-19`,
+`D-04-F03-2` / `B-04-08`) **did not reproduce** (1100/1100 ×3 isolated; standalone `f01` 57/57), so the
+QA-only load-headroom fix — authorized **only if** an arm reproduces under DR-57 D / DR-62 — **was not
+applied**: the timeouts, assertions and bite controls are byte-unchanged, no `skip`, no retry, nothing
+serialized; **N-R-02** `B-04-04` measured **57/57** where its closure asked 56/56 (QA's own DR-55
+additions) — met and exceeded, recorded as measured; **N-R-03** `rebaselinePlan` re-paces every future
+week from `trainingPaces(newVdot)` with **no reconstructed goal blend** (DR-50 A9), so rebaselining to
+a *faster* VDOT can make late-plan **easy** paces numerically slower where the original plan had
+blended toward the goal (measured taper-week `easy_slow` 475 → **498** s/km at `newVdot 32`) — the
+recorded contract, **not a defect**, flagged for **owner review** in `OA-07` (and the same surface
+`B-03-11` / `B-04-20` already flag for Phase 8/9); **N-R-04** at `newVdot 32` `changedWeeks` lists
+**29** of 30 because week 16's blended `easy_slow` coincides exactly with `trainingPaces(32).easySlow`
+(the week is still re-paced; at `newVdot 40` all 30 are listed) — a value coincidence, not a
+frozen-week defect in AC-F06-6; **N-R-05** the delivery-shape observations stand exactly as recorded
+(`B-04-14` … `B-04-20`); **N-R-06** only the expected non-fatal pnpm notice and 8 `Done` lines
+(`Scope: 8 of 9` — the root package has no `typecheck` script by contract, `B-01-01`); **N-R-07** the
+Phase 02 property suites did not time out with the runner isolated (`B-02-22`); **N-R-08**
+`pnpm test:e2e` remains the honest Phase 9 placeholder and no 375 px / offline check applies (no UI in
+Phase 4); **N-R-09** `?? .openidea/` and the modified `.commandcode/taste/taste.md` are pre-existing,
+in **no** Phase 04 commit and absent from the clone; **N-R-10** the probe fingerprints are recorded for
+future diffs (`inputHash` of the owner plan `fnv1a32:3fa935e1`). **Backlog: CLOSED on the single clone
+at `e0862d4` — `B-04-01`, `B-04-02`, `B-04-03`, `B-04-04`, `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18`,
+`B-04-21`** (each a commit + fresh-clone re-check that matched every expected number); `B-03-01` was
+closed at the F07 gate. **Open, non-blocking:** `B-04-05`, `B-04-06`, `B-04-08`, `B-04-09` (Phase 8
+R01), `B-04-11`, `B-04-12`, `B-04-13`, `B-04-14`, `B-04-15`, `B-04-16`, `B-04-19`, `B-04-20` plus the
+carried Phase 01/02/03 items; **discharged, not defects:** `B-02-10`, `B-03-11` (F04), and
+`B-02-08`'s Phase 4 half stays CLOSED (its Phase 8 half belongs to the Phase 8 rule-engine /
+diff-undo UI card). **Owner gate REQUIRED**; **`OA-07`** opened in `docs/reports/owner-actions.md`
+§"Phase 04 owner review" for the recorded Phase 4 defaults (DR-49 / DR-50 incl. the `N-R-03`
+rebaseline pace behaviour / DR-51 / DR-52-63) and **`B-03-01`**. **`state.md` is `awaiting_owner` and
+the workflow stops here.** No `OWNER_APPROVED.md` exists (PM never creates it), nothing is merged into
+`integration`, **no milestone tag** (`m1-ready` is only eligible after the Phase 11 owner approval), no
+deploy or secret command was run, and no code, test, config or git action was taken by PM. No
+escalation open; not blocked.
+
 
 
 
