@@ -5,9 +5,14 @@
 - Branch: `phase-04-planner` (created from `integration` after the Phase 03 owner approval,
   `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Approved. Continue to next phase. Recorded
   defaults accepted as documented.", authorized phase 04)
-- Status: in_progress
-- Current feature: **F07** — `README.md` Phase 4 refresh (`B-03-01`, `features/F07-readme-phase4-refresh.md`),
-  **pending dev — the last Phase 04 feature.** **F06 is ACCEPT at rework loop 0**
+- Status: in_progress (feature work complete; **F07 committed + phase regression outstanding** before
+  `awaiting_owner`)
+- Current feature: **F07** — `README.md` Phase 4 refresh (`B-03-01`) — **ACCEPT at rework loop 0**
+  (`features/F07-readme-phase4-refresh-gate.md`, **DR-63**, 2026-12-17): QA **PASS WITH NOTES**,
+  **0 blocker / 0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**, nothing waived, no rework round
+  consumed; **all seven Phase 04 features are now ACCEPT (F01, F02, F05, F06, F07 at loop 0; F03 and
+  F04 at loop 1, both closed)** — **no feature in progress.**
+  **F06 is ACCEPT at rework loop 0**
   (`features/F06-diff-and-rebaseline-gate.md`, **DR-62**): QA **PASS WITH NOTES**, **0 blocker / 0 major /
   1 minor** (`D-04-F06-1`, QA-owned **pre-existing** F01 arm, not F06 code → `B-04-19`), **AC-F06-1 …
   AC-F06-10 PASS**; `src` **13 → 17**, runtime surface **7 → 9**; `generatePlan` output-neutral (F05
@@ -19,36 +24,103 @@
   DR-51/DR-55/DR-60 A pin edits are additive/exact/stricter under conditions (1)-(5).
   **F04 is ACCEPT** at rework loop 1 (round 2, `features/F04-generate-plan-gate.md` §R2, **DR-59**);
   F03 is **ACCEPT** (round 2, its loop 1 closed).
-- Feature order: F01, F02, F03, F04, F05, F06, F07
-- Rework loop: **F04's 1/3 spent and CLOSED at the round-2 ACCEPT; F05 and F06 closed at loop 0.** F07
-  starts at loop **0**.
+- Feature order: F01, F02, F03, F04, F05, F06, F07 — **all seven accepted**
+- Rework loop: **F04's 1/3 spent and CLOSED at the round-2 ACCEPT; F03's 1/3 spent and CLOSED; F01,
+  F02, F05, F06 and F07 closed at loop 0.** No loop open; not blocked.
 - Blocked: no
-- Next: **F07 — PM re-reads `features/F07-readme-phase4-refresh.md` against the F06-delivered surface
-  and hands it to the developer.** F07 is README-only (`B-03-01`): it must name the three Phase 02 F11
-  README assertions (`checkSummary`, `checkLayout`, `checkWhatExists` in
-  `tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs`) for a QA-only, scoping-only
-  adaptation with positive pinning (placeholder count derived from `packages/*/src/index.ts` containing
-  `PACKAGE_NAME`; the `fitness/` and `planner/` layout lines may differ), keep every other `tests/f07`
-  README/root-script guard byte-identical, and state the **F06** surface (`packages/planner/src` **17**
-  files, barrel **9** names, `templates/marathon-2day-v1.{json,csv}`).
-  **Outstanding, due before the Phase 04 phase gate — the one-clone group:** `B-04-01`, `B-04-02`
-  (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10`, `B-04-17` **and `B-04-18`**
-  (the F06 commit + fresh-clone re-check, AUTHORIZED at the F06 gate, explicit paths only, never
-  `git add -A`). **One clone at the F06 HEAD closes all eight**, and the **F06-era** expected numbers in
-  gate §7 **supersede** the per-feature and the F05-era ones (planner `src` **17**, barrel **9**,
-  `pnpm test` **64 / 1951**, planner **9 / 466**, `tests/f01` **78/78**, isolated phase-04 runner
-  **47 / 1085** ×3).
+- Next: **(1) orchestrator commits F07** — `phase-04: README Phase 4 refresh [F07]`, **explicit paths
+  only, never `git add -A`** (`README.md`, the adapted
+  `tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs`, the new
+  `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts`, the F07 reports, the PM doc
+  updates; `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md`
+  modification stay out) → then the **fresh-clone re-check**, which closes the whole one-clone group
+  `B-04-01`, `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10`,
+  `B-04-17`, `B-04-18` and **`B-04-21`** (§"F07 commit and the one-clone group" below; the **F07-era**
+  numbers supersede every earlier per-feature expectation: planner `src` **17**, barrel **9**,
+  `pnpm test` **64 / 1951**, planner **9 / 466**, `tests/f01` **78/78**, Phase 01 **514/514**
+  sequential, `tests/phase-02` **265/265** zero `not ok`, isolated phase-04 runner **48 / 1100** ×3).
+  **(2) QA runs the Phase 04 full regression** (Phase 01-04; the phase-04 runner **isolated**, the
+  phase-02 Vitest runner isolated, build-bearing suites sequential, zero `not ok` lines in every
+  `node --test` claim) and PM writes `phase-report.md` + `phase-gate.md`, sets this file to
+  `awaiting_owner` and updates `status.md`, `backlog.md`, `memory-bank/**`. **Owner gate REQUIRED —
+  only the owner writes `OWNER_APPROVED.md`; no tag (`m1-ready` only after Phase 11).**
   `B-04-08` (`D-04-F03-2`, the load-sensitive F01 guard-bite timeout) and **`B-04-19`** (`D-04-F06-1`,
-  the load-sensitive F01 virtual-module typecheck arm) are **non-blocking** under the same Phase 04
-  policy (isolated phase-04 runner, timeouts unchanged, QA-only headroom fix authorized at the phase
-  regression if either reproduces; claims reported in both forms). `B-04-09` (no user-facing spike-week
+  the load-sensitive F01 virtual-module typecheck arm — **reproduced 3 of 6 isolated runs in F07 QA**,
+  `1099/1100`) are **non-blocking** under the same Phase 04 policy (isolated phase-04 runner, timeouts
+  unchanged, QA-only headroom fix authorized at the phase regression if either reproduces; claims
+  reported in both forms). `B-04-09` (no user-facing spike-week
   warning; Phase 8 R01 owner), **`B-04-11`** (the `shrinkWeekToCap` retained class, accepted as
   clarified), `B-04-12` (CSV cannot carry `count`/`seconds`), `B-04-13` (the race-week Sunday still
   carries a generated **6 km** session), **`B-04-14`** (the strides week emits a quality session with no
   targets), **`B-04-15`** (the 30 km peak is reached in week 18 and held to week 27), **`B-04-16`**
   (the week after the half-marathon test holds the 30 km long run) and **`B-04-20`** (diff session
   ordering is string-lexicographic `(day, slot, id)`; a Phase 9 display card may sort for display only)
-  stay **open and non-blocking**.
+  stay **open and non-blocking**. **`B-03-01` is CLOSED at the F07 gate.**
+
+## F07 gate record (ACCEPT at rework loop 0 — DR-63, 2026-12-17)
+
+- Gate `features/F07-readme-phase4-refresh-gate.md` §1-§8. QA verdict **PASS WITH NOTES**, **0 blocker /
+  0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**; **no rework round consumed (loop 0/3)**; nothing
+  waived, nothing backlogged in place of a fix, no AC/guard/count/path/security assertion lowered.
+- Accepted (`README.md` only, `git diff --numstat` `30 9`, **7 hunks** in the three permitted regions):
+  the opening summary (two real packages + `templates/` named, derived placeholder count **2**, stale
+  "four placeholder packages" / "no training logic ships yet" claims gone, the no-UI/storage/import/
+  rule-engine/AI sentence kept), the `## Workspace layout` block (`fitness/` + `planner/` real, one
+  `templates/` entry = directory line + file line naming both `marathon-2day-v1` files,
+  `coach-engine/`/`agent/` byte-identical), and `## What exists after Phase 4 — and what does not exist
+  yet` (four real / two placeholder, fitness + planner bullets, training bullet reduced to
+  `Phases 5–11`). No code/script/config/manifest/lockfile/`templates/**` change; the developer edited no
+  `tests/**` file.
+- **QA-side (authorized, QA-only):** the three Phase 02 F11 validators adapted with positive pinning
+  (`+325 −35`, one file) and the new independent suite
+  `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts` (**390 lines / 15 tests**);
+  `tests/f07/**` and the fixture `f11-phase1-baseline.md` byte-identical.
+- **PM-read evidence, not report-only:** `README.md` read in full (summary/layout/what-exists as above);
+  `packages/planner/src` = exactly **17** `*.ts`; `index.ts` value exports = **9** names — so the README
+  claims match the delivered surface and overstate nothing; the adapted F11 file read:
+  `packageInventory()` derives the placeholder set from `packages/*/src/index.ts` containing
+  `PACKAGE_NAME` (with `>= 6` manifests and "not every package" guards), `statesCount()` pins the
+  **derived** number (digit or English word), `checkLayout` keeps `deepEqual` over every non-adapted
+  line plus `base.length + templateLines.length` with `templateLines.length === 2`, `checkWhatExists`
+  keeps every Phase 1 bullet verbatim, forbids `fitness model`/`plan generator`/`template engine` as
+  missing, requires the eight still-missing items, derives the later range (`< 5` rejected) and
+  rejects an empty does-not-exist block; the five other validators and seven helpers unchanged; 19
+  `it`s before and after.
+- **Measured (QA, independently reproduced):** F07 QA suite **15/15**; `tests/f07` **56/56**
+  byte-untouched; adapted F11 **19/19 ×3** zero `not ok` (red-first 12 pass / 7 fail, exactly the seven
+  disclosed); `tests/phase-02` **265/265** zero `not ok`; install/lint/format 0; `pnpm typecheck` **8**
+  `Done`; `pnpm test` **64 files / 1951 tests** ×4 `NODE_ENV`; build = pinned baseline; `test:e2e` 0;
+  `tests/f01` **78/78**, `f02` 38/38, `f03` 76/76, `f04` **121/121**, `f05` 89/89, `f06` 56/56,
+  `f07` 56/56 (**514/514** sequential, zero `not ok`); isolated Phase 02 **47 / 2371**; isolated
+  Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests**; isolated phase-04 runner **48 / 1100**
+  (3/6 passes `1100/1100`, 3/6 `1099/1100` = `D-04-F06-1`). Bite evidence: the Phase 1 fixture still
+  fails all three adapted validators (25 / 22 / 17 problems), 9 QA mutants + the third-placeholder
+  boundary + the empty-does-not-exist mutant each fire, and the new F07 suite's 5 README mutants each
+  fail 1-2 arms.
+- **Notes ruled N-01 … N-05:** **N-01** AC-F07-7's predicted `tests/phase-02` denominator **264 → 265**
+  as measured (criterion substance "zero `not ok`" met; card corrected in its Amendment Log, no defect);
+  **N-02** `D-04-F06-1` / `B-04-19` **reproduced 3 of 6** isolated runs (`1099/1100`) — pre-existing
+  QA-owned F01 arm, byte-unchanged by F07, **stays backlogged and is deferred to the phase regression
+  policy** (isolated runner, red reported in both forms, QA-only load-headroom fix authorized there if
+  it recurs, assertion + bite control kept, no `skip`/retry); **N-03** the dev's Known Gaps reproduced
+  exactly (the developer correctly stopped instead of editing `tests/**`); **N-04** the word/digit count
+  wording accepted (the guard pins the **derived** number either way, third-placeholder boundary
+  proved); **N-05** `templates/` is **two** layout lines, inside the authorized scope and positively
+  pinned — card clarified, no AC change.
+- **F11 adaptation confirmed in writing (§6 of the gate):** authorized, QA-only, scoping-only,
+  **stricter** — derived inventory, exact remaining-line `deepEqual`, four real lines + exactly two
+  `templates/` lines, derived range, required missing list, non-empty does-not-exist block, Phase 1
+  bullets verbatim, five validators + seven helpers unchanged, 12 negative controls kept (3 re-pointed
+  only where the removed literal is the stale claim; each re-pins the new positive fact), fixture and
+  `tests/f07/**` untouched, DR-55 (1)-(5) satisfied.
+- **`B-04-21` — F07 commit + fresh-clone re-check AUTHORIZED:** `phase-04: README Phase 4 refresh
+  [F07]`, **explicit paths only, never `git add -A`** (`apps/web/.vite/`, `.openidea/` and the
+  pre-existing `.commandcode/taste/taste.md` modification stay out); path list in gate §7 and
+  §"F07 commit and the one-clone group" below. **That one clone closes `B-04-01`, `B-04-02` (clone
+  half), `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18` and `B-04-21`**,
+  with the **F07-era** numbers superseding the F06-era ones. **`B-03-01` CLOSED.** Nothing merged, no
+  tag, no `OWNER_APPROVED.md`; PM wrote no code, test, config, script or git command.
+
 
 ## F06 gate record (ACCEPT at rework loop 0 — DR-62, 2026-12-17)
 
@@ -549,6 +621,50 @@ Vitest **47 / 2371**; isolated Phase 03 **44 / 742** + `node --test` **71 suites
 in both forms if it reproduces. **These F06-era numbers supersede** the F05-era and per-feature
 expectations recorded earlier in this file — do not fail the clone against a stale expectation.
 
+## F07 commit and the one-clone group (`B-04-21`, AUTHORIZED at the F07 gate)
+
+F07 is **uncommitted** (QA Environment "clean clone: no", HEAD `bbdb127`; every F07 number is
+working-tree evidence). Orchestrator commits **`phase-04: README Phase 4 refresh [F07]`** with
+**explicit paths only, never `git add -A`** (`apps/web/.vite/`, `.openidea/` and the pre-existing
+`.commandcode/taste/taste.md` modification stay out): `README.md`,
+`tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs` (the authorized QA-only
+adaptation, `+325 −35`), `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts` (new
+QA suite, 390 lines / 15 tests), the F07 reports (card incl. its Amendment Log, dev report, test
+report, gate) and the PM doc updates. **Unchanged and out:** every `packages/**` module and manifest,
+`templates/**`, `pnpm-lock.yaml`, all root configs, `tests/f01…f07/**`, `tests/phase-04/f01…f06/**`,
+the fixture `tests/phase-02/f11-readme-phase2-refresh/f11-phase1-baseline.md`.
+
+Then QA's fresh `git clone` re-check at that HEAD — **one clone closes `B-04-01`, `B-04-02` (clone
+half), `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18` and `B-04-21`**:
+clone `git status --porcelain` empty before and after; `pnpm install --frozen-lockfile` 0; `pnpm lint`
+0; `pnpm format:check` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **64 files / 1951 tests** ×4
+`NODE_ENV` (`packages/planner` **9 / 466**); `pnpm build` = pinned baseline (`dist/index.html`
+0.57 kB, CSS 7.22 kB, JS 348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB);
+`pnpm test:e2e` 0 (Phase 9 notice); `tests/f01` **78/78** (exact flat **17**-file planner `src`,
+runtime surface **9** names), `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**,
+`tests/f05` **89/89**, `tests/f06` 56/56, `tests/f07` **56/56** (**514/514** sequential with
+`--test-concurrency=1`, zero `not ok`); `tests/phase-02` `node --test` **265/265** with zero `not ok`
+(the adapted F11 suite **19/19**) + isolated Vitest **47 / 2371**; isolated Phase 03 **44 / 742** +
+`node --test` **71 suites / 207 tests** zero `not ok`; isolated phase-04 runner **48 files / 1100
+tests** ×3, with `D-04-F06-1` (`B-04-19`) reported in both forms if it recurs. The clone's README must
+carry the **Phase 4** refresh (no "four placeholder packages", no "No training logic ships yet", no
+`Phases 3–11` training bullet) and the adapted F11 file must be present. **These F07-era numbers
+supersede** every earlier per-feature expectation in this file — do not fail the clone against a stale
+number.
+
+## Phase 04 regression (next, after the F07 commit + clone)
+
+QA runs the Phase 04 full regression (Phase 01-04) at the F07 HEAD: clone clean; install 0; lint 0;
+format 0; `pnpm typecheck` **8** `Done`; `pnpm test` ×4 `NODE_ENV`; build = pinned baseline;
+`pnpm test:e2e` 0; Phase 01 suites **514/514** sequential; `tests/phase-02` **265/265** zero `not ok`
++ isolated Vitest **47 / 2371** (isolated runner rule, `B-02-22`); Phase 03 **44 / 742** +
+`node --test` 71 suites / 207 tests zero `not ok`; **phase-04 runner isolated** (`B-04-08` /
+`B-04-19` policy: red reported in both forms, QA-only load-headroom fix authorized there if an arm
+recurs, real assertion and bite control kept). Then PM writes `phase-report.md` + `phase-gate.md`,
+sets this file to `awaiting_owner`, and updates `status.md`, `backlog.md`, `memory-bank/**`. **Owner
+gate REQUIRED after that; only the owner writes `OWNER_APPROVED.md`; no milestone tag** (`m1-ready` is
+only eligible after Phase 11 owner approval).
+
 ## Features
 
 | Id | Feature | Card | Gate |
@@ -559,7 +675,7 @@ expectations recorded earlier in this file — do not fail the clone against a s
 | F04 | `generatePlan` + warnings | `features/F04-generate-plan.md` | **ACCEPT — rework loop 1 spent and closed** (`features/F04-generate-plan-gate.md` §R2, DR-59); QA verdict PASS WITH NOTES, 0 blocker / 0 major, AC-F04-1 … AC-F04-14 PASS, `D-04-F04-1` + `D-04-F04-2` **CLOSED**, `D-04-F04-3` **closed as a card clarification** → `B-04-11`; commit + clone → `B-04-10` |
 | F05 | built-in `marathon-2day-v1` template (JSON + CSV) + owner snapshot | `features/F05-builtin-marathon-template.md` | **ACCEPT — rework loop 0** (`features/F05-builtin-marathon-template-gate.md`, DR-61); QA verdict PASS WITH NOTES, **0 blocker / 0 major / 0 minor**, **AC-F05-1 … AC-F05-9 PASS**; `DR-60 A` `node:fs` allowance confirmed exactly; notes N-01…N-06 ruled → `B-04-14`/`B-04-15`/`B-04-16`, `B-04-06` extended; commit + clone → `B-04-17` |
 | F06 | `diffPlans` + `rebaselinePlan` | `features/F06-diff-and-rebaseline.md` | **ACCEPT — rework loop 0** (`features/F06-diff-and-rebaseline-gate.md`, DR-62); QA verdict PASS WITH NOTES, **0 blocker / 0 major / 1 minor** (`D-04-F06-1`, QA-owned pre-existing F01 arm → `B-04-19`), **AC-F06-1 … AC-F06-10 PASS**; `src` **13 → 17**, surface **7 → 9**, `generatePlan` output-neutral; commit + clone → `B-04-18` |
-| F07 | `README.md` Phase 4 refresh (`B-03-01`) | `features/F07-readme-phase4-refresh.md` | pending — **current feature (last)** |
+| F07 | `README.md` Phase 4 refresh (`B-03-01`) | `features/F07-readme-phase4-refresh.md` | **ACCEPT — rework loop 0** (`features/F07-readme-phase4-refresh-gate.md`, DR-63); QA verdict PASS WITH NOTES, **0 blocker / 0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**; `tests/f07` 56/56 untouched, adapted F11 19/19 ×3 zero `not ok`, phase-02 265/265, phase-04 runner 48 / 1100 (3/6 = `D-04-F06-1`); `B-03-01` CLOSED; commit + clone → `B-04-21` |
 
 ## F01 record (ACCEPT, rework loop 0 — DR-52)
 
@@ -849,6 +965,31 @@ must close before the phase gate.
   **F06-era** expected numbers **supersede** the F05-era ones. **F07 is current and is the last Phase 04
   feature; F01–F06 do not reopen.** Nothing merged, no tag, no `OWNER_APPROVED.md`, no
   code/test/config/git write by PM, no escalation open.
+- **DR-63** — Phase 4 **F07 gate: ACCEPT at rework loop 0** (the last Phase 04 feature). QA
+  **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**; nothing
+  waived, nothing backlogged in place of a fix, no criterion/guard/count/path/security assertion
+  lowered, no `tests/f07/**` or fixture edit, **no rework round consumed**. Accepted `README.md` only
+  (`30 9`, **7 hunks**) inside the three permitted regions, with the capability claims matching the
+  delivered surface (planner `src` **17** files, barrel **9** names — PM-read). **The F11 adaptation is
+  confirmed in writing as authorized QA-only, scoping-only and stricter** (derived placeholder/real
+  inventory, exact remaining-line `deepEqual`, four real package lines + exactly two `templates/`
+  lines, derived later range, required missing list, non-empty does-not-exist block, every Phase 1
+  bullet verbatim, five other validators + seven helpers unchanged, 12 negative controls kept with
+  three anchor re-points that re-pin the new positive fact, fixture and `tests/f07/**` byte-identical,
+  DR-55 (1)-(5) satisfied). **Notes N-01 … N-05 ruled:** AC-F07-7's predicted phase-02 denominator
+  **264 → 265** as measured (card corrected, no defect); **`D-04-F06-1` (`B-04-19`) DEFERRED to the
+  phase regression policy** — reproduced 3 of 6 isolated runs, pre-existing QA-owned F01 arm,
+  byte-unchanged by F07, real assertion + bite control kept, no `skip`/retry, red reported in both
+  forms, QA-only load-headroom fix authorized at the phase regression if it recurs; dev Known Gaps
+  reproduced exactly (N-03); word/digit count wording accepted (N-04); `templates/` = **two** layout
+  lines, inside the authorized scope and positively pinned (N-05, card clarified). **`B-03-01`
+  CLOSED.** **`B-04-21`** (F07 commit `phase-04: README Phase 4 refresh [F07]`, explicit paths only,
+  never `git add -A`, + the fresh-clone re-check that closes the whole one-clone group) **AUTHORIZED**;
+  the **F07-era** expected numbers **supersede** the F06-era ones. **All seven Phase 04 features are
+  ACCEPT (F01, F02, F05, F06, F07 at loop 0; F03 and F04 at loop 1, both closed) — no feature in
+  progress; F01–F06 do not reopen.** Next: F07 commit + clone, then the Phase 04 full regression
+  (phase-04 runner isolated), then `phase-report.md` + `phase-gate.md` and `awaiting_owner`. Nothing
+  merged, no tag, no `OWNER_APPROVED.md`, no code/test/config/git write by PM, no escalation open.
 
 ## Guard Watch (re-checked at phase start; F01 status updated at the F01 gate)
 
@@ -951,10 +1092,16 @@ F03 landed exactly — planner `src` **10** files, runtime surface **6** names; 
 - **F07 (last feature) needs no new pin:** it is `README.md` only — but it **does** invalidate the three
   Phase 02 F11 README assertions named under "Invalidated by F07" below (already pre-authorized in the
   F07 card); `tests/f07/**` and every planner pin stay byte-identical.
-- **Invalidated by F07 (QA-only, pre-authorized in the F07 card):** the three Phase 02 F11 README
-  assertions in `tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs`
-  (`checkSummary`, `checkLayout`, `checkWhatExists`) — scoping-only adaptation with positive
-  pinning; `tests/f07/**` stays byte-identical.
+- **Invalidated by F07 (QA-only, pre-authorized in the F07 card) — LANDED and confirmed in writing at
+  the F07 gate (DR-63):** the three Phase 02 F11 README assertions in
+  `tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs` (`checkSummary`,
+  `checkLayout`, `checkWhatExists`) — scoping-only adaptation with positive pinning (`+325 −35`; the
+  derived placeholder/real inventory, the `deepEqual` over every non-adapted layout line plus exactly
+  two `templates/` lines, the derived later range, the required still-missing list, the non-empty
+  does-not-exist block, every Phase 1 bullet verbatim; the five other validators and seven helpers
+  byte-identical; 19 `it`s before and after; 12 negative controls kept with 3 anchor re-points that
+  re-pin the new positive fact); `tests/f07/**` and the fixture stay byte-identical. Measured: adapted
+  F11 **19/19 ×3** zero `not ok`, phase-02 **265/265** zero `not ok`, `tests/f07` **56/56**.
 - **Not invalidated (PM re-checked):** `packages/shared/src` and `packages/fitness/src` are
   untouched by Phase 4 (no `packages/shared/src` file-count or barrel-symbol pin moves);
   `tests/phase-03/f01…f06/**` (their fitness manifest assertions are per-field, their

@@ -129,3 +129,20 @@ the F11 precedent (DR-35 B), nothing deleted, skipped or lowered:
   (Phase 04) once, so no second README round trip is needed.
 - The `tests/f07` README/root-script guards must stay untouched — if one goes red the fix is in the
   README (or a PM amendment), never in `tests/f07`.
+
+## Amendment Log
+
+- **Post-gate (F07 gate, DR-63) — AC-F07-7 denominator corrected 264 → 265, measured.** The repository
+  measures `tests/phase-02` at **265/265** (69 suites, 0 fail, zero `not ok`); the card's 264 was a
+  PM prediction one low (QA note N-01). The criterion's substance ("zero `not ok`") is unchanged and
+  was met as written. Numbers are recorded as measured (DR-51 C); no assertion, threshold or guard
+  changes.
+- **Post-gate (F07 gate, DR-63) — REQ-F07-1(b) wording clarified: "a `templates/` line" means one
+  `templates/` **entry** — the directory line plus one line naming the built-in files.** The delivery
+  adds exactly two layout lines (`templates/` and the `marathon-2day-v1.*` file line), which the QA
+  adaptation pins positively as exactly two lines naming the directory and both
+  `marathon-2day-v1.{json,csv}` files (QA note N-05). Additive clarification only — nothing lowered,
+  no AC id changed.
+- The QA-owned line is unchanged: the three Phase 02 F11 validators adapted with positive pinning,
+  every other function and all 12 negative controls byte-identical, the fixture untouched, and
+  `tests/f07/**` byte-identical. **All landed as written and are confirmed in the F07 gate §6.**
