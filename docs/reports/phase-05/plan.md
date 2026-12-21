@@ -115,6 +115,11 @@ test report. QA never waits for a PM round trip for these:
   access (one named file, one named pattern, pinning assertion mandatory).
 - `tests/phase-05/vitest.config.ts` and `tests/phase-05/fNN-*/**` — QA-owned, run **isolated**
   (`DR-35 C`).
+- **Added at the F02 gate (`DR-71`):** `tests/phase-02/f01-record-envelope-and-ulid/
+  f01-workspace-manifest.test.mjs` — the storage `DEPENDENCY_FREE_PACKAGES` / lockfile-importer arms
+  (`G-05-02-01`, a card-scope omission QA applied and PM confirmed scoping-only and stricter).
+- **Standing QA coverage directive (`DR-71`):** the phase regression and every feature pass run the
+  **whole** `tests/f04` suite (expected **122/122**), not only `dependency-contract.test.mjs` (9).
 
 ## Risks
 - **fake-indexeddb vs real IndexedDB drift** — mitigated by structural pins (schema strings, key

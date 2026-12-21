@@ -853,8 +853,18 @@
   clean-copy guard **13/13**; `src` **14** files, barrel **11** names; commit authorized
   `phase-05: Dexie schema and local adapter over the nine base collections [F01]`, explicit paths
   only). `D-05-F01-01` → **`B-05-01`** (owner F03, not a rework); `B-05-02`/`B-05-03`/`B-05-04`
-  opened non-blocking. Current feature **F02**, rework loop 0, not blocked; `DR-65` … `DR-70`;
-  escalation **E-05-01** (`DR-68`, import-validation mechanism, recorded default, non-blocking)
+  opened non-blocking. **F02 ACCEPT at rework loop 0** (`DR-71`; QA **PASS WITH NOTES**, 0 blocker /
+  0 major / 1 minor, **AC-F02-1 … AC-F02-12 PASS**; QA runner **19 / 399**, `f02-source-scan`
+  **47/47**, `f02-persist-banner` **24/24**, `packages/storage` **138/138**, root `pnpm test`
+  **68 / 2063** ×4 `NODE_ENV`, `tests/f01` 58/58, `tests/f03` 76/76, `tests/f06` 56/56, phase-02
+  node **268/268** + isolated vitest **47 / 2372**, build **348.71 kB** │ gzip **108.40 kB** =
+  re-pinned baseline; five review tables + `STORAGE_SCHEMA_VERSION` **2** with a genuine v1→v2
+  upgrade proof + persist helper + one `role="status"` banner; `src` **14** files, barrel **12**
+  names; commit authorized `phase-05: review tables, v1→v2 migration registry, persist helper [F02]`,
+  explicit paths only). `D-05-F02-01` → **`B-05-05`** (owner Phase 09 Settings UI, not a rework);
+  **`B-05-02` CLOSED** (four-`NODE_ENV` matrix measured); `B-05-03`/`B-05-04` unchanged.
+  Current feature **F03**, rework loop 0, not blocked; `DR-65` … `DR-71`; escalation **E-05-01**
+  (`DR-68`, import-validation mechanism, recorded default, non-blocking)
 - [ ] 6 Activity import + backfill
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules

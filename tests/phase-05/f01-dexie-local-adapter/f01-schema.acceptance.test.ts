@@ -1,15 +1,20 @@
 /**
  * F01 — Dexie schema acceptance tests (AC-F01-2, AC-F01-3, `DR-66`).
  *
- * Written from the feature card:
- *   - `STORAGE_DB_NAME = 'coach-app'`, `STORAGE_SCHEMA_VERSION = 1`;
- *   - `STORAGE_STORES_BY_VERSION[1]` is exactly the nine collections, each with
- *     the store string `'id, updatedAt, deletedAt'`, in the Phase-02 order;
- *   - `STORAGE_MIGRATIONS` is an empty frozen registry at v1 and
- *     `applyMigrations` is not exported;
- *   - `applySchema` registers every version ascending, registers version 1 once
- *     (idempotent on the same `Dexie`), and chains `.upgrade` only when a
- *     migration exists — which at v1 means never.
+ * Written from the F01 feature card, then re-pinned by F02 (DR-69 B,
+ * pre-authorized, exact) for the two contracted changes only:
+ * `STORAGE_SCHEMA_VERSION` 1 → 2 and the `STORAGE_MIGRATIONS` key `2` — the v1
+ * store map stays the nine Phase-4 collections while `COLLECTION_NAMES` widens to
+ * fourteen, so the two sides must now differ:
+ *   - `STORAGE_DB_NAME = 'coach-app'`, `STORAGE_SCHEMA_VERSION = 2`;
+ *   - `STORAGE_STORES_BY_VERSION[1]` is exactly the nine Phase-4 collections, each
+ *     with the store string `'id, updatedAt, deletedAt'`, in the Phase-02 order;
+ *     `[2]` is all fourteen;
+ *   - `STORAGE_MIGRATIONS` holds exactly key `2` and `applyMigrations` is not
+ *     exported;
+ *   - `applySchema` registers every version ascending (1 then 2), registers each
+ *     once (idempotent on the same `Dexie`), and chains the upgrade exactly on the
+ *     version that has one.
  */
 import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -25,6 +30,7 @@ import {
 } from '../../../packages/storage/src/schema';
 import { COLLECTION_NAMES } from '../../../packages/storage/src/types';
 import {
+  ALL_COLLECTIONS,
   createFreshIndexedDB,
   dexieDeps,
   EXPECTED_COLLECTIONS,
@@ -113,8 +119,8 @@ describe('AC-F01-2 — STORAGE_DB_NAME and STORAGE_SCHEMA_VERSION', () => {
     expect(typeof STORAGE_DB_NAME).toBe('string');
   });
 
-  it('STORAGE_SCHEMA_VERSION is exactly the number 1', () => {
-    expect(STORAGE_SCHEMA_VERSION).toBe(1);
+  it('STORAGE_SCHEMA_VERSION is exactly the number 2 (F02 bump)', () => {
+    expect(STORAGE_SCHEMA_VERSION).toBe(2);
     expect(Number.isInteger(STORAGE_SCHEMA_VERSION)).toBe(true);
     expect(typeof STORAGE_SCHEMA_VERSION).toBe('number');
   });
@@ -122,7 +128,7 @@ describe('AC-F01-2 — STORAGE_DB_NAME and STORAGE_SCHEMA_VERSION', () => {
   it('the declared version matches the highest registered store map', () => {
     const versions = Object.keys(STORAGE_STORES_BY_VERSION).map(Number);
 
-    expect(versions).toEqual([1]);
+    expect(versions).toEqual([1, 2]);
     expect(Math.max(...versions)).toBe(STORAGE_SCHEMA_VERSION);
     expect(versions).toHaveLength(STORAGE_SCHEMA_VERSION);
   });
@@ -134,7 +140,11 @@ describe('AC-F01-2 — STORAGE_STORES_BY_VERSION v1 is the nine collections', ()
 
     expect(stores).toBeDefined();
     expect(Object.keys(stores)).toEqual([...EXPECTED_COLLECTIONS]);
-    expect(Object.keys(stores)).toEqual([...COLLECTION_NAMES]);
+    // The v1 map is deliberately not `COLLECTION_NAMES` any more: it is the first
+    // nine names only, so a later reorder/appendix cannot redefine version 1.
+    expect([...COLLECTION_NAMES].slice(0, EXPECTED_COLLECTIONS.length)).toEqual([
+      ...EXPECTED_COLLECTIONS,
+    ]);
     expect(Object.keys(stores)).toHaveLength(9);
   });
 
@@ -164,9 +174,10 @@ describe('AC-F01-2 — STORAGE_STORES_BY_VERSION v1 is the nine collections', ()
   });
 });
 
-describe('REQ-F01-1 — STORAGE_MIGRATIONS is an empty frozen registry at v1', () => {
-  it('holds no version key at v1', () => {
-    expect(Object.keys(STORAGE_MIGRATIONS)).toEqual([]);
+describe('REQ-F01-1 / REQ-F02-3 — STORAGE_MIGRATIONS carries exactly the v2 upgrade', () => {
+  it('holds exactly key 2 (the v2 upgrade) and no other key', () => {
+    // F02 (DR-69 B, exact): the registry is no longer empty — it holds key 2 only.
+    expect(Object.keys(STORAGE_MIGRATIONS)).toEqual(['2']);
   });
 
   it('is frozen', () => {
@@ -185,26 +196,27 @@ describe('AC-F01-3 — applySchema registration', () => {
 
     applySchema(recording.dexie);
 
-    expect(recording.calls.map((call) => call.version)).toEqual([1]);
+    expect(recording.calls.map((call) => call.version)).toEqual([1, 2]);
     expect(recording.calls[0].stores).toEqual(STORAGE_STORES_BY_VERSION[1]);
+    expect(recording.calls[1].stores).toEqual(STORAGE_STORES_BY_VERSION[2]);
   });
 
-  it('registers version 1 exactly once when called twice on the same instance', () => {
+  it('registers each version exactly once when called twice on the same instance', () => {
     const recording = createRecordingDexie();
 
     applySchema(recording.dexie);
     applySchema(recording.dexie);
 
-    expect(recording.calls.map((call) => call.version)).toEqual([1]);
+    expect(recording.calls.map((call) => call.version)).toEqual([1, 2]);
   });
 
-  it('chains no upgrade function at v1 (STORAGE_MIGRATIONS is empty)', () => {
+  it('chains the upgrade on version 2 only (v1 has no migration)', () => {
     const recording = createRecordingDexie();
 
     applySchema(recording.dexie);
 
-    expect(recording.upgradeVersions).toEqual([]);
-    expect(recording.calls.every((call) => call.upgradeCount === 0)).toBe(true);
+    expect(recording.upgradeVersions).toEqual([2]);
+    expect(recording.calls.map((call) => call.upgradeCount)).toEqual([0, 1]);
   });
 
   it('leaves COLLECTION_NAMES untouched in identity, order and content', () => {
@@ -215,7 +227,7 @@ describe('AC-F01-3 — applySchema registration', () => {
     applySchema(recording.dexie);
 
     expect([...COLLECTION_NAMES]).toEqual(before);
-    expect([...COLLECTION_NAMES]).toEqual([...EXPECTED_COLLECTIONS]);
+    expect([...COLLECTION_NAMES]).toEqual([...ALL_COLLECTIONS]);
     expect(Object.isFrozen(COLLECTION_NAMES)).toBe(true);
   });
 });
@@ -236,13 +248,13 @@ describe('AC-F01-2 / AC-F01-3 — applySchema against a real Dexie + fake-indexe
     expect(db.verno).toBe(STORAGE_SCHEMA_VERSION);
   });
 
-  it('creates exactly the nine stores, in the contracted order', async () => {
+  it('creates exactly the fourteen stores, in the contracted order', async () => {
     const db = openSchemaDatabase();
 
     await db.open();
 
-    expect(db.tables.map((table) => table.name)).toEqual([...EXPECTED_COLLECTIONS]);
-    expect(db.tables).toHaveLength(9);
+    expect(db.tables.map((table) => table.name)).toEqual([...ALL_COLLECTIONS]);
+    expect(db.tables).toHaveLength(14);
   });
 
   it('each store has the primary key id and the updatedAt/deletedAt indexes', async () => {
@@ -250,7 +262,7 @@ describe('AC-F01-2 / AC-F01-3 — applySchema against a real Dexie + fake-indexe
 
     await db.open();
 
-    for (const collection of EXPECTED_COLLECTIONS) {
+    for (const collection of ALL_COLLECTIONS) {
       const table = db.table(collection);
       const indexNames = table.schema.indexes.map((index) => index.name);
 

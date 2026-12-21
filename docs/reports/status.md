@@ -5,9 +5,9 @@
   branch `phase-05-local-database` (created from `integration` after the Phase 04 owner approval,
   `docs/reports/phase-04/OWNER_APPROVED.md`, 2026-12-21, "Authorized next phase: 05", 4-hour active-time
   target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md` (current feature
-  **F02**; F01 accepted at rework loop 0), three feature cards `features/F01-dexie-local-adapter.md`,
+  **F03**; F01 and F02 accepted at rework loop 0), three feature cards `features/F01-dexie-local-adapter.md`,
   `features/F02-review-tables-migrations-persist.md`, `features/F03-file-export-import.md`; decisions
-  **DR-65 … DR-70**; time log `docs/reports/phase-05/time-log.md`. Scope: `LocalAdapter` on Dexie over
+  **DR-65 … DR-71**; time log `docs/reports/phase-05/time-log.md`. Scope: `LocalAdapter` on Dexie over
   the nine base collections (CRUD/filters/soft-delete/`onChange`, fake-indexeddb) → five review tables +
   v1→v2 migration registry + `navigator.storage.persist()` helper and the minimal Settings banner →
   FileExport (`schemaVersion` + checksum export, validated import with dry-run summary, corrupt/
@@ -46,6 +46,37 @@
   fresh-clone re-check folded into the single phase-end clone. **Next: F02** (five review tables +
   v1→v2 registry + persist helper + Settings banner). No production code, test, config or git write
   by PM; no escalation open; not blocked.
+- **F02 — five review tables + v1→v2 migration registry + `requestPersistentStorage` + Settings banner
+  — ACCEPT at rework loop 0** (gate `docs/reports/phase-05/features/F02-review-tables-migrations-persist-gate.md`;
+  **DR-71**). QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor** (`D-05-F02-01` →
+  **`B-05-05`**, owner Phase 09 Settings UI card, not a rework, not a commit blocker);
+  **AC-F02-1 … AC-F02-12 all PASS**. Delivered `COLLECTION_NAMES` 9 → **14** (DR-67 order,
+  Phase-4 head byte-identical) + frozen `REVIEW_COLLECTION_NAMES`; `STORAGE_SCHEMA_VERSION` **2**
+  with an explicit v1 map, a v2 14-store map (all `'id, updatedAt, deletedAt'`) and registry `{2}`
+  (data no-op, validated **before** registration: `RangeError` naming the key for `3`, `2.5`, `1`,
+  zero descriptors); genuine raw-Dexie **v1 database** (9 stores, rows in all nine incl. tombstones)
+  reopened to v2 with every row deep-equal, five new tables empty, upgrade once, second open no-op,
+  fresh DB directly at v2; review CRUD + round-trip in all five tables (nested payloads, 5 000-char
+  note, `<script>`/`\u0000`/`\u001f`/`\u007f` as data); `requestPersistentStorage` matrix
+  (`true`→granted, `false`/`undefined`→denied, absence/throw/rejection→unavailable, non-boolean
+  never granted, `this`-bound, never throws/logs/no network); one `role="status"` `<p>` with the
+  byte-exact DR-67 text on `'denied'` only, once per mount across re-renders. `packages/storage/src`
+  **14** files (unchanged), runtime surface **12** (measured). Measured (QA, reproduced): phase-05
+  runner **19 files / 399** (f02-only 10 / 230), `f02-source-scan` **47/47** ×2, `f02-persist-banner`
+  **24/24** zero `not ok`, `packages/storage` **138/138**, `apps/web` **195/195**, root `pnpm test`
+  **68 / 2063** ×4 `NODE_ENV`, `tests/f01` **58/58**, `tests/f03` **76/76**, `tests/f06` **56/56**,
+  phase-02 node **268/268** + isolated vitest **47 / 2372**, typecheck **8** `Done`, lint/format 0,
+  e2e 0, build **348.71 kB** │ gzip **108.40 kB** (N-2 → **`DR-69 C` baseline re-pinned**, `DR-71`).
+  QA-owned repairs under `DR-69 E` confirmed in writing (3 over-broad scan arms, 6 banner-harness
+  bugs, `DR-69 B` re-pins); **G-class card omission CLOSED on the spot** —
+  `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` (QA-only, exact/stricter, PM file review);
+  **`B-05-02` CLOSED** (all four `NODE_ENV` values now measured). Gate directive: F03 QA + the phase
+  regression run the **whole** `tests/f04` suite (expected **122/122**), not only
+  `dependency-contract.test.mjs` (9). Commit authorized (`DR-69 D`):
+  `phase-05: review tables, v1→v2 migration registry, persist helper [F02]`, explicit paths only,
+  never `git add -A`; `pnpm-lock.yaml`/`packages/storage/package.json`/`tsconfig.json` stay out;
+  QA fresh-clone re-check folded into the single phase-end clone. **Next: F03** (FileExport).
+  No production code, test, config or git write by PM; no escalation open; not blocked.
 - Phase 04 (historical record, **approved by the owner 2026-12-21**): **04 — planner (template engine and plan generator)** — **`awaiting_owner`** (phase
   complete, **stopped for owner review**): **all seven features ACCEPT** (F01, F02, F05, F06, F07 at
   rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed); **QA Phase 04 full regression

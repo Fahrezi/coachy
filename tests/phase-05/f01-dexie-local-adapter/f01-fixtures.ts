@@ -19,7 +19,7 @@ import {
 } from '../../../packages/storage/src/local-adapter';
 import type { StorageChange, SyncableRecord } from '../../../packages/storage/src/types';
 
-/** The nine contracted collections, in the Phase-02 order (`DR-16`). */
+/** The nine contracted Phase-4 collections, in the Phase-02 order (`DR-16`). */
 export const EXPECTED_COLLECTIONS = [
   'profile',
   'plans',
@@ -31,6 +31,22 @@ export const EXPECTED_COLLECTIONS = [
   'settings',
   'syncQueue',
 ] as const;
+
+/**
+ * The five review tables F02 appends (DR-03, DR-67), in the contracted order.
+ * Kept separate from `EXPECTED_COLLECTIONS` on purpose: `STORAGE_STORES_BY_VERSION[1]`
+ * stays the nine Phase-4 names while `COLLECTION_NAMES` widens to all fourteen.
+ */
+export const EXPECTED_REVIEW_COLLECTIONS = [
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
+] as const;
+
+/** The fourteen contracted collections: the nine Phase-4 names then the five review tables. */
+export const ALL_COLLECTIONS = [...EXPECTED_COLLECTIONS, ...EXPECTED_REVIEW_COLLECTIONS] as const;
 
 /** The one contracted Dexie store index string (REQ-F01-1 / `DR-66`). */
 export const STORE_INDEX_STRING = 'id, updatedAt, deletedAt';

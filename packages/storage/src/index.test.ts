@@ -5,10 +5,14 @@ import type { StorageAdapter } from './adapter';
 import * as barrel from './index';
 import { LocalAdapter as localAdapterModule } from './local-adapter';
 import { isTombstone as isTombstoneModule, mergeRecords as mergeRecordsModule } from './merge';
-import { COLLECTION_NAMES as collectionNamesModule } from './types';
+import { STORAGE_MIGRATIONS as storageMigrationsModule } from './migrations';
+import {
+  COLLECTION_NAMES as collectionNamesModule,
+  REVIEW_COLLECTION_NAMES as reviewCollectionNamesModule,
+} from './types';
 
 describe('@coach/storage public barrel', () => {
-  it('re-exports the collection names', () => {
+  it('re-exports the collection names in the contracted fourteen-name order', () => {
     expect(barrel.COLLECTION_NAMES).toBe(collectionNamesModule);
     expect([...barrel.COLLECTION_NAMES]).toEqual([
       'profile',
@@ -20,6 +24,22 @@ describe('@coach/storage public barrel', () => {
       'adjustments',
       'settings',
       'syncQueue',
+      'runReviews',
+      'strengthReviews',
+      'followUps',
+      'weeklyReviews',
+      'drafts',
+    ]);
+  });
+
+  it('re-exports the five review collection names', () => {
+    expect(barrel.REVIEW_COLLECTION_NAMES).toBe(reviewCollectionNamesModule);
+    expect([...barrel.REVIEW_COLLECTION_NAMES]).toEqual([
+      'runReviews',
+      'strengthReviews',
+      'followUps',
+      'weeklyReviews',
+      'drafts',
     ]);
   });
 
@@ -32,8 +52,10 @@ describe('@coach/storage public barrel', () => {
     expect(barrel.LocalAdapter).toBe(localAdapterModule);
     expect(typeof barrel.createLocalAdapter).toBe('function');
     expect(barrel.STORAGE_DB_NAME).toBe('coach-app');
-    expect(barrel.STORAGE_SCHEMA_VERSION).toBe(1);
+    expect(barrel.STORAGE_SCHEMA_VERSION).toBe(2);
     expect(barrel.STORAGE_STORES_BY_VERSION[1]).toBeDefined();
+    expect(barrel.STORAGE_STORES_BY_VERSION[2]).toBeDefined();
+    expect(barrel.STORAGE_MIGRATIONS).toBe(storageMigrationsModule);
     expect(Object.isFrozen(barrel.STORAGE_MIGRATIONS)).toBe(true);
     expect(typeof barrel.applySchema).toBe('function');
     expect(barrel.STORAGE_FILE_EXPORT_PENDING).toBe('FileExport is delivered in Phase 5 F03');
@@ -43,6 +65,7 @@ describe('@coach/storage public barrel', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'COLLECTION_NAMES',
       'LocalAdapter',
+      'REVIEW_COLLECTION_NAMES',
       'STORAGE_DB_NAME',
       'STORAGE_FILE_EXPORT_PENDING',
       'STORAGE_MIGRATIONS',
@@ -53,6 +76,7 @@ describe('@coach/storage public barrel', () => {
       'isTombstone',
       'mergeRecords',
     ]);
+    expect(Object.keys(barrel)).toHaveLength(12);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
 });
@@ -60,7 +84,7 @@ describe('@coach/storage public barrel', () => {
 describe('LocalAdapter type contract', () => {
   it('is assignable to StorageAdapter and exposes the lifecycle members', () => {
     const adapter: StorageAdapter = new barrel.LocalAdapter({
-      name: 'f01-type-pin',
+      name: 'f02-type-pin',
       indexedDB: new IDBFactory(),
     });
 

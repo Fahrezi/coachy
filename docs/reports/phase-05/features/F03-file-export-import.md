@@ -98,10 +98,15 @@ measured**.
 - `packages/storage/src/index.ts`, `packages/storage/src/index.test.ts`
 - `README.md` (only under REQ-F03-10)
 - QA-owned (never edited by the developer): `tests/f01/workspace-contract.test.mjs`,
-  `tests/phase-02/f10-storage-adapter-and-merge/**`, `tests/phase-02/f11-readme-phase2-refresh/**`
+  `tests/phase-02/f10-storage-adapter-and-merge/**`,
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs` (**added at the F02
+  gate**, `DR-71` — the `G-05-02-01` card omission; the storage lockfile-importer and
+  `DEPENDENCY_FREE_PACKAGES` arms live there), `tests/phase-02/f11-readme-phase2-refresh/**`
   (only if REQ-F03-10 applies), `tests/f07/**` (only if REQ-F03-10 applies),
-  `tests/phase-05/vitest.config.ts`, `tests/phase-05/f03-file-export-import/**` — pre-authorized by
-  `DR-69`; report per-assertion diffs.
+  `apps/web/src/source-scan.test.ts`, `tests/phase-05/vitest.config.ts`,
+  `tests/phase-05/f03-file-export-import/**` — pre-authorized by `DR-69`; report per-assertion diffs.
+  **Gate directive (`DR-71`):** QA also runs the **whole** `tests/f04` suite (expected **122/122**,
+  the F01-gate number), not only `dependency-contract.test.mjs` (9).
 
 ## Acceptance Criteria
 | Id | Criterion | Planned test |

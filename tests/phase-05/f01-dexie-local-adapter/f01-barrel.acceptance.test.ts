@@ -6,9 +6,10 @@
  * `./merge` and gains `./schema`, `./migrations`, `./local-adapter`. The `src`
  * file set (exactly **14** files) is pinned by `f01-source-scan.test.mjs`.
  *
- * F02 widens this pin (`REVIEW_COLLECTION_NAMES`, `requestPersistentStorage`
- * lives in `apps/web`) and F03 replaces the placeholder; both cards own their
- * update of this list.
+ * F02 (DR-69 B, pre-authorized, exact) widens this pin to the measured **12**
+ * runtime names — `REVIEW_COLLECTION_NAMES` is the only addition, and
+ * `requestPersistentStorage` lives in `apps/web` so it is not part of this
+ * surface. F03 replaces the placeholder and owns its own update of this list.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -21,10 +22,11 @@ afterEach(async () => {
   await registry.disposeAll();
 });
 
-/** The contracted runtime surface: Phase 02's three names plus the eight F01 names. */
+/** The contracted runtime surface: Phase 02's three + F01's eight + F02's one. */
 const CONTRACTED_RUNTIME_SURFACE = [
   'COLLECTION_NAMES',
   'LocalAdapter',
+  'REVIEW_COLLECTION_NAMES',
   'STORAGE_DB_NAME',
   'STORAGE_FILE_EXPORT_PENDING',
   'STORAGE_MIGRATIONS',
@@ -61,9 +63,9 @@ function methodNames(instance: object): string[] {
 }
 
 describe('exact barrel surface', () => {
-  it('exposes exactly the 11 contracted runtime names', () => {
+  it('exposes exactly the 12 contracted runtime names', () => {
     expect(Object.keys(barrel).sort()).toEqual([...CONTRACTED_RUNTIME_SURFACE].sort());
-    expect(Object.keys(barrel)).toHaveLength(11);
+    expect(Object.keys(barrel)).toHaveLength(12);
   });
 
   it('has no default export and no PACKAGE_NAME placeholder', () => {
@@ -76,14 +78,18 @@ describe('exact barrel surface', () => {
   });
 
   it('keeps the Phase-02 surface intact', () => {
-    expect(barrel.COLLECTION_NAMES).toHaveLength(9);
+    // F02 widens `COLLECTION_NAMES` to the fourteen contracted names; the
+    // Phase-02 names stay first, in order, and the barrel still re-exports both
+    // merge helpers as functions.
+    expect(barrel.COLLECTION_NAMES).toHaveLength(14);
+    expect(barrel.REVIEW_COLLECTION_NAMES).toHaveLength(5);
     expect(typeof barrel.mergeRecords).toBe('function');
     expect(typeof barrel.isTombstone).toBe('function');
   });
 
   it('exports the F01 schema and adapter names with the contracted kinds', () => {
     expect(barrel.STORAGE_DB_NAME).toBe('coach-app');
-    expect(barrel.STORAGE_SCHEMA_VERSION).toBe(1);
+    expect(barrel.STORAGE_SCHEMA_VERSION).toBe(2);
     expect(typeof barrel.STORAGE_STORES_BY_VERSION).toBe('object');
     expect(typeof barrel.STORAGE_MIGRATIONS).toBe('object');
     expect(typeof barrel.applySchema).toBe('function');

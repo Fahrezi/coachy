@@ -983,7 +983,10 @@ describe('REQ-F01-7 placeholder packages', () => {
       'types.test.ts': ['vitest'],
       'index.test.ts': ['fake-indexeddb', 'vitest'],
       'local-adapter.test.ts': ['fake-indexeddb', 'vitest'],
-      'migrations.test.ts': ['dexie', 'vitest'],
+      // F02 (DR-69 B, QA-only, pre-authorized, exact): the v1→v2 upgrade test
+      // opens a genuine version-1 database, which needs `fake-indexeddb` here too.
+      // Still an exact set — any further import still fails.
+      'migrations.test.ts': ['dexie', 'fake-indexeddb', 'vitest'],
       'schema.test.ts': ['dexie', 'fake-indexeddb', 'vitest'],
     };
 
@@ -1017,7 +1020,26 @@ describe('REQ-F01-7 placeholder packages', () => {
         // DR-65 item 1: no other dexie-* package; and no require()/dynamic import.
         assert.equal(/from\s+['"]dexie-/i.test(source), false, `${file}: no other dexie-* package`);
         assert.equal(/\brequire\s*\(/.test(source), false, `${file} must not use require()`);
-        assert.equal(/\bimport\s*\(\s*['"]/.test(source), false, `${file}: no dynamic import`);
+        // F02 (DR-69 B, QA-only, pre-authorized, exact): the v1→v2 upgrade suite
+        // proves the registry guard through real module isolation
+        // (`vi.resetModules` + `vi.doMock('./migrations')` + `await import('./schema')`),
+        // which no static import can express. The exemption is an exact specifier
+        // set for one file: every other dynamic import — a bare package, `node:*`,
+        // `@coach/*`, an absolute path or any other relative module — still fails.
+        const ALLOWED_DYNAMIC_IMPORTS = {
+          'migrations.test.ts': ['./schema'],
+          'schema.test.ts': ['./schema'],
+        };
+        const dynamicSpecifiers = [
+          ...new Set(
+            [...source.matchAll(/\bimport\s*\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]),
+          ),
+        ].sort();
+        assert.deepStrictEqual(
+          dynamicSpecifiers,
+          [...(ALLOWED_DYNAMIC_IMPORTS[file] ?? [])].sort(),
+          `${file}: dynamic import outside the allowlist`,
+        );
       }
 
       // Positive pins (DR-55 bite control): the allowance cannot decay into an
@@ -1043,9 +1065,13 @@ describe('REQ-F01-7 placeholder packages', () => {
         'schema.ts',
       ]);
       const fakeIndexedDbImporters = importersOf('fake-indexeddb');
+      // F02 (DR-69 B, QA-only, pre-authorized, exact): the v1→v2 upgrade suite
+      // builds a genuine version-1 database with raw `Dexie`, so it becomes the
+      // fourth colocated `fake-indexeddb` importer. Exact list, still test-only.
       assert.deepStrictEqual(fakeIndexedDbImporters, [
         'index.test.ts',
         'local-adapter.test.ts',
+        'migrations.test.ts',
         'schema.test.ts',
       ]);
       for (const file of fakeIndexedDbImporters) {

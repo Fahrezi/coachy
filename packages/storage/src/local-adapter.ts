@@ -210,9 +210,9 @@ function readAllRows(idbdb: IDBDatabase, collection: CollectionName): Promise<Sy
 }
 
 /**
- * `StorageAdapter` over Dexie/IndexedDB: the nine Phase 4 collections, upsert
- * by `id`, soft delete, fail-closed list filters and one change event per
- * committed mutation.
+ * `StorageAdapter` over Dexie/IndexedDB: the fourteen collections (nine base
+ * tables plus the five review tables), upsert by `id`, soft delete, fail-closed
+ * list filters and one change event per committed mutation.
  *
  * `now` is injected so timestamps are exact and the module stays deterministic.
  */

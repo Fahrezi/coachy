@@ -14,18 +14,23 @@ import {
 } from '../../../packages/storage/src/merge';
 import * as migrations from '../../../packages/storage/src/migrations';
 import * as schema from '../../../packages/storage/src/schema';
-import { COLLECTION_NAMES as typesCollectionNames } from '../../../packages/storage/src/types';
+import {
+  COLLECTION_NAMES as typesCollectionNames,
+  REVIEW_COLLECTION_NAMES as typesReviewCollectionNames,
+} from '../../../packages/storage/src/types';
 
 /**
- * DR-69 B (Phase 05 F01, QA-only, pre-authorized, exact and additive): the
- * runtime surface grows 3 → 11 by exactly the names the F01 card fixes. Nothing
- * is removed from the Phase 02 set and the assertion stays `toEqual` on the full
- * sorted key list, so an extra or a missing export still fails.
+ * DR-69 B (Phase 05 F01/F02, QA-only, pre-authorized, exact and additive): the
+ * runtime surface grows 3 → 11 → 12 — F02 adds exactly `REVIEW_COLLECTION_NAMES`
+ * (DR-67). Nothing is removed from the Phase 02 set and the assertion stays
+ * `toEqual` on the full sorted key list, so an extra or a missing export still
+ * fails.
  */
 const RUNTIME_EXPORTS = [
   'COLLECTION_NAMES',
   'isTombstone',
   'mergeRecords',
+  'REVIEW_COLLECTION_NAMES',
   'STORAGE_DB_NAME',
   'STORAGE_SCHEMA_VERSION',
   'STORAGE_STORES_BY_VERSION',
@@ -48,8 +53,9 @@ const ERASED_TYPE_NAMES = [
 ] as const;
 
 describe('REQ-F10-7 — the barrel exports every contract name', () => {
-  it('exposes exactly the three contracted runtime values and nothing else', () => {
+  it('exposes exactly the twelve contracted runtime values and nothing else', () => {
     expect(Object.keys(barrel).sort()).toEqual([...RUNTIME_EXPORTS].sort());
+    expect(Object.keys(barrel)).toHaveLength(12);
   });
 
   it('retires PACKAGE_NAME', () => {
@@ -61,6 +67,8 @@ describe('REQ-F10-7 — the barrel exports every contract name', () => {
     expect(barrel.mergeRecords).toBe(mergeMergeRecords);
     expect(barrel.isTombstone).toBe(mergeIsTombstone);
     expect(barrel.COLLECTION_NAMES).toBe(typesCollectionNames);
+    // F02: the review-name constant is re-exported by identity too, not copied.
+    expect(barrel.REVIEW_COLLECTION_NAMES).toBe(typesReviewCollectionNames);
   });
 
   it('re-exports the F01 schema, migrations and adapter symbols by identity', () => {

@@ -4432,6 +4432,61 @@ baseline, e2e 0, clean-copy guard **13/13**).
 6. **Next: F02** (five review tables + v1→v2 registry + persist helper + Settings banner). Phase 05
    stays `in_progress`, rework loop 0, not blocked; no owner approval implied.
 
+## DR-71: F02 gate — ACCEPT at rework loop 0; `D-05-F02-01` backlogged to Phase 09; build baseline re-pinned
+
+Raised at **Phase 05 F02 gate** (`docs/reports/phase-05/features/F02-review-tables-migrations-persist-gate.md`).
+QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor**; **AC-F02-1 … AC-F02-12 all PASS**
+(QA phase-05 runner **19 files / 399** tests, f02-only **10 / 230**; `f02-source-scan` **47/47** ×2;
+`f02-persist-banner` **24/24**, zero `not ok`; `packages/storage` **138/138**; root `pnpm test`
+**68 files / 2063 tests** ×4 `NODE_ENV`; `tests/f01` **58/58**; phase-02 node **268/268** + isolated
+vitest **47 / 2372**; typecheck **8** `Done`; lint/format 0; e2e 0).
+
+1. **ACCEPT at rework loop 0** — nothing waived, nothing lowered, no rework round consumed. The one
+   irreversible risk (v1→v2 data preservation) is proven against a **genuine** raw-Dexie version-1
+   database with rows and tombstones in all nine collections, byte-identical after reopen, upgrade
+   exactly once, second open a no-op, fresh DB directly at v2.
+2. **`D-05-F02-01` (minor: dev-StrictMode double `persist()` call) is BACKLOGGED as `B-05-05`,
+   owner the Phase 09 Settings UI card** — not fixed now, not a rework, not a commit blocker.
+   Rationale: `WORKFLOW` §2d (minors to the backlog); production runs the effect once and the banner
+   renders once in both builds; `navigator.storage.persist()` is advisory and idempotent, so there is
+   no data/privacy/UX impact; no test pins the call count as a permanent guarantee (so nothing is
+   weakened); and F03's Allowed Files exclude `apps/web/src/routes/SettingsPage.tsx` while the Phase 09
+   Settings UI card rewrites it. **Closure:** a `useRef` mount guard → exactly one `persist()` call
+   under a dev-StrictMode double effect (production one), banner still once with the byte-exact
+   `DR-67` text, no new dependency, the `tests/f03`/`tests/f06`/`apps/web` Settings pins unchanged,
+   bite proof = dev-StrictMode probe (1 after, 2 before).
+3. **`G-05-02-01` (PM card guard-scope omission) — CLOSED on the spot, no backlog item, no rework.**
+   QA edited `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs`, which the
+   F02 card's QA-owned line did not name (QA flagged it rather than hiding it). The edit is
+   **scoping-only and stricter** under PM file review: `DEPENDENCY_FREE_PACKAGES` = exactly
+   `['agent','coach-engine','fitness']`, `packageAllow.storage` = exactly `['dexie','fake-indexeddb']`,
+   the empty-importer arm retained for the other three, and a new **exact** `packages/storage`
+   lockfile-importer pin (`dexie` ^4.4.7 / `fake-indexeddb` ^6.2.9, `groups` equal). The file joins
+   the F02 commit and is now named in the F03 card's QA-owned line. No assertion deleted, skipped or
+   loosened; no developer defect (`DR-54`/`DR-55`/`DR-69 E` precedent).
+4. **`DR-69 C` build baseline RE-PINNED to the measured F02 value**: `dist/assets/index-ByYKfX4s.js`
+   **348.71 kB** │ gzip **108.40 kB**, precache 7 entries / 348.36 KiB (+0.57 kB / +0.22 kB gzip over
+   the F01 348.14 / 108.18, all of it the persist helper + banner). No test pins a number; the newest
+   measured value becomes the reference for the next feature and the phase regression, and each re-pin
+   is recorded in writing here. **Standing rule:** a delivered feature's legitimate size delta is
+   reported as measured and re-pinned, never waived by silence.
+5. **`B-05-02` CLOSED** (four-`NODE_ENV` matrix measured at F02 QA: 68 files / 2063 tests each).
+   **`B-05-01`** (owner F03), **`B-05-03`** (isolated-runner policy), **`B-05-04`** (owner F03; F02
+   exercised the seam over all fourteen collections with deep-equal round-trips) unchanged.
+6. **QA-owned coverage directive:** F03 QA and the Phase 05 regression run the **whole** `tests/f04`
+   suite (expected **122/122**), not only `dependency-contract.test.mjs` (**9**) — a coverage
+   completeness correction, not a defect against the developer or QA.
+7. **Commit authorized** (`DR-69 D`): `phase-05: review tables, v1→v2 migration registry, persist
+   helper [F02]`, **explicit paths only, never `git add -A`**; `pnpm-lock.yaml`,
+   `packages/storage/package.json` and `packages/storage/tsconfig.json` stay **out** (F02 declares no
+   new dependency); `apps/web/.vite/`, `.openidea/` and the pre-existing
+   `.commandcode/taste/taste.md` modification stay out; QA fresh-clone re-check stays folded into the
+   single phase-end clone.
+8. **Next: F03** (FileExport — export all fourteen collections with `sha256:` checksum, validated
+   import with dry-run summary, corrupt/mismatched reject with no data change, export→empty→import
+   equality; escalation **E-05-01** / `DR-68` recorded default (B) stands). Phase 05 stays
+   `in_progress`, rework loop 0, not blocked; no owner approval implied.
+
 
 
 

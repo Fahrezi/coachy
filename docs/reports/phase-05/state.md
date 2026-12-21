@@ -3,12 +3,12 @@
 - Phase: 05
 - Title: local-database
 - Status: in_progress
-- Current feature: F02
+- Current feature: F03
 - Feature order: F01, F02, F03
 - Rework loop: 0
 - Blocked: no
-- Next: developer builds F02 (`features/F02-review-tables-migrations-persist.md`); QA authors
-  `tests/phase-05/f02-review-tables-migrations-persist/**` in parallel
+- Next: developer builds F03 (`features/F03-file-export-import.md`); QA authors
+  `tests/phase-05/f03-file-export-import/**` in parallel
 
 ## F01 gate record (ACCEPT, rework loop 0 — `DR-70`)
 - Gate: `features/F01-dexie-local-adapter-gate.md`. QA **PASS WITH NOTES**, **0 blocker / 0 major /
@@ -28,6 +28,32 @@
   `development`/`test` unmeasured, due at F02 QA + mandatory at the phase regression), **`B-05-03`**
   (phase-02 5 s runner timeout under load; isolated rule stays), **`B-05-04`** (`db.backendDB()`
   read path — watch item for F02/F03).
+
+## F02 gate record (ACCEPT, rework loop 0 — `DR-71`)
+- Gate: `features/F02-review-tables-migrations-persist-gate.md`. QA **PASS WITH NOTES**, **0 blocker /
+  0 major / 1 minor**; **AC-F02-1 … AC-F02-12 all PASS**; QA phase-05 runner **19 files / 399**
+  (f02-only 10 / 230), `f02-source-scan` **47/47** ×2, `f02-persist-banner` **24/24**, zero `not ok`;
+  `packages/storage` **138/138**, `apps/web` **195/195**, root `pnpm test` **68 / 2063** ×4 `NODE_ENV`,
+  `tests/f01` **58/58**, `tests/f03` **76/76**, `tests/f06` **56/56**, phase-02 node **268/268** +
+  isolated vitest **47 / 2372**, typecheck **8 × Done**, lint/format 0, e2e 0, build measured
+  348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB.
+- Delivered: 14-name `COLLECTION_NAMES` + frozen `REVIEW_COLLECTION_NAMES`; `STORAGE_SCHEMA_VERSION`
+  **2** with explicit v1 map + v2 14-store map and registry `{2}` (data no-op, validated before
+  registration); genuine v1 DB → v2 with byte-identical rows, five empty new tables, upgrade once;
+  review CRUD/round-trip over all five tables; `requestPersistentStorage` matrix; one `role="status"`
+  banner on `'denied'`. `packages/storage/src` **14** files (unchanged), surface **12** (measured).
+- `D-05-F02-01` (minor: dev-StrictMode double `persist()` call, prod once, banner once) →
+  **`B-05-05`, owner Phase 09 Settings UI card**; not a rework, not a commit blocker.
+- QA-owned repairs under `DR-69 E` confirmed (3 scan arms, 6 harness bugs, `DR-69 B` re-pins);
+  **G-class card omission** `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` **CLOSED on the
+  spot** (QA-only, exact/stricter; file review by PM). **`B-05-02` CLOSED** (all four `NODE_ENV`
+  values measured). **`DR-69 C` build baseline re-pinned** to the measured F02 value (`DR-71`).
+- Gate directive: F03 QA + the phase regression run the **whole** `tests/f04` suite (expected
+  **122/122**), not only `dependency-contract.test.mjs` (9).
+- Commit authorized (`DR-69 D`): `phase-05: review tables, v1→v2 migration registry, persist helper
+  [F02]` — explicit paths only, never `git add -A`; `pnpm-lock.yaml`, `packages/storage/package.json`
+  and `tsconfig.json` stay out (no new dependency); QA fresh-clone re-check stays in the single
+  phase-end clone.
 
 
 ## Notes

@@ -6,8 +6,10 @@
  *   - the manifest posture: DR-16's "dependency-free" requirement is retired by
  *     DR-65 and *positively pinned* to exactly `dexie` (runtime, 4.x) +
  *     `fake-indexeddb` (dev-only, 6.x), with no peer/optional dependency;
- *   - `types.ts` declares `CollectionName` (nine names, in order),
- *     `COLLECTION_NAMES` and the five contracted record/query/blob/result shapes;
+ *   - `types.ts` declares `CollectionName` (fourteen names: the nine Phase 4
+ *     collections then the five review tables, in order), `COLLECTION_NAMES`,
+ *     `REVIEW_COLLECTION_NAMES` and the five contracted record/query/blob/result
+ *     shapes;
  *   - `adapter.ts` declares `StorageAdapter` with exactly the seven contracted
  *     operations (both `read` overloads) and no other member;
  *   - `merge.ts` declares `isTombstone` and `mergeRecords` with the contracted
@@ -65,6 +67,12 @@ const APPROVED_MANIFEST = {
 };
 const DEXIE_MODULES = ['local-adapter.ts', 'migrations.ts', 'schema.ts'];
 
+/**
+ * The contracted collection order. `DR-03` splits the Phase 4 and Phase 5 names:
+ * Phase 05 F02 (DR-69 B, QA-only, pre-authorized, exact) re-pins this array from
+ * nine to fourteen by appending the five review tables in their contracted order;
+ * the nine Phase 4 entries are byte-identical to their previous positions.
+ */
 const COLLECTION_ORDER = [
   'profile',
   'plans',
@@ -75,6 +83,20 @@ const COLLECTION_ORDER = [
   'adjustments',
   'settings',
   'syncQueue',
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
+];
+
+/** The five Phase 5 review tables, in the contracted order (`DR-67`). */
+const REVIEW_COLLECTIONS = [
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
 ];
 
 /** Remove block and line comments so prose can never trip a code guard. */
@@ -364,24 +386,35 @@ describe('REQ-F10-2 / AC-F10-8 — types.ts declares the nine collection names',
     );
   });
 
-  it('COLLECTION_NAMES is the only runtime value in types.ts', () => {
-    assert.deepStrictEqual(exportedValues(join(STORAGE_SRC, 'types.ts')), ['COLLECTION_NAMES']);
+  it('COLLECTION_NAMES and REVIEW_COLLECTION_NAMES are the only runtime values in types.ts', () => {
+    // DR-69 B (QA-only, pre-authorized, exact): F02 adds exactly one runtime name.
+    assert.deepStrictEqual(exportedValues(join(STORAGE_SRC, 'types.ts')), [
+      'COLLECTION_NAMES',
+      'REVIEW_COLLECTION_NAMES',
+    ]);
   });
 
-  it('exports none of the Phase 5 review collection names (DR-03)', () => {
-    for (const reviewName of [
-      'runReviews',
-      'strengthReviews',
-      'followUps',
-      'weeklyReviews',
-      'drafts',
-    ]) {
+  it('declares exactly the five Phase 5 review names, and REVIEW_COLLECTION_NAMES holds them (DR-03, DR-67)', () => {
+    // Inverted at F02: DR-03 assigns the five review names to this phase, so the
+    // nine-name arm becomes a positive pin on exactly those five and on the
+    // frozen constant that names them.
+    for (const reviewName of REVIEW_COLLECTIONS) {
       assert.equal(
         new RegExp(`['"]${reviewName}['"]`).test(typesSource),
-        false,
-        `types.ts must not declare the Phase 5 collection ${reviewName}`,
+        true,
+        `types.ts must declare the Phase 5 collection ${reviewName}`,
       );
     }
+    assert.match(
+      typesSource,
+      /export\s+const\s+REVIEW_COLLECTION_NAMES\s*:\s*readonly\s+CollectionName\[\]\s*=\s*Object\.freeze\(/,
+      'REVIEW_COLLECTION_NAMES must be a frozen readonly CollectionName[]',
+    );
+    assert.deepStrictEqual(
+      [...COLLECTION_ORDER.slice(-REVIEW_COLLECTIONS.length)].sort(),
+      [...REVIEW_COLLECTIONS].sort(),
+      'the review tail of COLLECTION_ORDER must be exactly the five review names',
+    );
   });
 });
 

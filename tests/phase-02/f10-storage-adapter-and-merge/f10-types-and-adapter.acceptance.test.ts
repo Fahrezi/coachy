@@ -43,10 +43,22 @@ const PHASE_FIVE_REVIEW_NAMES = [
   'drafts',
 ] as const;
 
+/**
+ * Phase 05 F02 (DR-69 B, QA-only, pre-authorized, exact): `COLLECTION_NAMES` is
+ * the nine Phase 4 names followed by the five review tables of `DR-67`; the two
+ * halves stay separately pinned so a reorder cannot pass silently.
+ */
+const EXPECTED_ALL_COLLECTION_NAMES = [
+  ...EXPECTED_COLLECTION_NAMES,
+  ...PHASE_FIVE_REVIEW_NAMES,
+] as const;
+
 describe('REQ-F10-2 / AC-F10-8 — CollectionName and COLLECTION_NAMES', () => {
-  it('COLLECTION_NAMES is exactly the nine Phase 4 names in the contracted order', () => {
-    expect(COLLECTION_NAMES).toEqual(EXPECTED_COLLECTION_NAMES);
-    expect(COLLECTION_NAMES).toHaveLength(9);
+  it('COLLECTION_NAMES is exactly the fourteen contracted names in the contracted order', () => {
+    expect(COLLECTION_NAMES).toEqual(EXPECTED_ALL_COLLECTION_NAMES);
+    expect(COLLECTION_NAMES).toHaveLength(14);
+    // The Phase 4 half stays first, in its original order and length.
+    expect(COLLECTION_NAMES.slice(0, 9)).toEqual(EXPECTED_COLLECTION_NAMES);
   });
 
   it('contains no duplicates and no empty entry', () => {
@@ -57,30 +69,37 @@ describe('REQ-F10-2 / AC-F10-8 — CollectionName and COLLECTION_NAMES', () => {
     }
   });
 
-  it('contains none of the Phase 5 review collections (DR-03)', () => {
+  it('declares the five Phase 5 review collections in the DR-67 order (DR-03)', () => {
+    // Inverted at F02: DR-03 assigns the review tables to this phase, so the
+    // "absent" arm becomes an exact positive pin on the five-name tail.
+    expect(COLLECTION_NAMES.slice(9)).toEqual(PHASE_FIVE_REVIEW_NAMES);
     for (const reviewName of PHASE_FIVE_REVIEW_NAMES) {
       expect(
         (COLLECTION_NAMES as readonly string[]).includes(reviewName),
         `${reviewName} belongs to Phase 5 (DR-03)`,
-      ).toBe(false);
-    }
-    for (const name of COLLECTION_NAMES) {
-      expect(name).not.toMatch(/review|draft|follow[-_]?up/i);
+      ).toBe(true);
     }
   });
 
-  it('types.ts exposes COLLECTION_NAMES as its only runtime value', () => {
-    expect(Object.keys(typesModule).sort()).toEqual(['COLLECTION_NAMES']);
+  it('types.ts exposes COLLECTION_NAMES and REVIEW_COLLECTION_NAMES as its only runtime values', () => {
+    expect(Object.keys(typesModule).sort()).toEqual([
+      'COLLECTION_NAMES',
+      'REVIEW_COLLECTION_NAMES',
+    ]);
+    expect(typesModule.REVIEW_COLLECTION_NAMES).toEqual(PHASE_FIVE_REVIEW_NAMES);
+    expect(Object.isFrozen(typesModule.REVIEW_COLLECTION_NAMES)).toBe(true);
   });
 
-  it('the nine names are a stable, frozen-by-reading list (iteration is deterministic)', () => {
+  it('the names are a stable, frozen-by-reading list (iteration is deterministic)', () => {
     const first = [...COLLECTION_NAMES];
     const second = [...COLLECTION_NAMES];
 
     expect(first).toEqual(second);
-    expect(first).toEqual(EXPECTED_COLLECTION_NAMES);
+    expect(first).toEqual(EXPECTED_ALL_COLLECTION_NAMES);
     expect(COLLECTION_NAMES[0]).toBe('profile');
     expect(COLLECTION_NAMES[8]).toBe('syncQueue');
+    expect(COLLECTION_NAMES[9]).toBe('runReviews');
+    expect(COLLECTION_NAMES[13]).toBe('drafts');
   });
 });
 
@@ -150,6 +169,11 @@ describe('REQ-F10-5 / AC-F10-7 — StorageAdapter declares no runtime member and
             adjustments: [],
             settings: [],
             syncQueue: [],
+            runReviews: [],
+            strengthReviews: [],
+            followUps: [],
+            weeklyReviews: [],
+            drafts: [],
           },
         }),
       import: (blob: ExportBlob): Promise<ImportResult> => {
@@ -226,7 +250,7 @@ describe('REQ-F10-5 / AC-F10-7 — StorageAdapter declares no runtime member and
     const keys: CollectionName[] = [...COLLECTION_NAMES];
     const collections = Object.fromEntries(keys.map((key) => [key, [] as SyncableRecord[]]));
 
-    expect(Object.keys(collections).sort()).toEqual([...EXPECTED_COLLECTION_NAMES].sort());
-    expect(Object.keys(collections)).toHaveLength(9);
+    expect(Object.keys(collections).sort()).toEqual([...EXPECTED_ALL_COLLECTION_NAMES].sort());
+    expect(Object.keys(collections)).toHaveLength(14);
   });
 });

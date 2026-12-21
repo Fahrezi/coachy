@@ -11,6 +11,7 @@ import {
   COLLECTION_NAMES,
   type CollectionName,
   type ListQuery,
+  REVIEW_COLLECTION_NAMES,
   type StorageChange,
   type SyncableRecord,
 } from './types';
@@ -78,7 +79,7 @@ afterEach(async () => {
 });
 
 describe('read', () => {
-  it('round-trips a record in all nine collections and returns null for a missing id', async () => {
+  it('round-trips a record in all fourteen collections and returns null for a missing id', async () => {
     const { adapter } = harness();
 
     for (const collection of COLLECTION_NAMES) {
@@ -556,4 +557,277 @@ describe('lifecycle', () => {
     await adapter.write('plans', makeRecord({ id: 'p2' }));
     expect((await adapter.read('plans')).map((row) => row.id)).toEqual(['p2']);
   });
+});
+
+/**
+ * Review-shaped fixtures for the five review tables. Synthetic values only, but
+ * the field set of each record matches the Phase-02 review schema for that
+ * table, including the nested arrays/objects, so a storage round-trip proves the
+ * adapter keeps the whole payload verbatim (the adapter never validates it).
+ */
+const HOSTILE_NOTE = `<script>alert('x')</script> \u0000\u001f\u007f ${'x'.repeat(5_000)}`;
+
+const REVIEW_PAYLOADS: Record<string, Record<string, unknown>> = {
+  runReviews: {
+    plannedSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+    activityId: null,
+    sessionDate: '2026-03-01',
+    reviewedAt: START_ISO,
+    lateByHours: 13.5,
+    feltStrength: 3,
+    rpe: 7,
+    completion: 'shortened',
+    completionReason: 'time',
+    painLabel: 'pain',
+    pain: [
+      {
+        area: 'shin',
+        side: 'left',
+        severity: 4,
+        character: 'sharp',
+        when: 'during',
+        effect: 'slowed',
+      },
+      { area: 'knee', side: 'both', severity: 0, effect: 'none' },
+    ],
+    painLevel: 'pain',
+    legSoreness: 2,
+    challenges: ['legs_heavy', 'pace_too_hard'],
+    tank: 'little',
+    sleepQuality: 4,
+    note: HOSTILE_NOTE,
+  },
+  strengthReviews: {
+    plannedSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+    date: '2026-03-02',
+    template: 'A',
+    exercises: [
+      {
+        exerciseId: 'squat',
+        sets: [
+          { setNo: 1, plannedReps: 5, plannedWeightKg: 60, reps: 5, weightKg: 60, done: true },
+          { setNo: 2, plannedReps: 5, plannedWeightKg: 60, reps: 4, weightKg: 62.5, done: true },
+        ],
+        repsInReserve: 2,
+        extraSetsPossible: 1,
+        form: 'ok',
+        difficulty: 'harder',
+        jointDiscomfort: { area: 'knee', severity: 2 },
+      },
+      { exerciseId: 'row', skipped: true, skipReason: 'time', sets: [] },
+    ],
+    strengthFeel: 3,
+    rpe: 8,
+    energyBefore: 4,
+    challenges: ['low_energy', 'form_breaking'],
+    painLabel: 'none',
+    pain: [],
+    painLevel: 'none',
+    note: HOSTILE_NOTE,
+    reviewedAt: START_ISO,
+    lateByHours: 0,
+  },
+  followUps: {
+    strengthReviewId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
+    date: '2026-03-03',
+    legSoreness: 2,
+    areas: ['quads', 'calves'],
+  },
+  weeklyReviews: {
+    weekNo: 3,
+    energy: 4,
+    motivation: 3,
+    sleepAvg: 3,
+    stress: 2,
+    topChallenge: 'legs_heavy',
+    note: HOSTILE_NOTE,
+  },
+  drafts: {
+    kind: 'runReview',
+    sourceId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+    savedAt: START_ISO,
+    payload: {
+      feltStrength: null,
+      rpe: null,
+      pain: [{ area: 'heel', side: 'right', severity: 1, effect: 'none' }],
+      challenges: [],
+      note: HOSTILE_NOTE,
+    },
+  },
+};
+
+function makeReviewRecord(
+  collection: CollectionName,
+  overrides: Partial<SyncableRecord> & { id: string },
+): SyncableRecord & Record<string, unknown> {
+  return {
+    ...makeRecord(overrides),
+    ...REVIEW_PAYLOADS[collection],
+  };
+}
+
+describe('review tables (F02)', () => {
+  it('AC-F02-6: supports write/read/list/delete/onChange in all five review collections', async () => {
+    const { adapter, advance } = harness();
+    const changes: StorageChange[] = [];
+    adapter.onChange((change) => changes.push(change));
+
+    expect([...REVIEW_COLLECTION_NAMES]).toStrictEqual([
+      'runReviews',
+      'strengthReviews',
+      'followUps',
+      'weeklyReviews',
+      'drafts',
+    ]);
+
+    for (const collection of REVIEW_COLLECTION_NAMES) {
+      const record = makeReviewRecord(collection, { id: `id-${collection}` });
+
+      await adapter.write(collection, record);
+      expect(await adapter.read(collection, record.id)).toStrictEqual(record);
+      expect(await adapter.read(collection)).toStrictEqual([record]);
+      expect(await adapter.list(collection)).toStrictEqual([record]);
+
+      advance(1_000);
+      await adapter.delete(collection, record.id);
+      const tombstone = await adapter.read(collection, record.id);
+      expect(tombstone?.deletedAt).not.toBeNull();
+      expect(tombstone?.updatedAt).toBe(tombstone?.deletedAt);
+      expect(await adapter.list(collection)).toStrictEqual([]);
+      expect(await adapter.list(collection, { includeDeleted: true })).toHaveLength(1);
+    }
+
+    expect(changes).toStrictEqual(
+      REVIEW_COLLECTION_NAMES.flatMap((collection) => [
+        { collection, id: `id-${collection}`, type: 'write' },
+        { collection, id: `id-${collection}`, type: 'delete' },
+      ]),
+    );
+  });
+
+  it('AC-F02-6: applies the F01 filters, ordering and paging to a review table', async () => {
+    const { adapter } = harness();
+    await adapter.write(
+      'runReviews',
+      makeReviewRecord('runReviews', { id: 'b', updatedAt: '2026-03-01T09:00:00.000Z' }),
+    );
+    await adapter.write(
+      'runReviews',
+      makeReviewRecord('runReviews', { id: 'a', updatedAt: '2026-03-01T07:00:00.000Z' }),
+    );
+    await adapter.write(
+      'runReviews',
+      makeReviewRecord('runReviews', { id: 'c', updatedAt: '2026-03-01T08:00:00.000Z' }),
+    );
+    await adapter.delete('runReviews', 'c');
+
+    expect((await adapter.list('runReviews')).map((row) => row.id)).toStrictEqual(['a', 'b']);
+    expect(
+      (await adapter.list('runReviews', { updatedSince: '2026-03-01T08:00:00.000Z' })).map(
+        (row) => row.id,
+      ),
+    ).toStrictEqual(['b']);
+    expect((await adapter.list('runReviews', { ids: ['b'] })).map((row) => row.id)).toStrictEqual([
+      'b',
+    ]);
+    expect((await adapter.list('runReviews', { offset: 1, limit: 1 })).map((row) => row.id)) //
+      .toStrictEqual(['b']);
+    expect(
+      (await adapter.list('runReviews', { includeDeleted: true })).map((row) => row.id),
+    ).toStrictEqual(['a', 'b', 'c']);
+  });
+
+  it('AC-F02-7: round-trips review payloads deep-equal through write → read and list', async () => {
+    const { adapter } = harness();
+
+    for (const collection of REVIEW_COLLECTION_NAMES) {
+      const record = makeReviewRecord(collection, { id: `rt-${collection}` });
+
+      await adapter.write(collection, record);
+
+      const read = await adapter.read(collection, record.id);
+      expect(read).toStrictEqual(record);
+      // Deep equality on the serialized form too: nothing was coerced, dropped
+      // or re-ordered on the way through IndexedDB's structured clone.
+      expect(JSON.stringify(read)).toBe(JSON.stringify(record));
+
+      const listed = await adapter.list(collection);
+      expect(listed).toStrictEqual([record]);
+      expect(JSON.stringify(listed[0])).toBe(JSON.stringify(record));
+    }
+  });
+
+  it('AC-F02-7: keeps hostile note text verbatim as data, never interpreting it', async () => {
+    const { adapter } = harness();
+    const record = makeReviewRecord('runReviews', { id: 'hostile' });
+
+    await adapter.write('runReviews', record);
+    const stored = (await adapter.read('runReviews', record.id)) as
+      (SyncableRecord & Record<string, unknown>) | null;
+
+    expect(stored?.note).toBe(HOSTILE_NOTE);
+    expect(String(stored?.note)).toHaveLength(HOSTILE_NOTE.length);
+    expect(String(stored?.note)).toContain('<script>');
+    expect(String(stored?.note)).toContain('\u0000');
+    expect(Object.keys(stored ?? {})).toContain('note');
+    expect(typeof stored?.note).toBe('string');
+  });
+
+  it('AC-F02-7: round-trips a tombstoned review and stamps a live one identically', async () => {
+    const { adapter, advance } = harness();
+    const record = makeReviewRecord('strengthReviews', {
+      id: 'gone',
+      deletedAt: '2026-03-02T00:00:00.000Z',
+      updatedAt: '2026-03-02T00:00:00.000Z',
+    });
+    const live = makeReviewRecord('strengthReviews', { id: 'alive' });
+
+    await adapter.write('strengthReviews', record);
+    await adapter.write('strengthReviews', live);
+    expect(await adapter.read('strengthReviews', 'gone')).toStrictEqual(record);
+    expect(await adapter.list('strengthReviews')).toStrictEqual([live]);
+
+    advance(60_000);
+    await adapter.delete('strengthReviews', 'alive');
+    const tombstone = (await adapter.read('strengthReviews', 'alive')) as
+      (SyncableRecord & Record<string, unknown>) | null;
+    expect(tombstone?.deletedAt).toBe('2026-03-01T08:01:00.000Z');
+    expect(tombstone?.updatedAt).toBe(tombstone?.deletedAt);
+    expect(tombstone?.exercises).toStrictEqual(REVIEW_PAYLOADS.strengthReviews.exercises);
+    expect(await adapter.list('strengthReviews', { includeDeleted: true })).toHaveLength(2);
+  });
+
+  const INVALID_REVIEW_ENVELOPES: Array<{ path: string; record: unknown }> = [
+    { path: 'record.id', record: { ...makeReviewRecord('runReviews', { id: 'x' }), id: '' } },
+    {
+      path: 'record.schemaVersion',
+      record: { ...makeReviewRecord('weeklyReviews', { id: 'x' }), schemaVersion: 0 },
+    },
+    {
+      path: 'record.createdAt',
+      record: { ...makeReviewRecord('followUps', { id: 'x' }), createdAt: 'not-an-instant' },
+    },
+    {
+      path: 'record.deletedAt',
+      record: { ...makeReviewRecord('drafts', { id: 'x' }), deletedAt: 'nope' },
+    },
+  ];
+
+  it.each(INVALID_REVIEW_ENVELOPES)(
+    'AC-F02-6: still rejects an invalid review envelope with a RangeError naming $path',
+    async ({ path, record }) => {
+      const { adapter } = harness();
+      const changes: StorageChange[] = [];
+      adapter.onChange((change) => changes.push(change));
+
+      const error: unknown = await adapter
+        .write('runReviews', record as SyncableRecord)
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(RangeError);
+      expect((error as RangeError).message).toContain(path);
+      expect(await adapter.read('runReviews')).toStrictEqual([]);
+      expect(changes).toStrictEqual([]);
+    },
+  );
 });

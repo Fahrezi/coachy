@@ -1,6 +1,47 @@
 # Active Context
 
-- **Current (2026-12-21 — Phase 05 F01 gate, `DR-70`): Phase 05 `in_progress`, F01 ACCEPT at rework
+- **Current (2026-12-21 — Phase 05 F02 gate, `DR-71`): Phase 05 `in_progress`, F01 and F02 ACCEPT at
+  rework loop 0 — ALL F02 criteria PASS; current feature now F03.** Branch `phase-05-local-database`.
+  Gate: `docs/reports/phase-05/features/F02-review-tables-migrations-persist-gate.md`; state
+  `docs/reports/phase-05/state.md` (**F03**, rework loop 0, not blocked); decision `DR-71` in
+  `docs/reports/decisions.md`. QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor**
+  (`D-05-F02-01`), **AC-F02-1 … AC-F02-12 all PASS**; nothing waived or lowered; no rework round
+  consumed. Accepted: `COLLECTION_NAMES` 9 → **14** (DR-67 order, Phase-4 head byte-identical) +
+  frozen `REVIEW_COLLECTION_NAMES`; `STORAGE_SCHEMA_VERSION` **2** with an explicit v1 store map, a
+  v2 14-store map (all `'id, updatedAt, deletedAt'`) and registry `{2}` (data no-op, validated
+  **before** registration — `RangeError` naming the key for `3`, `2.5`, `1`, zero descriptors);
+  genuine raw-Dexie **v1 database** (9 stores, rows + tombstones in all nine) reopened to v2 with
+  every row deep-equal, five new tables empty, upgrade exactly once, second open no-op, fresh DB at
+  v2; review CRUD + round-trip in all five tables (nested payloads, 5 000-char note,
+  `<script>`/control chars as data); `requestPersistentStorage` matrix (`true`→granted,
+  `false`/`undefined`→denied, non-boolean never granted, absence/throw/rejection→unavailable,
+  `this`-bound, never throws/logs/no network); one `role="status"` `<p>` with the byte-exact DR-67
+  text on `'denied'` only, once per mount across re-renders. `packages/storage/src` = **14** files
+  (unchanged), runtime surface **12** (measured). Measured (QA, reproduced): phase-05 runner
+  **19 files / 399** (f02-only 10 / 230), `f02-source-scan` **47/47** ×2, `f02-persist-banner`
+  **24/24** zero `not ok`, `packages/storage` **138/138**, `apps/web` **195/195**, root `pnpm test`
+  **68 files / 2063 tests** ×4 `NODE_ENV`, `tests/f01` **58/58**, `tests/f03` **76/76**, `tests/f06`
+  **56/56**, phase-02 node **268/268** + isolated vitest **47 / 2372**, typecheck **8** `Done`,
+  lint/format 0, e2e 0, build **348.71 kB** │ gzip **108.40 kB** (**`DR-69 C` baseline re-pinned**,
+  +0.57 kB for the helper + banner). **`D-05-F02-01` (minor: React StrictMode in a dev build runs
+  the mount effect twice → 2 `persist()` calls; prod once, banner once, advisory/idempotent)
+  BACKLOGGED as `B-05-05`, owner the Phase 09 Settings UI card** — not a rework, not a commit
+  blocker; closure = a `useRef` mount guard + a dev-StrictMode bite proof, `DR-67` text and the
+  Settings pins unchanged. **`G-05-02-01` (PM card omission) CLOSED on the spot**: QA's edit to
+  `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` is scoping-only and stricter (exact
+  `DEPENDENCY_FREE_PACKAGES`, exact `packageAllow.storage`, new exact storage lockfile-importer pin);
+  the file joins the F02 commit and the F03 card's QA-owned line. **`B-05-02` CLOSED** (all four
+  `NODE_ENV` values measured). Gate directive: F03 QA + the phase regression run the **whole**
+  `tests/f04` suite (expected **122/122**), not only `dependency-contract.test.mjs` (9). **Commit
+  authorized (`DR-69 D`): `phase-05: review tables, v1→v2 migration registry, persist helper [F02]`,
+  explicit paths only, never `git add -A`; `pnpm-lock.yaml`, `packages/storage/package.json` and
+  `tsconfig.json` stay out (no new dependency)**; QA fresh-clone re-check stays in the single
+  phase-end clone. **Next action: developer builds F03** (`features/F03-file-export-import.md`:
+  FileExport export/import with `sha256:` checksum, dry-run summary, corrupt-reject, round-trip
+  equality; escalation **E-05-01**/`DR-68` recorded default (B) stands); QA authors
+  `tests/phase-05/f03-file-export-import/**` in parallel. No code, test or git write by PM; no
+  escalation open; not blocked.
+- *(Superseded by the F02 gate above — kept as history:)* **Current (2026-12-21 — Phase 05 F01 gate, `DR-70`): Phase 05 `in_progress`, F01 ACCEPT at rework
   loop 0 — ALL F01 criteria PASS; current feature now F02.** Branch `phase-05-local-database`.
   Gate: `docs/reports/phase-05/features/F01-dexie-local-adapter-gate.md`; state
   `docs/reports/phase-05/state.md` (**F02**, rework loop 0, not blocked); decision `DR-70` in
