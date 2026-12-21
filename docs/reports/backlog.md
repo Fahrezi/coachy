@@ -672,6 +672,21 @@ new defect was opened and **no item was closed on anything but measured evidence
   commit and absent from the clone; **N-R-10** the probe fingerprints are recorded for future diffs
   (`inputHash` of the owner plan `fnv1a32:3fa935e1`).
 
+## Phase 05 F01 gate — ACCEPT at rework loop 0 (2026-12-21 — DR-70)
+
+Gate: `docs/reports/phase-05/features/F01-dexie-local-adapter-gate.md`. QA **PASS WITH NOTES**,
+**0 blocker / 0 major / 1 minor**, **AC-F01-1 … AC-F01-15 all PASS**. Four items opened, all
+**non-blocking**; **no Phase 05 defect blocks the branch**.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+  | B-05-01 | 2026-12-21 | 05 | **`D-05-F01-01` (minor, dev-owned test): vacuous `@ts-expect-error`.** `packages/storage/src/index.test.ts:95` guards a literal whose `read` (`() => Promise<SyncableRecord[]>`) already fails the two-overload `StorageAdapter.read`, so the directive stays satisfied even if `write` regressed out of the contract. AC-F01-1's substance is proven independently (complete `implements StorageAdapter` class → tsc 0 diagnostics; same class minus `write` → `TS2420`/`TS2741` exit 2), so this is a weak pin, not wrong behaviour. **Owner: F03** (its card already removes the two placeholder members and updates the F01 pins in `index.test.ts`/`local-adapter.test.ts`), so no extra rework loop is consumed and F01 does not reopen. **Closure:** the guarded literal is non-assignable **only** because `write` is missing (bite proof: restoring `write` → `tsc` exit 0), plus the `DR-69 B` scan pin ("exactly one directive, in `index.test.ts`, at that statement") updated with a before → after diff. Nothing deleted or made lenient; not a commit blocker. | F01 test report `D-05-F01-01`; F01 gate §2; DR-70 (2) | open — non-blocking, owner F03 |
+  | B-05-02 | 2026-12-21 | 05 | **Standing gate rule `DR-69 C` measured in 2 of 4 `NODE_ENV` values.** At F01 QA ran root `pnpm test` under `NODE_ENV` unset and `production` (**67 files / 2013 tests** each); `development` and `test` were **not** run. Unmeasured, **not waived** — the rule stands as written. **Action:** QA runs the full four-value matrix at F02 QA (cheap, one root suite) and it is **mandatory** in the Phase 05 phase regression. No code change. | F01 test report `pnpm test` rows; F01 gate §4; DR-69 C | open — due F02 QA, mandatory at phase regression |
+  | B-05-03 | 2026-12-21 | 05 | **Phase-02 runner default 5 s Vitest timeout under heavy load.** With the F01 clean-clone guard running two `pnpm install`s in parallel, two Phase-02 QA tests (incl. the 10 000-case seeded merge property test) transiently failed on the default timeout; isolated, three consecutive runs are **2372/2372**. Nothing was retried-until-green and the reds are reported as measured. Policy unchanged: `DR-35 C` — the phase-02 vitest runner runs **isolated** at the phase regression; a QA-only `testTimeout` headroom raise on that runner is authorized **only if it reproduces there** (headroom only, no skip/retry/assertion change, before → after reported). Same class as `B-02-22`. | F01 test report Observation; F01 gate §4 | open — non-blocking, phase-regression policy |
+  | B-05-04 | 2026-12-21 | 05 | **`LocalAdapter` read path uses Dexie's `db.backendDB()` + raw `getAll()`** for `read(collection)`/`list()` rather than Dexie's collection layer, because `LocalAdapterOptions` injects only an `IDBFactory` and Dexie's `WhereClause`/`Collection` throws `MissingAPIError` without `deps.IDBKeyRange` (fake-indexeddb's `IDBKeyRange` is not reachable from an `IDBFactory`). All behavioural ACs pass and no caller is required to supply `IDBKeyRange`; the developer documented the assumption and QA accepted it as a note, not a violation. **Risk:** dependence on a Dexie-internal seam (`backendDB()`), plus any future need for real key-range queries. **Owner:** F02/F03 (F03 does the export→empty→import equality over 14 collections) — watch item; if a Dexie upgrade changes the seam, the fix is a scoped `IDBKeyRange` option, not a rework of F01. No action now. | F01 test report notes; dev report Assumption 1; F01 gate §4 | open — watch item, owner F02/F03 |
+
+
+
 
 
 

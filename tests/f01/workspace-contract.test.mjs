@@ -18,6 +18,7 @@ import {
   DR06_APP_DEPS,
   DR06_ROOT_DEV,
   DR14_PACKAGE_DEPS,
+  DR69_PACKAGE_IMPORTER_SHAPE,
   PACKAGES,
   REPO_ROOT,
   ROOT_SCRIPTS,
@@ -840,21 +841,59 @@ describe('REQ-F01-7 placeholder packages', () => {
     const pkgDir = join(REPO_ROOT, 'packages', 'storage');
     const pkg = readJson(join(pkgDir, 'package.json'));
 
-    it('package.json keeps the interface contract and stays dependency-free (DR-16)', () => {
+    // Phase 05 F01 QA-only adaptation (DR-65 item 6 / DR-69 B, pre-authorized,
+    // scoping-only, additive, exact): the DR-16 "stays dependency-free" arm
+    // retires in favour of positively pinning the two DR-65 approvals — exactly
+    // `dexie` (runtime, 4.x) and `fake-indexeddb` (dev-only, 6.x) — with no
+    // peer/optional dependency and no other manifest key. Every other package
+    // keeps the dependency-free guards above and in `DR14_PACKAGE_DEPS`.
+    it('package.json keeps the interface contract and declares exactly dexie + fake-indexeddb (DR-65)', () => {
       assert.equal(pkg.name, '@coach/storage');
+      assert.equal(pkg.version, '0.0.0');
       assert.equal(pkg.private, true);
       assert.equal(pkg.type, 'module');
       assert.equal(pkg.scripts?.typecheck, 'tsc --noEmit');
-      assert.equal(pkg.dependencies, undefined, 'packages/storage must stay dependency-free');
-      assert.equal(pkg.devDependencies, undefined, 'packages/storage must stay dependency-free');
-      assert.equal(pkg.peerDependencies, undefined, 'packages/storage must stay dependency-free');
+      assert.deepStrictEqual(pkg.scripts, { typecheck: 'tsc --noEmit' });
+      assert.deepStrictEqual(Object.keys(pkg).sort(), [
+        'dependencies',
+        'devDependencies',
+        'name',
+        'private',
+        'scripts',
+        'type',
+        'version',
+      ]);
+      assert.deepStrictEqual(Object.keys(pkg.dependencies ?? {}), ['dexie']);
+      assert.match(
+        String(pkg.dependencies.dexie),
+        /^\^?4\.\d+\.\d+$/,
+        `dexie must stay on the DR-65 4.x line, got "${pkg.dependencies.dexie}"`,
+      );
+      assert.deepStrictEqual(Object.keys(pkg.devDependencies ?? {}), ['fake-indexeddb']);
+      assert.match(
+        String(pkg.devDependencies['fake-indexeddb']),
+        /^\^?6\.\d+\.\d+$/,
+        `fake-indexeddb must stay on the DR-65 6.x line, got "${pkg.devDependencies['fake-indexeddb']}"`,
+      );
+      assert.equal(pkg.peerDependencies, undefined, 'no peerDependencies allowed (DR-65 item 2)');
+      assert.equal(
+        pkg.optionalDependencies,
+        undefined,
+        'no optionalDependencies allowed (DR-65 item 2)',
+      );
     });
 
-    it('tsconfig.json extends the base config with noEmit', () => {
+    it('tsconfig.json extends the base config and adds exactly lib ES2022 + DOM (DR-65 item 5)', () => {
       const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
       assert.equal(tsconfig.extends, '../../tsconfig.base.json');
       assert.equal(tsconfig.compilerOptions?.noEmit, true);
       assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('src'));
+      // Exact whole-file pin: the card allows exactly one added line.
+      assert.deepStrictEqual(tsconfig, {
+        extends: '../../tsconfig.base.json',
+        compilerOptions: { lib: ['ES2022', 'DOM'], noEmit: true },
+        include: ['src'],
+      });
     });
 
     it('src/index.ts is a public barrel of relative re-exports only', () => {
@@ -873,8 +912,9 @@ describe('REQ-F01-7 placeholder packages', () => {
         );
       }
 
-      // Positive pin: every F10 module is re-exported by the barrel.
-      for (const module of ['types', 'adapter', 'merge']) {
+      // Positive pin: every module is re-exported by the barrel (F10's three
+      // plus the three F01 additions, F01 card §"Interface Contract").
+      for (const module of ['types', 'adapter', 'merge', 'schema', 'migrations', 'local-adapter']) {
         assert.ok(
           new RegExp(`['"]\\./${module}['"]`).test(source),
           `the storage barrel must re-export ./${module}`,
@@ -893,7 +933,12 @@ describe('REQ-F01-7 placeholder packages', () => {
       assert.match(testSource, /toBe\(false\)/, 'the barrel test must assert the symbol is absent');
     });
 
-    it('src contains only the F10 .ts layout: four modules + colocated tests, flat (F10 set)', () => {
+    // F01 extension (F01 card §"Interface Contract" / DR-69 B, additive and
+    // exact-set only, nothing removed or lowered): the exact `src` set gains
+    // `schema{,.test}.ts`, `migrations{,.test}.ts` and
+    // `local-adapter{,.test}.ts` — 8 -> 14 files, still exact
+    // `deepStrictEqual`. F02 widens it to 14 and F03 to 16.
+    it('src contains only the F01 .ts layout: seven modules + colocated tests, flat (14 files)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
@@ -905,33 +950,106 @@ describe('REQ-F01-7 placeholder packages', () => {
         'adapter.ts',
         'index.test.ts',
         'index.ts',
+        'local-adapter.test.ts',
+        'local-adapter.ts',
         'merge.test.ts',
         'merge.ts',
+        'migrations.test.ts',
+        'migrations.ts',
+        'schema.test.ts',
+        'schema.ts',
         'types.test.ts',
         'types.ts',
       ]);
     });
 
-    it('no module in src imports another workspace package, a node builtin or a Phase 2 dependency', () => {
+    /**
+     * DR-69 B / DR-65 item 6 (Phase 05 F01, QA-only, pre-authorized, exact): the
+     * DR-16 "imports nothing outside the package" arm retires into a positive,
+     * per-module import allowlist. Each entry is an exact set — a new import, a
+     * wider specifier (`node:*`, `dexie-react-hooks`, `@coach/*`, `zod`) or a
+     * production module reaching for `fake-indexeddb` still fails.
+     */
+    const STORAGE_IMPORT_ALLOWLIST = {
+      'adapter.ts': [],
+      'index.ts': [],
+      'merge.ts': [],
+      'types.ts': [],
+      'local-adapter.ts': ['dexie'],
+      'migrations.ts': ['dexie'],
+      'schema.ts': ['dexie'],
+      'adapter.test.ts': ['vitest'],
+      'merge.test.ts': ['vitest'],
+      'types.test.ts': ['vitest'],
+      'index.test.ts': ['fake-indexeddb', 'vitest'],
+      'local-adapter.test.ts': ['fake-indexeddb', 'vitest'],
+      'migrations.test.ts': ['dexie', 'vitest'],
+      'schema.test.ts': ['dexie', 'fake-indexeddb', 'vitest'],
+    };
+
+    it('no module in src imports outside the exact DR-65 allowlist (DR-69 B)', () => {
       const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
-      assert.ok(
-        files.length >= 8,
-        `expected the F10 modules and colocated tests, found ${files.length}`,
-      );
+
+      assert.deepStrictEqual([...files].sort(), Object.keys(STORAGE_IMPORT_ALLOWLIST).sort());
+
+      const specifiersOf = (file) =>
+        [
+          ...readText(join(pkgDir, 'src', file)).matchAll(/\bfrom\s+['"]([^'"]+)['"]/g),
+          ...readText(join(pkgDir, 'src', file)).matchAll(/\bimport\s+['"]([^'"]+)['"]/g),
+        ].map((match) => match[1]);
+
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));
-        assert.equal(
-          /from\s+['"]@coach\//.test(source),
-          false,
-          `${file} must not import another workspace package`,
+        const external = [...new Set(specifiersOf(file).filter((spec) => !spec.startsWith('.')))];
+        assert.deepStrictEqual(
+          external.sort(),
+          [...STORAGE_IMPORT_ALLOWLIST[file]].sort(),
+          `${file} must import exactly its allowlisted packages`,
         );
-        assert.equal(
-          /from\s+['"]node:/.test(source),
-          false,
-          `${file} must not import a node builtin`,
-        );
-        assert.equal(/from\s+['"]zod/.test(source), false, `${file} must not import zod`);
-        assert.equal(/from\s+['"]dexie/.test(source), false, `${file} must not import dexie`);
+        // Unchanged arms: no workspace package, no node builtin, no zod.
+        for (const forbidden of ['@coach/', 'node:', 'zod']) {
+          assert.equal(
+            new RegExp(`from\\s+['"]${forbidden.replace('/', '\\/')}`).test(source),
+            false,
+            `${file} must not import ${forbidden}`,
+          );
+        }
+        // DR-65 item 1: no other dexie-* package; and no require()/dynamic import.
+        assert.equal(/from\s+['"]dexie-/i.test(source), false, `${file}: no other dexie-* package`);
+        assert.equal(/\brequire\s*\(/.test(source), false, `${file} must not use require()`);
+        assert.equal(/\bimport\s*\(\s*['"]/.test(source), false, `${file}: no dynamic import`);
+      }
+
+      // Positive pins (DR-55 bite control): the allowance cannot decay into an
+      // unused hole — Dexie is imported by exactly the three F01 production
+      // modules (plus their colocated tests), and `fake-indexeddb` only by
+      // colocated tests (DR-65 item 2).
+      const importersOf = (specifier) =>
+        files
+          .filter((file) =>
+            new RegExp(`from\\s+['"]${specifier}['"]`).test(readText(join(pkgDir, 'src', file))),
+          )
+          .sort();
+      const dexieImporters = importersOf('dexie');
+      assert.deepStrictEqual(
+        dexieImporters.filter((file) => !file.endsWith('.test.ts')),
+        ['local-adapter.ts', 'migrations.ts', 'schema.ts'],
+      );
+      assert.deepStrictEqual(dexieImporters, [
+        'local-adapter.ts',
+        'migrations.test.ts',
+        'migrations.ts',
+        'schema.test.ts',
+        'schema.ts',
+      ]);
+      const fakeIndexedDbImporters = importersOf('fake-indexeddb');
+      assert.deepStrictEqual(fakeIndexedDbImporters, [
+        'index.test.ts',
+        'local-adapter.test.ts',
+        'schema.test.ts',
+      ]);
+      for (const file of fakeIndexedDbImporters) {
+        assert.ok(file.endsWith('.test.ts'), `${file} must be a colocated test (DR-65 item 2)`);
       }
     });
   });
@@ -1090,6 +1208,20 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
 
     assert.ok(blocks.size > 0, 'expected to parse lockfile importers');
 
+    // DR-65 item 1/2 positive pin: exactly one resolved copy of each new
+    // dependency, on the approved lines.
+    const resolvedSection = (lock.split('\npackages:\n')[1] ?? '').split('\n\nsnapshots:\n')[0];
+    assert.deepStrictEqual(
+      [...resolvedSection.matchAll(/^ {2}dexie@([^\s:]+):/gm)].map((match) => match[1]),
+      ['4.4.7'],
+      'exactly one resolved dexie 4.x copy (DR-65 item 1)',
+    );
+    assert.deepStrictEqual(
+      [...resolvedSection.matchAll(/^ {2}fake-indexeddb@([^\s:]+):/gm)].map((match) => match[1]),
+      ['6.2.9'],
+      'exactly one resolved fake-indexeddb 6.x copy (DR-65 item 2)',
+    );
+
     for (const [importer, block] of blocks.entries()) {
       if (importer.startsWith('packages/')) {
         const dir = importer.split('/')[1];
@@ -1106,6 +1238,49 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
 
         // DR-14 item 2: the `packages/shared` importer may list only its
         // allowlisted dependency (zod), in `dependencies`, with no devDependencies.
+        //
+        // Phase 05 F01 QA-only adaptation (DR-69 B / DR-65 item 6,
+        // pre-authorized, exact): the one importer that may carry a runtime *and*
+        // a dev dependency is pinned per section instead — exact name sets, no
+        // optionalDependencies — so a dev dependency cannot leak into another
+        // package and a runtime dependency cannot be smuggled in as dev.
+        const shape = DR69_PACKAGE_IMPORTER_SHAPE[importer];
+        if (shape) {
+          const sectionNames = (header) => {
+            const match = new RegExp(`^ {4}${header}:$((?:\\n {6}[^\\n]*)*)`, 'm').exec(block);
+            if (match === null) {
+              return null;
+            }
+            return [...match[1].matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)]
+              .map((entry) => entry[1])
+              .sort();
+          };
+
+          assert.deepStrictEqual(
+            sectionNames('dependencies'),
+            [...shape.dependencies].sort(),
+            `lockfile importer ${importer} dependencies`,
+          );
+          const expectedDev = [...(shape.devDependencies ?? [])].sort();
+          assert.deepStrictEqual(
+            sectionNames('devDependencies'),
+            expectedDev.length > 0 ? expectedDev : null,
+            `lockfile importer ${importer} devDependencies`,
+          );
+          assert.equal(
+            /^ {4}optionalDependencies:/m.test(block),
+            false,
+            `lockfile importer ${importer} must declare no optionalDependencies`,
+          );
+          for (const name of [...shape.dependencies, ...(shape.devDependencies ?? [])]) {
+            assert.ok(
+              allowed.includes(name),
+              `lockfile dependency ${name} in ${importer} not allowlisted`,
+            );
+          }
+          continue;
+        }
+
         const declared = [...block.matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)]
           .map((match) => match[1])
           .filter(

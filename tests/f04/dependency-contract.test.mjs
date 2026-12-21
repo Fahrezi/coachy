@@ -11,6 +11,13 @@
  * still required empty, and the `apps/web`/`apps/api` branches, the
  * `FORBIDDEN` list and every other test in the file are unchanged.
  *
+ * Phase 05 F01 QA adaptation (DR-65 item 6 / DR-69 B — QA-only, pre-authorized,
+ * exact, scoping-only, no assertion deleted or lowered): `packages/storage`
+ * becomes the fifth package importer with dependencies and is pinned to exactly
+ * `{ dependencies: [dexie], devDependencies: [fake-indexeddb] }` in both the
+ * manifest and lockfile arms. `FORBIDDEN`, both `apps/*` arms and the remaining
+ * four `packages/*` importers are byte-identical.
+ *
  * Run: node --test tests/f04/*.test.mjs
  */
 import assert from 'node:assert/strict';
@@ -70,6 +77,21 @@ const FORBIDDEN = [
 const PACKAGE_IMPORTER_DEPS = {
   'packages/shared': ['zod'],
   'packages/planner': ['@coach/shared', '@coach/fitness'],
+};
+
+/**
+ * DR-65 item 1/2 + DR-69 B (Phase 05 F01, QA-only, pre-authorized, exact and
+ * scoping-only): `packages/storage` stops being dependency-free and declares
+ * exactly the two approved packages — `dexie` (runtime, 4.x) and
+ * `fake-indexeddb` (dev-only, 6.x) — so both arms that used to require "nothing
+ * anywhere" now pin it positively instead of removing an assertion: the
+ * `FORBIDDEN` list and the `apps/*` arms stay byte-identical, and the exact
+ * per-section name sets below are stricter than the membership check they
+ * replace (an extra, a missing or a section-swapped dependency still fails).
+ */
+const STORAGE_MANIFEST = {
+  dependencies: ['dexie'],
+  devDependencies: ['fake-indexeddb'],
 };
 
 function installedVersion(packageName) {
@@ -145,13 +167,61 @@ describe('REQ-F04-7 apps/web dependency allowlist (DR-06 + DR-09 + zod)', () => 
       'packages/agent/package.json',
       'packages/storage/package.json',
     ];
+
+    // Bite control: the FORBIDDEN list is the DR-06 list, byte-identical, and it
+    // still names Dexie — the Phase 05 allowance below is a scoped positive pin,
+    // not a deletion of the guard.
+    assert.deepEqual(FORBIDDEN, [
+      '@tanstack/react-query',
+      '@tanstack/query-core',
+      'react-query',
+      'swr',
+      'dexie',
+      'axios',
+      'ky',
+      'node-fetch',
+      'playwright',
+      '@playwright/test',
+    ]);
+
     for (const manifest of manifests) {
       const pkg = readJson(path.join(repoRoot, manifest));
+
+      // DR-65 item 1/2 (Phase 05 F01, QA-only, exact): only `packages/storage`
+      // may declare the two approved packages, and only in these sections — no
+      // peer/optional dependency, nothing else added.
+      if (manifest === 'packages/storage/package.json') {
+        assert.deepEqual(Object.keys(pkg.dependencies ?? {}).sort(), [
+          ...STORAGE_MANIFEST.dependencies,
+        ]);
+        assert.deepEqual(Object.keys(pkg.devDependencies ?? {}).sort(), [
+          ...STORAGE_MANIFEST.devDependencies,
+        ]);
+        assert.equal(pkg.peerDependencies, undefined, 'no peerDependencies in packages/storage');
+        assert.equal(
+          pkg.optionalDependencies,
+          undefined,
+          'no optionalDependencies in packages/storage',
+        );
+        assert.match(String(pkg.dependencies.dexie), /^\^?4\.\d+\.\d+$/, 'dexie stays 4.x (DR-65)');
+        assert.match(
+          String(pkg.devDependencies['fake-indexeddb']),
+          /^\^?6\.\d+\.\d+$/,
+          'fake-indexeddb stays 6.x (DR-65)',
+        );
+      }
+
       const declared = [
         ...Object.keys(pkg.dependencies ?? {}),
         ...Object.keys(pkg.devDependencies ?? {}),
       ];
       for (const dependency of declared) {
+        // The one scoped exception: `dexie` is exactly what the storage pin
+        // above authorises (runtime section only); every other manifest is
+        // checked by the untouched FORBIDDEN list and the TanStack arm below.
+        if (manifest === 'packages/storage/package.json' && dependency === 'dexie') {
+          continue;
+        }
         assert.equal(
           FORBIDDEN.includes(dependency),
           false,
@@ -186,6 +256,43 @@ describe('REQ-F04-7 apps/web dependency allowlist (DR-06 + DR-09 + zod)', () => 
 
     for (const [importer, block] of blocks.entries()) {
       if (importer.startsWith('packages/')) {
+        // DR-65 item 1/2 / DR-69 B (Phase 05 F01, QA-only, exact): the one
+        // importer that may hold a runtime *and* a dev dependency is pinned per
+        // section, so a dev dependency cannot leak into a runtime section, into
+        // another package, or become a peer/optional dependency.
+        if (importer === 'packages/storage') {
+          assert.match(
+            block.trim().split('\n')[0],
+            /^packages\/storage:$/,
+            'lockfile importer packages/storage must list its dependencies, not be empty',
+          );
+          const sectionNames = (header) => {
+            const match = new RegExp(`^ {4}${header}:$((?:\\n {6}[^\\n]*)*)`, 'm').exec(block);
+            if (match === null) {
+              return null;
+            }
+            return [...match[1].matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)]
+              .map((entry) => entry[1])
+              .sort();
+          };
+          assert.deepEqual(
+            sectionNames('dependencies'),
+            [...STORAGE_MANIFEST.dependencies].sort(),
+            'lockfile importer packages/storage dependencies',
+          );
+          assert.deepEqual(
+            sectionNames('devDependencies'),
+            [...STORAGE_MANIFEST.devDependencies].sort(),
+            'lockfile importer packages/storage devDependencies',
+          );
+          assert.equal(
+            /^ {4}optionalDependencies:/m.test(block),
+            false,
+            'lockfile importer packages/storage must declare no optionalDependencies',
+          );
+          continue;
+        }
+
         const allowed = PACKAGE_IMPORTER_DEPS[importer] ?? [];
         if (allowed.length === 0) {
           assert.equal(
@@ -250,6 +357,22 @@ describe('REQ-F04-7 apps/web dependency allowlist (DR-06 + DR-09 + zod)', () => 
         }
       }
     }
+  });
+
+  it('packages/storage resolves exactly one dexie 4.x and one fake-indexeddb 6.x (DR-65)', () => {
+    const lock = readText(path.join(repoRoot, 'pnpm-lock.yaml'));
+    const resolvedSection = (lock.split('\npackages:\n')[1] ?? '').split('\n\nsnapshots:\n')[0];
+
+    assert.deepEqual(
+      [...resolvedSection.matchAll(/^ {2}dexie@([^\s:]+):/gm)].map((match) => match[1]),
+      ['4.4.7'],
+      'exactly one resolved dexie copy, on the DR-65 4.x line',
+    );
+    assert.deepEqual(
+      [...resolvedSection.matchAll(/^ {2}fake-indexeddb@([^\s:]+):/gm)].map((match) => match[1]),
+      ['6.2.9'],
+      'exactly one resolved fake-indexeddb copy, on the DR-65 6.x line',
+    );
   });
 
   it('packages/shared resolves exactly one zod: the same version as apps/web (DR-14)', () => {

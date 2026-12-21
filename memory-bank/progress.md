@@ -106,8 +106,10 @@
   backlog items closed (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`, `B-03-10`); five
   non-blocking items carried to later cards (`B-03-01` → Phase 4 F07; `B-03-03` → Phase 9;
   `B-03-05`, `B-03-06`, `B-03-11` → Phase 4 card). No milestone tag (`m1-ready` only after Phase 11).
-- [ ] 4 Planner (template engine and plan generator) — **phase complete, `awaiting_owner`** (stopped
-  for owner review; owner gate **REQUIRED**, no `OWNER_APPROVED.md`, nothing merged, no tag) — branch
+- [x] 4 Planner (template engine and plan generator) — **approved by the owner 2026-12-21**
+  (`docs/reports/phase-04/OWNER_APPROVED.md`, "Approved. Continue to next phase with 4-hour
+  active-time target.", authorized phase 05; the `awaiting_owner` text below is the historical
+  record) — branch
   `phase-04-planner` at **`e0862d4`** (`phase-04: README Phase 4 refresh [F07]`; seven Phase 04 commits
   `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06 ·
   `e0862d4` F07; 123 files, `+38 749/−77`). **All seven features ACCEPT** (F01, F02, F05, F06, F07 at
@@ -837,8 +839,22 @@
   `phase-gate.md`, `awaiting_owner`). **All six Phase 03 features ACCEPT; none reopens; no owner
   approval implied; no milestone tag.**
 
-- [ ] 4 Planner
-- [ ] 5 Local DB + review tables
+- [x] 4 Planner
+- [~] 5 Local DB + review tables — **in progress** (branch `phase-05-local-database`,
+  2026-12-21; 4 h active-time target): F01 Dexie schema + `LocalAdapter` over the nine base
+  collections → F02 five review tables + v1→v2 migration registry + `navigator.storage.persist()`
+  helper and minimal Settings banner → F03 FileExport (export all 14 collections with
+  `schemaVersion` + checksum, validated import with dry-run summary, corrupt/mismatched reject
+  with no data change, export→empty→import equality). **F01 ACCEPT at rework loop 0**
+  (`DR-70`; QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor, **AC-F01-1 … AC-F01-15 PASS**;
+  QA suite **9 / 169**, scan **35/35**, `tests/f01` **78/78**, `tests/f04` **122/122**, phase-02
+  node **35/35** + isolated vitest **47 / 2372 ×3**, `packages/storage` **113/113**, root
+  `pnpm test` **67 / 2013**, typecheck **8** `Done`, lint/format 0, build = pinned baseline,
+  clean-copy guard **13/13**; `src` **14** files, barrel **11** names; commit authorized
+  `phase-05: Dexie schema and local adapter over the nine base collections [F01]`, explicit paths
+  only). `D-05-F01-01` → **`B-05-01`** (owner F03, not a rework); `B-05-02`/`B-05-03`/`B-05-04`
+  opened non-blocking. Current feature **F02**, rework loop 0, not blocked; `DR-65` … `DR-70`;
+  escalation **E-05-01** (`DR-68`, import-validation mechanism, recorded default, non-blocking)
 - [ ] 6 Activity import + backfill
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules

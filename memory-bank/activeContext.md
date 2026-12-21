@@ -1,6 +1,75 @@
 # Active Context
 
-- **Current (2026-12-21 — Phase 04 phase gate, `DR-64`): Phase 04 COMPLETE and `awaiting_owner` —
+- **Current (2026-12-21 — Phase 05 F01 gate, `DR-70`): Phase 05 `in_progress`, F01 ACCEPT at rework
+  loop 0 — ALL F01 criteria PASS; current feature now F02.** Branch `phase-05-local-database`.
+  Gate: `docs/reports/phase-05/features/F01-dexie-local-adapter-gate.md`; state
+  `docs/reports/phase-05/state.md` (**F02**, rework loop 0, not blocked); decision `DR-70` in
+  `docs/reports/decisions.md`. QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor**
+  (`D-05-F01-01`), **AC-F01-1 … AC-F01-15 all PASS**; nothing waived, nothing lowered, no rework
+  round consumed. Accepted: `packages/storage/src/{schema,migrations,local-adapter,index}{,.test}.ts`
+  (`STORAGE_DB_NAME` `'coach-app'`, `STORAGE_SCHEMA_VERSION` `1`, nine-store v1 map + idempotent
+  `applySchema`, frozen empty `STORAGE_MIGRATIONS`, `LocalAdapter`/`createLocalAdapter` with injected
+  `now`/`IDBFactory`, upsert + envelope/query fail-closed `RangeError`s naming the field path only,
+  inclusive `updatedSince`, `includeDeleted` default `false`, soft delete `deletedAt === updatedAt`,
+  per-commit `onChange`, isolated throwing listeners, `close()`/`deleteDatabase()`, `export`/`import`
+  as the exact `STORAGE_FILE_EXPORT_PENDING` placeholder), three barrel lines
+  (`src` **8 → 14** files, runtime surface **3 → 11**), `package.json` = exactly `dexie` ^4.4.7 +
+  `fake-indexeddb` ^6.2.9 (resolved 4.4.7 / 6.2.9), `tsconfig` `lib: ['ES2022','DOM']`,
+  `pnpm-lock.yaml`. Measured (QA, independently reproduced): F01 QA suite **9 files / 169 tests**;
+  QA source scan **35/35** zero `not ok`; `tests/f01` **78/78**, `tests/f04` **122/122**; phase-02
+  `node --test` **35/35** zero `not ok` + isolated vitest **47 files / 2372 tests ×3**;
+  `packages/storage` **113/113**; root `pnpm test` **67 files / 2013 tests** under `NODE_ENV` unset
+  and `production`; `pnpm typecheck` **8** `Done`; lint/format 0; build = pinned baseline
+  (`348.14 kB` JS │ gzip `108.18 kB`); `test:e2e` 0; `install --frozen-lockfile` up to date;
+  clean-copy guard **13/13**. Five pre-authorized `DR-69 B`/`DR-69 E` QA guard adaptations confirmed
+  in writing (additive, exact, stricter; `FORBIDDEN` lists byte-identical; bite controls kept; the
+  phase-02 dynamic-import arm narrowed because its old regex matched the contract-mandated
+  `async import(blob)` — no conforming adapter could pass). **`D-05-F01-01` (minor, dev-owned vacuous
+  `@ts-expect-error` at `index.test.ts:95`) BACKLOGGED as `B-05-01` with owner F03**, whose card
+  already edits those F01 pins; AC-F01-1's substance is proven independently (complete
+  `implements StorageAdapter` class → 0 diagnostics; same class minus `write` → `TS2420`/`TS2741`,
+  exit 2), and closure requires a bite proof (restoring `write` → tsc exit 0). **Commit authorized
+  (`DR-69 D`): `phase-05: Dexie schema and local adapter over the nine base collections [F01]`,
+  explicit paths only, never `git add -A`, `pnpm-lock.yaml` in this commit only**, QA fresh-clone
+  re-check folded into the single phase-end clone. **Opened non-blocking: `B-05-02`** (root
+  `pnpm test` measured in only 2 of the 4 `DR-69 C` `NODE_ENV` values — `development`/`test`
+  **unmeasured, not waived**, due F02 QA + mandatory at the phase regression), **`B-05-03`**
+  (phase-02 default 5 s runner timeout under heavy load; isolated 2372/2372 ×3; `DR-35 C`
+  isolated-runner rule stays), **`B-05-04`** (`LocalAdapter` reads via Dexie `db.backendDB()` + raw
+  `getAll()` because an injected `IDBFactory` cannot supply `IDBKeyRange` — accepted watch item for
+  F02/F03). **Next action: developer builds F02** (`features/F02-review-tables-migrations-persist.md`:
+  five review tables + v1→v2 migration registry + `requestPersistentStorage` + Settings banner); QA
+  authors `tests/phase-05/f02-review-tables-migrations-persist/**` in parallel. No code, test or git
+  write by PM; no escalation open; not blocked.
+- *(Superseded by the F01 gate above — kept as history:)* **Current (2026-12-21 — Phase 05 start, `DR-65` … `DR-69`): Phase 05 `in_progress` — local database
+  (`Dexie LocalAdapter` + review tables + FileExport + persist).** Branch `phase-05-local-database`
+  (from `integration` after the Phase 04 owner approval, `docs/reports/phase-04/OWNER_APPROVED.md`,
+  2026-12-21, "Authorized next phase: 05", **4-hour active-time target**). Artifacts:
+  `docs/reports/phase-05/plan.md`, `state.md` (**current feature F01**, rework loop 0, not blocked),
+  `features/F01-dexie-local-adapter.md`, `features/F02-review-tables-migrations-persist.md`,
+  `features/F03-file-export-import.md`; time log `docs/reports/phase-05/time-log.md`.
+  Feature order **F01 → F02 → F03**, one at a time, QA authoring each acceptance suite **in parallel**.
+  F01: Dexie schema (v1 = nine base stores) + `LocalAdapter` (read/write/list filters/soft-delete/
+  `onChange`, fake-indexeddb) with `export`/`import` as explicit `STORAGE_FILE_EXPORT_PENDING`
+  placeholders. F02: five review tables (`runReviews`, `strengthReviews`, `followUps`,
+  `weeklyReviews`, `drafts`), `STORAGE_SCHEMA_VERSION` 1 → 2 through an ordered migration registry with
+  a real v1→v2 upgrade test, `requestPersistentStorage` + one minimal `role="status"` Settings banner
+  on `'denied'`. F03: FileExport — export all 14 collections with `schemaVersion` + `sha256:` checksum,
+  validated import with dry-run summary, corrupt/mismatched reject with **no** data change,
+  export→empty→import equality.
+  Dependencies (`DR-65`): **`dexie` runtime + `fake-indexeddb` dev in `packages/storage` only**; no
+  `@coach/shared` link, no `zod` there, no other dependency; `packages/storage/tsconfig.json` gains
+  exactly `"lib": ["ES2022","DOM"]`. Guard extensions pre-authorized QA-only and exact (`DR-69`):
+  `tests/f01/workspace-contract.test.mjs` (storage `src` **8 → 14 → 14 → 16**, import allowlist,
+  manifest dependency arm, barrel, tsconfig), `tests/f04/dependency-contract.test.mjs` (storage
+  importer = exactly `{dexie, fake-indexeddb}`), `tests/phase-02/f10-…/**`, `tests/f03/**`/`tests/f06/**`
+  (Settings pins only), `apps/web/src/source-scan.test.ts` (`DR-10` form for `navigator.storage`).
+  **Escalation E-05-01 (`DR-68`, non-blocking, recorded default):** import-file validation uses
+  hand-written fail-closed guards with field-path-only issues instead of adding `zod` to
+  `packages/storage`; every F03 acceptance criterion is mechanism-neutral, so an owner override changes
+  internals only. Next action: developer builds **F01**; PM gates on the QA test report.
+- **Phase 04 record (superseded — approved by the owner 2026-12-21, "Authorized next phase: 05"):
+  Phase 04 COMPLETE and (then) `awaiting_owner` —
   STOPPED FOR OWNER REVIEW.** Branch `phase-04-planner` at
   `e0862d4bfb42b5a3acda3735f6d096601bd38c46` (`phase-04: README Phase 4 refresh [F07]`; seven Phase 04
   commits `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06

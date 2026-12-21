@@ -78,6 +78,29 @@ export const DR09_APP_DEPS = {
 export const DR14_PACKAGE_DEPS = {
   shared: ['zod'],
   planner: ['@coach/shared', '@coach/fitness'],
+  // Phase 05 F01 QA-only adaptation (DR-65 item 6 / DR-69 B, pre-authorized,
+  // scoping-only, additive, exact): `packages/storage` trades its
+  // dependency-free posture (DR-16) for exactly the two DR-65 approvals —
+  // `dexie` (runtime, 4.x) and `fake-indexeddb` (dev-only, 6.x). The map stays a
+  // per-importer membership check and the runtime/dev split is pinned exactly
+  // below (`DR69_PACKAGE_IMPORTER_SHAPE`); the other four package importers are
+  // still required to be exactly `{}`.
+  storage: ['dexie', 'fake-indexeddb'],
+};
+
+/**
+ * DR-69 B / DR-65 item 6 (Phase 05 F01, QA-only, pre-authorized, exact): the
+ * per-package lockfile importer *shape* for the one package that may declare a
+ * runtime and a dev dependency. Every section listed here is matched as an
+ * exact name set, so an extra, missing or misplaced dependency still fails; a
+ * package without an entry keeps the original "no devDependencies /
+ * no optionalDependencies" assertions unchanged.
+ */
+export const DR69_PACKAGE_IMPORTER_SHAPE = {
+  'packages/storage': {
+    dependencies: ['dexie'],
+    devDependencies: ['fake-indexeddb'],
+  },
 };
 
 /** DR-06 per-app dependency allowlist (runtime + dev combined), amended by DR-09. */

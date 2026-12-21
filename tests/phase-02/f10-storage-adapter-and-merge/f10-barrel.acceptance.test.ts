@@ -7,13 +7,34 @@
 import { describe, expect, it } from 'vitest';
 
 import * as barrel from '../../../packages/storage/src/index';
+import * as localAdapter from '../../../packages/storage/src/local-adapter';
 import {
   isTombstone as mergeIsTombstone,
   mergeRecords as mergeMergeRecords,
 } from '../../../packages/storage/src/merge';
+import * as migrations from '../../../packages/storage/src/migrations';
+import * as schema from '../../../packages/storage/src/schema';
 import { COLLECTION_NAMES as typesCollectionNames } from '../../../packages/storage/src/types';
 
-const RUNTIME_EXPORTS = ['COLLECTION_NAMES', 'isTombstone', 'mergeRecords'] as const;
+/**
+ * DR-69 B (Phase 05 F01, QA-only, pre-authorized, exact and additive): the
+ * runtime surface grows 3 → 11 by exactly the names the F01 card fixes. Nothing
+ * is removed from the Phase 02 set and the assertion stays `toEqual` on the full
+ * sorted key list, so an extra or a missing export still fails.
+ */
+const RUNTIME_EXPORTS = [
+  'COLLECTION_NAMES',
+  'isTombstone',
+  'mergeRecords',
+  'STORAGE_DB_NAME',
+  'STORAGE_SCHEMA_VERSION',
+  'STORAGE_STORES_BY_VERSION',
+  'STORAGE_MIGRATIONS',
+  'applySchema',
+  'LocalAdapter',
+  'createLocalAdapter',
+  'STORAGE_FILE_EXPORT_PENDING',
+] as const;
 
 const ERASED_TYPE_NAMES = [
   'CollectionName',
@@ -40,6 +61,17 @@ describe('REQ-F10-7 — the barrel exports every contract name', () => {
     expect(barrel.mergeRecords).toBe(mergeMergeRecords);
     expect(barrel.isTombstone).toBe(mergeIsTombstone);
     expect(barrel.COLLECTION_NAMES).toBe(typesCollectionNames);
+  });
+
+  it('re-exports the F01 schema, migrations and adapter symbols by identity', () => {
+    expect(barrel.STORAGE_DB_NAME).toBe(schema.STORAGE_DB_NAME);
+    expect(barrel.STORAGE_SCHEMA_VERSION).toBe(schema.STORAGE_SCHEMA_VERSION);
+    expect(barrel.STORAGE_STORES_BY_VERSION).toBe(schema.STORAGE_STORES_BY_VERSION);
+    expect(barrel.applySchema).toBe(schema.applySchema);
+    expect(barrel.STORAGE_MIGRATIONS).toBe(migrations.STORAGE_MIGRATIONS);
+    expect(barrel.LocalAdapter).toBe(localAdapter.LocalAdapter);
+    expect(barrel.createLocalAdapter).toBe(localAdapter.createLocalAdapter);
+    expect(barrel.STORAGE_FILE_EXPORT_PENDING).toBe(localAdapter.STORAGE_FILE_EXPORT_PENDING);
   });
 
   it('the eight type names are erased at runtime (types are not values)', () => {
