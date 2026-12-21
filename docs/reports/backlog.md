@@ -481,6 +481,87 @@ items, none blocking; the closure list for the phase gate is unchanged except fo
   reason recorded in that feature's gate** and report before → after; **F06 is expected to be
   output-neutral for `generatePlan`, so a snapshot change in F06 is a finding, not a formality.**
 
+## Phase 04 F06 gate — ACCEPT at rework loop 0 (2026-12-17 — DR-62)
+
+F06 (`diffPlans` + `rebaselinePlan`) is **ACCEPT**: QA **PASS WITH NOTES**, **0 blocker / 0 major /
+1 minor**, **AC-F06-1 … AC-F06-10 PASS**, no rework round consumed. The one minor is a pre-existing
+QA-owned F01 arm, not F06 code; `B-02-10` and `B-03-11` stay discharged, `B-02-08`'s Phase 4 half stays
+CLOSED. Three items added, none blocking; the closure list for the phase gate gains the F06 commit.
+
+- **`B-04-18` (new — F06 commit + fresh-clone re-check, AUTHORIZED)** — every F06 number is working-tree
+  evidence (HEAD `cef4551`, QA Environment "clean clone: no"). Orchestrator commits
+  **`phase-04: diff and rebaseline [F06]`** with **explicit paths only, never `git add -A`**
+  (`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay
+  out): `packages/planner/src/{diff,diff.test,rebaseline,rebaseline.test,index,index.test}.ts`; the
+  twelve extended QA pin files (`tests/f01/workspace-contract.test.mjs`,
+  `tests/phase-04/f01-planner-skeleton-and-workspace-links/{f01-package-and-purity,f01-barrel,f01-guard-bite}.test.ts`,
+  `tests/phase-04/f02-pace-tokens-and-expressions/{f02-barrel,f02-scope-boundary}.test.ts`,
+  `tests/phase-04/f03-parse-template/{f03-barrel,f03-purity,f03-scope-boundary}.test.ts`,
+  `tests/phase-04/f04-generate-plan/{f04-barrel,f04-determinism-purity}.test.ts`,
+  `tests/phase-04/f05-builtin-template/f05-scope-seam.test.ts`); `tests/phase-04/f06-diff-and-rebaseline/**`;
+  the F06 reports and the PM doc updates. **Unchanged and out:** the other `packages/planner/src`
+  modules, `templates/**`, `packages/planner/{package,tsconfig}.json`, `pnpm-lock.yaml`,
+  `packages/shared/**`, `packages/fitness/**`, root configs. Then QA's fresh `git clone` re-check at
+  that HEAD — **one clone closes `B-04-01`, `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half),
+  `B-04-07`, `B-04-10`, `B-04-17` and `B-04-18`**, expected (**F06-era — these supersede the F05-era
+  numbers still quoted in the older rows**): clone `git status --porcelain` empty before and after;
+  install 0; lint 0; format 0; `pnpm typecheck` **8** `Done`; `pnpm test` **64 files / 1951 tests** ×4
+  `NODE_ENV` (`packages/planner` **9 / 466**); build = pinned baseline; `test:e2e` 0; `tests/f01`
+  **78/78** (exact flat **17**-file planner `src`, surface **9**), `tests/f02` 38/38, `tests/f03…f07`
+  **398/398** sequential → Phase 01 **514/514**, `tests/f04` **121/121**, `tests/f05` **89/89**;
+  `tests/phase-02` **265/265** zero `not ok` + isolated **47 / 2371**; isolated Phase 03 **44 / 742** +
+  `node --test` **71 suites / 207 tests** zero `not ok`; isolated phase-04 runner **47 / 1085** ×3 with
+  `B-04-19` reported in both forms if it reproduces.
+- **`B-04-19` (new, non-blocking — `D-04-F06-1`, QA note; same class as `B-04-08` (`D-04-F03-2`) and
+  `B-02-22`)** — **a load-sensitive F01 QA arm is intermittently red under the full parallel phase-04
+  runner.** `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-package-and-purity.test.ts ›
+  AC-F01-1 / DR-49 B … › typechecks a virtual planner module importing both workspace packages
+  (strict)` (`:519-543`: `ts.createCompilerHost` with virtual `getSourceFile`/`fileExists`/`readFile`,
+  `ts.createProgram`, `getPreEmitDiagnostics` → `expect(diagnostics).toEqual([])`) failed in **2 of 22**
+  exhaustive-isolated full-runner invocations (`1084/1085`), and was **green isolated 17/17 ×3** and in
+  the **19** runs that followed; the arm is **byte-unchanged** by F06 (only `SRC_FILES`/
+  `PRODUCTION_MODULES`/`COLOCATED_TEST_FILES` values and titles were edited in that file), it is
+  **pre-existing since F01**, and **no AC depends on it**. **PM ruling: backlog, not a stabilization
+  round now** — a blind timeout/serialization/retry fix inside a feature pass is exactly what DR-55
+  C(2) and the F03 gate §4 / DR-57 D policy forbid; the two red runs were disclosed without their
+  assertion text (recorded as measured). **Policy in force until closed:** the strict assertion and its
+  bite control stay; **no** `skip`/`todo`/`only`, no retry-to-green, no deletion, no assertion removed or
+  lowered; every phase-04 runner claim is reported **in both forms** (aggregate + the isolated re-run of
+  any red); the **Phase 04 phase regression runs the phase-04 runner isolated** and, **if this arm
+  reproduces there**, QA may apply a **QA-only load-headroom fix to that one arm** (a `testTimeout` raise
+  and/or serialization of that file) with the real assertion kept, the bite control intact and the
+  before → after value reported; anything beyond → QA stops and reports. Owner: the Phase 04 phase
+  regression (closure on evidence) / a later QA infra card.
+- **`B-04-20` (new, non-blocking — QA note N-03)** — **`PlanDiff` session ordering is
+  string-lexicographic.** `diffPlans` sorts sessions by `(day, slot, id)` compared **as strings** when
+  paired, so `mon < sat < sun` (not weekday order). That is the literal REQ-F06-2/AC-F06-2 contract and
+  is pinned as such; QA's ordering fixture deliberately avoids depending on the reading. **Owner: the
+  Phase 9 plan-display / diff-rendering card** — a UI that wants weekday order must sort **for display
+  only** and must not change the diff contract (a change to the contract would need its own card line +
+  record and would invalidate the F06 pins).
+- **`D-04-F06-1` is the only F06 defect and it is not F06 code** (see `B-04-19`). **Notes ruled at this
+  gate:** N-01 the `[1, 3600]` s/km guard is reachable from below (`rep-600s` at VDOT 85 → negative
+  pace → `RangeError`) and only its upper bound is unreachable through the delivered model — guard kept,
+  no clamp; N-02 an **empty** target label is rejected by `planSchema` first (message names `plan`),
+  fail-closed either way, validation order `plan → newVdot → now` recorded as the contract; N-04
+  `diffPlans` guards the shape but does not run `planSchema` (REQ-F06-9 puts the deep parse in
+  `rebaselinePlan`); N-05 **F06 is output-neutral for `generatePlan`** — the QA-owned F05 snapshot was
+  **not** regenerated (`f05-owner-snapshot` 22/22), so the F05 gate's standing rule is satisfied and no
+  before → after is owed. Dev assumptions 1-10 confirmed with no card change; the **whole-week
+  add/remove `changedFields: []` + `startDate` from the present side** case is recorded as the **PM
+  default** (the card is silent), and the `version` safe-integer `RangeError` is recorded as
+  **REQ-F06-9's own clause inside the planner**, not a shared-schema ceiling.
+- **Unchanged and non-blocking:** `B-04-05` (CSV `distance_km` ergonomics), `B-04-06` (CSV dialect
+  breadth + the `format:check` invisibility), `B-04-08` (`D-04-F03-2`, 120 s F01 guard-bite timeout —
+  same Phase 04 policy as `B-04-19`), `B-04-09` (no user-facing spike-week signal — Phase 8 R01),
+  `B-04-11` (`shrinkWeekToCap` retained class), `B-04-12` (CSV cannot carry `count`/`seconds`),
+  `B-04-13` (race-week Sunday still carries a generated **6 km** session), `B-04-14` (strides week emits
+  a quality session with no targets), `B-04-15` (30 km peak reached in week 18, held to week 27),
+  `B-04-16` (the week after the half test holds the 30 km long run). **Discharged, not defects:**
+  `B-02-10` and `B-03-11` (F04; `B-02-10` reconfirmed at F06 — no schema ceiling); `B-04-02` closed on
+  the doc edit with only its clone half outstanding.
+
+
 
 
 

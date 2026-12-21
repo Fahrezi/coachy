@@ -25,16 +25,18 @@ import {
 } from './helpers';
 
 /**
- * The exact, flat `packages/planner/src` set after the F05 growth (F05 card
+ * The exact, flat `packages/planner/src` set after the F06 growth (F06 card
  * §"Allowed Files" + DR-55 standing rule; DR-53 B1 / DR-55 condition 1:
- * 12 -> exact 13, additive only — `builtin-template.test.ts`, one colocated
- * test, no new module and no new runtime export). Stays an exact `toEqual` set:
- * no wildcard, no prefix match, no `>=`, no length-only check.
+ * 13 -> exact 17, additive only — `diff{,.test}.ts` and `rebaseline{,.test}.ts`).
+ * Stays an exact `toEqual` set: no wildcard, no prefix match, no `>=`, no
+ * length-only check.
  */
 const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
+  'diff.test.ts',
+  'diff.ts',
   'expression.test.ts',
   'expression.ts',
   'generate-plan.test.ts',
@@ -45,30 +47,40 @@ const SRC_FILES = [
   'pace-token.ts',
   'parse-template.test.ts',
   'parse-template.ts',
+  'rebaseline.test.ts',
+  'rebaseline.ts',
 ];
 
 /**
- * The six production modules, pinned as an exact list (DR-53 B2) rather than
- * "whatever happens to be in `src`, minus tests". F05 adds no module.
+ * The eight production modules, pinned as an exact list (DR-53 B2) rather than
+ * "whatever happens to be in `src`, minus tests". F06 adds `diff.ts` and
+ * `rebaseline.ts`.
  */
 const PRODUCTION_MODULES = [
   'config.ts',
+  'diff.ts',
   'expression.ts',
   'generate-plan.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
+  'rebaseline.ts',
 ];
 
-/** The seven colocated test files (F05 adds `builtin-template.test.ts`). */
+/**
+ * The nine colocated test files (F06 adds `diff.test.ts` and
+ * `rebaseline.test.ts`).
+ */
 const COLOCATED_TEST_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
+  'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
+  'rebaseline.test.ts',
 ];
 
 /**
@@ -221,8 +233,8 @@ function codeImports(source: string): string[] {
   return specifiers;
 }
 
-describe('AC-F01-6 — packages/planner/src is the exact flat thirteen-file Phase 04 set', () => {
-  it('has no subdirectories and exactly the thirteen F05 files', () => {
+describe('AC-F01-6 — packages/planner/src is the exact flat seventeen-file Phase 04 set', () => {
+  it('has no subdirectories and exactly the seventeen F06 files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(readdirSync(PLANNER_SRC).sort()).toEqual(SRC_FILES);
@@ -241,7 +253,7 @@ describe('AC-F01-6 — packages/planner/src is the exact flat thirteen-file Phas
 describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   const files = listFiles(PLANNER_SRC);
 
-  it('pins the six production modules and the six colocated tests exactly', () => {
+  it('pins the eight production modules and the nine colocated tests exactly', () => {
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
     expect(COLOCATED_TEST_FILES.every((file) => file.endsWith('.test.ts'))).toBe(true);
@@ -250,7 +262,7 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
     expect(listFiles(PLANNER_SRC)).toEqual([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort());
   });
 
-  it('the six production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
+  it('the eight production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
     for (const file of PRODUCTION_MODULES) {
       const source = readText(join(PLANNER_SRC, file));
       for (const [pattern, label] of FORBIDDEN_TOKENS) {

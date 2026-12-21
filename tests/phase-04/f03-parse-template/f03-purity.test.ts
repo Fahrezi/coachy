@@ -13,21 +13,25 @@ import { describe, expect, it } from 'vitest';
 
 import { PLANNER_SRC, codeSpecifiers, listFiles, readText } from './helpers';
 
-/** The exact six production modules after F04 (F04 adds `generate-plan.ts`). */
+/** The exact eight production modules after F06 (F06 adds `diff.ts`, `rebaseline.ts`). */
 const PRODUCTION_MODULES = [
   'config.ts',
+  'diff.ts',
   'expression.ts',
   'generate-plan.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
+  'rebaseline.ts',
 ];
 
-/** The exact flat thirteen-file `src` set after F05 (DR-51 B / DR-55: 12 -> 13). */
+/** The exact flat seventeen-file `src` set after F06 (DR-51 B / DR-55: 13 -> 17). */
 const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
+  'diff.test.ts',
+  'diff.ts',
   'expression.test.ts',
   'expression.ts',
   'generate-plan.test.ts',
@@ -38,16 +42,20 @@ const SRC_FILES = [
   'pace-token.ts',
   'parse-template.test.ts',
   'parse-template.ts',
+  'rebaseline.test.ts',
+  'rebaseline.ts',
 ];
 
 const COLOCATED_TEST_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
+  'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
+  'rebaseline.test.ts',
 ];
 
 /**
@@ -88,8 +96,8 @@ const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
 const violations = (source: string): string[] =>
   FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
 
-describe('AC-F03-10 — packages/planner/src is the exact flat thirteen-file set', () => {
-  it('lists exactly the thirteen files, flat, and the exact production/test split', () => {
+describe('AC-F03-10 — packages/planner/src is the exact flat seventeen-file set', () => {
+  it('lists exactly the seventeen files, flat, and the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);

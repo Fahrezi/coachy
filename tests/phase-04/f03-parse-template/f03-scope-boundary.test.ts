@@ -17,6 +17,8 @@ const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
+  'diff.test.ts',
+  'diff.ts',
   'expression.test.ts',
   'expression.ts',
   'generate-plan.test.ts',
@@ -27,6 +29,8 @@ const SRC_FILES = [
   'pace-token.ts',
   'parse-template.test.ts',
   'parse-template.ts',
+  'rebaseline.test.ts',
+  'rebaseline.ts',
 ];
 
 const ALLOWED_PRODUCTION_PATHS = new Set([
@@ -36,6 +40,11 @@ const ALLOWED_PRODUCTION_PATHS = new Set([
   'packages/planner/src/parse-template.test.ts',
   'packages/planner/src/generate-plan.ts',
   'packages/planner/src/generate-plan.test.ts',
+  // F06 card "Allowed Files" / Scope In (DR-55 (2)-(3)).
+  'packages/planner/src/diff.ts',
+  'packages/planner/src/diff.test.ts',
+  'packages/planner/src/rebaseline.ts',
+  'packages/planner/src/rebaseline.test.ts',
   // F05 card Scope In (DR-60 A item 3 / DR-55 (2)-(3)): the colocated template
   // test and the two shipped data files are this feature's own deliverables.
   'packages/planner/src/builtin-template.test.ts',
@@ -57,8 +66,8 @@ const WATCHED_PREFIXES = [
   'vitest.config.ts',
 ];
 
-describe('scope — packages/planner/src is the exact flat thirteen-file F05 set', () => {
-  it('has no subdirectories and exactly the thirteen files', () => {
+describe('scope — packages/planner/src is the exact flat seventeen-file F06 set', () => {
+  it('has no subdirectories and exactly the seventeen files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(entries.map((entry) => entry.name).sort()).toEqual(SRC_FILES);

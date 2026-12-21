@@ -165,9 +165,51 @@
   `B-04-16`, N-04 confirmed, **N-05 standing rule: F06 must be output-neutral for `generatePlan`**, N-06
   → `B-04-06`; **`B-04-17`** = F05 commit + fresh-clone re-check AUTHORIZED, one clone closing
   `B-04-01`/`B-04-02`/`B-04-03`/`B-04-04`/`B-04-07`/`B-04-10`/`B-04-17` with the F05-era numbers
-  superseding the earlier per-feature ones).
-  **F01, F02, F03, F04 and F05 ACCEPT; current feature F06 (`diffPlans` + `rebaselinePlan`) — pending
-  dev**; F03's and F04's rework loop 1s are spent and closed, F05 closed at loop **0**; not blocked.
+  superseding the earlier per-feature ones), and **DR-62** (the **F06 gate: ACCEPT at rework loop 0** —
+  QA PASS WITH NOTES, **0 blocker / 0 major / 1 minor** `D-04-F06-1` = a QA-owned **pre-existing** F01
+  arm, **not** F06 code → **`B-04-19`**; **AC-F06-1 … AC-F06-10 PASS**, no rework round consumed;
+  `diff.ts` **397** / `rebaseline.ts` **288** lines + 27 + 66 colocated tests, `src` **13 → 17**, surface
+  **7 → 9**, `generate-plan.ts` untouched so `generatePlan` is **output-neutral** and the F05 snapshot was
+  not regenerated; three delivered-code mutants killed and the frozen-past contract proven on the real
+  owner plan; `DR-55` (1)-(5) confirmed for the twelve extended pin files; `D-04-F06-1` backlogged with
+  the Phase 04 load-headroom policy extended to it; notes N-01…N-06 + dev assumptions 1-10 ruled;
+  `B-04-18` = F06 commit + fresh-clone re-check AUTHORIZED, the one clone closing the whole group with the
+  F06-era numbers superseding the F05-era ones; `B-04-19` and `B-04-20` opened non-blocking).
+  **F01 … F06 ACCEPT; current feature F07 (`README.md` Phase 4 refresh, `B-03-01`) — pending dev, the
+  LAST Phase 04 feature**; F03's and F04's rework loop 1s are spent and closed, F05 and F06 closed at loop
+  **0**; not blocked.
+  - **F06 `diffPlans` + `rebaselinePlan` — ACCEPT at rework loop 0 (DR-62).**
+    Gate `docs/reports/phase-04/features/F06-diff-and-rebaseline-gate.md`; QA **PASS WITH NOTES**,
+    **0 blocker / 0 major / 1 minor** (`D-04-F06-1`, QA-owned pre-existing F01 arm → `B-04-19`),
+    **AC-F06-1 … AC-F06-10 PASS**. Accepted: `packages/planner/src/diff.ts` (**397** lines —
+    `diffPlans` + the three contracted types; weeks by `weekNo`, sessions by `(day, slot, id)`,
+    `changedFields` in the REQ-F06-2 order, `before`/`after` deep copies) and `rebaseline.ts` (**288**
+    lines — `week.startDate <= now` frozen byte-for-byte, future weeks re-priced from
+    `trainingPaces(newVdot)` + the label's own offset for the six VDOT tokens only, `version + 1`,
+    `updatedAt` from `now`, every other envelope field verbatim, `planSchema.parse`, `diff` returned);
+    one colocated test per module (**27** + **66**), the additive barrel + `index.test.ts` names;
+    `src` **13 → 17**, surface **7 → 9**; **`generate-plan.ts` untouched** — REQ-F06-7's label form was
+    already delivered, so no F05 snapshot regeneration (owner snapshot **22/22**). PM read the
+    load-bearing facts in the repo (17 `src` files, 9 value exports, purity of the two modules,
+    `generate-plan.ts:1123` `const label = segment.pace;`, the 17-file `tests/f01` pin, the exact 9-name
+    QA array, the untouched F01 virtual-module arm). Evidence: frozen past byte-identical at five
+    boundaries **and on the real owner plan** (17/30 weeks, `changedWeeks` `18…30`); mutants M1/M2/M3
+    killed (7/6/4 reds), restored copy **156/156**; F06 suite **8 files / 156 tests ×3**, isolated
+    phase-04 runner **47 / 1085** (**20/22** full-green, **2/22** `1084/1085` = `D-04-F06-1` only, that
+    file isolated 17/17 ×3), `pnpm test` **64 / 1951** ×4 `NODE_ENV` (planner **9 / 466**), `tests/f01`
+    **78/78**, `tests/f04` **121/121**, `tests/f05` **89/89**, phase-02 **265/265** + isolated
+    **47 / 2371**, Phase 03 **44 / 742** + **71 / 207** zero `not ok`, install/lint/format 0,
+    typecheck **8** `Done`, build = pinned baseline. **`D-04-F06-1` backlogged, not stabilized now**
+    (2/22 exhaustive-isolated reds, green isolated 17/17 ×3 and in 19 later runs, arm byte-unchanged, no
+    AC depends on it; the F03 gate §4 / DR-57 D policy extended — isolated runner at the phase
+    regression, QA-only load-headroom fix there if it reproduces, claims in both forms). Notes ruled
+    (N-01 guard reachable from below only; N-02 empty label fails through `planSchema`; N-03 session
+    ordering is string-lexicographic → `B-04-20`; N-04 shape guard only in `diffPlans`; N-05
+    output-neutral; N-06 pin effect) and **dev assumptions 1-10 confirmed with no card change** (the
+    whole-week add/remove `changedFields: []` case recorded as the PM default; the `version`
+    safe-integer throw is REQ-F06-9's own clause → **`B-02-10` stays discharged**). **`B-04-18`** = F06
+    commit (`phase-04: diff and rebaseline [F06]`, explicit paths only, never `git add -A`) + the fresh
+    clone that closes `B-04-01`/`B-04-02`/`B-04-03`/`B-04-04`/`B-04-07`/`B-04-10`/`B-04-17`/`B-04-18`.
   - **F05 `templates/marathon-2day-v1.{json,csv}` + owner snapshot — ACCEPT at rework loop 0 (DR-61).**
     Gate `docs/reports/phase-04/features/F05-builtin-marathon-template-gate.md`; QA **PASS WITH NOTES**,
     **0 blocker / 0 major / 0 minor**, **AC-F05-1 … AC-F05-9 PASS** — no defect in the delivery (its only

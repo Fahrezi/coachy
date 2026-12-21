@@ -23,17 +23,19 @@ import { PLANNER_SRC, asDoc, baseDoc, exampleHeader, readText, session } from '.
 const RUNTIME_SURFACE = [
   'PLANNER_LIMITS',
   'TemplateValidationError',
+  'diffPlans',
   'evaluateExpression',
   'generatePlan',
   'parseExpression',
   'parsePaceToken',
   'parseTemplate',
+  'rebaselinePlan',
 ];
 
 describe('AC-F03-11 — the barrel carries the contracted runtime surface', () => {
-  it('exposes exactly seven runtime names (6 after F03 + 1 F04, additive)', () => {
+  it('exposes exactly nine runtime names (6 after F03 + 1 F04 + 2 F06, additive)', () => {
     expect(Object.keys(barrel).sort()).toEqual(RUNTIME_SURFACE);
-    expect(Object.keys(barrel)).toHaveLength(7);
+    expect(Object.keys(barrel)).toHaveLength(9);
   });
 
   it('re-exports parseTemplate and TemplateValidationError by identity', () => {
@@ -107,7 +109,7 @@ describe('AC-F03-11 — index.ts stays a relative-only re-export barrel', () => 
 });
 
 describe('AC-F03-11 — the dev-owned index.test.ts pins the same exact surface', () => {
-  it('pins the seven runtime names as a flat exact array', () => {
+  it('pins the nine runtime names as a flat exact array', () => {
     const testSource = readText(`${PLANNER_SRC}/index.test.ts`);
     const arrays = [...testSource.matchAll(/\[\s*((?:'[^'\n]*'\s*,?\s*)+)\]/g)]
       .map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]).sort())

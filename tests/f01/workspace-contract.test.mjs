@@ -518,17 +518,24 @@ describe('REQ-F01-7 placeholder packages', () => {
     // set gains `builtin-template.test.ts` — 12 -> 13 files, still exact
     // `deepStrictEqual`. That file is the card's single `node:fs` read seam
     // (DR-60 A); it adds no module and no runtime export.
-    it('src contains exactly the thirteen F05 files', () => {
+    //
+    // F06 extension (F06 card §"Allowed Files" QA-only / DR-51 B + DR-55,
+    // additive and exact-set only, nothing removed or lowered): the exact `src`
+    // set gains `diff{,.test}.ts` and `rebaseline{,.test}.ts` — 13 -> 17 files,
+    // still exact `deepStrictEqual`.
+    it('src contains exactly the seventeen F06 files', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/planner/src must stay flat at F05',
+        'packages/planner/src must stay flat at F06',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'builtin-template.test.ts',
         'config.test.ts',
         'config.ts',
+        'diff.test.ts',
+        'diff.ts',
         'expression.test.ts',
         'expression.ts',
         'generate-plan.test.ts',
@@ -539,6 +546,8 @@ describe('REQ-F01-7 placeholder packages', () => {
         'pace-token.ts',
         'parse-template.test.ts',
         'parse-template.ts',
+        'rebaseline.test.ts',
+        'rebaseline.ts',
       ]);
     });
 

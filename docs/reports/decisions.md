@@ -4023,6 +4023,97 @@ F01–F05 do not reopen. Rework loop **0** for F06. Nothing merged, no tag, **no
 Phase 04 (`m1-ready` is only eligible after Phase 11 owner approval), no code/test/config/git write by PM,
 no escalation open.
 
+**DR-62 — Phase 4 F06 gate: ACCEPT at rework loop 0** (2026-12-17). Gate
+`docs/reports/phase-04/features/F06-diff-and-rebaseline-gate.md` §1-§8. QA verdict **PASS WITH NOTES**,
+**0 blocker / 0 major / 1 minor** (`D-04-F06-1`, QA-owned **pre-existing** F01 arm, **not** F06 code) —
+the workflow ACCEPT rule applies, so **F06 is ACCEPT and no rework round is consumed (loop 0/3; F04's
+loop 1 and F05's loop 0 stay closed)**. **`AC-F06-1 … AC-F06-10 all PASS`**; nothing waived, nothing
+backlogged in place of a fix, no criterion/tolerance/threshold/grammar/guardrail/test lowered. Accepted:
+`packages/planner/src/diff.ts` (397 lines — `diffPlans` + `SessionDiff`/`WeekDiff`/`PlanDiff`, weeks by
+`weekNo`, sessions by `(day, slot, id)`, `changedFields` in the REQ-F06-2 order, `before`/`after` rebuilt
+field by field as deep copies) and `rebaseline.ts` (288 lines — `rebaselinePlan(plan, newVdot, now)`:
+`week.startDate <= now` passes through untouched, every future week re-priced from
+`trainingPaces(newVdot)` + the label's own `±N s` offset for the six VDOT tokens only, `version + 1`,
+`updatedAt = ${now}T00:00:00.000Z`, every other envelope field verbatim, `planSchema.parse`, then
+`diff = diffPlans(plan, newPlan)`), one colocated test per module (**27** + **66**), the additive barrel +
+`index.test.ts` names. `packages/planner/src` **13 → 17** files, barrel runtime surface **7 → 9** names
+(DR-51 B / DR-52 G), `packages/planner/src` only — no `templates/**`, manifest, lockfile, root-config or
+`tests/**` edit by the developer, and **`generate-plan.ts` untouched**. **PM re-read the load-bearing
+facts in the repository, not from the report:** `src` = exactly **17** `*.ts`; `index.ts` value exports =
+`PLANNER_LIMITS`, `diffPlans`, `evaluateExpression`, `parseExpression`, `generatePlan`, `parsePaceToken`,
+`TemplateValidationError`, `parseTemplate`, `rebaselinePlan` (**9**); no `new Date`/`Date.now`/
+`Math.random`/`console.`/`node:`/`process.` in the two new modules; `rebaseline.ts` imports only
+`@coach/fitness`, `@coach/shared`, `./diff`, `./pace-token`; `generate-plan.ts:1123`
+`const label = segment.pace;` (the source token **including its offset**), so **REQ-F06-7 needed no code
+change**; `tests/f01/workspace-contract.test.mjs:526` `src contains exactly the seventeen F06 files` and
+`f01-package-and-purity.test.ts:34` `SRC_FILES` extended (comment `:28-33` states the DR-55 condition-1
+form); `f06-barrel.test.ts:21-36` exact 9-name surface + `toHaveLength(9)`. **Safety evidence:** three
+delivered-code mutants killed by the suite — **M1** `<=` → `<` on the frozen-week rule (7 failed / 149
+passed), **M2** the version bump dropped (6 / 150), **M3** the label offset dropped (4 / 152) — restored
+copy green **156/156**; the frozen-past contract (REQ-F06-4 / AC-F06-3) proven at the mid-plan, week-start,
+±1-day, all-future and all-past boundaries and on the **real owner plan** (17 of 30 weeks byte-identical,
+`changedWeeks` exactly `18…30`); only paces move, `goal`/`current_race` byte-equal. **Measured (QA,
+independently reproduced):** F06 suite **8 files / 156 tests ×3 isolated, zero flakes**; isolated phase-04
+runner **47 files / 1085 tests** — **20/22** runs `1085/1085`, **2/22** `1084/1085` (only `D-04-F06-1`),
+that file isolated **17/17 ×3**; `pnpm test` **64 files / 1951 tests** ×4 `NODE_ENV` (planner **9 / 466**);
+`tests/f01` **78/78**, `tests/f04` **121/121**, `tests/f05` **89/89**, `tests/f06` 56/56, `tests/f07`
+56/56; `tests/phase-02` **265/265** zero `not ok` + isolated **47 / 2371** (one concurrent run
+`2369/2371` = the `B-02-22` load class, reproduced green serially); isolated Phase 03 **44 / 742** +
+`node --test` **71 suites / 207 tests**; install/lint/format 0; `pnpm typecheck` **8** `Done`; build =
+pinned baseline. **`DR-55` (1)-(5) confirmed for all twelve** extended pin files (exact flat sets —
+planner `src` **13 → 17**, `PRODUCTION_MODULES` **6 → 8**, `COLOCATED_TEST_FILES` **7 → 9**,
+`ALLOWED_PRODUCTION_PATHS` **+4** in the two scope suites, surface **7 → 9** in the four barrel suites,
+the F05 scope-seam pin **13 → 17**; nothing deleted/skipped/focused/lowered; the two new runtime symbols in
+**every** exact barrel array — `f05` correctly carries none — and the four new files in every exact set;
+every bite control kept and still biting; per-assertion before → after reported). QA's six self-inflicted
+first-run reds were fixed in **QA-owned files only**, self-disclosed, and no delivered-code defect was
+found by any arm (the `D-04-F03-2` / N-12 class). **`D-04-F06-1` ruling — backlog `B-04-19`, NOT a
+stabilization round now:** the F01 `typechecks a virtual planner module … (strict)` arm
+(`f01-package-and-purity.test.ts:519-543`, `ts.createProgram` + `getPreEmitDiagnostics`) is QA-owned,
+pre-existing since F01 and **byte-unchanged** by this pass, fails in **2 of 22** exhaustive-isolated runs
+and is green isolated 17/17 ×3 and in the 19 runs that followed; a blind timeout/serialization/retry fix
+inside a feature pass is exactly what DR-55 C(2) and the DR-57 D policy forbid, and no AC depends on it
+(AC-F06-9's evidence is the 19-pattern scan + AST allowlist + the 8-combination `NODE_ENV × TZ` matrix).
+Policy in force until closed: the real strict assertion and its bite control stay, no `skip`/`todo`/`only`,
+no retry-to-green, no deletion; every runner claim reported **in both forms**; the **phase regression runs
+the phase-04 runner isolated** and, **if the arm reproduces there**, QA may apply a **QA-only load-headroom
+fix to that one arm** (timeout raise and/or serialization of that file) with the assertion kept, the bite
+control intact and before → after reported; anything beyond → QA stops and reports. **Notes ruled:** **N-01**
+the `[1, 3600]` guard is reachable from below (`rep-600s` at VDOT 85) and only its upper bound is
+unreachable → confirmed as measured, guard kept, no clamp, dev Assumption 6 narrowed to the upper bound;
+**N-02** an **empty** label is rejected by `planSchema` first so the message names `plan` → **accepted**,
+fail-closed either way, validation order `plan → newVdot → now` recorded as the contract, AC-F06-7's
+"naming the label" arm proven with a non-empty unknown label and the hostile payloads (no echo as HTML, no
+execution); **N-03** session ordering compares `(day, slot, id)` as **strings** (`mon < sat < sun`) →
+the literal REQ-F06-2 contract, QA's fixture deliberately independent of the reading, forward note →
+**`B-04-20`**; **N-04** `diffPlans` guards the shape but does not run `planSchema` → accepted
+(REQ-F06-9 assigns the deep parse to `rebaselinePlan`; QA pinned exactly the implemented rule); **N-05**
+**F06 is output-neutral for `generatePlan`** — the QA-owned F05 snapshot (`owner-plan.snapshot.json`,
+75 222 B) was **not** regenerated and the `f05-owner-snapshot` suite is **22/22**, so DR-61 N-05's standing
+rule is satisfied and **no before → after is owed**; **N-06** QA cannot reproduce the dev's pre-pass red
+baseline because the authorized pin extensions are already applied → accepted as the normal point-in-time
+effect (every other dev number reproduced). **Dev assumptions 1-10 confirmed, none a card change:**
+`changedFields: readonly string[]` exactly as the printed Interface Contract with REQ-F06-2's enumerations
+as the closed value sets (the narrower union of Dev Known Gaps 4 is **not** required); session identity
+`(day, slot, id)` with a moved session = `removed` + `added`; a whole-week add/remove reports
+`changedFields: []` with `startDate` from the present side (**recorded as the PM default** for a case the
+card does not state); `diffPlans` shape guard only; validation order with `trainingPaces(newVdot)` lazy and
+at most once and a model `RangeError` propagating untouched (`B-03-03` no-clamp rule preserved); the
+`[1, 3600]` guard kept though only its lower bound is reachable; the `version` safe-integer throw is
+REQ-F06-9's own clause inside the planner and **not** a shared-schema ceiling, so **`B-02-10` stays
+discharged**; idempotency in paces with `version`/`updatedAt` moving (REQ-F06-8's documented consequence);
+the `updatedAt` form with `createdAt` fixed and no shared mutable object; and `generate-plan.ts` untouched
+(PM-read `:1123` + the byte-locked snapshot). **`B-04-18` — F06 commit + fresh-clone re-check,
+AUTHORIZED:** `phase-04: diff and rebaseline [F06]`, **explicit paths only, never `git add -A`** (path list
+in gate §7 and `state.md`), and that **one clone closes `B-04-01`, `B-04-02` (clone half), `B-04-03`,
+`B-04-04` (clone half), `B-04-07`, `B-04-10`, `B-04-17` and `B-04-18`** with the **F06-era expected numbers
+superseding** the F05-era ones (planner `src` **17**, surface **9**, `pnpm test` **64 / 1951**, planner
+**9 / 466**, `tests/f01` **78/78**, isolated phase-04 runner **47 / 1085** ×3). Backlog adds **`B-04-19`**
+(`D-04-F06-1`) and **`B-04-20`** (diff display-order forward note), both non-blocking. **F07 — `README.md`
+Phase 4 refresh (`B-03-01`) — is now current and is the last Phase 04 feature; F01–F06 do not reopen.**
+Nothing merged, no tag, **no `OWNER_APPROVED.md`** for Phase 04 (`m1-ready` only after Phase 11 owner
+approval), no code/test/config/git write by PM, no escalation open.
+
 
 
 

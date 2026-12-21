@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Plan } from '@coach/shared';
+
 import { PLANNER_LIMITS as plannerLimitsModule } from './config';
+import { diffPlans as diffPlansModule } from './diff';
+import type { PlanDiff, SessionDiff, WeekDiff } from './diff';
 import {
   evaluateExpression as evaluateExpressionModule,
   parseExpression as parseExpressionModule,
@@ -31,6 +35,7 @@ import {
   TemplateValidationError as templateValidationErrorModule,
   parseTemplate as parseTemplateModule,
 } from './parse-template';
+import { rebaselinePlan as rebaselinePlanModule } from './rebaseline';
 
 /** The §4.1 example, trimmed to the fields this test reads. */
 const BARREL_EXAMPLE_JSON = JSON.stringify({
@@ -112,6 +117,23 @@ const BARREL_MINIMAL_JSON = JSON.stringify({
   tests: [],
 });
 
+/** The one-week plan the barrel generates, for the F04 / F06 surface checks. */
+function barrelPlan(): Plan {
+  return barrel.generatePlan(
+    barrel.parseTemplate(BARREL_MINIMAL_JSON),
+    {
+      longestRecentRunKm: 8,
+      avgWeeklyKm4w: 16,
+      runsPerWeek: 2,
+      runDays: ['sat', 'sun'],
+      strengthDays: [],
+    },
+    { distance_m: 10000, time_s: 3600, raceDate: '2026-11-29' },
+    { currentVdot: 30, confidence: 'measured' },
+    '2026-11-23',
+  ).plan;
+}
+
 describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () => {
   it('re-exports the one frozen limits object by identity', () => {
     expect(barrel.PLANNER_LIMITS).toBe(plannerLimitsModule);
@@ -157,11 +179,13 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
     expect(Object.keys(barrel).sort()).toEqual([
       'PLANNER_LIMITS',
       'TemplateValidationError',
+      'diffPlans',
       'evaluateExpression',
       'generatePlan',
       'parseExpression',
       'parsePaceToken',
       'parseTemplate',
+      'rebaselinePlan',
     ]);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
@@ -234,5 +258,42 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
     expect(options.format).toBe('json');
     expect(issue.path).toBe('$');
     expect(header).toBeUndefined();
+  });
+
+  it('re-exports the F06 runtime pair by identity and re-baselines through the barrel', () => {
+    expect(barrel.diffPlans).toBe(diffPlansModule);
+    expect(barrel.rebaselinePlan).toBe(rebaselinePlanModule);
+
+    const generated = barrel.generatePlan(
+      barrel.parseTemplate(BARREL_MINIMAL_JSON),
+      {
+        longestRecentRunKm: 8,
+        avgWeeklyKm4w: 16,
+        runsPerWeek: 2,
+        runDays: ['sat', 'sun'],
+        strengthDays: [],
+      },
+      { distance_m: 10000, time_s: 3600, raceDate: '2026-11-29' },
+      { currentVdot: 30, confidence: 'measured' },
+      '2026-11-23',
+    );
+
+    const rebaselined = barrel.rebaselinePlan(generated.plan, 32, '2026-11-22');
+
+    expect(rebaselined.newPlan.version).toBe(generated.plan.version + 1);
+    expect(rebaselined.newPlan.updatedAt).toBe('2026-11-22T00:00:00.000Z');
+    expect(rebaselined.diff.identical).toBe(false);
+    expect(barrel.diffPlans(generated.plan, rebaselined.newPlan)).toEqual(rebaselined.diff);
+    expect(barrel.diffPlans(rebaselined.newPlan, rebaselined.newPlan).identical).toBe(true);
+  });
+
+  it('re-exports the F06 types for a consumer (erased at runtime)', () => {
+    const diff: PlanDiff = barrel.diffPlans(barrelPlan(), barrelPlan());
+    const weeks: readonly WeekDiff[] = diff.changedWeeks;
+    const sessions: readonly SessionDiff[] = weeks.flatMap((week) => week.sessions);
+
+    expect(diff.identical).toBe(true);
+    expect(weeks).toEqual([]);
+    expect(sessions).toEqual([]);
   });
 });

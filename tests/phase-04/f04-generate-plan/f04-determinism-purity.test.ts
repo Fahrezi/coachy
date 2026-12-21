@@ -30,11 +30,13 @@ import {
   readText,
 } from './helpers';
 
-/** The exact flat `packages/planner/src` set after F05 (`src` 12 -> 13). */
+/** The exact flat `packages/planner/src` set after F06 (`src` 13 -> 17). */
 const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
   'config.ts',
+  'diff.test.ts',
+  'diff.ts',
   'expression.test.ts',
   'expression.ts',
   'generate-plan.test.ts',
@@ -45,6 +47,8 @@ const SRC_FILES = [
   'pace-token.ts',
   'parse-template.test.ts',
   'parse-template.ts',
+  'rebaseline.test.ts',
+  'rebaseline.ts',
 ];
 
 const GENERATE_PLAN_FILES = ['generate-plan.ts', 'generate-plan.test.ts'] as const;
@@ -73,21 +77,25 @@ const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
 
 const PRODUCTION_MODULES = [
   'config.ts',
+  'diff.ts',
   'expression.ts',
   'generate-plan.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
+  'rebaseline.ts',
 ];
 
 const COLOCATED_TEST_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
+  'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
+  'rebaseline.test.ts',
 ];
 
 /**
@@ -150,8 +158,8 @@ function stripLiteralsAndComments(source: string): string {
   return out;
 }
 
-describe('AC-F04-11 — packages/planner/src is the exact flat thirteen-file set', () => {
-  it('lists exactly the thirteen files, flat, with the exact production/test split', () => {
+describe('AC-F04-11 — packages/planner/src is the exact flat seventeen-file set', () => {
+  it('lists exactly the seventeen files, flat, with the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);

@@ -5,10 +5,11 @@
   started on branch `phase-04-planner`, created from `integration` after the Phase 03 owner
   approval, `docs/reports/phase-03/OWNER_APPROVED.md`, 2026-12-17, "Authorized next phase: 04").
   Plan `docs/reports/phase-04/plan.md`; state `docs/reports/phase-04/state.md` (current feature
-  **F06 — `diffPlans` + `rebaselinePlan`**, pending dev; **F05 ACCEPT at rework loop 0**, **F04 ACCEPT
-  at rework loop 1**, F03's rework loop 1 spent and closed); seven feature
+  **F07 — `README.md` Phase 4 refresh (`B-03-01`), the last Phase 04 feature**; **F06 ACCEPT at rework
+  loop 0**, **F05 ACCEPT at rework loop 0**, **F04 ACCEPT at rework loop 1**, F03's rework loop 1 spent
+  and closed); seven feature
   cards `docs/reports/phase-04/features/F01…F07-*.md` written; decisions **DR-49, DR-50, DR-51, DR-52,
-  DR-53, DR-54, DR-55, DR-56, DR-57, DR-58, DR-59, DR-60, DR-61**.
+  DR-53, DR-54, DR-55, DR-56, DR-57, DR-58, DR-59, DR-60, DR-61, DR-62**.
   **F01 ACCEPT at rework loop 0** (gate: `features/F01-planner-skeleton-and-workspace-links-gate.md`;
   QA verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing PM-doc
   `D-04-F01-01`, AC-F01-1 … AC-F01-8 all PASS). **F02 ACCEPT at rework loop 0** (gate:
@@ -53,6 +54,43 @@
   paths only, never `git add -A`) + QA fresh-clone re-check, which also closes `B-04-01`, `B-04-02`
   (clone half), `B-04-03`, `B-04-04` (clone half) and `B-04-07`. No production code, test, config or
   commit by PM; no escalation open; no rework loop 2.
+- **F06 — `diffPlans` + `rebaselinePlan`** — **ACCEPT at rework loop 0** (gate
+  `features/F06-diff-and-rebaseline-gate.md`, **DR-62**). QA verdict **PASS WITH NOTES**, **0 blocker /
+  0 major / 1 minor** (`D-04-F06-1` — QA-owned **pre-existing** F01 arm, **not** F06 code → **`B-04-19`**),
+  **AC-F06-1 … AC-F06-10 PASS**; nothing waived, nothing backlogged in place of a fix, **no rework round
+  consumed**. Delivered `packages/planner/src/diff.ts` (**397** lines — `diffPlans` + `SessionDiff`/
+  `WeekDiff`/`PlanDiff`; weeks by `weekNo`, sessions by `(day, slot, id)`, `changedFields` in the
+  REQ-F06-2 order, `before`/`after` field-by-field deep copies) and `rebaseline.ts` (**288** lines —
+  `rebaselinePlan(plan, newVdot, now)`: `week.startDate <= now` passes through untouched, every future
+  week re-priced from `trainingPaces(newVdot)` + the label's own `±N s` offset for the six VDOT tokens
+  only, `version + 1`, `updatedAt = ${now}T00:00:00.000Z`, every other envelope field verbatim,
+  `planSchema.parse`, `diff = diffPlans(plan, newPlan)`), one colocated test per module (**27** + **66**),
+  the additive barrel lines and `index.test.ts` names; `packages/planner/src` **13 → 17**, runtime
+  surface **7 → 9**; **`generate-plan.ts` untouched** and **`generatePlan` output-neutral** (REQ-F06-7's
+  label form was already the delivered behaviour; the QA-owned F05 snapshot was **not** regenerated —
+  `f05-owner-snapshot` **22/22**). **Evidence:** the frozen past proven at the mid-plan, week-start,
+  ±1-day, all-future and all-past boundaries **and on the real owner plan** (17 of 30 weeks
+  byte-identical, `changedWeeks` exactly `18…30`); three delivered-code mutants killed (frozen-week
+  `<=` → `<`, dropped version bump, dropped label offset; restored copy 156/156); F06 suite **8 files /
+  156 tests ×3 isolated, zero flakes**; isolated phase-04 runner **47 files / 1085 tests** (**20/22**
+  runs `1085/1085`, **2/22** `1084/1085` = `D-04-F06-1` only); `pnpm test` **64 files / 1951 tests** ×4
+  `NODE_ENV` (planner **9 / 466**); `tests/f01` **78/78**, `tests/f04` **121/121**, `tests/f05`
+  **89/89**, `tests/f06` 56/56, `tests/f07` 56/56; phase-02 **265/265** zero `not ok` + isolated **47 /
+  2371**; isolated Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests** zero `not ok`;
+  install/lint/format 0; `pnpm typecheck` **8** `Done`; build = pinned baseline. **`DR-55` (1)-(5)
+  confirmed for all twelve** extended pin files (exact sets, nothing lowered, both new runtime names in
+  every exact barrel array — `f05` correctly carrying none — bite controls still biting, per-assertion
+  diffs reported). **`D-04-F06-1` BACKLOGGED as `B-04-19`, not stabilized now** (2/22 exhaustive-isolated
+  reds, green isolated 17/17 ×3 and in 19 later runs, arm byte-unchanged, no AC depends on it; the F03
+  gate §4 / DR-57 D load-headroom policy extended — isolated runner at the phase regression, QA-only
+  headroom fix there if it reproduces, claims in both forms). Notes N-01…N-06 and dev assumptions 1-10
+  ruled (whole-week add/remove `changedFields: []` recorded as the PM default; the `version`
+  safe-integer throw is REQ-F06-9's own clause, so **`B-02-10` stays discharged**; N-03 →
+  **`B-04-20`**). **`B-04-18` — F06 commit AUTHORIZED** (`phase-04: diff and rebaseline [F06]`, explicit
+  paths only, never `git add -A`) + QA fresh-clone re-check, which also closes `B-04-01`, `B-04-02`
+  (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10` and `B-04-17` (the **F06-era**
+  numbers supersede the F05-era ones). **Next: F07 — `README.md` Phase 4 refresh (`B-03-01`), the last
+  Phase 04 feature.** No production code, test, config or commit by PM; no escalation open; not blocked.
 - **F05 — built-in `templates/marathon-2day-v1.{json,csv}` + owner plan snapshot** — **ACCEPT at rework
   loop 0** (gate `features/F05-builtin-marathon-template-gate.md`, **DR-61**; the pre-QA `DR-60` rulings
   are discharged). QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor** — the delivery has
@@ -86,7 +124,9 @@
   [F05]`, explicit paths only, never `git add -A`, + the fresh-clone re-check) **AUTHORIZED**; that one
   clone **closes `B-04-01`, `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half), `B-04-07`,
   `B-04-10` and `B-04-17`**, and the F05-era expected numbers **supersede** the earlier per-feature ones.
-  **Next: F06 — `diffPlans` + `rebaselinePlan`** (PM plans the feature; `src` 13 → 17, surface 7 → 9).
+  **Next: F06 — `diffPlans` + `rebaselinePlan`** (PM plans the feature; `src` 13 → 17, surface 7 → 9) —
+  discharged: **F06 ACCEPT at rework loop 0 (DR-62)**, planner `src` **17** files, barrel **9** names,
+  `generatePlan` output-neutral; **F07 is now current**.
   No production code, test, config or commit by PM; no escalation open; not blocked.
 - **Feature order (Phase 04):** F01 planner skeleton + workspace links + `PLANNER_LIMITS` → F02
   pace-token grammar + expression parser → F03 `parseTemplate(json | csv)` → F04 `generatePlan` +
