@@ -68,9 +68,16 @@ export const DR09_APP_DEPS = {
  * `package.json` or in the lockfile importer blocks — and the `packages/*`
  * arm of the allowlist test now resolves through this map instead of
  * hard-coding "every package importer is empty".
+ *
+ * Phase 04 F01 QA-only adaptation (DR-49 §C item 1, card §"Allowed Files",
+ * pre-authorized, scoping-only, additive): `packages/planner` declares its two
+ * internal workspace links (`@coach/shared`, `@coach/fitness`, both
+ * `workspace:*`, no external package, no `zod`). The allowlist map stays a
+ * per-importer membership check — no name outside it is permitted.
  */
 export const DR14_PACKAGE_DEPS = {
   shared: ['zod'],
+  planner: ['@coach/shared', '@coach/fitness'],
 };
 
 /** DR-06 per-app dependency allowlist (runtime + dev combined), amended by DR-09. */

@@ -18,7 +18,10 @@
   `build` (PWA artifacts, precache 7 entries 347.71 KiB)/`test:e2e`/`wrangler deploy --dry-run`
   all exit 0, dev stub absent from `dist/**`. Phase report + phase gate written; the owner
   approved on 2026-12-15 (`OWNER_APPROVED.md`; `OA-01`/`OA-02`/`OA-03` manual checks were due
-  before approval, `OA-04` hosting/D1 clarification stays open for Phase 12). No milestone tag
+  before approval, `OA-04` hosting/D1 clarification stays open for Phase 12; **record corrected at
+  the Phase 04 F01 gate, DR-52 B: the approval note records no run of those three manual checks →
+  the rows are back to `pending — not yet reported by the owner`, optional and non-blocking, and
+  Phase 01 stays closed and approved**). No milestone tag
   — `m1-ready` is only eligible after Phase 11 owner approval.
 - [x] 2 Shared schemas + review schemas — **approved by the owner 2026-12-17**
   (`docs/reports/phase-02/OWNER_APPROVED.md`, "Approved. Continue to next phase. Recorded defaults
@@ -96,7 +99,421 @@
   `peakKm`·`stepKm` bounds for the Phase 4 planner card; duplicated private enums for the Phase 8
   rule-engine card; `mergeRecords` instant-grammar leniency / ms resolution for the Phase 5 / Phase
   13 cards) — `B-02-06`, `B-02-14` and **`B-02-17`** are **closed**.
-- [ ] 3 Fitness model — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
+- [x] 3 Fitness model — **approved by the owner 2026-12-17**
+  (`docs/reports/phase-03/OWNER_APPROVED.md`, "Approved. Continue to next phase. Recorded defaults
+  accepted as documented.", authorized phase 04; `OA-06` discharged with it): all six features
+  ACCEPT (F06 at rework loop 1), QA regression PASS, 0 defects, clean clone at `bfc0c0d`, six
+  backlog items closed (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`, `B-03-10`); five
+  non-blocking items carried to later cards (`B-03-01` → Phase 4 F07; `B-03-03` → Phase 9;
+  `B-03-05`, `B-03-06`, `B-03-11` → Phase 4 card). No milestone tag (`m1-ready` only after Phase 11).
+- [ ] 4 Planner (template engine and plan generator) — **phase complete, `awaiting_owner`** (stopped
+  for owner review; owner gate **REQUIRED**, no `OWNER_APPROVED.md`, nothing merged, no tag) — branch
+  `phase-04-planner` at **`e0862d4`** (`phase-04: README Phase 4 refresh [F07]`; seven Phase 04 commits
+  `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06 ·
+  `e0862d4` F07; 123 files, `+38 749/−77`). **All seven features ACCEPT** (F01, F02, F05, F06, F07 at
+  rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed), **0 blocker / 0 major /
+  0 minor open**; **QA Phase 04 full regression PASS, 0 defects** in a clean clone at `e0862d4`
+  (`docs/reports/phase-04/phase-regression-report.md`): install 0, lint 0, `pnpm typecheck` **8**
+  `Done`, `pnpm test` **64 files / 1951 tests** ×4 `NODE_ENV` (planner **9 / 466**), format 0,
+  `pnpm build` = pinned baseline, `test:e2e` 0, `wrangler deploy --dry-run` 0 (no deploy); `tests/f01`
+  **78/78** … `tests/f07` **56/56** = Phase 01 **514/514** sequential, Phase 02 **265/265** node +
+  isolated **47 / 2371**, Phase 03 **71 suites / 207 tests** node + isolated **44 / 742**, isolated
+  Phase 04 runner **48 files / 1100 tests ×3**, plus **43 independent spec-derived probe assertions
+  ×3** stable across `NODE_ENV` × `TZ`. **`phase-report.md` + `phase-gate.md` written (DR-64)**;
+  **nine backlog items CLOSED** on that one clone (`B-04-01`, `B-04-02`, `B-04-03`, `B-04-04`,
+  `B-04-07`, `B-04-10`, `B-04-17`, `B-04-18`, `B-04-21`), `B-03-01` closed at the F07 gate, `B-02-10`
+  and `B-03-11` discharged (F04), `B-02-08`'s Phase 4 half CLOSED (Phase 8 half open); twelve items
+  stay open non-blocking (`B-04-05`, `B-04-06`, `B-04-08`, `B-04-09`, `B-04-11`, `B-04-12`, `B-04-13`,
+  `B-04-14`, `B-04-15`, `B-04-16`, `B-04-19`, `B-04-20` + carried earlier items) — **both
+  load-sensitive QA-owned F01 arms did not reproduce**, so nothing was changed in either. **Next:
+  owner review — `OA-07`** (`docs/reports/owner-actions.md` §"Phase 04 owner review"); **`N-R-03`**
+  (`rebaselinePlan` re-paces future weeks from `newVdot` with no reconstructed goal blend) is flagged
+  for the owner. Historical feature record below —
+  decisions **DR-49** (planner
+  workspace links `@coach/shared` + `@coach/fitness`, the additive `exports` keys on the two
+  dependency-free manifests, no new external dependency, four pre-authorized QA guard adaptations —
+  **all four landed and confirmed in writing at the F01 gate**), **DR-50** (the Phase 4 contract
+  defaults incl. `B-02-08` Phase 4 half — control characters rejected, `B-02-10` decided with no
+  code change, `B-03-11` decided), **DR-51** (test layout `tests/phase-04/**`, the `tests/f01`
+  planner `src` pin 4 → 8 → 10 → 12 → 13 → 17, the dev-owned barrel pin **1 → 4 → 6 → 7 → 7 → 9**
+  names (DR-52 G), standing gate rules), **DR-52** (the F01 gate), **DR-53** (F02 gate-prep: the
+  QA-only scoping authorization for the three `tests/phase-04/f01-…` pin files + the standing
+  `tests/phase-04/f01-…` guard rule for F03…F07 + the `ExpressionNode` `binary`-variant contract
+  amendment; rework loop stays 0), **DR-54** (the F02 gate: **ACCEPT at rework loop 0**, DR-53
+  confirmed in writing, `D-04-F02-1` fixed now QA-only — TypeScript-AST import detection in the F01
+  phase-04 guard, `B-04-03`/`B-04-04`), **DR-55** (F03 QA authorization: `G-04-F03-01` CLOSED — the
+  `tests/phase-04/f02-…/**` pins the F03 card did not name are the `G-04-F02-01` class; standing
+  QA-only, scoping-only, stricter authorization to extend **all** earlier phase-04 QA pins f01 … f0N
+  in one pass with **no PM round trip**, five mandatory conditions; DR-54 folded into the F03 QA pass;
+  rework loop stays 0), **DR-56** (the F03 gate: **SEND BACK at rework loop 1** — `D-04-F03-1`, the CSV
+  `distance_km` cell validated only when used, so an off-grammar token/control character/empty cell was
+  silently dropped; **R-01** authorizes one row-level validation step with no new export/file/runtime
+  name; the QA pin edits confirmed in writing, `B-04-04` measured closed, `B-04-05`/`B-04-06` opened),
+  **DR-57** (the F03 gate **round 2: ACCEPT at rework loop 1**, the loop spent and closed —
+  `D-04-F03-1` **CLOSED** on evidence: unconditional CSV `distance_km` cell validation, one `row <n>`
+  issue, control characters rejected never stripped, mapping unchanged, `src` **10** / surface **6**,
+  QA's round-1 red test PASS **unedited** and failing on a round-0 mutant copy; `D-04-F03-2` → `B-04-08`
+  with the **Phase 04 timeout policy**; `B-02-08` Phase 4 half CLOSED; `B-04-07` commit + clone
+  AUTHORIZED), **DR-58** (the F04 gate: **SEND BACK at rework loop 1** — QA **FAIL**, 0 blocker / **2
+  major**; `D-04-F04-1` recovery-week volume re-derives its own phase's targets, re-introduces a quality
+  slot the previous week did not deliver and accumulates per-segment rounding (277/500 grid cases) →
+  **R-01** base = the previous non-recovery week's delivered **template-derived** distance, fixed test/TT
+  excluded, `≤ 0.11 km` everywhere, week-level reconciliation; `D-04-F04-2` a template-declared fixed
+  26 km test bypasses the +10 % cap (23.0 → 44.0) → **R-02** exception **(c)** with (c1)
+  `plannedKm − fixedTestKm ≤ cap × prev + 0.11` and (c2) `plannedKm ≤ cap × prev + fixedTestKm + 0.11`
+  plus **shrink-to-floor** (fixture must yield week 6 = **26.1**); card amended additively (REQ-F04-3
+  base, REQ-F04-5 (c1)/(c2), AC-F04-3 exception (c), AC-F04-4 base, **new AC-F04-13 / AC-F04-14**), QA
+  re-baseline authorized for one file pair, `B-04-09` / `B-04-10` opened), **DR-59** (the F04 gate
+  **round 2: ACCEPT at rework loop 1**, the loop spent and **closed** — QA **PASS WITH NOTES**, 0
+  blocker / 0 major, `D-04-F04-1` + `D-04-F04-2` **CLOSED** on evidence, **`D-04-F04-3` closed as a
+  card clarification** (`B-04-11`: the `shrinkWeekToCap` retained class — a template session whose own
+  fixed segments hold it above 0.1 km keeps the template targets — is compliant because AC-F04-14's
+  floor clause means the **reachable** minimum and the shrink stops at the first point where **(c1)**
+  holds; a literal reading contradicts the same sentence's stop rule and AC-F04-13's pinned default
+  week-17 long **15.2** km, and the 0.1 km floor is unreachable for that class by construction;
+  nothing binding moved, **no code and no test change**), **`B-04-10`** F04 commit AUTHORIZED),
+  **DR-60** (F05 pre-QA rulings, **rework loop stays 0** — **(A)** a QA-only, scoped, **exact**
+  `node:fs` allowance for `builtin-template.test.ts` in the `tests/f01/workspace-contract.test.mjs`
+  `node:`-import guard, positive-pinned, everything else byte-identical, two bite proofs + diff
+  reported, with the `ALLOWED_PRODUCTION_PATHS` **+3** confirmed additive; **(B)** the taper long run
+  **amended** to `progress-16` / `progress-20` / `progress-24` → **14 / 10 / 6** km with **new
+  AC-F05-9**, after the literal `progress` form put a 30 km Sunday long run in weeks 28-30 (the last on
+  race day `2027-06-20`); **(C)** CSV `count`/`seconds` **accepted JSON-only** → `B-04-12`; `B-04-13`
+  opened), and **DR-61** (the **F05 gate: ACCEPT at rework loop 0** — QA PASS WITH NOTES, 0/0/0, AC-F05-1
+  … AC-F05-9 PASS, no delivery defect; `DR-60 A` confirmed by reading the guard (one file, one exact
+  specifier, positive pin, floor unchanged), `DR-55` (1)-(5) confirmed for the seven QA pin files (four
+  bite proofs, per-assertion diffs, surface stays 7); notes N-01 → `B-04-14`, N-02 → `B-04-15`, N-03 →
+  `B-04-16`, N-04 confirmed, **N-05 standing rule: F06 must be output-neutral for `generatePlan`**, N-06
+  → `B-04-06`; **`B-04-17`** = F05 commit + fresh-clone re-check AUTHORIZED, one clone closing
+  `B-04-01`/`B-04-02`/`B-04-03`/`B-04-04`/`B-04-07`/`B-04-10`/`B-04-17` with the F05-era numbers
+  superseding the earlier per-feature ones), and **DR-62** (the **F06 gate: ACCEPT at rework loop 0** —
+  QA PASS WITH NOTES, **0 blocker / 0 major / 1 minor** `D-04-F06-1` = a QA-owned **pre-existing** F01
+  arm, **not** F06 code → **`B-04-19`**; **AC-F06-1 … AC-F06-10 PASS**, no rework round consumed;
+  `diff.ts` **397** / `rebaseline.ts` **288** lines + 27 + 66 colocated tests, `src` **13 → 17**, surface
+  **7 → 9**, `generate-plan.ts` untouched so `generatePlan` is **output-neutral** and the F05 snapshot was
+  not regenerated; three delivered-code mutants killed and the frozen-past contract proven on the real
+  owner plan; `DR-55` (1)-(5) confirmed for the twelve extended pin files; `D-04-F06-1` backlogged with
+  the Phase 04 load-headroom policy extended to it; notes N-01…N-06 + dev assumptions 1-10 ruled;
+  `B-04-18` = F06 commit + fresh-clone re-check AUTHORIZED, the one clone closing the whole group with the
+  F06-era numbers superseding the F05-era ones; `B-04-19` and `B-04-20` opened non-blocking), and
+  **DR-63** (the **F07 gate: ACCEPT at rework loop 0** — QA PASS WITH NOTES, **0 blocker / 0 major /
+  0 minor**, **AC-F07-1 … AC-F07-8 PASS**, no rework round consumed; `README.md` only, `30 9` / 7 hunks
+  in the three permitted regions, capability claims matching the delivered surface (planner `src` 17,
+  barrel 9 — PM-read); the F11 adaptation confirmed in writing as QA-only/scoping-only/**stricter**
+  (derived inventory, exact remaining-line `deepEqual` + exactly two `templates/` lines, derived later
+  range, required missing list, non-empty does-not-exist block, Phase 1 bullets verbatim, five other
+  validators + seven helpers byte-identical, 12 negative controls kept with 3 anchor re-points, fixture
+  and `tests/f07/**` untouched, DR-55 (1)-(5) satisfied); notes N-01 (phase-02 denominator 264 → **265**
+  measured, card corrected), **N-02 `D-04-F06-1` / `B-04-19` DEFERRED to the phase regression policy**
+  (reproduced 3/6 isolated runs, byte-unchanged, assertion + bite control kept, red in both forms,
+  QA-only load-headroom fix authorized at the regression), N-03 dev Known Gaps reproduced, N-04
+  word/digit count accepted, N-05 `templates/` = two layout lines in scope and positively pinned;
+  **`B-03-01` CLOSED**; **`B-04-21`** = F07 commit + fresh-clone re-check AUTHORIZED, the one clone
+  closing `B-04-01`/`B-04-02`/`B-04-03`/`B-04-04`/`B-04-07`/`B-04-10`/`B-04-17`/`B-04-18`/`B-04-21` with
+  the F07-era numbers superseding the F06-era ones).
+  **F01 … F07 ACCEPT — ALL SEVEN Phase 04 features accepted** (F01, F02, F05, F06 and F07 at rework
+  loop 0; F03's and F04's rework loop 1s spent and closed); **no feature in progress**; not blocked.
+  **DISCHARGED — the F07 commit landed at `e0862d4`, QA ran the Phase 04 full regression in a clean
+  clone (verdict **PASS**, **0 defects**, isolated phase-04 runner **48 / 1100 ×3**), PM wrote
+  `phase-report.md` + `phase-gate.md` (**DR-64**) and this checklist item is now `awaiting_owner`.**
+  No tag (`m1-ready` only after Phase 11 owner approval).
+  - **F07 `README.md` Phase 4 refresh — ACCEPT at rework loop 0 (DR-63).**
+    Gate `docs/reports/phase-04/features/F07-readme-phase4-refresh-gate.md`; QA **PASS WITH NOTES**,
+    **0 blocker / 0 major / 0 minor**, **AC-F07-1 … AC-F07-8 PASS**. Accepted: `README.md` in the three
+    permitted regions (summary names `packages/fitness`/`packages/planner`/`templates/` and states the
+    **derived** placeholder count **2**; layout block describes the four real packages and carries the
+    `templates/` entry = directory line + file line naming both `marathon-2day-v1` files;
+    what-exists section adds the fitness/planner bullets and reduces the still-missing list to
+    `Phases 5–11`) with every other section byte-identical, the 11-script inventory intact, URLs
+    localhost-only, the owner-only deploy boundary and the Phase 9 e2e notice intact, and the privacy
+    statements (`no paid or third-party hosted service`, "M1 stores training data only on the device")
+    untouched. No code/script/config/manifest/lockfile/`templates/**` change; the developer edited no
+    `tests/**` file. Measured: F07 QA suite **15/15**, `tests/f07` **56/56** byte-untouched, adapted F11
+    **19/19 ×3** zero `not ok`, `tests/phase-02` **265/265** zero `not ok`, `pnpm test` **64 files /
+    1951 tests** ×4 `NODE_ENV` (planner **9 / 466**), Phase 01 **514/514** sequential, isolated Phase 02
+    **47 / 2371**, isolated Phase 03 **44 / 742** + `node --test` **71 suites / 207 tests**, isolated
+    phase-04 runner **48 / 1100** (3/6 passes full, 3/6 with `D-04-F06-1`), install/lint/format 0,
+    `pnpm typecheck` **8** `Done`, build = pinned baseline, `test:e2e` 0. **`B-03-01` CLOSED.**
+  - **F06 `diffPlans` + `rebaselinePlan` — ACCEPT at rework loop 0 (DR-62).**
+    Gate `docs/reports/phase-04/features/F06-diff-and-rebaseline-gate.md`; QA **PASS WITH NOTES**,
+    **0 blocker / 0 major / 1 minor** (`D-04-F06-1`, QA-owned pre-existing F01 arm → `B-04-19`),
+    **AC-F06-1 … AC-F06-10 PASS**. Accepted: `packages/planner/src/diff.ts` (**397** lines —
+    `diffPlans` + the three contracted types; weeks by `weekNo`, sessions by `(day, slot, id)`,
+    `changedFields` in the REQ-F06-2 order, `before`/`after` deep copies) and `rebaseline.ts` (**288**
+    lines — `week.startDate <= now` frozen byte-for-byte, future weeks re-priced from
+    `trainingPaces(newVdot)` + the label's own offset for the six VDOT tokens only, `version + 1`,
+    `updatedAt` from `now`, every other envelope field verbatim, `planSchema.parse`, `diff` returned);
+    one colocated test per module (**27** + **66**), the additive barrel + `index.test.ts` names;
+    `src` **13 → 17**, surface **7 → 9**; **`generate-plan.ts` untouched** — REQ-F06-7's label form was
+    already delivered, so no F05 snapshot regeneration (owner snapshot **22/22**). PM read the
+    load-bearing facts in the repo (17 `src` files, 9 value exports, purity of the two modules,
+    `generate-plan.ts:1123` `const label = segment.pace;`, the 17-file `tests/f01` pin, the exact 9-name
+    QA array, the untouched F01 virtual-module arm). Evidence: frozen past byte-identical at five
+    boundaries **and on the real owner plan** (17/30 weeks, `changedWeeks` `18…30`); mutants M1/M2/M3
+    killed (7/6/4 reds), restored copy **156/156**; F06 suite **8 files / 156 tests ×3**, isolated
+    phase-04 runner **47 / 1085** (**20/22** full-green, **2/22** `1084/1085` = `D-04-F06-1` only, that
+    file isolated 17/17 ×3), `pnpm test` **64 / 1951** ×4 `NODE_ENV` (planner **9 / 466**), `tests/f01`
+    **78/78**, `tests/f04` **121/121**, `tests/f05` **89/89**, phase-02 **265/265** + isolated
+    **47 / 2371**, Phase 03 **44 / 742** + **71 / 207** zero `not ok`, install/lint/format 0,
+    typecheck **8** `Done`, build = pinned baseline. **`D-04-F06-1` backlogged, not stabilized now**
+    (2/22 exhaustive-isolated reds, green isolated 17/17 ×3 and in 19 later runs, arm byte-unchanged, no
+    AC depends on it; the F03 gate §4 / DR-57 D policy extended — isolated runner at the phase
+    regression, QA-only load-headroom fix there if it reproduces, claims in both forms). Notes ruled
+    (N-01 guard reachable from below only; N-02 empty label fails through `planSchema`; N-03 session
+    ordering is string-lexicographic → `B-04-20`; N-04 shape guard only in `diffPlans`; N-05
+    output-neutral; N-06 pin effect) and **dev assumptions 1-10 confirmed with no card change** (the
+    whole-week add/remove `changedFields: []` case recorded as the PM default; the `version`
+    safe-integer throw is REQ-F06-9's own clause → **`B-02-10` stays discharged**). **`B-04-18`** = F06
+    commit (`phase-04: diff and rebaseline [F06]`, explicit paths only, never `git add -A`) + the fresh
+    clone that closes `B-04-01`/`B-04-02`/`B-04-03`/`B-04-04`/`B-04-07`/`B-04-10`/`B-04-17`/`B-04-18`.
+  - **F05 `templates/marathon-2day-v1.{json,csv}` + owner snapshot — ACCEPT at rework loop 0 (DR-61).**
+    Gate `docs/reports/phase-04/features/F05-builtin-marathon-template-gate.md`; QA **PASS WITH NOTES**,
+    **0 blocker / 0 major / 0 minor**, **AC-F05-1 … AC-F05-9 PASS** — no defect in the delivery (its only
+    defect was the card's own, fixed **before** any QA round by `DR-60 B`). Accepted: JSON **4 573 B**
+    (§4.1 header verbatim + **13** sessions, taper longs `l-taper-16/20/24` → **14 / 10 / 6** km,
+    `plannedKm` **18 / 14 / 10**, week 30 Sunday **6 km**), CSV **896 B** (header + **13** rows, LF,
+    comma-free), `builtin-template.test.ts` (**12** colocated tests, the only `node:` importer,
+    `import.meta.url` paths), QA snapshot **75 222 B**; `src` **12 → 13**, surface stays **7**, no
+    `tests/**` edit by the developer. Measured (QA): phase-04 runner **34 / 837 with the 12 authorised
+    reds → 39 files / 927 tests green ×3**; `pnpm test` **62 / 1856** ×4 `NODE_ENV` (planner **7 / 371**);
+    `tests/f01` **76/78 → 78/78**; `tests/f04` **121/121**; `tests/f05` **89/89**; phase-02 **265/265**
+    zero `not ok` + isolated **47 / 2371**; Phase 03 **44 / 742** + **71 suites / 207** zero `not ok`;
+    install/lint/format 0; typecheck **8** `Done`; build = pinned baseline. **PM read the guard itself:**
+    `DR-60 A` landed exactly (one file, one exact specifier, positive pin to `['node:fs']`, allowlist arm
+    + `files.length >= 8` floor unchanged, `zod`/`dexie`/`hono` still biting) and **DR-55 (1)-(5) hold for
+    all seven** edited QA files (four bite proofs, per-assertion diffs, barrel pins correctly unedited at
+    7). Notes ruled: N-01 → `B-04-14`, N-02 → `B-04-15`, N-03 → `B-04-16` (none an AC violation);
+    N-04 `B-04-12`/`B-04-13` confirmed; **N-05 standing rule — F06 must be output-neutral for
+    `generatePlan`** (a legitimate change regenerates the snapshot with the reason in its gate + before →
+    after); N-06 → folded into `B-04-06`. **`B-04-17` = F05 commit + fresh-clone re-check AUTHORIZED**
+    (explicit paths only, never `git add -A`); **that one clone closes `B-04-01`, `B-04-02` (clone half),
+    `B-04-03`, `B-04-04` (clone half), `B-04-07`, `B-04-10` and `B-04-17`**, and the F05-era expected
+    numbers **supersede** the earlier per-feature ones. **Next: F06** (`src` 13 → 17, surface 7 → 9).
+  - **F04 `generatePlan` + the four warnings — ACCEPT at rework loop 1 (round 2); the loop is spent and
+    closed, not blocked (DR-59; the round-1 DR-58 SEND BACK is superseded).** *(Round-1 record, kept as
+    history:)*
+    Gate `docs/reports/phase-04/features/F04-generate-plan-gate.md` §1-§7; QA **FAIL**, **0 blocker /
+    2 major / 0 minor**; AC-F04-1, 2, 5, 6, 7, 8, 9, 10, 11, 12 **PASS**, **AC-F04-3 / AC-F04-4 FAIL**;
+    phase-04 runner **34 files / 835 tests — 832 pass / 3 fail** (3/3 identical); root gates green
+    (`pnpm test` **61 / 1834** ×4 `NODE_ENV`, planner **6 / 349**, `tests/f01` **78/78**, `tests/f04`
+    **121/121**, `tests/f05` **89/89**, phase-02 **265/265** zero `not ok` + isolated **47 / 2371**,
+    Phase 03 **44 / 742** + **71 suites / 207**). Delivered `generate-plan.ts` +
+    `generate-plan.test.ts` (67 colocated tests) + additive barrel/`index.test.ts` names → `src`
+    **10 → 12**, runtime surface **6 → 7**; no `tests/**` edit by the developer.
+    `D-04-F04-1` — `week 2 recovery km 9.5 vs 6.50`, `week 18 recovery km 10.6 vs 7.60`, **277**
+    recovery violations in the 500-case grid (267 phase-boundary, 10 rounding drift 0.11–0.15 km).
+    R-01 allowed files `generate-plan.ts`, `generate-plan.test.ts`, the dev report: base = the previous
+    non-recovery week's **delivered template-derived** run distance (`templateSessionId !== null`; fixed
+    test/TT distances excluded, never scaled or re-introduced), `|scalable − base × factor| ≤ 0.11 km`
+    in every case (same phase, phase boundary, after a test/TT), week-level reconciliation of the
+    0.1 km residual, recovery never larger than the week it recovers, AC-F04-2 + the 0.1 km floors +
+    `plannedKm` unchanged, green pins preserved (week 1 = 18.0, week 4 = 14.7, week-17 long 15.2); QA's
+    two red tests must flip PASS **unedited**; no new export/file/signature (`src` **12**, surface
+    **7**). `D-04-F04-2` — 23.0 → 44.0 km (+91 %, share 0.59 < 0.6) because `shrinkWeekToCap` keeps the
+    template targets once the floor still exceeds the cap. PM verified **no fully compliant plan exists**
+    for that fixture (26.1 needs week 5 ≥ 23.63, the template's ramp fixes 23.0), so: **not** a blanket
+    test exemption, **not** fail-closed (AC-F04-8 needs a plan), **not** a fifth warning code (Phase 8
+    R01 → **`B-04-09`**) — exception **(c)** with (c1)/(c2) + **shrink-to-floor** (week 6 = **26.1**).
+    Card amended additively (REQ-F04-3 recovery base; REQ-F04-5 (c1)/(c2) + shrink-first; AC-F04-3
+    exception (c); AC-F04-4 base; **AC-F04-13**, **AC-F04-14**); factor, 0.11 tolerance, floors, the two
+    original exceptions and the four warning codes untouched → nothing weakened. QA re-baseline
+    authorized for exactly `f04-volume-rule.test.ts` + the `volumeRuleViolations`/`fixedTestKm` checkers
+    in `.../helpers.ts` under five conditions (amended form; `plannedKm(week 6) ≤ 26.2`; bite controls
+    preserved and extended; nothing else touched; before → after diff + red-on-pre-fix / green-on-fix).
+    **Closure:** AC-F04-1 … AC-F04-14 PASS with 0 blocker / 0 major + the whole root/regression gate
+    list; a surviving major → rework loop 2 (max 3). **`B-04-10`** = F04 uncommitted (HEAD `8fdb9b8`,
+    clean clone **no**) → **no commit while the gate is SEND BACK**; decided at the ACCEPT gate,
+    explicit paths only, never `git add -A`. The dev's stricter "post-recovery week vs the previous
+    **non-recovery** week" rule is accepted-stricter and must survive (it pins week 17's 15.2 km).
+    **Round-2 outcome (DR-59):** rework 1 landed exactly R-01/R-02 scope and the three round-1 reds
+    flipped PASS **unedited** (mtime proof), `recoveryViolations ≡ []` on the owner plan, the every=2 and
+    every=1 arms and the 500-case grid (277 → **0**), `every=2 / factor=0.5` week 2 **6.5** / week 18
+    **7.6**, the 26 km fixture week 6 = **26.1** with the long run at the reachable floor and both bounds
+    satisfied, the published pins unmoved, `src` **12** / surface **7**, `config.ts`/`index.ts` untouched,
+    no `tests/**` edit by the developer; the QA re-baseline is exactly `helpers.ts` +
+    `f04-volume-rule.test.ts` (215 → 217 tests, other nine files byte-identical, two bite controls added).
+    QA round 2 verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-04-F04-3`**, **AC-F04-1 …
+    AC-F04-14 PASS**; F04 suite **11 / 217** green ×3, phase-04 runner **34 files / 837 tests** green ×3,
+    `pnpm test` **61 / 1844** ×4 `NODE_ENV` (planner **6 / 359**), `tests/f01` **78/78**, `tests/f04`
+    **121/121**, `tests/f05` **89/89**, `tests/f02` 38/38, `tests/f03…f07` **398/398** sequential,
+    phase-02 **265/265** + isolated **47 / 2371**, Phase 03 **44 / 742** + **71 suites / 207** zero
+    `not ok`, build = pinned baseline. **`D-04-F04-3` closed as a card clarification → `B-04-11`** (the
+    retained class keeps the template targets; AC-F04-14's floor clause = the reachable minimum, stop at
+    the first (c1) fit; a literal reading contradicts its own stop rule and AC-F04-13's pinned week-17
+    long 15.2, and is arithmetically unreachable for a session with template fixed segments); nothing
+    binding moved and **no code/test change**. **`B-04-10`** F04 commit (`phase-04: generate plan [F04]`)
+    **AUTHORIZED** — explicit paths only, never `git add -A`; its fresh-clone re-check closes `B-04-01`,
+    `B-04-02` (clone half), `B-04-03`, `B-04-04` (clone half) and `B-04-07`. **F05 is next (dev).**
+  - **[x] F03 `parseTemplate(json | csv)` — ACCEPT at rework loop 1 (round 2); the loop is spent and
+    closed, not blocked (DR-57; the round-1 DR-56 SEND BACK is superseded).** Gate
+    `docs/reports/phase-04/features/F03-parse-template-gate.md` §1-§7; QA round 2 verdict **PASS WITH
+    NOTES**, **0 blocker / 0 major / 0 open F03 minor**, **AC-F03-1 … AC-F03-12 PASS**, **`D-04-F03-1`
+    CLOSED**.
+    QA's pass closed the 11 point-in-time reds under DR-55 (`G-04-F03-01` stays CLOSED, no rework loop
+    consumed by the pins) and discharged the DR-54 AST-import fix (**`B-04-04` / `D-04-F02-1` measured
+    closed**, F01 phase-04 suite **57/57**; `tests/f01` **78/78**). Measured: install 0, lint 0,
+    `pnpm typecheck` **8** `Done`, `pnpm test` **60 files / 1759 tests** ×4 `NODE_ENV` (planner
+    **5 / 274**), format 0, build = pinned baseline, `tests/f04` **121/121**, `tests/f05` **89/89** zero
+    `not ok`, `tests/phase-02` **265/265** zero `not ok` + isolated **2371**, isolated Phase 03 **742**
+    + **207** zero `not ok`, phase-04 runner **22 files / 581 tests — 580 pass, 1 fail**.
+    **`D-04-F03-1`** — the CSV `distance_km` cell is only assigned when the first segment item declares
+    no distance (`parse-template.ts:382-385`) and `parseDistanceCell` (`:390-393`) never validates, so
+    `miles` / `fi\u0000ll` / an empty cell is **silently dropped** and a `Template` is returned →
+    REQ-F03-6's unconditional cell grammar + REQ-F03-3 "fail closed, do not strip". **Ruled SEND BACK,
+    fix now (R-01)** — ACCEPT+backlog would need QA to weaken/delete its red test (and a QA suite cannot
+    be red at a phase gate); ACCEPT+card amendment would delete the unconditional half of REQ-F03-6 (a
+    guardrail weakening). **R-01 allowed files:** `parse-template.ts`, `parse-template.test.ts`, the dev
+    report's `## Rework 1` — validate the cell unconditionally in `parseRow` before `buildCsvSegments`
+    (decimal `> 0` or a distance token reusing the existing REQ-F03-5 predicate from
+    `PLANNER_LIMITS.distanceTokens`, `progress-<N>` `N` in `1..200`), one issue at `row <n>` with a fixed
+    message and `null`, control characters rejected never stripped, mapping rule unchanged, no new
+    export/file/runtime name (`src` **10**, surface **6**). **Closure (QA round 2):** `[D-04-F03-1]`
+    flips PASS **unedited**, F03 suite **243/243**, phase-04 runner **581/581 ×3**, planner + root gates
+    green, `tests/f01` **78/78** / `tests/f04` **121/121** / `tests/f05` **89/89** / phase-02
+    **265/265** / Phase 03 **742 + 207** zero `not ok` — **before the Phase 04 gate**. Card amended
+    (REQ-F03-6 clarification, **AC-F03-12**, the `taperWeeks`/`MAX_TAPER_WEEKS = 16` note); QA notes
+    N-01 … N-09 and dev assumptions 1-11 ruled (N-04 confirms the CSV mapping default; N-07 = this SEND
+    BACK); **`B-04-05`**, **`B-04-06`** opened non-blocking; `B-02-08`'s Phase 4 half closes at the F03
+    ACCEPT gate.
+    **Round 2 outcome (DR-57):** rework 1 landed exactly R-01's scope — the CSV `distance_km` cell is
+    validated **unconditionally** in `buildCsvSession` (`parse-template.ts:313-321`, before
+    `buildCsvSegments` :323) through the module-private `parseRowDistanceCell` (:417-426) reusing
+    `isValidDistance` (:573-597) + `DECIMAL_CELL_PATTERN` with only `Number.isFinite` added; one
+    `row <n>` issue with a fixed 72-char message and `null`; control characters rejected never stripped;
+    mapping unchanged; **no** new export/file/import/signature (`src` **10**, surface **6**). QA's
+    round-1 red test flipped PASS **unedited** (mtime proof) and **fails** on a scratchpad round-0 mutant
+    copy (24 AC-F03-12 cases). Measured (round 2): install 0, lint 0, `pnpm typecheck` **8** `Done`,
+    `pnpm test` **60 files / 1765 tests** ×4 `NODE_ENV` (planner **5 / 280**), format 0, build = pinned
+    baseline, `tests/f01` **78/78**, `tests/f04` **121/121**, `tests/f05` **89/89** zero `not ok`,
+    phase-02 **265/265** (69 suites) + isolated **47 / 2371**, isolated Phase 03 **44 / 742** + node
+    **71 suites / 207** zero `not ok`, F03 QA **12 files / 281** (round-1 set 11 / 243), phase-04 runner
+    gate set **22 / 581 ×3** and full set **23 / 619** (11/13 invocations). **`D-04-F03-2`** (minor,
+    pre-existing **QA-owned** phase-04 infra, not F03 code: the F01 `f01-guard-bite` stale-lockfile
+    subtest copies the tree and spawns a cold `pnpm install` → 120 s timeout in 2/13 full-parallel
+    invocations, 8/8 isolated) → **`B-04-08`** with the **Phase 04 timeout policy** (timeout unchanged,
+    no skip/retry/deletion/assertion change, runner claims reported in both forms, the **phase
+    regression runs the phase-04 runner isolated**, a QA-only timeout-headroom raise or serialization
+    AUTHORIZED at the phase regression if it reproduces, runner green in the form it is run at the
+    gate). **`B-02-08` Phase 4 half CLOSED** (Phase 8 half open); `B-04-05` / `B-04-06` stay open
+    non-blocking; round-2 notes N-10 … N-14 ruled (N-12 = QA's self-inflicted unformatted-file reds,
+    self-disclosed and fixed on its own file only, re-measured 78/78 + 89/89); round-1 rulings and dev
+    assumptions stand. **`B-04-07` — F03 commit `phase-04: parse template from JSON and CSV [F03]` +
+    fresh-clone re-check AUTHORIZED** (explicit paths only, never `git add -A`); `B-04-01` … `B-04-04`
+    still due before the Phase 04 gate — **one clone closes all five**. **F04 is unblocked and current.**
+  - **[x] F02 `pace-token` grammar + named-function expression parser — ACCEPT at rework loop 0**
+    (gate `features/F02-pace-tokens-and-expressions-gate.md`; QA **PASS WITH NOTES**, **0 blocker /
+    0 major**, **1 minor `D-04-F02-1`** = a pre-existing **QA-owned** F01 guard overreach, **not F02
+    code**, **AC-F02-1 … AC-F02-8 all PASS**, F02 QA suite **6 files / 281 tests ×3 green**).
+    Delivered `packages/planner/src/{pace-token,expression}{,.test}.ts` + additive barrel and
+    `index.test.ts` names: `packages/planner/src` **4 → 8** files, runtime surface
+    `['PLANNER_LIMITS']` → **1 → 4**; single anchored pace regex (eight tokens, signed offset 1…600 s,
+    `null` for everything else); recursive-descent expression parser over the **closed six-variant**
+    `ExpressionNode` union (DR-53 D `binary` included; `max`/`min` ≥ 2, `round` exactly 1; 500 chars,
+    depth 8; **zero imports**, no `eval`/`Function`/dynamic `RegExp`); pure `typeof`-first evaluator
+    with **no precedence logic** (`2 + 3 * 4` = 14 through the tree), `RangeError` fail-closed incl.
+    malformed `binary`, no mutation. Measured (QA-run): install 0, lint 0, `pnpm typecheck` **8**
+    `Done`, `pnpm test` **59 files / 1704 tests** ×4 `NODE_ENV` (planner **4 / 219**), format 0,
+    build = pinned baseline, `tests/f01` **78/78**, `tests/f04` **121/121**, **`tests/f05` 89/89 zero
+    `not ok`** (`B-04-02` working-tree half), Phase 02 **265/265** + isolated **2371/2371**, Phase 03
+    isolated **742** + node **207**, phase-04 runner **11 files / 337 tests — 336 passed, 1 failed**.
+    **DR-53 confirmed in writing** (five edits scoping-only/stricter; DR-53 C in F03…F06; DR-53 D
+    satisfied); notes N-01 … N-07 ruled (**N-05** cosmetic title authorized, **N-07** six → **seven**
+    reds measured); **`G-04-F02-01` CLOSED**. **`D-04-F02-1` fixed now, QA-only (DR-54) → `B-04-04`:**
+    the F01 import arm scanned raw text and false-positived on AC-F02-4's own `require("fs")` /
+    `import("fs")` string literals; authorized form is **TypeScript-AST import detection** over the
+    same exact 8-file set (string literals ignored by construction — stricter; naive stripping
+    rejected as vacuous; bite control required; plus the cosmetic title fix); closure = F01 phase-04
+    suite **56/56**, phase-04 runner green (337 expected, as measured) ×3, `tests/f01` **78/78**,
+    **before the Phase 04 gate**. **`B-04-03`** — F02 uncommitted at gate time; commit
+    `phase-04: pace tokens and expression parser [F02]` **AUTHORIZED** (explicit paths only, never
+    `git add -A`; the DR-54 fix preferably its own commit) + fresh-clone re-check (expected numbers in
+    the gate §6 / `state.md`); one clone closes `B-04-01`, `B-04-02` (clone half) and `B-04-03`.
+    **No rework loop consumed; F02 does not reopen.**
+  - **[x] F01 `packages/planner` skeleton, workspace links, `exports` keys, `PLANNER_LIMITS` —
+    ACCEPT at rework loop 0** (`features/F01-planner-skeleton-and-workspace-links-gate.md`; QA
+    verdict **PASS WITH NOTES**, 0 blocker / 0 major, 1 minor pre-existing **PM-doc**
+    `D-04-F01-01` → `B-04-02`, **AC-F01-1 … AC-F01-8 all PASS**, seven guard-bite mutations fail
+    closed). Delivered: `packages/planner/package.json` (exactly `@coach/shared` + `@coach/fitness`
+    as `workspace:*`, no dev/peer/optional, no `zod`), `packages/planner/src/{config,config.test,
+    index,index.test}.ts` (deep-frozen `PLANNER_LIMITS` with the **10** contracted keys — the card's
+    AC-F01-4 "11 contracted keys" wording was corrected to **10**, the contract's enumeration;
+    relative re-export barrel, `PACKAGE_NAME` retired), one additive
+    `"exports": { ".": "./src/index.ts" }` key in `packages/shared/package.json` and
+    `packages/fitness/package.json`, `pnpm-lock.yaml` planner importer only (`+8 / −1`, no external
+    version change); `packages/planner/tsconfig.json`, `packages/shared/src/**`,
+    `packages/fitness/src/**`, root configs and `tests/**` untouched by the developer;
+    `packages/planner/src` = exactly **4** files, runtime surface `['PLANNER_LIMITS']`, colocated
+    2 files / 18 tests. Evidence (as measured): `pnpm install --frozen-lockfile` 0; `pnpm lint` 0;
+    `pnpm typecheck` **8** `Done`; `pnpm test` **57 files / 1503 tests** ×4 `NODE_ENV`; `pnpm
+    format:check` 0; `pnpm build` = pinned baseline (`dist/index.html` 0.57 kB, CSS 7.22 kB, JS
+    348.14 kB │ gzip 108.18 kB, precache 7 entries / 347.71 KiB); `tests/f01` **78/78** (exact flat
+    4-file planner `src` set), `tests/f02` 38/38, `tests/f03` 76/76, `tests/f04` **121/121**,
+    `tests/f06` 56/56, `tests/f07` 56/56, `tests/phase-02` `node --test` **265/265** with zero
+    `not ok`, isolated Phase 02 Vitest **47 files / 2371 tests**, isolated Phase 03 QA **44 / 742**,
+    isolated Phase 04 QA **5 files / 53 tests ×3** (0 flakes).
+  - **`D-04-F01-01` resolved PM-doc-side (DR-52 B) — no QA guard adaptation.** `tests/f05`
+    `AC-F05-11` requires the `| OA-03 |` row of `docs/reports/owner-actions.md` to read `pending`
+    ("must stay pending until the owner runs it"); the row read `discharged — Phase 01 owner
+    approval, 2026-12-15`, so `tests/f05` was **88/89** (1 `not ok`) at HEAD. The guard was green at
+    the Phase 01 gate (`dcc4404`: 89/89) — the `discharged` wording was a later PM doc edit, and the
+    only owner evidence is "Approved. Continue to next phase." with `owner-feedback.md` empty.
+    **The doc, not the guard, was wrong:** rows **`OA-01`/`OA-02`/`OA-03`** restored to `pending —
+    not yet reported by the owner` (status cell only; instructions verbatim), the three narrative
+    references corrected, `OA-06`'s row corrected to discharged on the owner's explicit note
+    ("Recorded defaults accepted as documented"). A QA-only adaptation of the `AC-F05-11` assertion
+    would have **weakened** the criterion (a phase record claiming the offline check with no owner
+    report) → **rejected**. **Standing rule (DR-52 B): an owner action is discharged only by an
+    explicit owner report, never by a phase approval alone.** Phase 01 stays closed and approved;
+    nothing reopens; no code/config/test change. **Closure: `tests/f05` 89/89 with zero `not ok` in
+    the next QA pass (`B-04-02`), re-verified in the `B-04-01` clone — must close before the Phase 04
+    gate.**
+  - **`B-04-01` — F01 uncommitted at gate time; commit AUTHORIZED** (`phase-04: planner skeleton,
+    workspace links, PLANNER_LIMITS [F01]`; **explicit paths only, never `git add -A`**, so
+    `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification
+    stay out). Paths: `packages/planner/{package.json,src/{config,config.test,index,index.test}.ts}`,
+    `packages/{shared,fitness}/package.json`, `pnpm-lock.yaml`, `tests/f01/{lib.mjs,
+    workspace-contract.test.mjs}`, `tests/phase-02/f01-record-envelope-and-ulid/
+    f01-workspace-manifest.test.mjs`, `tests/f04/dependency-contract.test.mjs`,
+    `tests/phase-04/vitest.config.ts`, `tests/phase-04/f01-planner-skeleton-and-workspace-links/**`,
+    the F01 reports and the PM doc updates. Then QA fresh-clone re-check: clone `git status
+    --porcelain` empty before and after; `pnpm install --frozen-lockfile` 0; `pnpm lint` 0;
+    `pnpm format:check` 0; `pnpm typecheck` **8** `Done`; `pnpm test` **57 files / 1503 tests** ×4
+    `NODE_ENV`; `pnpm build` = pinned baseline; `pnpm test:e2e` 0 (Phase 9 notice); `tests/f01`
+    **78/78** (exact flat 4-file `src` set, runtime surface `['PLANNER_LIMITS']`), `tests/f02` 38/38,
+    `tests/f03…f07` **398/398** sequential (`--test-concurrency=1`) → Phase 01 **514/514**, in
+    particular **`tests/f05` 89/89** (`B-04-02` closure); `tests/phase-02` **265/265** zero `not ok`
+    + isolated Vitest **47 / 2371**; isolated Phase 03 **44 / 742** + Phase 03 `node --test`
+    **71 suites / 207 tests** zero `not ok`; isolated Phase 04 **5 / 53** ×3. **One clone closes
+    `B-04-01` and `B-04-02`; must close before the Phase 04 gate.** *(F02 gate update, DR-54: the
+    clone is now expected at the F02 HEAD — use the cumulative `B-04-03` numbers, not the F01-era
+    `5 / 53` Phase 04 figure.)*
+  - **`B-04-03` — F02 uncommitted at gate time; commit AUTHORIZED** (`phase-04: pace tokens and
+    expression parser [F02]`; **explicit paths only, never `git add -A`**): planner
+    `src/{pace-token,pace-token.test,expression,expression.test,index,index.test}.ts`,
+    `tests/f01/workspace-contract.test.mjs` (planner `src` **4 → 8**), the three
+    `tests/phase-04/f01-planner-skeleton-and-workspace-links/*` files (DR-53 B + the DR-54/N-05 edit
+    if landed), `tests/phase-04/f02-pace-tokens-and-expressions/**`, the F02 reports and the PM doc
+    updates; the DR-54 fix preferably its own commit (`phase-04: AST import detection in F01 QA
+    guard [gate]`). Fresh-clone expectations: `pnpm test` **59 files / 1704 tests** ×4 `NODE_ENV`
+    (planner **4 / 219**), `tests/f01` **78/78**, `tests/f02` 38/38, `tests/f03…f07` **398/398**
+    sequential → Phase 01 **514/514**, `tests/f04` **121/121**, `tests/f05` **89/89**,
+    `tests/phase-02` **265/265** + isolated **2371/2371**, Phase 03 isolated **742** + node **207**,
+    Phase 04 isolated **11 / 337** (green with the DR-54 fix). One clone closes `B-04-01`,
+    `B-04-02` (clone half) and this item.
+  - **`B-04-04` — `D-04-F02-1` QA-only AST fix, AUTHORIZED** (DR-54): the F01 import arm scanned raw
+    text and false-positived on AC-F02-4's `require("fs")` / `import("fs")` string literals →
+    TypeScript-AST import detection over the same exact 8-file set, **stricter**, bite control
+    required, naive literal-stripping rejected; closure = F01 phase-04 suite **56/56**, phase-04
+    runner green (337 expected, as measured) ×3, `tests/f01` **78/78**, **before the Phase 04 gate**.
+  - **DR-52 G forward corrections (no contract change — the per-card enumerations govern):** F02
+    Allowed Files "(additive: two entries)" → **three** runtime names (`parsePaceToken`,
+    `parseExpression`, `evaluateExpression`; surface 1 → 4); DR-51 B's phase-gate runtime surface
+    **8 → 9** names (1 → 4 → 6 → 7 → 7 → 9, F05 adds none); the stale `tests/f01` **77/77** prediction
+    in the F02…F06 cards → **78/78**.
+  Feature order: F01 skeleton/links → F02 pace tokens + expressions → F03 `parseTemplate` →
+  F04 `generatePlan` → F05 built-in `templates/marathon-2day-v1.{json,csv}` + owner snapshot → F06
+  `diffPlans` + `rebaselinePlan` → F07 README refresh (`B-03-01`).
+- [ ] 3 Fitness model (historical record) — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
   `phase-03-fitness-model` at **`bfc0c0d`** (`phase-03: volume readiness [F06]`), created from
   `integration` after the Phase 02 approval of 2026-12-17 (six Phase 03 commits `59dbb3a` F01 ·
   `377ecd8` F02 · `ee437ba` F03 · `7683733` F04 · `20631fb` F05 · `bfc0c0d` F06): **all six features
@@ -1063,7 +1480,9 @@ Backlog item `B-02-01` (untracked `apps/web/.vite/` + `.openidea/`) is decided b
 - Owner review checklist at the Phase 01 gate (`docs/reports/owner-actions.md` §"Phase 01
   owner review"): `OA-01` (health visible in the browser), `OA-02` (375 px manual check) and
   `OA-03` (offline app shell — `AC-F05-11`) were due before approval and the owner approved;
-  `OA-04` (hosting target / real D1 id) stays open for Phase 12.
+  `OA-04` (hosting target / real D1 id) stays open for Phase 12. **Corrected at the Phase 04 F01
+  gate (DR-52 B):** no owner report of the three manual checks exists, so those rows are
+  `pending — not yet reported by the owner` again; Phase 01 remains closed and approved.
 - Open backlog carried into Phase 2 planning (none blocking): `B-01-01` — **closed at the
   Phase 02 F01 gate** (DR-20 satisfied: no root script change, QA-owned workspace guard in
   `tests/f01/workspace-contract.test.mjs`, `pnpm typecheck` 8 `Done`), `B-01-03`/`B-01-05`/

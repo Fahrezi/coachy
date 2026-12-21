@@ -196,12 +196,82 @@ function documentedRootScripts(markdown) {
   return [...found].sort();
 }
 
-/** AC-F11-2: opening summary states the Phase 2 workspace honestly. */
+/**
+ * English number words accepted for a derived count (the README states the
+ * placeholder count in prose: "Two packages (`coach-engine` and `agent`) ...").
+ */
+const COUNT_WORDS = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+];
+
+/** A sentence-level negation, used to separate "no X ships yet" from "X ships". */
+const NEGATION = /\b(?:no|not|never|without|none|nothing)\b/i;
+
+/**
+ * AC-F07-4: the placeholder count is DERIVED from the tree, never a literal.
+ * A `packages/<dir>/src/index.ts` that still exports the Phase 1 placeholder
+ * constant `PACKAGE_NAME` is a placeholder package; every other package
+ * directory carries real code. Measured after Phase 4: 2 placeholders
+ * (`coach-engine`, `agent`) and 4 real packages (shared, fitness, planner,
+ * storage) — a third placeholder would break the README claim instead of
+ * silently passing (F07 card boundary requirement).
+ */
+function packageInventory() {
+  const packagesDir = join(REPO_ROOT, 'packages');
+  const entries = readdirSync(packagesDir, { withFileTypes: true }).filter(
+    (entry) => entry.isDirectory() && existsSync(join(packagesDir, entry.name, 'package.json')),
+  );
+  // Guard the derivation: the Phase 4 workspace has six domain packages.
+  assert.ok(
+    entries.length >= 6,
+    `expected at least six packages/* manifests, derived ${entries.length}`,
+  );
+
+  const placeholders = [];
+  const real = [];
+  for (const entry of entries) {
+    const indexPath = join(packagesDir, entry.name, 'src', 'index.ts');
+    const source = existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : '';
+    (source.includes('PACKAGE_NAME') ? placeholders : real).push(entry.name);
+  }
+  assert.ok(
+    placeholders.length < entries.length,
+    'derived every package as a placeholder — PACKAGE_NAME detection is broken',
+  );
+  return { placeholders: placeholders.sort(), real: real.sort() };
+}
+
+/** Match a derived count either as a digit or as its English word. */
+function countPattern(count) {
+  const word = COUNT_WORDS[count];
+  return word ? `(?:\\b${count}\\b|\\b${word}\\b)` : `\\b${count}\\b`;
+}
+
+/** True when `text` states `count` right before `anchor` inside one sentence. */
+function statesCount(text, count, anchor) {
+  return new RegExp(`${countPattern(count)}[^.]*${anchor}`, 'i').test(text);
+}
+
+/** AC-F11-2 / AC-F07-4: opening summary states the post-Phase 4 workspace honestly. */
 function checkSummary(markdown) {
   const problems = [];
   const firstHeading = /^##\s+/m.exec(markdown);
   if (!firstHeading) return ['README must use `##` sections'];
   const intro = flat(markdown.slice(0, firstHeading.index).replace(/^#\s+.*$/m, ''));
+
+  const inventory = packageInventory();
 
   const required = [
     ['Phase 2 state', /Phase 2/i],
@@ -221,46 +291,131 @@ function checkSummary(markdown) {
     ['packages/storage', /`packages\/storage`/],
     ['StorageAdapter', /`StorageAdapter`/],
     ['mergeRecords', /`mergeRecords`/],
-    ['four placeholders', /(?:four|4)\b[^.]*placeholder/i],
-    ['no training logic ships yet', /no training logic/i],
+    // AC-F07-1(a) / REQ-F07-4: the summary names what now exists (Phase 03/04).
+    ['packages/fitness', /`packages\/fitness`/],
+    ['fitness model', /fitness model/i],
+    ['packages/planner', /`packages\/planner`/],
+    ['plan generator', /plan generator/i],
+    ['template engine', /template engine/i],
+    ['templates/ directory', /`templates\/`/],
+    ['parseTemplate', /parseTemplate/],
+    ['generatePlan', /generatePlan/],
+    ['rebaselinePlan', /rebaselinePlan/],
+    ['diffPlans', /diffPlans/],
   ];
   for (const [label, pattern] of required) {
     if (!pattern.test(intro)) problems.push(`summary missing ${label}`);
   }
 
+  // AC-F07-4: the stale pre-Phase-3 claim is gone, and the placeholder count is
+  // the DERIVED one (not a literal), naming every derived placeholder package.
+  if (/no training logic/i.test(intro)) {
+    problems.push('summary still claims "no training logic" (training logic partly exists)');
+  }
+  if (!statesCount(intro, inventory.placeholders.length, 'placeholder')) {
+    problems.push(
+      `summary does not state the derived placeholder count (${inventory.placeholders.length})`,
+    );
+  }
+  for (const name of inventory.placeholders) {
+    if (!intro.includes(name)) {
+      problems.push(`summary does not name placeholder package ${name}`);
+    }
+  }
+
   if (/six\b[^.]*placeholder/i.test(intro)) {
     problems.push('summary still calls all six packages placeholders');
   }
+
+  // REQ-F07-4: the summary still says plainly what does not exist yet.
   if (
-    /(fitness model|plan generator|local database|rule engine|dashboard UI|onboarding UI)/i.test(
+    !/(?:no|not|never|without)\b[^.]*\b(?:UI|local database|activity import|rule engine|AI)\b/i.test(
       intro,
     )
   ) {
-    problems.push('summary claims a training-logic or UI feature that does not exist yet');
+    problems.push(
+      'summary does not say plainly that no UI, storage, import, rule engine or AI ships yet',
+    );
+  }
+
+  // AC-F07-1(a): capabilities that do not exist yet may not be claimed as shipped.
+  // Sentence-level: the legitimate "no UI flow, local database ... ships yet"
+  // sentence carries one negation, a positive claim does not.
+  for (const sentence of intro.split(/(?<=[.!?])\s+/)) {
+    for (const [label, pattern] of [
+      ['a local database', /local database/i],
+      ['activity import', /activity import/i],
+      ['a rule engine', /rule engine/i],
+      ['a dashboard UI', /dashboard UI/i],
+      ['an onboarding UI', /onboarding UI/i],
+      ['an AI coach', /\bAI\b/i],
+    ]) {
+      if (pattern.test(sentence) && !NEGATION.test(sentence)) {
+        problems.push(`summary claims ${label}, which does not exist yet`);
+      }
+    }
   }
   return problems;
 }
 
-/** AC-F11-1: layout block is accurate and only shared/storage lines changed. */
+/** The four packages that carry real code after Phases 2-4 (REQ-F07-1 b). */
+const REAL_PACKAGE_DIRS = ['shared', 'storage', 'fitness', 'planner'];
+
+/** The two packages that are still Phase 1 placeholders after Phase 4. */
+const PLACEHOLDER_PACKAGE_DIRS = ['coach-engine', 'agent'];
+
+/** Indented layout lines of one package directory. */
+function layoutLinesFor(lines, dir) {
+  return lines.filter((line) => new RegExp(`^\\s{2}${dir}/`).test(line));
+}
+
+/** A layout line of one of the four real packages (may differ from the fixture). */
+function isRealPackageLine(line) {
+  return /^\s{2}(?:shared|storage|fitness|planner)\//.test(line);
+}
+
+/** A layout line of the `templates/` entry (the permitted addition). */
+function isTemplatesLayoutLine(line) {
+  return /^templates\/\s*$/.test(line) || /^\s{2}marathon-2day-v1\.\*/.test(line);
+}
+
+/** AC-F11-1 / AC-F07-2: layout block is accurate and only the real package lines changed. */
 function checkLayout(markdown, baseline) {
   const problems = [];
   const current = layoutLines(markdown);
   const base = layoutLines(baseline);
 
-  const sharedBase = base.filter((line) => /^\s{2}shared\//.test(line));
-  const storageBase = base.filter((line) => /^\s{2}storage\//.test(line));
-  if (sharedBase.length !== 1 || storageBase.length !== 1) {
-    return ['baseline layout fixture malformed (shared/storage lines)'];
+  for (const dir of [...REAL_PACKAGE_DIRS, ...PLACEHOLDER_PACKAGE_DIRS]) {
+    if (layoutLinesFor(base, dir).length !== 1) {
+      return [`baseline layout fixture malformed (${dir} line)`];
+    }
+    if (layoutLinesFor(current, dir).length !== 1) {
+      problems.push(`layout block must keep exactly one ${dir}/ line`);
+    }
   }
 
-  const stripChanged = (lines) => lines.filter((line) => !/^\s{2}(?:shared|storage)\//.test(line));
+  // AC-F07-2: only the four real package lines and the two `templates/` lines
+  // may differ from the Phase 1 baseline; every other layout line (including
+  // coach-engine/ and agent/) stays byte-identical to the fixture.
+  const stripAdapted = (lines) =>
+    lines.filter((line) => !isRealPackageLine(line) && !isTemplatesLayoutLine(line));
   try {
-    assert.deepEqual(stripChanged(current), stripChanged(base));
+    assert.deepEqual(stripAdapted(current), stripAdapted(base));
   } catch {
-    problems.push('layout lines other than shared/storage differ from the Phase 1 baseline');
+    problems.push(
+      'layout lines other than the four real packages and the templates/ entry differ from the Phase 1 baseline',
+    );
   }
-  if (current.length !== base.length) {
-    problems.push('layout block added or removed lines');
+  const templateLines = current.filter(isTemplatesLayoutLine);
+  if (current.length !== base.length + templateLines.length) {
+    problems.push(
+      `layout block added or removed lines (${base.length} baseline -> ${current.length} current)`,
+    );
+  }
+  if (templateLines.length !== 2) {
+    problems.push(
+      `layout block must carry exactly two templates/ lines (directory + built-in files), got ${templateLines.length}`,
+    );
   }
 
   const shared = current.find((line) => /^\s{2}shared\//.test(line)) ?? '';
@@ -291,6 +446,67 @@ function checkLayout(markdown, baseline) {
   }
   if (/placeholder/i.test(storage) || /Phase 5/i.test(storage)) {
     problems.push('storage layout line is still described as a placeholder');
+  }
+
+  // AC-F07-2: packages/fitness and packages/planner describe the real packages.
+  const fitness = current.find((line) => /^\s{2}fitness\//.test(line)) ?? '';
+  for (const [label, pattern] of [
+    ['@coach/fitness', /@coach\/fitness/],
+    ['fitness model', /fitness model/i],
+    ['VDOT', /\bVDOT\b/],
+    ['paces', /\bpaces?\b/i],
+    ['readiness', /readiness/i],
+  ]) {
+    if (!pattern.test(fitness)) problems.push(`fitness layout line missing ${label}`);
+  }
+  if (/placeholder/i.test(fitness) || /Phase 3/i.test(fitness)) {
+    problems.push('fitness layout line is still described as a placeholder');
+  }
+
+  const planner = current.find((line) => /^\s{2}planner\//.test(line)) ?? '';
+  for (const [label, pattern] of [
+    ['@coach/planner', /@coach\/planner/],
+    ['template parser', /template/i],
+    ['plan generator', /plan generator/i],
+    ['plan diff', /diff/i],
+    ['re-baseline', /re-?baseline/i],
+    ['built-in templates', /built-?in templates?/i],
+  ]) {
+    if (!pattern.test(planner)) problems.push(`planner layout line missing ${label}`);
+  }
+  if (/placeholder/i.test(planner) || /Phase 4/i.test(planner)) {
+    problems.push('planner layout line is still described as a placeholder');
+  }
+
+  // AC-F07-2: coach-engine/ and agent/ keep their placeholder wording verbatim.
+  for (const dir of PLACEHOLDER_PACKAGE_DIRS) {
+    const line = layoutLinesFor(current, dir)[0];
+    if (line !== undefined && line !== layoutLinesFor(base, dir)[0]) {
+      problems.push(`placeholder layout line ${dir}/ changed from the Phase 1 baseline`);
+    }
+    if (line === undefined || !/placeholder/i.test(line)) {
+      problems.push(`placeholder layout line ${dir}/ no longer says placeholder`);
+    }
+  }
+
+  // AC-F07-2 / REQ-F07-3: the templates/ entry names the built-in template
+  // directory and both delivered template files.
+  const templatesIndex = current.findIndex((line) => /^templates\/\s*$/.test(line));
+  if (templatesIndex < 0) {
+    problems.push('layout block lacks a templates/ entry');
+  } else {
+    const fileLine = current[templatesIndex + 1] ?? '';
+    if (
+      !/templates\/marathon-2day-v1\.json|\bmarathon-2day-v1\.json\b/.test(fileLine) ||
+      !/\bmarathon-2day-v1\.csv\b/.test(fileLine)
+    ) {
+      problems.push(
+        'templates/ entry does not name both marathon-2day-v1.json and marathon-2day-v1.csv',
+      );
+    }
+    if (!/built-?in/i.test(fileLine)) {
+      problems.push('templates/ entry does not say the template is built in');
+    }
   }
 
   const baseSection = sectionMatching(baseline, /^Workspace layout$/);
@@ -361,14 +577,67 @@ function checkWhatExists(markdown, baseline) {
     }
   }
 
-  // Workspace bullet must no longer call all six packages placeholders.
+  // Workspace bullet: the derived real/placeholder inventory, not a literal.
+  const inventory = packageInventory();
   const workspaceBullet = existsBullets.find(
     (item) => /`apps\/web`/.test(item) && /`apps\/api`/.test(item) && /`packages\/\*`/.test(item),
   );
   if (!workspaceBullet) {
     problems.push('"Exists now" lacks the workspace bullet');
-  } else if (/six\s+placeholder/i.test(workspaceBullet)) {
-    problems.push('workspace bullet still calls all six packages placeholders');
+  } else {
+    if (/six\s+placeholder/i.test(workspaceBullet)) {
+      problems.push('workspace bullet still calls all six packages placeholders');
+    }
+    if (!statesCount(workspaceBullet, inventory.real.length, 'real')) {
+      problems.push(
+        `workspace bullet does not state the derived real-package count (${inventory.real.length})`,
+      );
+    }
+    for (const name of inventory.real) {
+      if (!workspaceBullet.includes(name)) {
+        problems.push(`workspace bullet does not name real package ${name}`);
+      }
+    }
+    if (!statesCount(workspaceBullet, inventory.placeholders.length, 'placeholder')) {
+      problems.push(
+        `workspace bullet does not state the derived placeholder count (${inventory.placeholders.length})`,
+      );
+    }
+    for (const name of inventory.placeholders) {
+      if (!workspaceBullet.includes(name)) {
+        problems.push(`workspace bullet does not name placeholder package ${name}`);
+      }
+    }
+  }
+
+  // AC-F07-1(c): the fitness model and the planner/template engine now exist.
+  const fitnessBullet = existsBullets.find((item) => /`packages\/fitness`/.test(item));
+  if (!fitnessBullet) {
+    problems.push('"Exists now" lacks a packages/fitness bullet');
+  } else {
+    for (const [label, pattern] of [
+      ['fitness model', /fitness model/i],
+      ['VDOT', /\bVDOT\b/],
+      ['paces', /\bpaces?\b/i],
+      ['readiness', /readiness/i],
+    ]) {
+      if (!pattern.test(fitnessBullet)) problems.push(`fitness bullet missing ${label}`);
+    }
+  }
+
+  const plannerBullet = existsBullets.find((item) => /`packages\/planner`/.test(item));
+  if (!plannerBullet) {
+    problems.push('"Exists now" lacks a packages/planner bullet');
+  } else {
+    for (const [label, pattern] of [
+      ['parseTemplate', /parseTemplate/],
+      ['generatePlan', /generatePlan/],
+      ['rebaselinePlan', /rebaselinePlan/],
+      ['diffPlans', /diffPlans/],
+      ['built-in template files', /templates\/marathon-2day-v1\.(?:json|csv)/],
+    ]) {
+      if (!pattern.test(plannerBullet)) problems.push(`planner bullet missing ${label}`);
+    }
   }
 
   // Every other Phase 1 "Exists now" bullet stays verbatim.
@@ -382,34 +651,52 @@ function checkWhatExists(markdown, baseline) {
     }
   }
 
-  // Training-logic bullet drops schemas/units/storage contracts, keeps Phases 3-11.
-  const trainingBullet = missingBullets.find((item) => /^Training logic:/i.test(item));
+  // AC-F07-1(c) / AC-F07-4: the does-not-exist block may drop what now exists but
+  // must stay non-empty (no false completeness claim) and keep the honest list.
+  if (missingBullets.length === 0) {
+    problems.push('"Does not exist yet" block is empty (false completeness claim)');
+  }
+  const trainingBullet = missingBullets.find((item) => /^Training (?:logic|features):/i.test(item));
   if (!trainingBullet) {
-    problems.push('"Does not exist yet" lacks the Training logic bullet');
+    problems.push('"Does not exist yet" lacks a training bullet');
   } else {
     if (/\bschemas?\b|\bunits?\b|storage\s+contracts?/i.test(trainingBullet)) {
-      problems.push('training-logic bullet still claims schemas/units/storage contracts missing');
+      problems.push('training bullet still claims schemas/units/storage contracts missing');
     }
+    // Training logic now partly exists: these may not be listed as missing.
     for (const [label, pattern] of [
       ['fitness model', /fitness model/i],
       ['plan generator', /plan generator/i],
+      ['template engine', /template engine/i],
+    ]) {
+      if (pattern.test(trainingBullet)) {
+        problems.push(`training bullet still claims the ${label} is missing`);
+      }
+    }
+    for (const [label, pattern] of [
       ['local database', /local database/i],
       ['activity import', /activity import/i],
       ['check-ins', /check-ins/i],
       ['rule engine', /rule engine/i],
-      ['onboarding/dashboard UI', /onboarding and dashboard UI/i],
+      ['onboarding screens', /onboarding/i],
+      ['dashboard screens', /dashboard/i],
+      ['future-paces screens', /future-paces/i],
       ['demo-data generator', /demo-data generator/i],
-      ['Phases 3-11', /Phases\s+3\s*[–-]\s*11/],
     ]) {
-      if (!pattern.test(trainingBullet)) problems.push(`training-logic bullet lost ${label}`);
+      if (!pattern.test(trainingBullet)) problems.push(`training bullet lost ${label}`);
     }
-    if (/Phases\s+2\s*[–-]\s*11/.test(trainingBullet)) {
-      problems.push('training-logic bullet still ranges from Phases 2-11');
+    const laterRange = /Phases\s+(\d+)\s*[–-]\s*11/.exec(trainingBullet);
+    if (!laterRange) {
+      problems.push('training bullet lost its later-phase range (Phases 5–11)');
+    } else if (Number(laterRange[1]) < 5) {
+      problems.push(`training bullet claims work from Phases ${laterRange[1]}–11 is still missing`);
     }
   }
 
   // Later-phase bullets stay verbatim.
-  const baseTraining = baseMissingBullets.find((item) => /^Training logic:/i.test(item));
+  const baseTraining = baseMissingBullets.find((item) =>
+    /^Training (?:logic|features):/i.test(item),
+  );
   for (const baseBullet of baseMissingBullets) {
     if (baseBullet === baseTraining) continue;
     if (!missingBullets.includes(baseBullet)) {
@@ -743,13 +1030,13 @@ describe('F11 negative controls — a violating README must fail the guard', () 
 
   it('a claimed-but-missing feature in the summary is rejected', () => {
     const mutated = mutate(
-      'no training logic ships yet.',
-      'the plan generator, fitness model and dashboard UI ship now.',
+      'and no UI flow, local database, activity',
+      'and the local database, the rule engine, activity',
     );
     assert.ok(checkSummary(mutated).length > 0);
 
     const sixPlaceholders = mutate(
-      'other four packages are still placeholders',
+      'Two packages\n(`coach-engine` and `agent`) are still placeholders',
       'all six packages are placeholder stubs',
     );
     assert.ok(checkSummary(sixPlaceholders).length > 0);
@@ -777,8 +1064,8 @@ describe('F11 negative controls — a violating README must fail the guard', () 
 
   it('a does-not-exist list that still claims schemas/units/storage contracts fail', () => {
     const mutated = mutate(
-      '- Training logic: fitness model, plan generator, local database, activity import, check-ins,\n  rule engine, onboarding and dashboard UI, demo-data generator (Phases 3–11).',
-      '- Training logic: schemas, units, storage contracts, fitness model, plan generator, local\n  database, activity import, check-ins, rule engine, onboarding and dashboard UI, demo-data\n  generator (Phases 2–11).',
+      '- Training features: local database and export/import, activity import, check-ins and the\n  review screens, the rule engine and its adjustments, onboarding, dashboard and future-paces\n  screens, the demo-data generator (Phases 5–11).',
+      '- Training features: schemas, units, storage contracts, fitness model, plan generator, local\n  database, activity import, check-ins, rule engine, onboarding and dashboard UI, demo-data\n  generator (Phases 2–11).',
     );
     assert.ok(checkWhatExists(mutated, BASELINE).length > 0);
   });
@@ -832,8 +1119,8 @@ describe('F11 negative controls — a violating README must fail the guard', () 
         ),
       (text) =>
         text.replace(
-          'no training logic ships yet.',
-          'the plan generator, fitness model and dashboard UI ship now.',
+          'and no UI flow, local database, activity',
+          'and the local database, the rule engine, activity',
         ),
       (text) =>
         text.replace(

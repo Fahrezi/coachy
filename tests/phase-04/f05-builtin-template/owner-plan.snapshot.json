@@ -1,0 +1,2620 @@
+{
+  "plan": {
+    "id": "3326T2W0005C2XZEE3KNVN3YPM",
+    "schemaVersion": 1,
+    "createdAt": "2026-11-23T00:00:00.000Z",
+    "updatedAt": "2026-11-23T00:00:00.000Z",
+    "deletedAt": null,
+    "templateId": "marathon-2day-v1",
+    "version": 1,
+    "inputHash": "fnv1a32:3fa935e1",
+    "weeks": [
+      {
+        "weekNo": 1,
+        "phase": "base",
+        "startDate": "2026-11-23",
+        "plannedKm": 18,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "3SS4SMM000WPZSJWTD4W0XQDCF",
+            "weekNo": 1,
+            "day": "sun",
+            "date": "2026-11-29",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 13 km",
+            "plannedDistanceM": 13000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 526
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "46EHNEP000CE4HCFEAY1ZA8CJR",
+            "weekNo": 1,
+            "day": "sat",
+            "date": "2026-11-28",
+            "slot": "quality",
+            "kind": "time_trial",
+            "title": "5K time trial",
+            "plannedDistanceM": 5000,
+            "targets": [
+              {
+                "label": "current_race",
+                "paceSecPerKm": 415
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": null
+          },
+          {
+            "id": "1W5ACVJ000J6VXT0ZS3X2PPRC7",
+            "weekNo": 1,
+            "day": "mon",
+            "date": "2026-11-23",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "02HXV36000K6ZMTWR14YTXQJFF",
+            "weekNo": 1,
+            "day": "wed",
+            "date": "2026-11-25",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "67G29SR000TYRJ7ZBF96XSB9W1",
+            "weekNo": 1,
+            "day": "thu",
+            "date": "2026-11-26",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 2,
+        "phase": "base",
+        "startDate": "2026-11-30",
+        "plannedKm": 20,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "1N1XFAG000SYMHQX9Q261NV7VS",
+            "weekNo": 2,
+            "day": "sat",
+            "date": "2026-12-05",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 524
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 391
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "6WYPHG2000X47KAPTHEYEW669Z",
+            "weekNo": 2,
+            "day": "sun",
+            "date": "2026-12-06",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 14 km",
+            "plannedDistanceM": 14000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 524
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "1G7G934000MNZNJCRDWZ0SQNDF",
+            "weekNo": 2,
+            "day": "mon",
+            "date": "2026-11-30",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "7VK48ZG000VPVJM0T53Y8PQBC7",
+            "weekNo": 2,
+            "day": "wed",
+            "date": "2026-12-02",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "110FK7E000ASY0JBZE2JHCH1NC",
+            "weekNo": 2,
+            "day": "thu",
+            "date": "2026-12-03",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 3,
+        "phase": "base",
+        "startDate": "2026-12-07",
+        "plannedKm": 21,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "6V0QSAJ000TFWHYH9TC23TV8P8",
+            "weekNo": 3,
+            "day": "sat",
+            "date": "2026-12-12",
+            "slot": "quality",
+            "kind": "easy",
+            "title": "easy 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-strides"
+          },
+          {
+            "id": "7T3RK9G0007MBRJRX5FZRWP3F7",
+            "weekNo": 3,
+            "day": "sun",
+            "date": "2026-12-13",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 15 km",
+            "plannedDistanceM": 15000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 522
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "2AN22AP000V7ZRVCT1CZTHQA6E",
+            "weekNo": 3,
+            "day": "mon",
+            "date": "2026-12-07",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "6197H220000WPN6YBFJPXY2DTX",
+            "weekNo": 3,
+            "day": "wed",
+            "date": "2026-12-09",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "075NWAW000AWRGQSFFS6HQT9R1",
+            "weekNo": 3,
+            "day": "thu",
+            "date": "2026-12-10",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 4,
+        "phase": "base",
+        "startDate": "2026-12-14",
+        "plannedKm": 14.7,
+        "isRecovery": true,
+        "sessions": [
+          {
+            "id": "0EKXY2W000WJZ9GWKWARR0ND4E",
+            "weekNo": 4,
+            "day": "sat",
+            "date": "2026-12-19",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4.2 km",
+            "plannedDistanceM": 4200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 520
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 387
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "1BK9G1E000JPXMJVSDAFGGFHFB",
+            "weekNo": 4,
+            "day": "sun",
+            "date": "2026-12-20",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 10.5 km",
+            "plannedDistanceM": 10500,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 520
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "0144R28000JHQE1EHC0SW55H4Y",
+            "weekNo": 4,
+            "day": "mon",
+            "date": "2026-12-14",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0FHRETW000EH72G0GCWV09MH0Y",
+            "weekNo": 4,
+            "day": "wed",
+            "date": "2026-12-16",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "71E2TR2000WG530NJCEACBW51T",
+            "weekNo": 4,
+            "day": "thu",
+            "date": "2026-12-17",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 5,
+        "phase": "base",
+        "startDate": "2026-12-21",
+        "plannedKm": 23,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "55A9RJY000GPNKJQRX8F8ZENBV",
+            "weekNo": 5,
+            "day": "sat",
+            "date": "2026-12-26",
+            "slot": "quality",
+            "kind": "easy",
+            "title": "easy 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-strides"
+          },
+          {
+            "id": "0SVV9TW000RTG7MN2Y709ES5KG",
+            "weekNo": 5,
+            "day": "sun",
+            "date": "2026-12-27",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 17 km",
+            "plannedDistanceM": 17000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 518
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "4W67QDT000XC8KEQC3N77ZBEZ1",
+            "weekNo": 5,
+            "day": "mon",
+            "date": "2026-12-21",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "17EMNXE000GYPKPR8Z8Q9ZKDYX",
+            "weekNo": 5,
+            "day": "wed",
+            "date": "2026-12-23",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "1QX4WBG000W2X2R1J84AA6XC4A",
+            "weekNo": 5,
+            "day": "thu",
+            "date": "2026-12-24",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 6,
+        "phase": "base",
+        "startDate": "2026-12-28",
+        "plannedKm": 24,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "401S3ER000S2H19VK07AP8D63J",
+            "weekNo": 6,
+            "day": "sat",
+            "date": "2027-01-02",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 516
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 385
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "5HYJGPA000EPDW3SRD6DCQZ9EB",
+            "weekNo": 6,
+            "day": "sun",
+            "date": "2027-01-03",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 18 km",
+            "plannedDistanceM": 18000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 516
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "0MV8W5C000DX4J7Z87W6XSB7VS",
+            "weekNo": 6,
+            "day": "mon",
+            "date": "2026-12-28",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0EZ3B9R000HXMXQD9705SMTQHR",
+            "weekNo": 6,
+            "day": "wed",
+            "date": "2026-12-30",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "339FV16000NB85X10J733ESPG0",
+            "weekNo": 6,
+            "day": "thu",
+            "date": "2026-12-31",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 7,
+        "phase": "base",
+        "startDate": "2027-01-04",
+        "plannedKm": 25,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "3WQ72ET0006SE85A6EYGD401HC",
+            "weekNo": 7,
+            "day": "sat",
+            "date": "2027-01-09",
+            "slot": "quality",
+            "kind": "easy",
+            "title": "easy 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-strides"
+          },
+          {
+            "id": "39JHAZR000TYRJ7ZBF96XSB9W1",
+            "weekNo": 7,
+            "day": "sun",
+            "date": "2027-01-10",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 19 km",
+            "plannedDistanceM": 19000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 515
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "0RY9W4Y000KB04WX1JB3K0RTMG",
+            "weekNo": 7,
+            "day": "mon",
+            "date": "2027-01-04",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "106PBWA0003S26N45PVG12GKKM",
+            "weekNo": 7,
+            "day": "wed",
+            "date": "2027-01-06",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "7FFQT4M000GSG3M57ES2H7RNHG",
+            "weekNo": 7,
+            "day": "thu",
+            "date": "2027-01-07",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 8,
+        "phase": "base",
+        "startDate": "2027-01-11",
+        "plannedKm": 17.5,
+        "isRecovery": true,
+        "sessions": [
+          {
+            "id": "6SGDYH4000PE6PEG8VYQ7TKRXX",
+            "weekNo": 8,
+            "day": "sat",
+            "date": "2027-01-16",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4.2 km",
+            "plannedDistanceM": 4200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 513
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 382
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "2FYEFPP000GAM3CQ7A22FC8MKR",
+            "weekNo": 8,
+            "day": "sun",
+            "date": "2027-01-17",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 13.3 km",
+            "plannedDistanceM": 13300,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 513
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "409EAEG000PP7G3PRXYXMM71AZ",
+            "weekNo": 8,
+            "day": "mon",
+            "date": "2027-01-11",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "006BZ84000AMQGKRXXJXRMQ1AZ",
+            "weekNo": 8,
+            "day": "wed",
+            "date": "2027-01-13",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "0WC596T000NQ9ZJ7T5DE8VEZD3",
+            "weekNo": 8,
+            "day": "thu",
+            "date": "2027-01-14",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 9,
+        "phase": "base",
+        "startDate": "2027-01-18",
+        "plannedKm": 27,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "5YG7Q16000G2K38PQ81TEC5C6P",
+            "weekNo": 9,
+            "day": "sat",
+            "date": "2027-01-23",
+            "slot": "quality",
+            "kind": "easy",
+            "title": "easy 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-strides"
+          },
+          {
+            "id": "7F3BVT4000F9A2W272QJB71AM4",
+            "weekNo": 9,
+            "day": "sun",
+            "date": "2027-01-24",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 21 km",
+            "plannedDistanceM": 21000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 511
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "3SZ2MA2000X883CQ2JF2FC86J0",
+            "weekNo": 9,
+            "day": "mon",
+            "date": "2027-01-18",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "1G00W4P00079GEW552S1B7R2HG",
+            "weekNo": 9,
+            "day": "wed",
+            "date": "2027-01-20",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "51YRSE800003D4R9MREBJBWC0A",
+            "weekNo": 9,
+            "day": "thu",
+            "date": "2027-01-21",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 10,
+        "phase": "base",
+        "startDate": "2027-01-25",
+        "plannedKm": 28,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "4E4EA0P000RKN7H7HCABG0D55T",
+            "weekNo": 10,
+            "day": "sat",
+            "date": "2027-01-30",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 509
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 379
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "3VQE6AM0001QKW36VN9WMG7QDQ",
+            "weekNo": 10,
+            "day": "sun",
+            "date": "2027-01-31",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 22 km",
+            "plannedDistanceM": 22000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 509
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "6VSCSHJ000MF4YY58B65BQTWWS",
+            "weekNo": 10,
+            "day": "mon",
+            "date": "2027-01-25",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "4XPJMH60008DMZE7DBT5FRAWWS",
+            "weekNo": 10,
+            "day": "wed",
+            "date": "2027-01-27",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "60RT8QR00080D8RSPRP8JFW47A",
+            "weekNo": 10,
+            "day": "thu",
+            "date": "2027-01-28",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 11,
+        "phase": "base",
+        "startDate": "2027-02-01",
+        "plannedKm": 29,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "46AW60M000K9T4WA02VJV90TJ4",
+            "weekNo": 11,
+            "day": "sat",
+            "date": "2027-02-06",
+            "slot": "quality",
+            "kind": "easy",
+            "title": "easy 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-strides"
+          },
+          {
+            "id": "393G7H6000CA41CF6AY1ZA94NR",
+            "weekNo": 11,
+            "day": "sun",
+            "date": "2027-02-07",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 23 km",
+            "plannedDistanceM": 23000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 507
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "73CJJP00007GB8GRN4FVRCMV26",
+            "weekNo": 11,
+            "day": "mon",
+            "date": "2027-02-01",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "1E0TVEM000RAE7CKS90FEVF4BB",
+            "weekNo": 11,
+            "day": "wed",
+            "date": "2027-02-03",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "2Z3HECA0000RP54Y4YRKN10DJW",
+            "weekNo": 11,
+            "day": "thu",
+            "date": "2027-02-04",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 12,
+        "phase": "base",
+        "startDate": "2027-02-08",
+        "plannedKm": 20.3,
+        "isRecovery": true,
+        "sessions": [
+          {
+            "id": "318C7CJ000Z4FMATV1GYPX7JFF",
+            "weekNo": 12,
+            "day": "sat",
+            "date": "2027-02-13",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4.2 km",
+            "plannedDistanceM": 4200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 505
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 376
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "7YTMKZG000YB63W62T6JK81GMW",
+            "weekNo": 12,
+            "day": "sun",
+            "date": "2027-02-14",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 16.1 km",
+            "plannedDistanceM": 16100,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 505
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "1NTZE8P000S3Q7S8HGAVJ0N65Y",
+            "weekNo": 12,
+            "day": "mon",
+            "date": "2027-02-08",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "31B4B82000SKS1GFHMBA0ADZ12",
+            "weekNo": 12,
+            "day": "wed",
+            "date": "2027-02-10",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "12AQ7RW000JDPME89B0QFVJRSX",
+            "weekNo": 12,
+            "day": "thu",
+            "date": "2027-02-11",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 13,
+        "phase": "base",
+        "startDate": "2027-02-15",
+        "plannedKm": 31,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "4W5C9CG000S2H19VHG19Y5D63J",
+            "weekNo": 13,
+            "day": "sat",
+            "date": "2027-02-20",
+            "slot": "quality",
+            "kind": "easy",
+            "title": "easy 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-strides"
+          },
+          {
+            "id": "298EXP2000GJND1XQC28W5XD6T",
+            "weekNo": 13,
+            "day": "sun",
+            "date": "2027-02-21",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 25 km",
+            "plannedDistanceM": 25000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 503
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "5VXHY94000YB6AD02T6G7EG8QW",
+            "weekNo": 13,
+            "day": "mon",
+            "date": "2027-02-15",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "1Q0R15G000CCYTZ2EAMGBZ2CGC",
+            "weekNo": 13,
+            "day": "wed",
+            "date": "2027-02-17",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "5BVEFDE000QZJQ76AQFM5K3VRN",
+            "weekNo": 13,
+            "day": "thu",
+            "date": "2027-02-18",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 14,
+        "phase": "base",
+        "startDate": "2027-02-22",
+        "plannedKm": 32,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "1C554CY000P3B692J8DZY25056",
+            "weekNo": 14,
+            "day": "sat",
+            "date": "2027-02-27",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 502
+              },
+              {
+                "label": "threshold+5s",
+                "paceSecPerKm": 373
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-base-tempo"
+          },
+          {
+            "id": "4JYGXRW0004FYXFCDVJNQMKWYD",
+            "weekNo": 14,
+            "day": "sun",
+            "date": "2027-02-28",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 26 km",
+            "plannedDistanceM": 26000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 502
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-easy"
+          },
+          {
+            "id": "1RSH8BT000W842WN3TM33ESCER",
+            "weekNo": 14,
+            "day": "mon",
+            "date": "2027-02-22",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "6XW7P3E000598DW162X1V9RPM0",
+            "weekNo": 14,
+            "day": "wed",
+            "date": "2027-02-24",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "2S52AHG000MY0Z7K8FX5DKAXTH",
+            "weekNo": 14,
+            "day": "thu",
+            "date": "2027-02-25",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 15,
+        "phase": "build",
+        "startDate": "2027-03-01",
+        "plannedKm": 33,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "5BFBBMW000RTG7MN2Y709ES5KG",
+            "weekNo": 15,
+            "day": "sat",
+            "date": "2027-03-06",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 500
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 367
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-tempo"
+          },
+          {
+            "id": "7A4J07E000C63HAEZS3YPX74NR",
+            "weekNo": 15,
+            "day": "sun",
+            "date": "2027-03-07",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 27 km",
+            "plannedDistanceM": 27000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 500
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "0BA6NG8000AMQT2YZDRWWH71K0",
+            "weekNo": 15,
+            "day": "mon",
+            "date": "2027-03-01",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "5F6B9RW0000KFBH4MWES82NN5E",
+            "weekNo": 15,
+            "day": "wed",
+            "date": "2027-03-03",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "54MM6Y2000X883CQ2JF2FC86J0",
+            "weekNo": 15,
+            "day": "thu",
+            "date": "2027-03-04",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 16,
+        "phase": "build",
+        "startDate": "2027-03-08",
+        "plannedKm": 23.1,
+        "isRecovery": true,
+        "sessions": [
+          {
+            "id": "3PHSMRT000FAGCDV0J71F88JKG",
+            "weekNo": 16,
+            "day": "sat",
+            "date": "2027-03-13",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4.2 km",
+            "plannedDistanceM": 4200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 498
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 365
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-cruise"
+          },
+          {
+            "id": "0SPQFXR000QYCGQSAQ66HQV3V9",
+            "weekNo": 16,
+            "day": "sun",
+            "date": "2027-03-14",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 18.9 km",
+            "plannedDistanceM": 18900,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 498
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "6NYG9AY000VM1S3DVNKCMMZBEK",
+            "weekNo": 16,
+            "day": "mon",
+            "date": "2027-03-08",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0NGX6TA000CJ5B1NQW4946X55T",
+            "weekNo": 16,
+            "day": "wed",
+            "date": "2027-03-10",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "0DKVHTM00007DVB3V98CEZFMDB",
+            "weekNo": 16,
+            "day": "thu",
+            "date": "2027-03-11",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 17,
+        "phase": "build",
+        "startDate": "2027-03-15",
+        "plannedKm": 36.3,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "0B7PYMA000BA0ADK7J30Z692NG",
+            "weekNo": 17,
+            "day": "sun",
+            "date": "2027-03-21",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 15.2 km",
+            "plannedDistanceM": 15200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 496
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "5MXVW8R000XF2KE4C3BQ7TKEWN",
+            "weekNo": 17,
+            "day": "sat",
+            "date": "2027-03-20",
+            "slot": "quality",
+            "kind": "race",
+            "title": "Half marathon test",
+            "plannedDistanceM": 21097,
+            "targets": [
+              {
+                "label": "current_race",
+                "paceSecPerKm": 390
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": null
+          },
+          {
+            "id": "4H13S3C000E1529ZG8WAY9D83T",
+            "weekNo": 17,
+            "day": "mon",
+            "date": "2027-03-15",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0EMVJ7R000NJ3FHMJ43T86MZ2P",
+            "weekNo": 17,
+            "day": "wed",
+            "date": "2027-03-17",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "6AYH8F6000M73NAYR95YYY7MFQ",
+            "weekNo": 17,
+            "day": "thu",
+            "date": "2027-03-18",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 18,
+        "phase": "build",
+        "startDate": "2027-03-22",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "4TCS636000GPNKJQZD2EGWFDEV",
+            "weekNo": 18,
+            "day": "sat",
+            "date": "2027-03-27",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 495
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 363
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-cruise"
+          },
+          {
+            "id": "3Q74QG4000T6NRAQSS2FPWE0EV",
+            "weekNo": 18,
+            "day": "sun",
+            "date": "2027-03-28",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 495
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "0T0ZEG2000NZAZP88Q7NHRKQR5",
+            "weekNo": 18,
+            "day": "mon",
+            "date": "2027-03-22",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0CHCR2P000S7QQV8SHAZJGQ6DZ",
+            "weekNo": 18,
+            "day": "wed",
+            "date": "2027-03-24",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "2MYGXW8000JSRE5F1E11X59HN0",
+            "weekNo": 18,
+            "day": "thu",
+            "date": "2027-03-25",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 19,
+        "phase": "build",
+        "startDate": "2027-03-29",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "73N1EV4000J1N487QRTAP8DG4T",
+            "weekNo": 19,
+            "day": "sat",
+            "date": "2027-04-03",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 493
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 361
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-tempo"
+          },
+          {
+            "id": "0CE504P00075FYT4X1RXAQP29F",
+            "weekNo": 19,
+            "day": "sun",
+            "date": "2027-04-04",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 493
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "7Q4VBCG000VYWJP1A7469PVBW9",
+            "weekNo": 19,
+            "day": "mon",
+            "date": "2027-03-29",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "7CBH0Y4000SJK80PHM1VMC5ZEP",
+            "weekNo": 19,
+            "day": "wed",
+            "date": "2027-03-31",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "2XX59CT000ZMHMJVWNQFGGFKFK",
+            "weekNo": 19,
+            "day": "thu",
+            "date": "2027-04-01",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 20,
+        "phase": "build",
+        "startDate": "2027-04-05",
+        "plannedKm": 25.2,
+        "isRecovery": true,
+        "sessions": [
+          {
+            "id": "1R0DXW00003VW6MH46C39ARKH8",
+            "weekNo": 20,
+            "day": "sat",
+            "date": "2027-04-10",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4.2 km",
+            "plannedDistanceM": 4200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 491
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 360
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-cruise"
+          },
+          {
+            "id": "5GRW96J000P3BFR8GR7SJ8N056",
+            "weekNo": 20,
+            "day": "sun",
+            "date": "2027-04-11",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 21 km",
+            "plannedDistanceM": 21000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 491
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "1P23EMM000HSM4477PT2N88QHR",
+            "weekNo": 20,
+            "day": "mon",
+            "date": "2027-04-05",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "74MK4C0000DD2VF4EKNMFZK6VN",
+            "weekNo": 20,
+            "day": "wed",
+            "date": "2027-04-07",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "6Y6CTPY0002RYCNW5ETHH8HSGC",
+            "weekNo": 20,
+            "day": "thu",
+            "date": "2027-04-08",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 21,
+        "phase": "build",
+        "startDate": "2027-04-12",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "40BCNW2000WW6K6PAFEPDW25SX",
+            "weekNo": 21,
+            "day": "sat",
+            "date": "2027-04-17",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 489
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 359
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-tempo"
+          },
+          {
+            "id": "5K4T620000XQ3KJ4TN5YGQP7FQ",
+            "weekNo": 21,
+            "day": "sun",
+            "date": "2027-04-18",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 489
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "7BCHBC6000NB85X10J733ESPG0",
+            "weekNo": 21,
+            "day": "mon",
+            "date": "2027-04-12",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "11VF80J0001WTNQ0BQKQ1YKQR5",
+            "weekNo": 21,
+            "day": "wed",
+            "date": "2027-04-14",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "00ZX56C0008GFFFMEWPT86MX2E",
+            "weekNo": 21,
+            "day": "thu",
+            "date": "2027-04-15",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 22,
+        "phase": "build",
+        "startDate": "2027-04-19",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "5B5ZG040002QQWK8VXAWRGPH8Z",
+            "weekNo": 22,
+            "day": "sat",
+            "date": "2027-04-24",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 488
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 357
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-cruise"
+          },
+          {
+            "id": "32C36XP000NK9611GM7B4EWZ52",
+            "weekNo": 22,
+            "day": "sun",
+            "date": "2027-04-25",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 488
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "2ZH7SDG00007DMT9V98ETRZMDB",
+            "weekNo": 22,
+            "day": "mon",
+            "date": "2027-04-19",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "74E1PH4000J5NMA7ZSTEPRFGCV",
+            "weekNo": 22,
+            "day": "wed",
+            "date": "2027-04-21",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "72RKBXT000YCCKYSCBP7BZVGZ9",
+            "weekNo": 22,
+            "day": "thu",
+            "date": "2027-04-22",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 23,
+        "phase": "build",
+        "startDate": "2027-04-26",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "2B5CCW6000S3Q7S8HGAVJ0NY0Y",
+            "weekNo": 23,
+            "day": "sat",
+            "date": "2027-05-01",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 486
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 356
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-tempo"
+          },
+          {
+            "id": "0NDBQX40000ZGVQ5BF94HZTDRH",
+            "weekNo": 23,
+            "day": "sun",
+            "date": "2027-05-02",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 486
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "5N5C9D2000GTPD5Y7E2GX61DPW",
+            "weekNo": 23,
+            "day": "mon",
+            "date": "2027-04-26",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "5RH6CSP000YWETQMAZGM9KKHZD",
+            "weekNo": 23,
+            "day": "wed",
+            "date": "2027-04-28",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "7RTHR9800017HNABX1FFPWEE8K",
+            "weekNo": 23,
+            "day": "thu",
+            "date": "2027-04-29",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 24,
+        "phase": "build",
+        "startDate": "2027-05-03",
+        "plannedKm": 25.2,
+        "isRecovery": true,
+        "sessions": [
+          {
+            "id": "687CF08000Z79MA7WHDFEVEA83",
+            "weekNo": 24,
+            "day": "sat",
+            "date": "2027-05-08",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4.2 km",
+            "plannedDistanceM": 4200,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 484
+              },
+              {
+                "label": "threshold",
+                "paceSecPerKm": 355
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-build-cruise"
+          },
+          {
+            "id": "5KSFS4T000MK5F05HWCA4AWX4T",
+            "weekNo": 24,
+            "day": "sun",
+            "date": "2027-05-09",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 21 km",
+            "plannedDistanceM": 21000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 484
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-build-easy"
+          },
+          {
+            "id": "2KRVW6W0007MBZ3JYNNY4P63F7",
+            "weekNo": 24,
+            "day": "mon",
+            "date": "2027-05-03",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0B492Y8000MY0Z7K9Z365PBNXH",
+            "weekNo": 24,
+            "day": "wed",
+            "date": "2027-05-05",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "2RDEBGP000MB45CZ0A62ZE8WMR",
+            "weekNo": 24,
+            "day": "thu",
+            "date": "2027-05-06",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 25,
+        "phase": "peak",
+        "startDate": "2027-05-10",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "4ETTDGA000TZYJ6JBFJPXY21SD",
+            "weekNo": 25,
+            "day": "sat",
+            "date": "2027-05-15",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 483
+              },
+              {
+                "label": "marathon",
+                "paceSecPerKm": 379
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-peak-racepace"
+          },
+          {
+            "id": "7ZVHZ0800037SPAFXHHFZDEJH4",
+            "weekNo": 25,
+            "day": "sun",
+            "date": "2027-05-16",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 483
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-peak-easy"
+          },
+          {
+            "id": "5T79JEE000YCCTFKCBP4ZPA8T9",
+            "weekNo": 25,
+            "day": "mon",
+            "date": "2027-05-10",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "3Q84RJT000DE8VFQ83557QAEV1",
+            "weekNo": 25,
+            "day": "wed",
+            "date": "2027-05-12",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "38SEYG4000FHB302Q4QTC75B46",
+            "weekNo": 25,
+            "day": "thu",
+            "date": "2027-05-13",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 26,
+        "phase": "peak",
+        "startDate": "2027-05-17",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "30Y3MMC0005C2XZEE3KNVN2PSN",
+            "weekNo": 26,
+            "day": "sat",
+            "date": "2027-05-22",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 481
+              },
+              {
+                "label": "marathon",
+                "paceSecPerKm": 378
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-peak-racepace"
+          },
+          {
+            "id": "6CCNAVY000QZJQ76AQFM5K33XN",
+            "weekNo": 26,
+            "day": "sun",
+            "date": "2027-05-23",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 481
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-mp-finish"
+          },
+          {
+            "id": "2YVQPFR000RPFH3TTX6YMR75BF",
+            "weekNo": 26,
+            "day": "mon",
+            "date": "2027-05-17",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "717ZXBC000H5HKT5S1ZFATZECK",
+            "weekNo": 26,
+            "day": "wed",
+            "date": "2027-05-19",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "0WD79QJ0003S26N446NK9FHVGM",
+            "weekNo": 26,
+            "day": "thu",
+            "date": "2027-05-20",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 27,
+        "phase": "peak",
+        "startDate": "2027-05-24",
+        "plannedKm": 36,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "6HX3X0E000WW6SQGBZMMSNJ5SX",
+            "weekNo": 27,
+            "day": "sat",
+            "date": "2027-05-29",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 479
+              },
+              {
+                "label": "marathon",
+                "paceSecPerKm": 376
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-peak-racepace"
+          },
+          {
+            "id": "340VCBC000FHB302GMXV4A5B46",
+            "weekNo": 27,
+            "day": "sun",
+            "date": "2027-05-30",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 30 km",
+            "plannedDistanceM": 30000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 479
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-peak-easy"
+          },
+          {
+            "id": "56CN2FA0007NHRKBYNZCGMEVCK",
+            "weekNo": 27,
+            "day": "mon",
+            "date": "2027-05-24",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "1M85QKY000KZ2N6Y9QBQNH2VWN",
+            "weekNo": 27,
+            "day": "wed",
+            "date": "2027-05-26",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "0T0NA30000REEGZT9B0NVN3WYD",
+            "weekNo": 27,
+            "day": "thu",
+            "date": "2027-05-27",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 28,
+        "phase": "taper",
+        "startDate": "2027-05-31",
+        "plannedKm": 18,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "0KG2F1G000B0SA8ZP0K86ECA02",
+            "weekNo": 28,
+            "day": "sat",
+            "date": "2027-06-05",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4 km",
+            "plannedDistanceM": 4000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 478
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-taper-sharp"
+          },
+          {
+            "id": "40CK9320007NHRKBX5SFRHEVCK",
+            "weekNo": 28,
+            "day": "sun",
+            "date": "2027-06-06",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 14 km",
+            "plannedDistanceM": 14000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 478
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-taper-16"
+          },
+          {
+            "id": "5Z5PJ240009GK01PNMHSM44Z2P",
+            "weekNo": 28,
+            "day": "mon",
+            "date": "2027-05-31",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "7ZCFTGG000EX8W97EZQ4NGAHS1",
+            "weekNo": 28,
+            "day": "wed",
+            "date": "2027-06-02",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "6NASD6E000Z0FASMMGPS26MA2E",
+            "weekNo": 28,
+            "day": "thu",
+            "date": "2027-06-03",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 29,
+        "phase": "taper",
+        "startDate": "2027-06-07",
+        "plannedKm": 14,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "4ZNJFHJ000QZJGPC979NSSK3XN",
+            "weekNo": 29,
+            "day": "sat",
+            "date": "2027-06-12",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4 km",
+            "plannedDistanceM": 4000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 476
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-taper-sharp"
+          },
+          {
+            "id": "1PQKGMG000SEJHFW9K1NZNK6VN",
+            "weekNo": 29,
+            "day": "sun",
+            "date": "2027-06-13",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 10 km",
+            "plannedDistanceM": 10000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 476
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-taper-20"
+          },
+          {
+            "id": "7ZVB9HP0002MXWKVVXMCRNFS8B",
+            "weekNo": 29,
+            "day": "mon",
+            "date": "2027-06-07",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "0G927B20009HS9HFNMV802CZ52",
+            "weekNo": 29,
+            "day": "wed",
+            "date": "2027-06-09",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "7PKHCHW0001QKW36X5FXCK7QDQ",
+            "weekNo": 29,
+            "day": "thu",
+            "date": "2027-06-10",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      },
+      {
+        "weekNo": 30,
+        "phase": "taper",
+        "startDate": "2027-06-14",
+        "plannedKm": 10,
+        "isRecovery": false,
+        "sessions": [
+          {
+            "id": "0WVMWVJ000X0738PJGETEC5E6Y",
+            "weekNo": 30,
+            "day": "sat",
+            "date": "2027-06-19",
+            "slot": "quality",
+            "kind": "quality",
+            "title": "quality 4 km",
+            "plannedDistanceM": 4000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 475
+              },
+              {
+                "label": "goal",
+                "paceSecPerKm": 341
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "q-taper-sharp"
+          },
+          {
+            "id": "1EYR72G000YQ7M26TX6YMR7HCZ",
+            "weekNo": 30,
+            "day": "sun",
+            "date": "2027-06-20",
+            "slot": "long",
+            "kind": "long",
+            "title": "long 6 km",
+            "plannedDistanceM": 6000,
+            "targets": [
+              {
+                "label": "easy_slow",
+                "paceSecPerKm": 475
+              }
+            ],
+            "strengthTemplate": null,
+            "templateSessionId": "l-taper-24"
+          },
+          {
+            "id": "2THJBZP000C2316EE7XNXT2BTN",
+            "weekNo": 30,
+            "day": "mon",
+            "date": "2027-06-14",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength A",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "A",
+            "templateSessionId": null
+          },
+          {
+            "id": "6WZA112000FTJCNW761GS5HBPM",
+            "weekNo": 30,
+            "day": "wed",
+            "date": "2027-06-16",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength B",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "B",
+            "templateSessionId": null
+          },
+          {
+            "id": "0P19VFW000QYCQ6KAQ645YB3V9",
+            "weekNo": 30,
+            "day": "thu",
+            "date": "2027-06-17",
+            "slot": "strength",
+            "kind": "strength",
+            "title": "Strength C",
+            "plannedDistanceM": 0,
+            "targets": [],
+            "strengthTemplate": "C",
+            "templateSessionId": null
+          }
+        ]
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "code": "stale_fitness",
+      "message": "Fitness estimate is stale: week 1 carries a 5K time trial in place of the quality session.",
+      "weekNo": 1
+    },
+    {
+      "code": "long_run_share_above_limit",
+      "message": "Peak-week long run is a larger share of the weekly volume than the template allows, so the long-run ramp may exceed the weekly increase rule.",
+      "weekNo": 18
+    }
+  ]
+}

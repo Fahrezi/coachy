@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "id": "marathon-2day-v1",
+  "name": "Marathon, 2 runs per week",
+  "author": "owner",
+  "target": { "distance_m": 42195 },
+  "runsPerWeek": 2,
+  "weeks": { "min": 20, "ideal": 30, "max": 40 },
+  "constraints": {
+    "maxWeeklyIncreasePct": 10,
+    "allowLongRunShareAbove": 0.6,
+    "recoveryWeekEvery": 4,
+    "recoveryWeekFactor": 0.7,
+    "maxLongRunKm": 30,
+    "taperWeeks": 3
+  },
+  "weekPattern": { "quality": "sat", "long": "sun", "strength": ["mon", "wed", "thu"] },
+  "phases": [
+    { "name": "base", "fraction": 0.5 },
+    { "name": "build", "fraction": 0.35 },
+    { "name": "peak", "fraction": 0.1 },
+    { "name": "taper", "fraction": 0.05 }
+  ],
+  "progression": {
+    "long": { "startKm": "max(longestRecentRunKm + 1, 10)", "peakKm": 30, "stepKm": 1 },
+    "quality": { "startKm": 6, "peakKm": 14 }
+  },
+  "sessions": [
+    {
+      "id": "q-base-strides",
+      "phase": "base",
+      "slot": "quality",
+      "kind": "easy",
+      "segments": [
+        { "type": "easy", "distanceKm": "fill" },
+        { "type": "strides", "count": 4, "seconds": 20 }
+      ]
+    },
+    {
+      "id": "q-base-tempo",
+      "phase": "base",
+      "slot": "quality",
+      "kind": "quality",
+      "segments": [
+        { "type": "warmup", "distanceKm": 1.5, "pace": "easy_slow" },
+        { "type": "tempo", "distanceKm": "progress", "pace": "threshold+5s" },
+        { "type": "cooldown", "distanceKm": 1.5, "pace": "easy_slow" }
+      ]
+    },
+    {
+      "id": "l-easy",
+      "phase": "base",
+      "slot": "long",
+      "kind": "long",
+      "segments": [{ "type": "easy", "distanceKm": "progress", "pace": "easy_slow" }]
+    },
+    {
+      "id": "q-build-tempo",
+      "phase": "build",
+      "slot": "quality",
+      "kind": "quality",
+      "segments": [
+        { "type": "warmup", "distanceKm": 1.5, "pace": "easy_slow" },
+        { "type": "tempo", "distanceKm": "progress", "pace": "threshold" },
+        { "type": "cooldown", "distanceKm": 1, "pace": "easy_slow" }
+      ]
+    },
+    {
+      "id": "q-build-cruise",
+      "phase": "build",
+      "slot": "quality",
+      "kind": "quality",
+      "segments": [
+        { "type": "warmup", "distanceKm": 1.5, "pace": "easy_slow" },
+        { "type": "cruise", "distanceKm": "progress", "pace": "threshold", "count": 3 },
+        { "type": "cooldown", "distanceKm": 1.5, "pace": "easy_slow" }
+      ]
+    },
+    {
+      "id": "l-build-easy",
+      "phase": "build",
+      "slot": "long",
+      "kind": "long",
+      "segments": [{ "type": "easy", "distanceKm": "progress", "pace": "easy_slow" }]
+    },
+    {
+      "id": "q-peak-racepace",
+      "phase": "peak",
+      "slot": "quality",
+      "kind": "quality",
+      "segments": [
+        { "type": "warmup", "distanceKm": 1.5, "pace": "easy_slow" },
+        { "type": "marathon", "distanceKm": 2, "pace": "marathon" },
+        { "type": "marathon", "distanceKm": "progress", "pace": "goal" },
+        { "type": "cooldown", "distanceKm": 1.5, "pace": "easy_slow" }
+      ]
+    },
+    {
+      "id": "l-peak-easy",
+      "phase": "peak",
+      "slot": "long",
+      "kind": "long",
+      "segments": [{ "type": "easy", "distanceKm": "progress", "pace": "easy_slow" }]
+    },
+    {
+      "id": "l-mp-finish",
+      "phase": "peak",
+      "slot": "long",
+      "kind": "long",
+      "segments": [
+        { "type": "easy", "distanceKm": "progress-8", "pace": "easy_slow" },
+        { "type": "marathon", "distanceKm": 8, "pace": "goal" }
+      ]
+    },
+    {
+      "id": "q-taper-sharp",
+      "phase": "taper",
+      "slot": "quality",
+      "kind": "quality",
+      "segments": [
+        { "type": "warmup", "distanceKm": 1, "pace": "easy_slow" },
+        { "type": "marathon", "distanceKm": 2, "pace": "goal" },
+        { "type": "cooldown", "distanceKm": 1, "pace": "easy_slow" }
+      ]
+    },
+    {
+      "id": "l-taper-16",
+      "phase": "taper",
+      "slot": "long",
+      "kind": "long",
+      "segments": [{ "type": "easy", "distanceKm": "progress-16", "pace": "easy_slow" }]
+    },
+    {
+      "id": "l-taper-20",
+      "phase": "taper",
+      "slot": "long",
+      "kind": "long",
+      "segments": [{ "type": "easy", "distanceKm": "progress-20", "pace": "easy_slow" }]
+    },
+    {
+      "id": "l-taper-24",
+      "phase": "taper",
+      "slot": "long",
+      "kind": "long",
+      "segments": [{ "type": "easy", "distanceKm": "progress-24", "pace": "easy_slow" }]
+    }
+  ],
+  "tests": [
+    {
+      "week": "fraction:0.55",
+      "kind": "race",
+      "distance_m": 21097,
+      "label": "Half marathon test"
+    }
+  ]
+}

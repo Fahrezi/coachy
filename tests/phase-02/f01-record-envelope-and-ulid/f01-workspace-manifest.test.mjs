@@ -18,7 +18,16 @@ import { describe, it } from 'node:test';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
-const DEPENDENCY_FREE_PACKAGES = ['agent', 'coach-engine', 'fitness', 'planner', 'storage'];
+const DEPENDENCY_FREE_PACKAGES = ['agent', 'coach-engine', 'fitness', 'storage'];
+
+/**
+ * Phase 04 F01 QA-only adaptation (DR-49 §C item 3, pre-authorized,
+ * scoping-only, additive): `packages/planner` leaves the dependency-free list
+ * (four remain) and declares exactly its two internal workspace links. Nothing
+ * else changes: no external package, no zod in the planner, no dev/optional
+ * field, and the per-manifest allowlist stays a membership check.
+ */
+const PLANNER_DEPS = ['@coach/shared', '@coach/fitness'];
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -101,14 +110,18 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
   });
 
   it('changes no other package.json field (Phase 01 shape preserved)', () => {
+    // Phase 04 F01 (DR-49 §C item 3): the additive `exports` key is the only
+    // manifest addition; the key list stays exact.
     assert.deepStrictEqual(Object.keys(sharedManifest).sort(), [
       'dependencies',
+      'exports',
       'name',
       'private',
       'scripts',
       'type',
       'version',
     ]);
+    assert.deepStrictEqual(sharedManifest.exports, { '.': './src/index.ts' });
     assert.equal(sharedManifest.name, '@coach/shared');
     assert.equal(sharedManifest.version, '0.0.0');
     assert.equal(sharedManifest.private, true);
@@ -131,7 +144,10 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
       'vitest',
       '@vitest/coverage-v8',
     ];
-    const packageAllow = { shared: ['zod'] };
+    const packageAllow = {
+      shared: ['zod'],
+      planner: PLANNER_DEPS,
+    };
     const appAllow = {
       api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
       web: [
@@ -157,7 +173,7 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
     const manifests = [
       ['package.json', rootAllow],
       ...['api', 'web'].map((app) => [`apps/${app}/package.json`, appAllow[app]]),
-      ...['shared', ...DEPENDENCY_FREE_PACKAGES].map((pkg) => [
+      ...['shared', 'planner', ...DEPENDENCY_FREE_PACKAGES].map((pkg) => [
         `packages/${pkg}/package.json`,
         packageAllow[pkg] ?? [],
       ]),
@@ -199,13 +215,33 @@ describe('AC-F01-1 — lockfile importer for packages/shared', () => {
     assert.equal(sharedZod.version, '4.6.7');
   });
 
-  it('the other five packages have empty lockfile importers', () => {
+  it('the other four packages have empty lockfile importers', () => {
     for (const name of DEPENDENCY_FREE_PACKAGES) {
       const importer = importers.get(`packages/${name}`);
       assert.ok(importer, `lockfile must contain a packages/${name} importer`);
       assert.equal(importer.empty, true, `lockfile importer packages/${name} must stay {}`);
       assert.deepStrictEqual(importer.groups, []);
     }
+  });
+
+  it('the packages/planner importer lists exactly its two linked workspace packages', () => {
+    // Phase 04 F01 (DR-49 §C item 3, additive positive pin, no assertion
+    // lowered): the planner importer is non-empty and lists exactly the two
+    // `link:` workspace links, with no devDependencies and no external package.
+    const importer = importers.get('packages/planner');
+    assert.ok(importer, 'lockfile must contain a packages/planner importer');
+    assert.equal(importer.empty, false);
+    assert.deepStrictEqual(importer.groups, ['dependencies']);
+    assert.deepStrictEqual(Object.keys(importer.dependencies).sort(), [...PLANNER_DEPS].sort());
+    assert.deepStrictEqual(importer.dependencies['@coach/shared'], {
+      specifier: 'workspace:*',
+      version: 'link:../shared',
+    });
+    assert.deepStrictEqual(importer.dependencies['@coach/fitness'], {
+      specifier: 'workspace:*',
+      version: 'link:../fitness',
+    });
+    assert.deepStrictEqual(importer.devDependencies, {});
   });
 
   it('no unexpected importer appeared in the lockfile', () => {
