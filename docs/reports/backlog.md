@@ -893,8 +893,32 @@ rework loop 0; **F02 at rework loop 1 round 2**, the phase's single budgeted rew
 - **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
   or git write by PM.**
 
+## Phase 07 phase start — review UI (7B + 7C), records opened 2026-12-22
 
+Phase 06 was owner-approved on 2026-12-22 ("Approved. Continue to next phase. Keep the faster execution
+rules.", `Authorized next phase: 07`), branch `phase-07-reviews`. Phase 07 plan `docs/reports/phase-07/plan.md`,
+state `docs/reports/phase-07/state.md`, decisions **DR-83 … DR-88**. Items opened at phase start (all
+non-blocking, each owned by a later card):
 
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-07-01 | 2026-12-22 | 07 | **The pending-review window is anchored on the session's local noon** because `PlannedSession` carries a date but no time of day. DR-87 records the default (`dueInstant = local 12:00`; pending from local `00:00` for `lateReviewMaxDays` = 7 days; `late` once `now - dueInstant > 12 h`, which is exactly the next local day, so the label and the stored `lateByHours` can never disagree). **Owner of the real fix: Phase 9/10** (settings-driven session times / calendar defaults) — the anchor then becomes the real scheduled instant, one function to change, no schema or UI change. | Review spec §4 ("when a planned session's time has passed", "late after 12 hours"); DR-87 | open — non-blocking recorded default |
+| B-07-02 | 2026-12-22 | 07 | **Real-browser coverage of the two Phase 07 screens joins `B-06-11` (Phase 9).** Review spec §7B/§7C ask for Playwright; the repo has no browser harness by decision (DR-13 C), so Phase 07 verifies every listed behaviour as jsdom acceptance tests and pins interaction counts in place of "15 s / 60 s scripted time" (DR-85). Phase 9's e2e card now also carries: quick run review in ≤ 6 taps, the strength session in about a minute, 44 px/375 px under a real layout engine, and offline reload with an open draft. | DR-85; DR-88; `B-06-11` | open — non-blocking, Phase 9 |
+| B-07-03 | 2026-12-22 | 07 | **Strength weights start empty** (`plannedWeightKg: null` in `STRENGTH_TEMPLATES`) because neither the plan nor the profile carries a per-exercise weight yet, so a first-ever strength session needs one numeric weight per confirmed set (a set cannot be confirmed while the weight field is empty). Phase 11 demo data (and any future Settings "current weights") should seed a starting weight per exercise so the first session prefills like later ones. | DR-87; Review spec §3.1 ("prefilled from the plan (or from the last session)") | open — non-blocking, Phase 11 / owner |
+
+## Phase 07 F01 gate — ACCEPT (rework loop 0), records opened 2026-12-22
+
+QA verdict **PASS**, 0 blocker / 0 major / 0 minor, AC-F01-1 … AC-F01-8 all PASS. No rework consumed. The
+seven QA notes were ruled in `docs/reports/phase-07/features/F01-review-data-seam-gate.md`; four became items
+below, three were accepted as-is (N-4 test-harness shape heuristic; N-5 `.commandcode/taste/taste.md` /
+`.openidea/` stay out of the F01 commit; N-6 time log closed by PM; N-7 no stale pins).
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-07-04 | 2026-12-22 | 07 | **Phase 07 F01 is uncommitted at gate time** (all F01 evidence is working-tree evidence; same class as `B-06-13`/`B-05-*`). **Commit is AUTHORIZED** — the F01 gate is **ACCEPT at rework loop 0**. Orchestrator commits `phase-07: review data seam, drafts, pending derivation, Home card [F01]` with **explicit paths only, never `git add -A`**, keeping `.commandcode/taste/taste.md` (modified) and `.openidea/` (untracked) out: `apps/web/src/reviews/{store,draft,pending,services,translation,HomeReviewCards}.ts(x)` + colocated tests, `apps/web/src/routes/{HomePage.tsx,HomePage.test.tsx}`, `apps/web/src/source-scan.test.ts`, `tests/f04/source-guards.test.mjs` (DR-89 A, 3 → 4 exact zod-import paths), `tests/phase-07/f01-review-data-seam/**`, `tests/fixtures/phase-07/**`, the F01 reports and the PM doc updates. F01's fresh-clone re-check rides on the **one** phase-end clone (DR-88) together with the Phase 01–07 regression — not claimed at this gate. | F01 test report Environment/N-5; F01 gate | open — commit AUTHORIZED; clone half due at the phase end |
+| B-07-05 | 2026-12-22 | 07 | **DR-87 "label and stored `lateByHours` can never disagree" holds only at the stored 2-dp resolution** (F01 QA note N-1): at `anchor + 12 h + 1 ms` the card says `late` (exact `isLate`) while `computeLateByHours` stores `12` — mismatch window **< 18 ms**, and the number comes from the shared read-only helper (DR-83 forbids a package edit). AC-F01-5 ("exactly 12 h is not late") is met from both sides. **PM ruling: ACCEPT AS-IS**, recorded not hidden; revisit only if the owner prefers the label derived from the stored number (would need a card + a `packages/shared` change). | F01 test report N-1; dev Assumption 2; F01 gate | open — non-blocking, recorded default |
+| B-07-06 | 2026-12-22 | 07 | **Two-pass `Intl` opens the pending window 1 h early in zones whose DST change happens at local midnight** (F01 QA note N-2): `zonedInstantFromLocalDate('2026-09-06','00:00','America/Santiago')` → `03:00Z` = local `23:00` the previous day. Inherent to the card-mandated algorithm; **no test zone is affected** and DR-87's noon anchor is the recorded default. **PM ruling: ACCEPT AS-IS**; owner is **Phase 9/10**, when real session times replace the noon anchor (`B-07-01`) — then decide whether the anchor itself needs a non-midnight DST-safe form. | F01 test report N-2; F01 gate | open — non-blocking, Phase 9/10 |
+| B-07-07 | 2026-12-22 | 07 | **`HomePage` creates the browser review services in its render body** (`HomePage.tsx:78`, F01 QA note N-3): the lazy singleton and Dexie's deferred `open()` mean the card's honest "unavailable" line still covers a missing IndexedDB and no AC fails — but the page impurely constructs a DB wrapper during render. **PM ruling: ACCEPT with a bound follow-up — F02 owns it** when `/reviews` shares the composition root: move the wiring into the provider/effect (or memoise it), keeping `HomePage`'s one `h1`, the health probe and the page pins (`pages.test.tsx`) intact. F02's card already edits `ReviewsPage.tsx`/`pages.test.tsx`; the `HomePage.tsx` touch must be reported as a scoped edit if needed. | F01 test report N-3; F01 gate | open — F02 follow-up (bound) |
 
 
 

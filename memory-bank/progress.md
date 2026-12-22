@@ -901,8 +901,10 @@
   Phase 6…"), which also answers `OA-08`; the orchestrator merges `phase-05-local-database` into
   `integration` with no milestone tag. Phase 05 is closed; Phase 06 is complete and `awaiting_owner`
   (see below).
-- [ ] 6 Activity import + backfill — **phase COMPLETE, `awaiting_owner` (stopped for owner review,
-  2026-12-22)** — branch `phase-06-activity-import` at **`baecac0`** (features at `91ad39b`; commits
+- [x] 6 Activity import + backfill — **approved by the owner 2026-12-22**
+  (`docs/reports/phase-06/OWNER_APPROVED.md`, "Approved. Continue to next phase. Keep the faster execution
+  rules.", `Authorized next phase: 07`; merged into `integration` by the orchestrator, **no milestone tag**).
+  Phase record — branch `phase-06-activity-import` at **`baecac0`** (features at `91ad39b`; commits
   `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 = **125 files, `+26 895/−29`**, plus the QA
   re-pin commit, 12 `tests/**` files, `+348/−48`). **4/4 feature gates ACCEPT** (F01, F03, F04 at rework
   loop 0; **F02 at rework loop 1 round 2**, the phase's single budgeted rework, spent and closed),
@@ -1005,7 +1007,48 @@
   bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
   regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
   `OWNER_APPROVED.md`, nothing merged, no tag.**
-- [ ] 7 Run review UI + strength UI
+- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-22), **F01 ACCEPT at rework loop 0**, current
+  feature **F02**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F01 gate
+  (`docs/reports/phase-07/features/F01-review-data-seam-gate.md`, **DR-90**): QA **PASS**, **0 blocker / 0 major
+  / 0 minor**, **AC-F01-1 … AC-F01-8 all PASS**; phase-07 runner **49/49** (cap 50), `node --test` guards
+  **16/16** (2 files), `apps/web` reviews+routes **10 files / 151 tests**, `tests/f03/routes`+`tests/f04/*`+
+  `tests/f06/component` **165/165**, `tests/f04/home-page` 27/27, phase-06 pins 23/23; root `pnpm lint` **0**,
+  `typecheck` **8** `Done`, `pnpm test` **96 files / 2453 tests** under `NODE_ENV` unset **and** `production`,
+  `format:check` **0**, `build` 0 (precache 8 / 910.01 KiB). DR-89 executed as authorized (zod importer set
+  **3 → 4** exact paths with `deepStrictEqual` kept; QA-owned `no-control-regex` red fixed with the
+  control-character coverage preserved; `tests/f01`/`f05`/`f07` green **unedited**). Notes ruled: **N-1**
+  DR-87 label vs stored 2-dp `lateByHours` (< 18 ms window) **ACCEPT AS-IS** → `B-07-05`; **N-2**
+  DST-at-local-midnight two-pass `Intl` **ACCEPT AS-IS** (no test zone affected; owner Phase 9/10 with
+  `B-07-01`) → `B-07-06`; **N-3** `HomePage` render-body composition root **ACCEPT with a bound follow-up —
+  F02 owns it** → `B-07-07` (F02 card amended, DR-90 C); N-4…N-7 as-is. **`B-07-04` — F01 commit AUTHORIZED**
+  (`phase-07: review data seam, drafts, pending derivation, Home card [F01]`), explicit paths only, never
+  `git add -A`. Branch `phase-07-reviews`, from `integration` after `docs/reports/phase-06/OWNER_APPROVED.md`
+  ("Approved. Continue to next phase. Keep the faster execution rules.", `Authorized next phase: 07`). Review
+  spec §7 replaces Roadmap Phase 7 and **7A is already delivered** (DR-03) → this phase is **7B + 7C only**;
+  7D → Phase 8 (DR-02), 7E → Phase 9, demo reviews → Phase 11; **no AI, no Strava, no network**. Artifacts:
+  `docs/reports/phase-07/plan.md`, `state.md` (**F02**), four cards
+  `features/F01-review-data-seam.md` (seam over the Phase 5 adapter, draft/`targetKey` records,
+  `derivePendingReviews`, Home `Review: <title>` card + badge — 7-day window, `late` after 12 h),
+  `F02-run-review.md` (quick `feltStrength` 1-5 + `rpe` 1-10 both empty, "Add details": completion/reason,
+  pain block, leg soreness, challenges max 4, tank, sleep, note; skipped path; draft autosave/edit; ≤ 6 taps),
+  `F03-strength-logging.md` (templates A/B/C from Appendix D, prefilled sets/reps/weight, confirm/edit,
+  add/remove set, skip with reason, per-exercise RIR 0-4 / extraSets 0-3 / form / difficulty / joint
+  discomfort), `F04-strength-review-followup.md` (after-session `strengthFeel`/RPE/energyBefore/challenges/
+  pain/note, next-morning follow-up within 72 h, previous values + inline-SVG progress chart);
+  `execution-rules.md`, `time-log.md`; decisions **DR-83** (scope + 4-card split, **no `packages/**` change**,
+  no new dependency, chart = inline SVG), **DR-84** (no new route/nav — `/reviews` via `?review=`/`?strength=`,
+  Home hosts the cards, strength on Reviews not Plan, `PlanPage.tsx` untouched), **DR-85** (Vitest + jsdom
+  instead of Playwright; interaction counts; real e2e stays Phase 9), **DR-86** (`ReviewServices`/`ReviewStore`
+  seam, `drafts` shape, autosave, save deletes the draft, schema-validated records, no logging), **DR-87**
+  (local-noon pending anchor, `STRENGTH_TEMPLATES` in `apps/web`, option labels only from the shared
+  translation + web-local chrome), **DR-88** (tests `tests/phase-07/**`, caps ≤ 50 Vitest / ≤ 15 node guards,
+  pre-authorized pins, one re-pin pass, one regression, one clone), **DR-89** (F01 flags: QA-only exact additive
+  zod re-pin in `tests/f04/source-guards.test.mjs`; QA fixes its own lint/format reds; `translation.ts` stays
+  F01's and F02-F04 add keys additively), **DR-90** (F01 gate: N-1/N-2 accept-as-is, N-3 accept + F02-bound
+  follow-up, F02 card amendment, F01 commit authorization); backlog **`B-07-01` … `B-07-07`** (`B-06-11`
+  extended with these two screens → Phase 9). **Next: commit F01, then developer builds F02 while QA authors
+  `tests/phase-07/f02-run-review/**`**; DR-88 phase-end items still owed (one re-pin pass, one Phase 01–07
+  regression, one fresh clone). No code, test, config or git write by PM; nothing merged, no tag.
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
 - [ ] 10 Calendar .ics

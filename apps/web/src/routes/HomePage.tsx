@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 
 import { fetchHealth } from '../api/health';
 import type { HealthResult } from '../api/health';
+import { HomeReviewCards } from '../reviews/HomeReviewCards';
+import { getBrowserReviewServices, type ReviewServices } from '../reviews/services';
 
 /**
  * Upper bound for the rendered `service` value. The field is untrusted text:
@@ -60,7 +62,20 @@ function HealthStatus({ health }: { health: HealthResult | null }): ReactElement
   );
 }
 
-export default function HomePage(): ReactElement {
+export interface HomePageProps {
+  /** Injected review services (tests); the browser wiring is the default (DR-86). */
+  services?: ReviewServices;
+}
+
+/**
+ * The Home page: one `h1`, the health probe and the review-spec §4 pending-review card.
+ *
+ * The page is the composition root for the review card (DR-86): it resolves the review services
+ * once (injected here, lazily built in the browser) and hands them down, so the card itself never
+ * constructs a store, a clock or a zone.
+ */
+export default function HomePage({ services }: HomePageProps = {}): ReactElement {
+  const reviewServices = services ?? getBrowserReviewServices();
   const [health, setHealth] = useState<HealthResult | null>(null);
 
   useEffect(() => {
@@ -90,12 +105,12 @@ export default function HomePage(): ReactElement {
     <section className="flex flex-col gap-2">
       <h1 className="text-2xl font-semibold">Home</h1>
       <p className="text-base text-slate-700">
-        Your training overview arrives in a later phase. Nothing is loaded, generated, or stored
-        yet.
+        Your training overview arrives in a later phase. Reviews you log stay on this device.
       </p>
       <div role="status" aria-live="polite" className="text-sm text-slate-700">
         <HealthStatus health={health} />
       </div>
+      <HomeReviewCards services={reviewServices} />
     </section>
   );
 }

@@ -328,4 +328,70 @@ describe('web source invariants', () => {
     // Freshness after a save comes from re-reading, never from a store mutation.
     expect(planPage).not.toMatch(/\.(?:write|saveActivity|savePlan)\s*\(/);
   });
+
+  // Phase 07 F01 (DR-86, DR-88 pre-authorized, additive): the review seam, the draft record, the
+  // pending derivation and the Home card are scanned like every other module. Positive pins only;
+  // no existing assertion is relaxed.
+  const REVIEW_MODULES = [
+    './reviews/store.ts',
+    './reviews/draft.ts',
+    './reviews/pending.ts',
+    './reviews/services.tsx',
+    './reviews/translation.ts',
+    './reviews/HomeReviewCards.tsx',
+  ] as const;
+  const REVIEW_SERVICES = './reviews/services.tsx';
+  const REVIEW_CARD = './reviews/HomeReviewCards.tsx';
+  const REVIEW_PENDING = './reviews/pending.ts';
+  const REVIEW_TRANSLATION = './reviews/translation.ts';
+
+  it('F01: the six review modules are part of the scanned web source', () => {
+    const paths = entries.map(([path]) => path);
+
+    for (const path of REVIEW_MODULES) {
+      expect(paths).toContain(path);
+    }
+  });
+
+  it('F01: the pending derivation reads no clock, no randomness and no I/O', () => {
+    const pending = entries.find(([path]) => path === REVIEW_PENDING)?.[1] ?? '';
+
+    expect(pending).toMatch(/export function derivePendingReviews\(/);
+    expect(pending).toMatch(/export function zonedInstantFromLocalDate\(/);
+    expect(pending).not.toMatch(
+      /\bDate\.now\(|\bMath\.random\b|\bnew Date\(\)|\bfetch\s*\(|console\.|localStorage|@coach\/storage/,
+    );
+  });
+
+  it('F01: the Home card injects no HTML and takes its copy from the translation module', () => {
+    const card = entries.find(([path]) => path === REVIEW_CARD)?.[1] ?? '';
+
+    expect(card).toMatch(/from '\.\/translation'/);
+    expect(card).toMatch(/REVIEW_UI_EN\./);
+    expect(card).not.toMatch(/dangerouslySetInnerHTML|\.innerHTML\b|\.outerHTML\b|console\./);
+  });
+
+  it('F01: the review card copy lives in exactly one file', () => {
+    expect(filesMatching(/'No reviews pending'/)).toStrictEqual([REVIEW_TRANSLATION]);
+  });
+
+  it('F01: the local adapter for reviews is built only by the review services module', () => {
+    expect(filesMatching(/createLocalAdapter\(/)).toStrictEqual([
+      REVIEW_SERVICES,
+      './storage/localDb.ts',
+    ]);
+  });
+
+  it('F01: the review services build the database inside a function, never at import time', () => {
+    const services = entries.find(([path]) => path === REVIEW_SERVICES)?.[1] ?? '';
+
+    expect(services).toMatch(/export function createBrowserReviewServices\(/);
+    expect(services).toMatch(/export function getBrowserReviewServices\(/);
+    // The only `createLocalAdapter(` call sits inside `createBrowserReviewServices`.
+    const [beforeCall, afterCall = ''] = services.split(
+      'export function createBrowserReviewServices(',
+    );
+    expect(beforeCall).not.toMatch(/createLocalAdapter\(/);
+    expect(afterCall).toMatch(/createLocalAdapter\(/);
+  });
 });
