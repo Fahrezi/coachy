@@ -151,14 +151,17 @@ afterEach(() => {
 });
 
 describe('ImportPanel upload state', () => {
-  it('starts idle with a labelled file control and no buttons or links', () => {
+  it('starts idle with a labelled file control and only the manual-entry reveal control', () => {
     renderPanel();
 
     const input = screen.getByLabelText('Activity file') as HTMLInputElement;
 
     expect(input.type).toBe('file');
     expect(input.accept).toBe('.fit,.gpx,.tcx');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // Phase 06 F04 added exactly one control to the idle panel: the manual entry path.
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toStrictEqual([
+      'Enter a run manually',
+    ]);
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -473,5 +476,52 @@ describe('ImportPanel hygiene', () => {
         expect(container.querySelector(`label[for="${control.id}"]`)).not.toBeNull();
       }
     }
+  });
+});
+
+describe('ImportPanel manual entry (F04)', () => {
+  it('reveals the labelled manual form and keeps the file control', () => {
+    renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enter a run manually' }));
+
+    expect(screen.getByLabelText('Date and time')).toBeTruthy();
+    expect(screen.getByLabelText('Distance (km)')).toBeTruthy();
+    expect(screen.getByLabelText('Duration (mm:ss or h:mm:ss)')).toBeTruthy();
+    expect(screen.getByLabelText('Average heart rate (bpm)')).toBeTruthy();
+    expect(screen.getByLabelText('RPE (1-10)')).toBeTruthy();
+    expect(screen.getByLabelText('Pain flag')).toBeTruthy();
+    expect(screen.getByLabelText('Notes')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save run' })).toBeTruthy();
+    // The file path is still reachable: both entry points live in one section.
+    expect(screen.getByLabelText('Activity file')).toBeTruthy();
+  });
+
+  it('saves one manual record through the shared save call, with the resolved planned session', async () => {
+    const fake = renderPanel({ store: createFakeStore() });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enter a run manually' }));
+    fireEvent.change(screen.getByLabelText('Date and time'), {
+      target: { value: '2026-01-05T06:30' },
+    });
+    fireEvent.change(screen.getByLabelText('Distance (km)'), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText('Duration (mm:ss or h:mm:ss)'), {
+      target: { value: '36:00' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save run' }));
+
+    await screen.findByText(SAVE_SUCCESS);
+
+    expect(fake.saved).toHaveLength(1);
+    expect(fake.saved[0]).toMatchObject({
+      source: 'manual',
+      fileSha256: null,
+      laps: [],
+      startTime: '2026-01-04T23:30:00.000Z',
+      localDate: '2026-01-05',
+      distanceM: 6_000,
+      movingTimeS: 2_160,
+      plannedSessionId: null,
+    });
   });
 });

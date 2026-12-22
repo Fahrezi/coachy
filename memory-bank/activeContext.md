@@ -1,6 +1,39 @@
 # Active Context
 
-- **Current (2026-12-22 — Phase 06 F03 gate): Phase 06 `in_progress`, feature F04, rework loop 1 spent and
+- **Current (2026-12-22 — Phase 06 F04 gate): Phase 06 `in_progress`, phase end in progress, **all four
+  features ACCEPT**, rework loop 1 spent and closed on F02, not blocked; F04 ACCEPT at rework loop 0**
+  (`docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md`, **DR-81**). QA **PASS
+  WITH NOTES** — **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**; F04 QA suite
+  **40/40** (×3), guards **15/15** with zero `not ok` (×2), whole Phase 06 runner **27 files / 142 tests**
+  (×3), `vitest --project apps/web` **33 files / 456 tests**, `tests/f01` 78/78, `tests/f02` 38/38,
+  `tests/f07` 56/56; gauntlet (QA-reproduced) install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test`
+  **90 files / 2352 tests** under `NODE_ENV` unset and `production`, `pnpm format:check` **0** (was 7
+  QA-owned untracked files, whitespace-only fix), `pnpm build` 0 (`parse.worker-*.js` 362.21 kB, CSS
+  8.41 kB, main 551.86 kB │ gzip 174.29 kB, precache 8 entries / 901.53 KiB — phase-end re-pin). Caps held:
+  **40/40** Vitest (exactly at the cap) and 3 guard files / 15 assertions. The three items QA found were
+  **its own test assets**, fixed in-pass (`QA-06-F04-1` a fixture dated after `TODAY` expecting `missed`;
+  `QA-06-F04-2` an unsatisfiable `outerHTML` no-`onerror` assertion → attribute-level property;
+  `QA-06-F04-3` the F03 page pin re-pinned textually) — **no rework consumed**, each strictly stronger.
+  **Ratified (DR-81 A): `selectPlan`** in `ImportPanel.tsx` — most recently `updatedAt` plan, lowest `id` on
+  an exact tie, `null` when empty; one definition shared by the save link (`saveActivityDraft` →
+  `resolvePlannedSessionId`) and the `PlanPage` derived read; `match.ts` still exports exactly two functions
+  and four constants; **card updated post-gate, no AC changed**. Note rulings: **N-2 AS-IS with the path
+  carried** (the note-render half has no F04 surface → the Phase 9 note-display pin joins `B-06-11`, not
+  waived); **N-3 DEFERRED AND BINDING** (`tests/f03/package-contract` 2, `tests/f03/source-guards` 2,
+  `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1, `B-06-03` and the new `match.ts` **type-only**
+  `@coach/shared` import — all **green with zero `not ok` before the Phase 06 gate** in the one post-F04
+  re-pin pass); **N-4** bundle baseline re-pinned **once** at the phase end (DR-76 item 5); **N-5 CAP HELD at
+  40/40 — no seeded property sweep** (AC-F04-10's planned ×3 determinism block is the recorded evidence →
+  `B-06-14`); **N-6** dev-owned test audit accepted (exact `pages.test.tsx` re-pin, additive `source-scan`
+  pins, no `tests/**` edit); **N-7 AS-IS** (`settings.timezone` stays with the Settings UI card, DR-75 item
+  6). **`B-06-13` — F04 commit AUTHORIZED** (`phase-06: manual entry, session matching and backfill [F04]`,
+  **explicit paths only, never `git add -A`**). Backlog: new `B-06-13`/`B-06-14`, `B-06-11` extended;
+  `B-06-03`/`B-06-04`/`B-06-08`/`B-06-09` unchanged and due before the Phase 06 gate. **Next: phase end** —
+  the one QA guard re-pin pass, the bundle re-pin, the four commits, **one** full Phase 01–06 regression
+  (build-bearing suites sequential; phase-02 Vitest runner isolated) + **one** fresh `git clone`, then PM
+  closeout (`phase-report.md` + `phase-gate.md`) and `state.md` → `awaiting_owner`. **No
+  `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command, no code/test/git write by PM.**
+- *(Superseded — Phase 06 F03 gate; kept as history.)* **Current (2026-12-22 — Phase 06 F03 gate): Phase 06 `in_progress`, feature F04, rework loop 1 spent and
   closed, not blocked; F03 ACCEPT at rework loop 0** (`docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md`,
   **DR-80**). QA **PASS WITH NOTES** — **0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all
   PASS**; F03 QA suite **34/34** (×5 after the fixes), guards **12/12** with zero `not ok` (×4), whole

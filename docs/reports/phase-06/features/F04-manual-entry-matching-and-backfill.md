@@ -107,7 +107,16 @@ export function ManualEntryForm(props: ManualEntryFormProps): JSX.Element;
 // apps/web/src/import/MatchSummary.tsx
 export interface MatchSummaryProps { matches: readonly SessionMatch[]; }
 export function MatchSummary(props: MatchSummaryProps): JSX.Element;
+
+// apps/web/src/import/ImportPanel.tsx — additive export, ratified at the gate (DR-81 A)
+export function selectPlan(plans: readonly Plan[]): Plan | null;
+// the most recently updatedAt plan, lowest id on an exact tie; empty -> null
+// one definition shared by the save link and the PlanPage derived read; no clock, no I/O
 ```
+
+**Gate ratification (post-gate, DR-81 A):** `selectPlan` is **accepted as part of the contract**. The card
+fixed one `Plan | null` for matching but not which record wins when several plans exist; the definition
+above is the recorded answer and `match.ts` still exports exactly two functions and four constants.
 
 Pinned user-visible strings: field labels, `Done`, `Partial`, `Missed`, `Planned`, the future-date
 error and the duplicate message prefix (`Already imported for `). Units are formatted in the UI only

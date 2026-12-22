@@ -40,13 +40,23 @@ describe('AC-F03-11 — /plan keeps its shell contract', () => {
     // The shell owns <main>; the page must not add a second one.
     expect(view.container.querySelectorAll('main')).toHaveLength(0);
 
-    // REQ-F03-10's exact page pin: the kept placeholder plus the panel's hint = 2 paragraphs,
-    // and the idle panel offers no button.
+    // The page's idle shape, re-pinned for F04 (DR-76 item 3: the feature's own QA updates the
+    // pins its feature breaks; this file is not in the card's byte-identical list). F03 pinned
+    // 2 paragraphs / 0 buttons; F04 adds the derived `MatchSummary` empty state and the
+    // manual-entry reveal, so the exact shape is now 3 paragraphs / 1 button:
+    //   0. the kept placeholder ("later phase"), 1. the panel hint ("FIT, GPX or TCX"),
+    //   2. the empty match summary, and the single button is "Enter a run manually".
+    // `tests/phase-06/f04-manual-entry-matching/f04-plan-page` and `pages.test.tsx` cover the
+    // rest of the F04 page contract.
     const paragraphs = [...view.container.querySelectorAll('p')];
-    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs).toHaveLength(3);
     expect(paragraphs[0]?.textContent ?? '').toMatch(/later phase/);
     expect(paragraphs[1]?.textContent ?? '').toMatch(/FIT, GPX or TCX/);
-    expect(view.container.querySelectorAll('button')).toHaveLength(0);
+    expect(paragraphs[2]?.textContent ?? '').toMatch(/no planned sessions to match yet/i);
+    const buttons = [...view.container.querySelectorAll('button')];
+    expect(buttons).toHaveLength(1);
+    // The one button is the manual-entry reveal — still a button, never a link (no new route).
+    expect((buttons[0]?.textContent ?? '').trim()).toBe('Enter a run manually');
 
     // The panel is really mounted (REQ-F03-8): the file control and its label are on the page.
     expect(fileInput(view.container)).toBeDefined();

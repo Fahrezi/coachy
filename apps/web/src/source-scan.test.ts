@@ -65,6 +65,11 @@ describe('web source invariants', () => {
     expect(paths).toContain('./import/services.tsx');
     expect(paths).toContain('./import/ImportPanel.tsx');
     expect(paths).toContain('./import/PreviewForm.tsx');
+    // Phase 06 F04 (DR-76 item 2, pre-authorized, additive): manual entry, matching and the
+    // derived session statuses.
+    expect(paths).toContain('./import/match.ts');
+    expect(paths).toContain('./import/ManualEntryForm.tsx');
+    expect(paths).toContain('./import/MatchSummary.tsx');
   });
 
   it('contains no network access outside the health client', () => {
@@ -264,5 +269,63 @@ describe('web source invariants', () => {
       expect(shell).toContain(`label: '${label}'`);
     }
     expect(shell).not.toMatch(/\{[^}]*dangerously/);
+  });
+
+  // Phase 06 F04 (DR-76 item 2, pre-authorized, additive): the matching module is pure, the
+  // session status is derived on read and never stored, and the manual form validates with the
+  // shared draft schema. Positive pins only; no existing assertion is relaxed.
+  const MATCH_MODULE = './import/match.ts';
+  const MANUAL_FORM = './import/ManualEntryForm.tsx';
+  const MATCH_SUMMARY = './import/MatchSummary.tsx';
+
+  it('F04: the matching module reads no clock, no randomness and no I/O', () => {
+    const match = entries.find(([path]) => path === MATCH_MODULE)?.[1] ?? '';
+
+    expect(match).toMatch(/export function matchActivities\(/);
+    expect(match).toMatch(/export function resolvePlannedSessionId\(/);
+    expect(match).toMatch(/DONE_RATIO = 0\.7/);
+    expect(match).toMatch(/PARTIAL_RATIO = 0\.3/);
+    expect(match).not.toMatch(
+      /\bnew Date\s*\(|Date\.now\(|\bMath\.random\b|\bIntl\.|globalThis\.crypto|\bfetch\s*\(|console\.|localStorage/,
+    );
+  });
+
+  it('F04: no module writes a plan record or a derived status', () => {
+    expect(filesMatching(/\bwrite\(\s*['"]plans['"]|\bsavePlan\b/)).toStrictEqual([]);
+    // Session status is derived, never persisted: the summary component only renders what it is
+    // handed and never computes or stores a status of its own.
+    const summary = entries.find(([path]) => path === MATCH_SUMMARY)?.[1] ?? '';
+
+    expect(summary).not.toMatch(/status\s*:\s*['"]|matchActivities\s*\(/);
+    for (const path of [MATCH_MODULE, MATCH_SUMMARY]) {
+      const source = entries.find(([entry]) => entry === path)?.[1] ?? '';
+
+      expect(source).not.toMatch(/\.(?:write|saveActivity|listActivities|listPlans)\s*\(/);
+    }
+  });
+
+  it('F04: the manual entry form validates with the shared draft schema and writes nothing', () => {
+    const manual = entries.find(([path]) => path === MANUAL_FORM)?.[1] ?? '';
+
+    expect(manual).toMatch(/activityDraftSchema\.safeParse\(/);
+    expect(manual).toMatch(/FUTURE_TOLERANCE_MS = 5 \* 60 \* 1000/);
+    expect(manual).not.toMatch(
+      /saveActivity\s*\(|\.write\s*\(|listActivities\s*\(|\bfetch\s*\(|dangerouslySetInnerHTML|console\.|@coach\//,
+    );
+  });
+
+  it('F04: the four UI status words live in exactly one module', () => {
+    expect(filesMatching(/'(?:Done|Partial|Missed|Planned)'/)).toStrictEqual([MATCH_SUMMARY]);
+  });
+
+  it('F04: the route derives "missed on open" with the injected clock and zone', () => {
+    const planPage = entries.find(([path]) => path === './routes/PlanPage.tsx')?.[1] ?? '';
+
+    expect(planPage).toMatch(/matchActivities\(\{/);
+    expect(planPage).toMatch(/today:\s*deriveLocalDate\(now\(\), timeZone\)/);
+    expect(planPage).toMatch(/store\.listActivities\(\)/);
+    expect(planPage).toMatch(/store\.listPlans\(\)/);
+    // Freshness after a save comes from re-reading, never from a store mutation.
+    expect(planPage).not.toMatch(/\.(?:write|saveActivity|savePlan)\s*\(/);
   });
 });

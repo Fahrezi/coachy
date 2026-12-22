@@ -4913,6 +4913,53 @@ root gauntlet.
    per-feature clone (DR-76 item 5). No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret
    command; PM made no code, test, config or git change. **Next: PM plans F04.**
 
+## DR-81: Phase 06 F04 gate — ACCEPT at rework loop 0, `selectPlan` ratified, all four features accepted
+
+Gate `docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md`; QA verdict **PASS
+WITH NOTES** — **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**, rework loop **0/3**
+(the phase's one budgeted rework stays spent and closed on F02). Caps held: **40/40** Vitest acceptance
+tests (cap 40), 3 guard files / 15 assertions (cap 10 files); no mutation testing, no per-feature clone,
+no per-feature root gauntlet.
+
+**A. `selectPlan` RATIFIED as a card clarification (`N-1`).** The card fixes one `Plan | null` for
+matching but is silent on which plan wins when several exist. Recorded contract
+(`apps/web/src/import/ImportPanel.tsx`, additive export): the **most recently `updatedAt` plan, lowest
+`id` on an exact tie, `null` for an empty list** — one definition shared by the save link
+(`saveActivityDraft` → `resolvePlannedSessionId`) and the `PlanPage` derived read. Constraints: no clock,
+no I/O, no React, no storage access; `match.ts` still exports exactly two functions and four constants.
+Rejected: an inline duplicate in `PlanPage` (two rules for one decision) and moving it into `match.ts`
+(breaks the card's module contract and the purity pins). Card updated post-gate; **no AC changed** and
+nothing asserted lower than the card.
+
+**B. QA-owned fixes accepted, no rework (`DR-69 E` class).** `QA-06-F04-1` (uncovered-session fixture
+dated *after* `TODAY` expecting `missed`; re-pointed to `PAST_DATE` plus two added assertions),
+`QA-06-F04-2` (an unsatisfiable `outerHTML` no-`onerror` assertion replaced by the attribute-level
+property; every previous assertion kept), `QA-06-F04-3` (the F03 page pin F04 legitimately breaks,
+re-pinned textually and stricter). All strictly stronger; nothing deleted, skipped or loosened.
+
+**C. Note rulings.** `N-2` **AS-IS with the path carried** — AC-F04-12's note-render half has no F04
+surface, so the property is proven at the draft + no-HTML-sink level and the first **Phase 9** surface
+that displays a note owns the render-as-text pin (appended to `B-06-11`, not waived). `N-3`/`N-4`
+**deferred and binding** (guard re-pin pass; bundle re-pin — DR-76 items 3/5). `N-5` **cap held, no
+increase**: AC-F04-10's planned test is the ×3 determinism/immutability block (green, 27 cases); a large
+seeded sweep would need a cap raise and a new card, forbidden by execution rules §2/§6 → `B-06-14`.
+`N-6` dev-owned test audit accepted (exact re-pin + strictly stronger pins, no `tests/**` edit).
+`N-7` **AS-IS** (`settings.timezone` stays with the Settings UI card, DR-75 item 6).
+
+**D. All four Phase 06 features are ACCEPTED** (F01 0/3, F02 1/3 spent and closed, F03 0/3, F04 0/3) —
+no feature blocked, no escalation. Phase-end sequence, in order: (1) the **one** QA guard re-pin pass
+(the five enumerated stale families + `B-06-03` + the `match.ts` type-only import), green with **zero
+`not ok`**; (2) the bundle baseline re-pin (worker 362.21 kB, main 551.86 kB, CSS 8.41 kB, precache 8 /
+901.53 KiB); (3) **one** full Phase 01–06 regression (build-bearing suites sequential; phase-02 Vitest
+runner isolated) **and one** fresh `git clone` at the final Phase 06 commit, closing `B-06-04`, `B-06-08`,
+`B-06-09`, `B-06-13`; (4) PM closeout (`phase-report.md` + `phase-gate.md`, status/backlog/memory-bank)
+and `state.md` → `awaiting_owner`.
+
+**E. Commit authorized (`B-06-13`).** `phase-06: manual entry, session matching and backfill [F04]` —
+**explicit paths only, never `git add -A`** (`.vite/`, `.openidea/`, `taste.md` stay out); no per-feature
+clone (DR-76 item 5). No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM
+made no code, test, config or git change.
+
 
 
 

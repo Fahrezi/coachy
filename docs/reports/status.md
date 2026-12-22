@@ -2,6 +2,30 @@
 
 - Workflow setup: complete.
 - **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+  **all four features ACCEPT** (F01, F03, F04 at rework loop 0; F02 at rework loop 1, round 2, spent and
+  closed); not blocked; no escalation open. Phase end in progress.** F04 gate
+  `docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md` (**DR-81**): QA **PASS
+  WITH NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**; F04 QA suite
+  **40/40** (×3), guards **15/15** with zero `not ok` (×2), whole Phase 06 runner **27 files / 142 tests**
+  (×3), `vitest --project apps/web` 33 files / 456 tests, `tests/f01` 78/78, `tests/f02` 38/38, `tests/f07`
+  56/56; gauntlet (QA-reproduced) install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **90 files
+  / 2352 tests** under `NODE_ENV` unset and `production`, `pnpm format:check` **0** (was 7 QA-owned
+  untracked files), `pnpm build` 0 (`parse.worker-*.js` 362.21 kB, CSS 8.41 kB, main 551.86 kB, precache 8
+  entries / 901.53 KiB — re-pinned once at the phase end). Caps held (40/40 Vitest — exactly at the cap,
+  `B-06-14`; 3 guard files / 15 assertions). The three items QA found were QA-owned assets, fixed in-pass
+  (`QA-06-F04-1`…`3`, each strictly stronger) with **no rework consumed**. **Ratified (DR-81 A): `selectPlan`**
+  — most recent `updatedAt`, lowest `id` on a tie, `null` when empty; one definition shared by the save link
+  and the `PlanPage` derived read; `match.ts` unchanged; card updated post-gate; no AC changed. Note rulings:
+  **N-2 AS-IS with the path carried** (note-render pin → `B-06-11`, Phase 9), **N-3 DEFERRED AND BINDING**
+  (`tests/f03/package-contract` 2, `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1,
+  `tests/f06` 1 + `B-06-03` + the `match.ts` type-only import — green with zero `not ok` before the Phase 06
+  gate), **N-4** bundle re-pin at the phase end (DR-76 item 5), **N-5 CAP HELD** (no seeded sweep →
+  `B-06-14`), **N-6** dev-owned test audit accepted, **N-7 AS-IS** (DR-75 item 6). **`B-06-13` — F04 commit
+  AUTHORIZED** (`phase-06: manual entry, session matching and backfill [F04]`, **explicit paths only, never
+  `git add -A`**). **Next: phase end** — the one QA guard re-pin pass, the bundle baseline re-pin, the four
+  commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06 regression + **one** fresh
+  `git clone`, then PM closeout (`phase-report.md` + `phase-gate.md`) and `state.md` → `awaiting_owner`.
+- *(Superseded — Phase 06 F03 gate; kept as history.)* **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
   feature F04 of four, **F03 ACCEPT at rework loop 0**; not blocked; no escalation open.** F03 gate
   `docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md` (**DR-80**): QA **PASS WITH
   NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**; F03 QA suite **34/34**

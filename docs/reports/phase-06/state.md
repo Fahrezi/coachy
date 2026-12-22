@@ -2,14 +2,16 @@
 
 - Phase: 06
 - Title: activity-import
-- Status: in_progress
-- Current feature: **F04** (manual entry form + same-date matching + backfill)
-- Feature order: F01, F02, F03, F04
-- Rework loop: 1 (F02 — **spent and closed at round 2**, execution rules §2; F01 and F03 at loop 0)
+- Status: in_progress (all four features accepted; phase end in progress)
+- Current feature: **none — F04 accepted** (manual entry + same-date matching + backfill). Feature order
+  F01, F02, F03, F04: **all ACCEPT**
+- Rework loop: 1 (F02 — **spent and closed at round 2**, execution rules §2; F01, F03 and F04 at loop 0)
 - Blocked: no
-- Next: PM plans **F04**; orchestrator commits F01 (`B-06-04`), **F02** (`B-06-08`) and **F03**
-  (`B-06-09`), explicit paths only, never `git add -A`; then the one guard re-pin pass (F03 gate §2/§6,
-  `N-4` + `B-06-03`), the bundle baseline re-pin, and the single phase-end clone + full regression (DR-76 item 5)
+- Next: **phase end** — (1) the one QA guard re-pin pass (F03/F04 gate `N-3`/`N-4` + `B-06-03`, green with
+  zero `not ok`); (2) bundle baseline re-pin (DR-76 item 5); (3) orchestrator commits F01 (`B-06-04`),
+  F02 (`B-06-08`), F03 (`B-06-09`) and F04 (`B-06-13`), explicit paths only, never `git add -A`; (4) one
+  full Phase 01–06 regression + one fresh `git clone` at the final commit; (5) PM closeout
+  (`phase-report.md` + `phase-gate.md`, status/backlog/memory-bank) and `state.md` → `awaiting_owner`
 
 ## Phase start record (2026-12-22)
 
@@ -46,7 +48,11 @@
 | F01 | **accepted** (rework loop 0) | ACCEPT — `features/F01-activity-write-path-and-duplicates-gate.md` | QA PASS WITH NOTES, 0/0/0, AC-F01-1…10 PASS; 28/28 (+2 `TZ` runs), guards 11/11, `pnpm test` 74/2134 ×2; ratified `parseActivityDraft`, bare-offset rejection, `elapsedTimeS` null→absent; commit AUTHORIZED (`B-06-04`) |
 | F02 | **accepted** (rework loop 1, round 2) | ACCEPT — `features/F02-fit-gpx-tcx-parsers-gate.md` §Round 2 | QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor (`D-06-F02-4` → `B-06-07`); AC-F02-1 … AC-F02-11 PASS; 40 tests / 4 guard files (19 assertions); the four reds flipped PASS unedited; `pnpm test` 82 / 2251 ×2; commit AUTHORIZED (`B-06-08`) |
 | F03 | **accepted** (rework loop 0) | ACCEPT — `features/F03-worker-upload-preview-save-gate.md` | QA PASS WITH NOTES, 0/0/0, AC-F03-1…12 PASS; 34/34 Vitest (cap 34) + 2 guard files / 12 assertions; `pnpm test` 86/2295 ×2; 3 QA-owned fixes in-pass; commit AUTHORIZED (`B-06-09`) |
-| F04 | **current** | — | manual form + same-date matching + backfill |
+| F04 | **accepted** (rework loop 0) | ACCEPT — `features/F04-manual-entry-matching-and-backfill-gate.md` | QA PASS WITH NOTES, 0/0/0, AC-F04-1…12 PASS; 40/40 Vitest (cap 40) + 3 guard files / 15 assertions; Phase 06 runner 27 files / 142 tests ×3; `pnpm test` 90 files / 2352 tests ×2 `NODE_ENV`; 3 QA-owned fixes in-pass; `selectPlan` ratified (DR-81 A); commit AUTHORIZED (`B-06-13`) |
+
+**All four features accepted** (F01 0/3, F02 1/3 spent and closed, F03 0/3, F04 0/3). No feature blocked,
+no escalation open. Phase end: guard re-pin pass → bundle re-pin → commits → one regression + one clone →
+PM closeout → `awaiting_owner`.
 
 ## F01 gate record (2026-12-22)
 
@@ -155,3 +161,34 @@
   observations). `B-06-03`/`B-06-04`/`B-06-08` unchanged, due before the Phase 06 gate.
 - No fresh clone and no full regression per feature (DR-76 item 5); they run once after F04.
   **Next: PM plans F04.**
+
+## F04 gate record (2026-12-22 — ACCEPT, DR-81)
+
+- **ACCEPT, rework loop 0/3** — the phase's one budgeted rework stays spent and closed on F02. Gate
+  `features/F04-manual-entry-matching-and-backfill-gate.md`. QA **PASS WITH NOTES**, **0 blocker / 0 major /
+  0 minor**, **AC-F04-1 … AC-F04-12 all PASS**.
+- Evidence: F04 QA suite **40/40** (×3), guards **15/15** with zero `not ok` (×2), whole Phase 06 runner
+  **27 files / 142 tests** (×3), `vitest --project apps/web` **33 files / 456 tests**, `tests/f01` 78/78,
+  `tests/f02` 38/38, `tests/f07` 56/56; gauntlet (QA-reproduced) install 0, lint 0, `pnpm typecheck` **8**
+  `Done`, `pnpm test` **90 files / 2352 tests** under `NODE_ENV` unset and `production`, `pnpm format:check`
+  **0** (was 7 QA-owned untracked files), `pnpm build` 0 (worker 362.21 kB, CSS 8.41 kB, main 551.86 kB,
+  precache 8 / 901.53 KiB — phase-end re-pin). Caps held: 40/40 Vitest, 3 guard files / 15 assertions.
+- **Ratification (DR-81 A): `selectPlan` accepted** — most recent `updatedAt`, lowest `id` on a tie, `null`
+  when empty; one definition shared by the save link and the `PlanPage` derived read; `match.ts` unchanged
+  (two functions, four constants); card updated post-gate; no AC changed.
+- QA-owned fixes accepted, no rework (`DR-69 E` class): `QA-06-F04-1` (fixture date after `TODAY` expecting
+  `missed` → `PAST_DATE` + 2 added assertions), `QA-06-F04-2` (unsatisfiable `outerHTML` assertion →
+  attribute-level property), `QA-06-F04-3` (F03 page pin re-pinned textually, stricter).
+- Note rulings (DR-81 C): **N-1 RATIFIED** (§above); **N-2 AS-IS, path carried** (`B-06-11` extended with
+  the Phase 9 note-render pin); **N-3 DEFERRED, binding** (the five stale guard families + `B-06-03` +
+  the `match.ts` type-only import, green with zero `not ok` before the Phase 06 gate); **N-4** bundle
+  re-pin at the phase end (DR-76 item 5); **N-5 CAP HELD at 40/40, no seeded sweep** (`B-06-14`);
+  **N-6** dev-owned test audit accepted; **N-7 AS-IS** (DR-75 item 6).
+- Guard re-pins used (pre-authorized): dev `pages.test.tsx` (`PlanPage` paragraphs 2 → 3, buttons 0 → 1
+  exact label; other four pages strictified to a label array), dev `source-scan.test.ts` (additive, 22 → 27),
+  QA `f03-plan-page.acceptance.test.tsx` (the one pin F04 breaks). `tests/f03/**`…`tests/f07/**` and
+  `tests/phase-02…05/**` byte-identical.
+- Backlog: **`B-06-13`** (F04 commit AUTHORIZED, explicit paths only), **`B-06-14`** (cap observation);
+  `B-06-11` extended; `B-06-03`/`B-06-04`/`B-06-08`/`B-06-09` unchanged, all due before the Phase 06 gate.
+- **All four features accepted.** Next: the one guard re-pin pass, bundle re-pin, the four commits, one full
+  Phase 01–06 regression + one fresh clone, then PM closeout and `state.md` → `awaiting_owner`.

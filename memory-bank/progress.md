@@ -902,7 +902,8 @@
   `integration` with no milestone tag. Phase 05 is closed; Phase 06 is the current phase (see below).
 - [ ] 6 Activity import + backfill — **`in_progress` (started 2026-12-22)** — branch
   `phase-06-activity-import`, created from `integration` after the Phase 05 owner approval. Artifacts:
-  `docs/reports/phase-06/plan.md`, `state.md` (**current feature F01**, rework loop 0, not blocked),
+  `docs/reports/phase-06/plan.md`, `state.md` (**all four features ACCEPT**, rework loop 1 spent and closed
+  on F02, phase end in progress, not blocked),
   four cards `features/F01-activity-write-path-and-duplicates.md`, `F02-fit-gpx-tcx-parsers.md`,
   `F03-worker-upload-preview-save.md`, `F04-manual-entry-matching-and-backfill.md`; records **DR-74**
   (dependencies `fit-file-parser` + `fast-xml-parser` runtime in `apps/web`, `@coach/shared` +
@@ -956,6 +957,26 @@
   before the Phase 06 gate), **N-5 AS-IS** (`B-06-12`). **F03 commit AUTHORIZED → `B-06-09`** (explicit
   paths only). Current feature **F04** (manual entry + matching + backfill); `B-06-03`/`B-06-04`/`B-06-08`
   still due before the Phase 06 gate (single phase-end clone + regression, DR-76 item 5).
+  **F04 ACCEPT at rework loop 0** (2026-12-22 — `features/F04-manual-entry-matching-and-backfill-gate.md`,
+  **DR-81**): QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**;
+  F04 QA suite **40/40** (×3), guards **15/15** zero `not ok` (×2), Phase 06 runner **27 files / 142 tests**
+  (×3), `vitest --project apps/web` 33 / 456, `tests/f01` 78/78, `tests/f02` 38/38, `tests/f07` 56/56;
+  gauntlet install 0, lint 0, typecheck **8** `Done`, `pnpm test` **90 files / 2352 tests** ×2 `NODE_ENV`,
+  `pnpm format:check` **0** (was 7 QA-owned untracked files), build 0 (worker 362.21 kB, CSS 8.41 kB, main
+  551.86 kB, precache 8 / 901.53 KiB — phase-end re-pin); caps held (40/40 Vitest exactly at the cap, 3
+  guard files / 15 assertions). Three QA-owned assets fixed in-pass (`QA-06-F04-1`…`3`, each strictly
+  stronger), **no rework consumed**. **`selectPlan` RATIFIED (DR-81 A)**: most recent `updatedAt`, lowest
+  `id` on a tie, `null` when empty — one definition shared by the save link and the `PlanPage` derived read,
+  `match.ts` unchanged, card updated post-gate, no AC changed. Notes: **N-2 AS-IS with the path carried**
+  (note-render pin → `B-06-11`, Phase 9), **N-3 DEFERRED AND BINDING** (`tests/f03/package-contract` 2,
+  `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1, `B-06-03` and the
+  new `match.ts` type-only import — green with zero `not ok` before the Phase 06 gate), **N-4** bundle
+  re-pin at phase end, **N-5 CAP HELD at 40/40** (no seeded sweep → `B-06-14`), **N-6** dev-owned test audit
+  accepted, **N-7 AS-IS** (DR-75 item 6). **F04 commit AUTHORIZED → `B-06-13`** (explicit paths only); new
+  `B-06-14`; `B-06-11` extended. **All four features accepted** — next: the one QA guard re-pin pass, the
+  bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
+  regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
+  `OWNER_APPROVED.md`, nothing merged, no tag.**
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
