@@ -2,7 +2,28 @@
 
 - Workflow setup: complete.
 - **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
-  feature F02 of four; not blocked; no escalation open.** F01 **ACCEPT at rework loop 0** (2026-12-22,
+  feature F03 of four, **F02 ACCEPT at rework loop 1 (round 2)**; not blocked; no escalation open.** F02
+  gate `docs/reports/phase-06/features/F02-fit-gpx-tcx-parsers-gate.md` **§Round 2** (**DR-79**): QA
+  **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-06-F02-4`**, **AC-F02-1 … AC-F02-11 all PASS**;
+  the four round-1 red tests flipped PASS **unedited** (QA files hash-pinned, mtimes predate the rework
+  edits; caps unchanged — 40 Vitest acceptance tests + 4 guard files / 19 assertions); root gauntlet green
+  (`pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`, `pnpm test` **82 files
+  / 2251 tests** under `NODE_ENV` unset and `production`, `pnpm format:check` 0, `pnpm build` 0 = **DR-77
+  baseline**, so **no re-pin at F02**). Rework audit (QA): Allowed Files only, no new file, no new
+  dependency, no `any`, no extra public surface beyond the authorised `hasForbiddenDeclaration`, reader
+  order `decode → declaration → XMLValidator → root → parser → asNode`, DOCTYPE refused before the root
+  sniff with one declaration definition. **Closures:** `D-06-F02-1` (major) and `D-06-F02-3` (major) and
+  `D-06-F02-2` (minor) **CLOSED** — malformed/truncated XML → `ImportError('corrupt')` with nothing
+  returned (810-cut sweep: **zero silent imports**); DOCTYPE/ENTITY → `corrupt` on `detectFormat` and
+  `parseActivityFile` with no entity text; `TCX_NS3_HR` → `avgHr 152` / `maxHr 152`. **New minor
+  `D-06-F02-4`** (a 1-4-byte cut or a partial root name reports `unsupported-format` instead of `corrupt`)
+  → **backlog `B-06-07`**, not a rework: fail-closed, bounded, payload-free, imports no numbers, no AC
+  change, nothing pinned as guaranteed. **`B-06-08` — F02 commit AUTHORIZED**
+  (`phase-06: pure FIT/GPX/TCX parsers [F02]`, **explicit paths only, never `git add -A`**); `B-06-06` is
+  superseded; `B-06-03` (stale phase-02 F01 pin) and `B-06-04` (F01 commit) unchanged, both due before the
+  Phase 06 gate; no per-feature clone / no full regression per feature (DR-76 item 5). Ratifications stand
+  (`B-06-05` FIT `cadence` `null`; split/lap/sentinel defaults). **Next: PM plans F03** (worker boundary +
+  upload/preview/save UI). F01 **ACCEPT at rework loop 0** (2026-12-22,
   `docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`): QA **PASS WITH
   NOTES**, 0 blocker / 0 major / 0 minor, AC-F01-1 … AC-F01-10 PASS; F01 suite **28/28** (+`TZ=UTC`,
   `TZ=Pacific/Kiritimati` 28/28), F01 guards **11/11** with zero `not ok`,
@@ -16,24 +37,26 @@
   (`B-06-04`, explicit paths only). Branch `phase-06-activity-import`, created
   from `integration` after `docs/reports/phase-05/OWNER_APPROVED.md` (2026-12-22, "Authorized next
   phase: 06"; owner notes: apply the faster Phase 6 execution rules). Artifacts: `plan.md`, `state.md`
-  (current feature **F02**), four cards `features/F01-activity-write-path-and-duplicates.md`,
-  `F02-fit-gpx-tcx-parsers.md`, `F03-worker-upload-preview-save.md`,
-  `F04-manual-entry-matching-and-backfill.md`; records **DR-74** (dependencies `fit-file-parser` +
-  `fast-xml-parser` in `apps/web`, `@coach/shared` + `@coach/storage` workspace links,
-  `packages/storage` additive `exports` key, worker/test setup with injected services),
+  (current feature **F03**, rework loop 1 spent and closed), four cards
+  `features/F01-activity-write-path-and-duplicates.md`, `F02-fit-gpx-tcx-parsers.md`,
+  `F03-worker-upload-preview-save.md`, `F04-manual-entry-matching-and-backfill.md`; records **DR-74**
+  (dependencies `fit-file-parser` + `fast-xml-parser` in `apps/web`, `@coach/shared` + `@coach/storage`
+  workspace links, `packages/storage` additive `exports` key, worker/test setup with injected services),
   **DR-75** (contract defaults: duplicate `±300 s`/`5 %`, `< 30 %` → missed, same-day summation,
   derived-not-stored status, backfill with a 5-minute future limit, timezone, splits, cadence,
   rounding, `/plan` placement), **DR-76** (test layout `tests/phase-06/**` + `tests/fixtures/phase-06/**`,
   per-feature caps ≤50 Vitest / ≤15 node guards with no mutation testing, one guard re-pin pass, one
-  clone, one regression). Execution rules in force: `docs/reports/phase-06/execution-rules.md`
+  clone, one regression), **DR-78** (F02 round-1 SEND BACK + the three rework instructions; superseded),
+  **DR-79** (F02 round-2 ACCEPT, `D-06-F02-4` backlogged, F02 commit authorized). Execution rules in force:
+  `docs/reports/phase-06/execution-rules.md`
   (per-agent active-time log, capped suites, parallel QA authoring, max 4 cards). Scope: activity write
   path + duplicate detection + dependency foundation → pure FIT/GPX/TCX parsers (10 MB cap, typed
   errors, laps or 1 km splits) → Worker boundary + upload/preview/save UI on the existing `/plan`
   route → manual entry form + same-local-date matching (done ≥70 %, partial 30–70 %, missed on open) +
   backfill. Out of scope: Strava (Phase 15), any `packages/shared`/`packages/storage/src` change,
-  persisted session status, route/nav expansion, network, server data. Next: **developer builds F02**
-  (FIT/GPX/TCX pure parsers) with QA authoring `tests/phase-06/f02-*/**` in parallel, plus the
-  orchestrator's F01 commit; PM gates on the QA report.
+  persisted session status, route/nav expansion, network, server data. Next: **PM plans F03**; the
+  orchestrator commits F01 and F02 (explicit paths only); the single phase-end clone + full regression
+  runs after F04.
 - **Phase 05 — local database (Dexie `LocalAdapter` + FileExport + persist) — COMPLETE and
   owner-approved 2026-12-22** (`docs/reports/phase-05/OWNER_APPROVED.md`, "Approved. Apply faster
   execution rules to Phase 6…"; authorized next phase 06). Branch `phase-05-local-database` at

@@ -928,7 +928,22 @@
   rejecting a bare UTC offset (`RangeError`), `elapsedTimeS: null` draft → absent record field. Rulings:
   DR-76 cap counts guard **files** (2 ≤ 6), the stale phase-02 F01 manifest pin stays stale to the
   phase-end pass (`B-06-03`). Commit AUTHORIZED (explicit paths only) → `B-06-04`; no per-feature clone
-  (DR-76 item 5). Current feature **F02** (FIT/GPX/TCX parsers).
+  (DR-76 item 5). **F02 ACCEPT at rework loop 1 (round 2, 2026-12-22** —
+  `features/F02-fit-gpx-tcx-parsers-gate.md` §Round 2, **DR-79**; round-1 SEND BACK `DR-78` superseded):
+  QA **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-06-F02-4`**, **AC-F02-1 … AC-F02-11 all
+  PASS**; the four round-1 red tests flipped PASS **unedited** (QA files hash-pinned, mtimes predate the
+  rework edits), caps unchanged (40 Vitest / 4 guard files / 19 assertions), root gauntlet green
+  (`pnpm test` **82 files / 2251 tests** ×2 `NODE_ENV`, typecheck **8** `Done`, lint/install/format 0,
+  build = DR-77 baseline → **no re-pin at F02**). Rework audit (QA): Allowed Files only, no new file/
+  dependency/`any`/public surface beyond the authorised `hasForbiddenDeclaration`. **`D-06-F02-1`,
+  `D-06-F02-3` (major) and `D-06-F02-2` (minor) CLOSED** (malformed/truncated XML → `corrupt` with nothing
+  returned, 810-cut sweep zero silent imports; DOCTYPE/ENTITY → `corrupt` before the root sniff;
+  `TCX_NS3_HR` → `avgHr 152`/`maxHr 152`). New minor **`D-06-F02-4`** (1-4-byte cut / partial root name →
+  `unsupported-format`) → **`B-06-07`**, backlog, fail-closed and message-only, no AC change.
+  **F02 commit AUTHORIZED → `B-06-08`** (explicit paths only, never `git add -A`); `B-06-06` superseded.
+  Only budgeted rework, spent and closed — not blocked. Current feature **F03** (worker + upload/preview/
+  save UI); `B-06-03`/`B-06-04` still due before the Phase 06 gate (single phase-end clone + regression,
+  DR-76 item 5).
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E

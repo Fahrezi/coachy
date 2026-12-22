@@ -4781,6 +4781,101 @@ baseline are re-pinned once at the phase end (DR-76 item 5), never waived.
 single phase-end clone + regression carries the clone half (DR-76 item 5). No code, test, config or git
 write by PM; no `OWNER_APPROVED.md`, nothing merged, no tag.
 
+## DR-78: Phase 06 F02 gate — SEND BACK at rework loop 1, three rework instructions, two ratifications
+
+Gate `docs/reports/phase-06/features/F02-fit-gpx-tcx-parsers-gate.md`; QA verdict **FAIL** — **0 blocker /
+2 major / 1 minor**, AC-F02-2 and AC-F02-5 FAIL (the other nine PASS), 4 deterministic red tests over 5
+runs. QA's FAIL is **accepted as accurate**: the four red assertions trace to card text (AC-F02-5,
+REQ-F02-4, REQ-F02-5) and no test was weakened, deleted or skipped.
+
+**A. Rework loop 1/3 — and the phase's only budgeted rework.** Execution rules §2 / DR-76 item 4 allow
+"one QA verify pass plus at most one rework per feature"; a second failed F02 verify therefore sets
+`state.md` blocked and stops for owner escalation instead of consuming loop 2 (stricter than the
+AGENTS.md 3-loop ceiling, nothing relaxed). Caps unchanged: QA re-verifies the same **40** Vitest
+acceptance tests **unedited** and adds none (card cap 40 reached), re-runs the 4 guard files (19
+assertions, cap 6), no mutation testing, no cross-timezone matrix, no per-feature clone, no root gauntlet.
+
+**B. The three defects are fixed in this rework; none is waived or backlogged.**
+
+1. **R-01 / `D-06-F02-1` (major).** Malformed or truncated XML is silently half-parsed
+   (`readXmlDocument` never checks well-formedness) and imports wrong numbers (`GPX_MALFORMED` →
+   `distanceM 56, movingTimeS 30`; `TCX_MALFORMED` → `distanceM 1100, splitSource 'laps'`). Fix:
+   well-formedness proven in `readXmlDocument` with the **already-installed** `XMLValidator` from
+   `fast-xml-parser` (no new dependency, DR-74 stands), every violation → `ImportError('corrupt')`, the
+   plain bounded message never echoing the validator's text; DOCTYPE refusal stays first, the five
+   predefined entities stay unexpanded, `no-records`/wrong-root behaviour unchanged.
+2. **R-02 / `D-06-F02-2` (minor).** `detectFormat` sniffs `!DOCTYPE` as the root name, so a
+   DOCTYPE/ENTITY file reports `unsupported-format` ("This file type is not supported") instead of
+   `corrupt`. Fix: refuse the shared declaration pattern in `detectFormat` **before** the root sniff for
+   `gpx`/`tcx` (one definition exported from `gpx.ts`, no duplicated regex); the extension gate, the
+   empty-file `no-records` rule, the `.fit` magic rule, mismatch handling and the 4096-byte sniff window
+   stay exactly as they are, and the `readXmlDocument` guard still covers a DOCTYPE inside the root or
+   beyond the window.
+3. **R-03 / `D-06-F02-3` (major).** TCX HR in the Garmin ActivityExtension (`ns3:hr`) is dropped
+   (`trackPointOf` reads `HeartRateBpm/Value` and a point-level `hr` only), so standard TCX files import
+   with no HR. Fix: resolution order `HeartRateBpm/Value` → point `hr` → `Extensions` → `<child>` → `hr`
+   local name (`removeNSPrefix` strips `ns3:`), `TCX_NS3_HR` → `avgHr 152`, `maxHr 152`; the same depth
+   serves cadence (`gpxtpx:cad` → `cad`), must not change any green assertion, and unknown elements are
+   still ignored, never guessed.
+
+Allowed files for the rework: `apps/web/src/import/parse/gpx.ts`, `tcx.ts`, `index.ts` and their
+colocated `.test.ts` files plus the F02 dev report. **No** `tests/**`, no fixtures, no
+`apps/web/package.json`, no root file, no new dependency, no `any`; no acceptance criterion, tolerance,
+threshold or guardrail changed.
+
+**C. Ratifications (card clarifications/defaults — no AC change).** (1) **FIT `cadence` is `null`**:
+REQ-F02-3 / DR-75 item 8 allow only `avg_running_cadence` and `fit-file-parser@3.1.3` drops session field
+146, so "absent means `null`" is the literal contract; AC-F02-2's FIT cadence expectation is `null` and
+`FIT_BIKE_CADENCE` still proves no bike doubling. A real value needs its own card (raw session-field
+decode or a DR-75 mapping change) — `B-06-05`, **not** part of this rework. (2) **Split/lap/sentinel
+defaults** (dev assumptions 3-6) ratified as the recorded contract, pinned as measured, never as a
+permanent guarantee: 1 km boundary interpolation with whole splits exactly 1000 m and a partial final
+split only when it rounds to ≥ 1 m (sub-meter remainder dropped); unusable device laps (0/`>500`,
+missing/zero/negative distance, bad duration) fall back to auto-splits instead of `corrupt`; zero,
+negative and `0xFF`-style sentinels in an optional measurement mean "not reported" → `null`, while a
+positive out-of-bounds value is `corrupt`.
+
+**D. No commit.** The gate is SEND BACK, so no F02 commit may be made (`B-06-06`, explicit paths only at
+ACCEPT). QA's added diagnostic assertion in `f02-corrupt-and-errors.acceptance.test.ts` is accepted
+(additive; nothing removed or loosened; the test stays red and now names the failing fixture). No
+`OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM made no code, test, config
+or git change.
+
+## DR-79: Phase 06 F02 gate round 2 — ACCEPT at rework loop 1, one minor backlogged, commit authorized
+
+Gate `docs/reports/phase-06/features/F02-fit-gpx-tcx-parsers-gate.md` **§Round 2** (round 1 = **DR-78**,
+superseded). QA re-verify verdict **PASS WITH NOTES** — **0 blocker / 0 major / 1 minor `D-06-F02-4`**;
+**AC-F02-1 … AC-F02-11 all PASS**; the four round-1 red tests flipped PASS **unedited** (QA hash-pinned its
+13 files, mtimes predate the rework edits); caps unchanged (40 Vitest / 4 guard files / 19 assertions, DR-76
+items 4-5); root gauntlet green (`pnpm test` **82 files / 2251 tests** under two `NODE_ENV` halves, typecheck
+**8** `Done`, build = DR-77 baseline → no re-pin at F02).
+
+**A. ACCEPT; the rework loop 1/3 is spent and closed, not blocked.** Rework audit (QA, independent):
+Allowed Files only, no new file, no new dependency, no `any`, no extra public surface beyond the authorised
+`hasForbiddenDeclaration`; reader order `decode → declaration → XMLValidator → root → parser → asNode`;
+DOCTYPE refused in `detectFormat` **before** the root sniff with one declaration definition.
+
+**B. Defect closures (evidenced, none waived).** `D-06-F02-1` (major) and `D-06-F02-3` (major) and
+`D-06-F02-2` (minor) are **CLOSED**: malformed/truncated XML → `ImportError('corrupt')` with nothing
+returned (810-cut truncation sweep, **zero silent imports**); DOCTYPE/ENTITY → `corrupt` on both
+`detectFormat` and `parseActivityFile` with no entity text in the message; `TCX_NS3_HR` → `avgHr 152`,
+`maxHr 152`, every other field unchanged.
+
+**C. `D-06-F02-4` (new, minor) — BACKLOG, not a rework (`B-06-07`).** A 1-4-byte cut or a cut leaving a
+partial root element name reports `unsupported-format` instead of `corrupt`, because `detectFormat` (a
+REQ-F02-1 content-mismatch decision) runs before the reader. Ruled non-blocking: the failure is
+**fail-closed**, bounded, payload-free, imports **no numbers**, `<?xml`-prefixed and longer prolog cuts are
+already `corrupt`, the reader is `corrupt` for every such input, AC-F02-5's named cases all pass, and the
+spec names no code for a partial root name — so this is message classification only. No AC change and
+nothing pinned as a permanent guarantee.
+
+**D. Commit authorized (`B-06-08`).** Orchestrator commits F02
+(`phase-06: pure FIT/GPX/TCX parsers [F02]`) with **explicit paths only, never `git add -A`** so
+`apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out;
+no per-feature clone (DR-76 item 5) — the clone half rides on the single phase-end clone + full regression.
+No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM made no code, test, config
+or git change. **Next: PM plans F03** (worker boundary + upload/preview/save UI).
+
 
 
 
