@@ -2,6 +2,27 @@
 
 - Workflow setup: complete.
 - **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+  feature F04 of four, **F03 ACCEPT at rework loop 0**; not blocked; no escalation open.** F03 gate
+  `docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md` (**DR-80**): QA **PASS WITH
+  NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**; F03 QA suite **34/34**
+  (×5 after the fixes), guards **12/12** with zero `not ok` (×4), whole Phase 06 runner 21 files / 102
+  tests, `tests/f01` 78/78, `tests/f02` 38/38, `tests/f07` 56/56; gauntlet (QA-reproduced) install 0,
+  lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **86 files / 2295 tests** under `NODE_ENV` unset and
+  `production`, `pnpm format:check` 0, `pnpm build` 0 (`parse.worker-*.js` 362.21 kB, CSS 8.01 kB, main
+  540.90 kB, precache 8 entries / 890.45 KiB — re-pinned once at the phase end). Caps held (34/34
+  Vitest, 2 guard files / 12 assertions); the three QA-found items were QA-owned assets, fixed in-pass
+  (`QA-06-F03-1`…`3`) with **no rework consumed** — the phase's single budgeted rework stays spent on
+  F02. Note rulings: **N-1 ACCEPT AS-IS** (≤ 5 m preview display round-trip, stored = displayed →
+  `B-06-10`), **N-2 ACCEPT WITH CARRIED DEBT** (route composition root has no jsdom behavioural test →
+  `B-06-11`, owner Phase 9 real-browser e2e), **N-3** bundle re-pin at the phase end (DR-76 item 5),
+  **N-4 DEFERRED AND BINDING** (pre-existing stale pins: `tests/f03/package-contract` 2,
+  `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1 plus `B-06-03`
+  — must be **green with zero `not ok` before the Phase 06 gate** in the one post-F04 re-pin pass),
+  **N-5 ACCEPT AS-IS** (card-pinned "10 MB" copy). **`B-06-09` — F03 commit AUTHORIZED**
+  (`phase-06: web worker import, upload, preview and save [F03]`, **explicit paths only, never
+  `git add -A`**). **Next: PM plans F04** (manual entry + same-date matching + backfill); then the guard
+  re-pin pass, the bundle re-pin, and the single phase-end clone + full regression (DR-76 item 5).
+- *(Superseded — Phase 06 F02 gate round 2; kept as history.)* **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
   feature F03 of four, **F02 ACCEPT at rework loop 1 (round 2)**; not blocked; no escalation open.** F02
   gate `docs/reports/phase-06/features/F02-fit-gpx-tcx-parsers-gate.md` **§Round 2** (**DR-79**): QA
   **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-06-F02-4`**, **AC-F02-1 … AC-F02-11 all PASS**;

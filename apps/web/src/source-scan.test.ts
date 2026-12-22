@@ -59,6 +59,12 @@ describe('web source invariants', () => {
     expect(paths).toContain('./import/duplicates.ts');
     expect(paths).toContain('./import/activityStore.ts');
     expect(paths).toContain('./storage/localDb.ts');
+    // Phase 06 F03 (DR-76 item 2, pre-authorized, additive): the worker boundary and the import UI.
+    expect(paths).toContain('./import/parse.worker.ts');
+    expect(paths).toContain('./import/workerClient.ts');
+    expect(paths).toContain('./import/services.tsx');
+    expect(paths).toContain('./import/ImportPanel.tsx');
+    expect(paths).toContain('./import/PreviewForm.tsx');
   });
 
   it('contains no network access outside the health client', () => {
@@ -184,6 +190,51 @@ describe('web source invariants', () => {
 
     expect(duplicates).toMatch(/subtle\.digest/);
     expect(duplicates).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\//);
+  });
+
+  // DR-74 §B / REQ-F03-2 (Phase 06 F03, pre-authorized, additive): the worker is created in
+  // exactly one module and the worker file stays a thin adapter. Positive pins only.
+  const WORKER_CLIENT = './import/workerClient.ts';
+  const WORKER_FILE = './import/parse.worker.ts';
+
+  it('F03: new Worker( has exactly one call site, in the worker client', () => {
+    expect(filesMatching(/\bnew\s+Worker\s*\(/)).toStrictEqual([WORKER_CLIENT]);
+  });
+
+  it('F03: the worker client is one-shot, bounded by 10 s and free of network/console', () => {
+    const client = entries.find(([path]) => path === WORKER_CLIENT)?.[1] ?? '';
+
+    expect(client).toMatch(/new Worker\(/);
+    expect(client).toMatch(/\.terminate\(\)/);
+    expect(client).toMatch(/DEFAULT_PARSE_TIMEOUT_MS = 10_000/);
+    expect(client).toMatch(/export function createWorkerParseFile\(/);
+    expect(client).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|console\./);
+  });
+
+  it('F03: the worker file only relays messages to the pure parser', () => {
+    const worker = entries.find(([path]) => path === WORKER_FILE)?.[1] ?? '';
+
+    expect(worker).toMatch(/onmessage/);
+    expect(worker).toMatch(/parseActivityFile\(/);
+    expect(worker).toMatch(/postMessage\(/);
+    expect(worker).not.toMatch(
+      /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|console\.|localStorage|indexedDB/,
+    );
+  });
+
+  it('F03: the import components construct no worker, no adapter and no clock', () => {
+    for (const path of [
+      './import/ImportPanel.tsx',
+      './import/PreviewForm.tsx',
+      './routes/PlanPage.tsx',
+    ]) {
+      const source = entries.find(([entry]) => entry === path)?.[1] ?? '';
+
+      expect(source).not.toMatch(
+        /\bnew Worker\s*\(|crypto\s*\.\s*subtle|createBrowserActivityStore|new Date\(\)|\bfetch\s*\(|console\./,
+      );
+      expect(source).not.toMatch(/from\s+['"]@coach\//);
+    }
   });
 
   it('contains no HTML injection surface', () => {

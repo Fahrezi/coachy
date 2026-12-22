@@ -941,9 +941,21 @@
   `TCX_NS3_HR` → `avgHr 152`/`maxHr 152`). New minor **`D-06-F02-4`** (1-4-byte cut / partial root name →
   `unsupported-format`) → **`B-06-07`**, backlog, fail-closed and message-only, no AC change.
   **F02 commit AUTHORIZED → `B-06-08`** (explicit paths only, never `git add -A`); `B-06-06` superseded.
-  Only budgeted rework, spent and closed — not blocked. Current feature **F03** (worker + upload/preview/
-  save UI); `B-06-03`/`B-06-04` still due before the Phase 06 gate (single phase-end clone + regression,
-  DR-76 item 5).
+  Only budgeted rework, spent and closed — not blocked. **F03 ACCEPT at rework loop 0** (2026-12-22 —
+  `features/F03-worker-upload-preview-save-gate.md`, **DR-80**): QA **PASS WITH NOTES**, **0 blocker / 0
+  major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**; F03 QA suite **34/34** (×5 after the fixes),
+  guards **12/12** zero `not ok` (×4), Phase 06 runner **21 files / 102 tests**, `tests/f01` 78/78,
+  `tests/f02` 38/38, `tests/f07` 56/56; gauntlet install 0, lint 0, typecheck **8** `Done`, `pnpm test`
+  **86 files / 2295 tests** ×2 `NODE_ENV`, format 0, build 0 (worker chunk 362.21 kB, CSS 8.01 kB, main
+  540.90 kB, precache 8 / 890.45 KiB — phase-end re-pin); caps held (34/34 Vitest, 2 guard files / 12
+  assertions); the three items QA found were its own assets, fixed in-pass (`QA-06-F03-1`…`3`), no rework.
+  Note rulings: **N-1 AS-IS** (`B-06-10` ≤ 5 m preview round-trip), **N-2 CARRIED DEBT** (`B-06-11`,
+  Phase 9 e2e owns the real route save path), **N-3** bundle re-pin at phase end, **N-4 DEFERRED AND
+  BINDING** (pre-existing stale pins `tests/f03/package-contract` 2, `tests/f03/source-guards` 2,
+  `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1 + `B-06-03` must be green with zero `not ok`
+  before the Phase 06 gate), **N-5 AS-IS** (`B-06-12`). **F03 commit AUTHORIZED → `B-06-09`** (explicit
+  paths only). Current feature **F04** (manual entry + matching + backfill); `B-06-03`/`B-06-04`/`B-06-08`
+  still due before the Phase 06 gate (single phase-end clone + regression, DR-76 item 5).
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E

@@ -1,6 +1,35 @@
 # Active Context
 
-- **Current (2026-12-22 — Phase 06 F02 gate round 2): Phase 06 `in_progress`, feature F03, rework loop 1
+- **Current (2026-12-22 — Phase 06 F03 gate): Phase 06 `in_progress`, feature F04, rework loop 1 spent and
+  closed, not blocked; F03 ACCEPT at rework loop 0** (`docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md`,
+  **DR-80**). QA **PASS WITH NOTES** — **0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all
+  PASS**; F03 QA suite **34/34** (×5 after the fixes), guards **12/12** with zero `not ok` (×4), whole
+  Phase 06 runner **21 files / 102 tests**, `tests/f01` 78/78, `tests/f02` 38/38, `tests/f07` 56/56;
+  gauntlet (QA-reproduced) install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **86 files /
+  2295 tests** under `NODE_ENV` unset and `production`, format 0, build 0 (`parse.worker-*.js` 362.21 kB,
+  CSS 8.01 kB, main 540.90 kB, precache 8 / 890.45 KiB). Caps held (34/34 Vitest — at the card cap — and
+  2 guard files / 12 assertions). The three items QA found were **its own test assets**, fixed in-pass
+  (`QA-06-F03-1` recovery helper now asserts the escape; `QA-06-F03-2` busy-caption locator;
+  `QA-06-F03-3` an infeasible through-page save test replaced by a wider pinned idle-shape assertion) —
+  **no rework consumed**. Rulings: **N-1 ACCEPT AS-IS** (preview shows km at 2 dp and saves exactly that
+  value; ≤ 5 m round-trip vs the parser, pinned so it cannot widen → `B-06-10`); **N-2 ACCEPT WITH
+  CARRIED DEBT** (`PlanPage` is the composition root per REQ-F03-3/8 / DR-74 §C, so jsdom cannot drive the
+  shipped save path — coverage stands on source pins + the emitted worker chunk; owner of the real-browser
+  smoke test is the **Phase 9 e2e card** → `B-06-11`); **N-3** bundle baseline re-pinned **once** at the
+  phase end (DR-76 item 5; >500 kB main-chunk advisory joins the `B-01-10` size review → `B-06-12`);
+  **N-4 DEFERRED AND BINDING** — the pre-existing stale pins (`tests/f03/package-contract` 2,
+  `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1) plus `B-06-03`
+  predate F03 (F01 DR-74 deps + F02 `zod`) and must be **green with zero `not ok` before the Phase 06
+  gate** in the one post-F04 re-pin pass; **N-5 ACCEPT AS-IS** (card-pinned "10 MB" copy → `B-06-12`).
+  Guard re-pins used were pre-authorized and exact: dev `pages.test.tsx` (`PlanPage` paragraphs 1 → 2,
+  buttons 0; other pages byte-identical) and dev `source-scan.test.ts` (additive only); `tests/f03/**`,
+  `tests/f06/**`, `tests/f07/**` byte-identical. **`B-06-09` — F03 commit AUTHORIZED**
+  (`phase-06: web worker import, upload, preview and save [F03]`, **explicit paths only, never
+  `git add -A`**; no per-feature clone — DR-76 item 5). `B-06-03`/`B-06-04`/`B-06-08` unchanged, due
+  before the Phase 06 gate. **Next: PM plans F04** (manual entry form + same-date matching + backfill);
+  no `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command, no code/test/git write by
+  PM.
+- *(Superseded — Phase 06 F02 gate round 2; kept as history.)* **Current (2026-12-22 — Phase 06 F02 gate round 2): Phase 06 `in_progress`, feature F03, rework loop 1
   spent and closed, not blocked; F02 ACCEPT at rework loop 1**
   (`docs/reports/phase-06/features/F02-fit-gpx-tcx-parsers-gate.md` **§Round 2**, **DR-79**; round 1 =
   DR-78 SEND BACK, superseded). QA **PASS WITH NOTES** — **0 blocker / 0 major / 1 minor `D-06-F02-4`**,

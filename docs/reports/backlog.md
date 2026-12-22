@@ -806,6 +806,30 @@ own assets (`B-06-01`, `B-06-02`). No acceptance criterion, tolerance or guardra
 - **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
   or git write by PM.**
 
+## Phase 06 F03 gate — ACCEPT at rework loop 0 (2026-12-22 — DR-80)
+
+Gate `docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md`. QA **PASS WITH NOTES**,
+**0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**; caps held (34/34 Vitest, 2 guard
+files / 12 assertions). The three items QA found were its own assets, fixed in-pass
+(`QA-06-F03-1` … `QA-06-F03-3`); no rework consumed.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-09 | 2026-12-22 | 06 | **Phase 06 F03 is uncommitted at gate time — commit AUTHORIZED** (QA Environment "clean clone: no"; every F03 number is working-tree evidence; `B-03-02`… class). Action: orchestrator commits F03 (`phase-06: web worker import, upload, preview and save [F03]`) with **explicit paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/src/import/{parse.worker.ts,workerClient{,.test}.ts,services{,.test}.tsx,ImportPanel{,.test}.tsx,PreviewForm{,.test}.tsx}`, `apps/web/src/routes/{PlanPage.tsx,pages.test.tsx,PlanPage.test.tsx if created}`, `apps/web/src/source-scan.test.ts`, `tests/phase-06/f03-import-ui/**`, the F03 reports (card, dev report, test report, gate) and the PM doc updates. **Out:** `apps/web/package.json`, `pnpm-lock.yaml`, `packages/**`, any root config/script. No per-feature clone (DR-76 item 5): the **single** phase-end `git clone` + full regression after F04 closes this with `B-06-03`/`B-06-04`/`B-06-08`. | F03 test report §Environment; F03 gate §5; DR-80 | open — commit AUTHORIZED; clone half rides on the single phase-end clone |
+| B-06-10 | 2026-12-22 | 06 | **Preview distance precision — a ≤ 5 m round-trip** (F03 QA note N-1, dev latent). `PreviewForm` displays `(m/1000).toFixed(2)` km and saves `Math.round(km × 1000)`, so an unedited import can differ from the parser by up to 5 m (fixture `distanceM 11509` → shown `11.51` → stored `11510`). **PM ruling (F03 gate, DR-80 (2)): ACCEPT AS-IS** — the card pins the unit, not the display precision, the stored value **equals the displayed value** (the user never sees one number and saves another), and QA pinned `record.distanceM === round(shownKm × 1000)` **and** drift ≤ 5 m so it cannot silently widen. Action (later card, not Phase 6): the display-precision decision (e.g. 3 decimals, or a meters field) belongs to the **Phase 7 run review display** or a UI-polish card, with its own card line and a tighter pin; the ≤ 5 m assertion must not be loosened in the meantime. | F03 test report note N-1; F03 gate §2; DR-80 | open — observation, no Phase 6 action |
+| B-06-11 | 2026-12-22 | 06 | **Route composition root: the shipped `/plan` save path has no behavioural test** (F03 QA note N-2 + `QA-06-F03-3`). `PlanPage` builds the real browser services itself (REQ-F03-3/8, DR-74 §C), so jsdom cannot drive upload → preview → save through the page (`Worker` and IndexedDB do not exist there); an injected provider is ignored by design. Coverage stands on the panel suite with injected services, 12 QA source/purity assertions, the dev's 4 additive `source-scan` pins and the emitted worker chunk in `pnpm build`. **PM ruling (F03 gate, DR-80 (3)): ACCEPT WITH CARRIED DEBT, not waived** — QA's replacement page test is wider on what it does check (2 paragraphs, 0 buttons, 0 links, 0 extra `<main>`, labelled file control), and the lost through-page save coverage is carried here. Action: the **Phase 9 real-browser e2e card** (Playwright milestone) owns one upload→preview→save smoke test against the real worker + Dexie on `/plan`, with its own card line, fixtures and a duplicate-refusal case; no Phase 6 action and no assertion lowered meanwhile. | F03 test report note N-2 + §QA-Owned Fixes; F03 gate §3; DR-80 | open — observation, owner Phase 9 e2e |
+| B-06-12 | 2026-12-22 | 06 | **Two display/bundle observations, accepted as-is.** (a) **N-5 copy** — the panel hint says "Files up to 10 MB" while the gate is 10 MiB (`10 485 760` bytes); the string is the card-pinned literal matching the build plan's "max 10 MB" and the gate is asserted from both sides, so it is card-faithful (a copy change would need a card line + a re-pin). (b) **N-3 bundle** — `pnpm build` now emits `parse.worker-*.js` **362.21 kB**, main `index-*.js` **540.90 kB** (Vite >500 kB advisory) and CSS **8.01 kB**, precache **8 entries / 890.45 KiB**; the measured baseline is re-pinned once at the phase end (DR-76 item 5). The size-review candidate (`B-01-10`: full `zod`, now plus the parser libraries and a second chunk) stays open — a narrower import / `zod/mini` / lazy-loading review is a later card needing a PM record, and no test pins a byte count. | F03 test report notes N-3/N-5; F03 gate §2; DR-80; `B-01-10` | open — observations, phase-end re-pin only, no Phase 6 code action |
+
+- **N-4 (stale guard pins) is not a backlog item** — it is a **binding phase-end obligation** (F03 gate
+  §2/§6, DR-80 (5)): `tests/f03/package-contract` (2), `tests/f03/source-guards` (2),
+  `tests/f04/source-guards` (2), `tests/f05` (1), `tests/f06` (1) plus `B-06-03` must be **green with
+  zero `not ok` before the Phase 06 gate**, re-pinned once in the post-F04 pass under DR-76 item 2/3.
+- **Unchanged, due before the Phase 06 gate:** `B-06-03` (stale phase-02 F01 pin), `B-06-04` (F01
+  commit), `B-06-08` (F02 commit); **`B-06-09`** (F03 commit) is new. `B-06-05` (FIT cadence) and
+  `B-06-07` (truncation classification) stay open observations with no Phase 6 action.
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
 
 
 

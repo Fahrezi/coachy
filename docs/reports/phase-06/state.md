@@ -3,12 +3,13 @@
 - Phase: 06
 - Title: activity-import
 - Status: in_progress
-- Current feature: **F03** (worker boundary + upload/preview/save UI)
+- Current feature: **F04** (manual entry form + same-date matching + backfill)
 - Feature order: F01, F02, F03, F04
-- Rework loop: 1 (F02 — **spent and closed at round 2**, execution rules §2)
+- Rework loop: 1 (F02 — **spent and closed at round 2**, execution rules §2; F01 and F03 at loop 0)
 - Blocked: no
-- Next: PM plans **F03**; orchestrator commits F01 (`B-06-04`) and **F02** (`B-06-08`), explicit paths only,
-  never `git add -A`; the single phase-end clone + full regression run after F04 (DR-76 item 5)
+- Next: PM plans **F04**; orchestrator commits F01 (`B-06-04`), **F02** (`B-06-08`) and **F03**
+  (`B-06-09`), explicit paths only, never `git add -A`; then the one guard re-pin pass (F03 gate §2/§6,
+  `N-4` + `B-06-03`), the bundle baseline re-pin, and the single phase-end clone + full regression (DR-76 item 5)
 
 ## Phase start record (2026-12-22)
 
@@ -44,8 +45,8 @@
 |---|---|---|---|
 | F01 | **accepted** (rework loop 0) | ACCEPT — `features/F01-activity-write-path-and-duplicates-gate.md` | QA PASS WITH NOTES, 0/0/0, AC-F01-1…10 PASS; 28/28 (+2 `TZ` runs), guards 11/11, `pnpm test` 74/2134 ×2; ratified `parseActivityDraft`, bare-offset rejection, `elapsedTimeS` null→absent; commit AUTHORIZED (`B-06-04`) |
 | F02 | **accepted** (rework loop 1, round 2) | ACCEPT — `features/F02-fit-gpx-tcx-parsers-gate.md` §Round 2 | QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor (`D-06-F02-4` → `B-06-07`); AC-F02-1 … AC-F02-11 PASS; 40 tests / 4 guard files (19 assertions); the four reds flipped PASS unedited; `pnpm test` 82 / 2251 ×2; commit AUTHORIZED (`B-06-08`) |
-| F03 | **current** | — | worker + upload/preview/save UI |
-| F04 | pending | — | manual form + matching + backfill |
+| F03 | **accepted** (rework loop 0) | ACCEPT — `features/F03-worker-upload-preview-save-gate.md` | QA PASS WITH NOTES, 0/0/0, AC-F03-1…12 PASS; 34/34 Vitest (cap 34) + 2 guard files / 12 assertions; `pnpm test` 86/2295 ×2; 3 QA-owned fixes in-pass; commit AUTHORIZED (`B-06-09`) |
+| F04 | **current** | — | manual form + same-date matching + backfill |
 
 ## F01 gate record (2026-12-22)
 
@@ -126,3 +127,31 @@
   pin) and `B-06-04` (F01 commit) unchanged, due before the Phase 06 gate.
 - No acceptance criterion, tolerance, threshold or guardrail changed or lowered; no `OWNER_APPROVED.md`,
   nothing merged, no tag; PM made no code, test, config or git change. **Next: PM plans F03.**
+
+## F03 gate record (2026-12-22 — ACCEPT, DR-80)
+
+- **ACCEPT, rework loop 0/3** — the phase's one budgeted rework stays spent on F02. Gate
+  `features/F03-worker-upload-preview-save-gate.md` (DR-80). QA **PASS WITH NOTES**, **0 blocker /
+  0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**.
+- Evidence: F03 QA suite **34/34** (×5 after the fixes), guards **12/12** with zero `not ok` (×4), whole
+  Phase 06 runner **21 files / 102 tests**, `tests/f01` **78/78**, `tests/f02` **38/38**, `tests/f07`
+  **56/56**; gauntlet (QA-reproduced) install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test`
+  **86 files / 2295 tests** under `NODE_ENV` unset and `production`, format 0, build 0 (worker chunk
+  362.21 kB, CSS 8.01 kB, main 540.90 kB, precache 8 / 890.45 KiB). Caps held: 34/34 Vitest, 2 guard
+  files / 12 assertions.
+- QA-owned fixes accepted, no rework (`DR-69 E` class): `QA-06-F03-1` (recovery-control helper now
+  asserts the escape), `QA-06-F03-2` (busy-caption locator), `QA-06-F03-3` (infeasible through-page save
+  test replaced by a wider pinned idle-shape assertion — the lost coverage is carried by `B-06-11`).
+- Note rulings (DR-80): **N-1 ACCEPT AS-IS** (`B-06-10`, ≤ 5 m display round-trip, stored = displayed);
+  **N-2 ACCEPT WITH CARRIED DEBT** (`B-06-11`, owner Phase 9 real-browser e2e); **N-3** bundle re-pin at
+  the phase end per DR-76 item 5 (`B-06-12`); **N-4 DEFERRED, binding** (`tests/f03/package-contract` 2,
+  `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1 + `B-06-03` —
+  green with zero `not ok` before the Phase 06 gate); **N-5 ACCEPT AS-IS** (`B-06-12`).
+- Guard re-pins used (pre-authorized): dev `pages.test.tsx` (`PlanPage` paragraphs 1 → 2, buttons 0;
+  other pages byte-identical) and dev `source-scan.test.ts` (additive only); `tests/f03/**`,
+  `tests/f06/**`, `tests/f07/**` byte-identical.
+- Backlog: **`B-06-09`** (F03 commit AUTHORIZED, explicit paths only), **`B-06-10`** (preview
+  precision), **`B-06-11`** (route composition-root coverage debt), **`B-06-12`** (copy + bundle
+  observations). `B-06-03`/`B-06-04`/`B-06-08` unchanged, due before the Phase 06 gate.
+- No fresh clone and no full regression per feature (DR-76 item 5); they run once after F04.
+  **Next: PM plans F04.**

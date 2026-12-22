@@ -7,12 +7,17 @@ import PlanPage from './PlanPage';
 import ReviewsPage from './ReviewsPage';
 import SettingsPage from './SettingsPage';
 
+/**
+ * Point-in-time page pins. Paragraph and button counts are measured values, re-pinned exactly
+ * when a feature changes the page (REQ-F03-10): Phase 06 F03 mounted the activity import panel on
+ * `/plan`, which added its hint paragraph (1 -> 2 paragraphs) and no buttons in the idle state.
+ */
 const PAGES = [
-  { name: 'HomePage', Component: HomePage, heading: 'Home' },
-  { name: 'PlanPage', Component: PlanPage, heading: 'Plan' },
-  { name: 'ReviewsPage', Component: ReviewsPage, heading: 'Reviews' },
-  { name: 'SettingsPage', Component: SettingsPage, heading: 'Settings' },
-  { name: 'NotFoundPage', Component: NotFoundPage, heading: 'Not found' },
+  { name: 'HomePage', Component: HomePage, heading: 'Home', paragraphs: 1 },
+  { name: 'PlanPage', Component: PlanPage, heading: 'Plan', paragraphs: 2 },
+  { name: 'ReviewsPage', Component: ReviewsPage, heading: 'Reviews', paragraphs: 1 },
+  { name: 'SettingsPage', Component: SettingsPage, heading: 'Settings', paragraphs: 1 },
+  { name: 'NotFoundPage', Component: NotFoundPage, heading: 'Not found', paragraphs: 1 },
 ] as const;
 
 const DEV_BRANCHES = [true, false] as const;
@@ -25,7 +30,7 @@ afterEach(() => {
 describe('route pages', () => {
   it.each(PAGES.flatMap((page) => DEV_BRANCHES.map((dev) => ({ ...page, dev }))))(
     '$name renders exactly one <h1> and honest placeholder content (DEV=$dev)',
-    ({ Component, heading, name, dev }) => {
+    ({ Component, heading, name, dev, paragraphs: paragraphCount }) => {
       vi.stubEnv('DEV', dev);
 
       render(<Component />);
@@ -35,7 +40,7 @@ describe('route pages', () => {
       ).toStrictEqual([heading]);
 
       const paragraphs = screen.getAllByRole('paragraph');
-      expect(paragraphs).toHaveLength(1);
+      expect(paragraphs).toHaveLength(paragraphCount);
       expect(paragraphs[0]?.textContent).toMatch(/later phase/);
 
       // No fake data, no charts, no images, no links, no API-driven content.
@@ -45,6 +50,7 @@ describe('route pages', () => {
 
       // Buttons are pinned per page and DEV branch: the dev-only demo profile
       // stub is the only allowed button, and only on SettingsPage with DEV true.
+      // The Plan page's import panel renders no button in its idle state.
       if (name === 'SettingsPage' && dev) {
         const buttons = screen.getAllByRole('button');
         expect(buttons).toHaveLength(1);

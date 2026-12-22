@@ -4876,6 +4876,43 @@ no per-feature clone (DR-76 item 5) — the clone half rides on the single phase
 No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM made no code, test, config
 or git change. **Next: PM plans F03** (worker boundary + upload/preview/save UI).
 
+## DR-80: Phase 06 F03 gate — ACCEPT at rework loop 0, five note rulings, guard debt deferred to the one phase-end pass
+
+Gate `docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md`; QA verdict **PASS WITH
+NOTES** — **0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**, rework loop **0/3**
+(the phase's one budgeted rework stays spent on F02). Caps held: 34/34 Vitest acceptance tests (cap 34),
+2 guard files / 12 assertions (cap 8 files); no mutation testing, no per-feature clone, no per-feature
+root gauntlet.
+
+1. **QA-owned fixes accepted, no rework (`DR-69 E` class).** `QA-06-F03-1` (recovery-control helper now
+   *asserts* the escape exists), `QA-06-F03-2` (busy-caption locator), `QA-06-F03-3` (an infeasible
+   through-page save test replaced by a wider pinned idle-shape page assertion). Nothing deleted,
+   skipped or loosened. The through-page save coverage is carried as `B-06-11`, **not** waived.
+2. **N-1 preview precision — ACCEPT AS-IS.** Display `toFixed(2)` km / save `round(km × 1000)` gives a
+   measured drift of at most **5 m** from the parser value, but the stored value **equals the displayed
+   value** and the card pins the unit, not the precision; QA pinned the ≤ 5 m bound. Recorded as
+   `B-06-10` (display-precision decision belongs to a later card).
+3. **N-2 route composition root — ACCEPT WITH CARRIED DEBT.** `PlanPage` is the composition root
+   (REQ-F03-3/8, DR-74 §C); jsdom cannot host `Worker`/IndexedDB, so the shipped path is covered by
+   source pins + the emitted worker chunk in `pnpm build`. Debt recorded as `B-06-11`, **owner = the
+   Phase 9 real-browser e2e card**.
+4. **N-3 bundle re-pin — accepted as the plan.** DR-76 item 5: one measured baseline re-pin at the
+   phase end, never waived (measured: worker chunk 362.21 kB, main 540.90 kB, CSS 8.01 kB, precache
+   890.45 KiB). The >500 kB advisory joins the `B-01-10` size review (`B-06-12`).
+5. **N-4 stale guard pins — DEFERRED, and binding (`B-01-06` precedent).** The reds predate F03 (F01
+   DR-74 dependencies + F02 `zod` import) and F03 changed no manifest/lockfile: `tests/f03/package-contract`
+   **2**, `tests/f03/source-guards` **2**, `tests/f04/source-guards` **2**, `tests/f05` **1**,
+   `tests/f06` **1**, plus the stale `tests/phase-02/f01-…/f01-workspace-manifest` pin (`B-06-03`). All
+   must be **green with zero `not ok` before the Phase 06 gate**, re-pinned once in the post-F04 pass
+   under DR-76 item 2/3 (exact, additive, DR-55 conditions, before → after reported).
+6. **N-5 copy — ACCEPT AS-IS.** "Files up to 10 MB" is the card-pinned literal matching the build plan's
+   "max 10 MB"; the gate is `10 485 760` bytes, asserted from both sides (`B-06-12` records the copy
+   decision only).
+7. **Commit authorized (`B-06-09`).** `phase-06: web worker import, upload, preview and save [F03]`,
+   **explicit paths only, never `git add -A`** (`.vite/`, `.openidea/`, `taste.md` stay out); no
+   per-feature clone (DR-76 item 5). No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret
+   command; PM made no code, test, config or git change. **Next: PM plans F04.**
+
 
 
 
