@@ -194,33 +194,64 @@ describe('AC-F01-10 — no network, no HTML sink, no logging, no any', () => {
 });
 
 /**
- * The WebCrypto surface, however a module reaches it: `crypto.subtle`,
- * `crypto?.subtle`, `globalThis.crypto`, or an already-aliased
- * `subtle.digest(…)`. A plain `crypto.subtle` substring match is not enough in
- * either direction — it misses the optional-chained/aliased form
- * (`const subtle = globalThis.crypto?.subtle`) and it can match an error message
- * instead of a call, so the pin is expressed as the whole surface.
+ * The WebCrypto **digest** surface, however a module reaches it: `crypto.subtle`,
+ * `crypto?.subtle`, or an already-aliased `subtle.digest(…)`. A plain
+ * `crypto.subtle` substring match is not enough in either direction — it misses
+ * the optional-chained/aliased form (`const subtle = globalThis.crypto?.subtle`)
+ * and it can match an error message instead of a call, so the pin is expressed
+ * as the whole digest surface.
+ *
+ * QA guard re-pin (Phase 06 phase-end pass, DR-76 item 3; QA test-asset
+ * correction, nothing weakened): the previous pattern also matched a bare
+ * `globalThis.crypto`, which is **not** the digest surface — F03/F04 seed the
+ * ULID generator through `globalThis.crypto.getRandomValues` in
+ * `import/ImportPanel.tsx`. The two surfaces are now pinned separately and both
+ * exactly (stricter than the single wider pattern it replaces):
+ *   - the digest surface stays exclusive to `import/duplicates.ts`;
+ *   - the wider `globalThis.crypto` surface is exactly those two files, and the
+ *     panel site must be `getRandomValues`, never `subtle`.
  */
-const WEB_CRYPTO_PATTERN =
-  /(?:\bcrypto\s*(?:\?\.|\.)\s*subtle\b|\bglobalThis\s*\.\s*crypto\b|\bsubtle\s*(?:\?\.|\.)\s*digest\b)/;
+const WEB_CRYPTO_DIGEST_PATTERN =
+  /(?:\bcrypto\s*(?:\?\.|\.)\s*subtle\b|\bsubtle\s*(?:\?\.|\.)\s*digest\b)/;
+const WEB_CRYPTO_GLOBAL_PATTERN = /\bglobalThis\s*\.\s*crypto\b/;
 
 describe('AC-F01-10 — crypto.subtle has exactly one call site', () => {
   it('is reached only from import/duplicates.ts and nowhere else in apps/web/src', () => {
     const callSites = listModules(WEB_SRC)
-      .filter((module) => WEB_CRYPTO_PATTERN.test(sourceOf(module)))
+      .filter((module) => WEB_CRYPTO_DIGEST_PATTERN.test(sourceOf(module)))
       .sort();
 
-    assert.deepEqual(callSites, ['import/duplicates.ts'], 'WebCrypto call sites in apps/web/src');
+    assert.deepEqual(callSites, ['import/duplicates.ts'], 'WebCrypto digest call sites');
+
+    // The second, wider surface is pinned exactly too: the only other module that
+    // touches `globalThis.crypto` is the panel's injected `getRandomValues` seed,
+    // and it must never reach `subtle`.
+    const globalCryptoModules = listModules(WEB_SRC)
+      .filter((module) => WEB_CRYPTO_GLOBAL_PATTERN.test(sourceOf(module)))
+      .sort();
+    assert.deepEqual(
+      globalCryptoModules,
+      ['import/ImportPanel.tsx', 'import/duplicates.ts'],
+      'globalThis.crypto call sites in apps/web/src',
+    );
+    const panel = sourceOf('import/ImportPanel.tsx');
+    assert.match(panel, /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/);
+    assert.doesNotMatch(panel, /subtle|digest\s*\(/, 'the panel must not hash anything itself');
 
     // Bite control: the detector really fires on the optional-chained/aliased form
     // the implementation uses, and stays quiet on a mere `crypto` identifier, so
     // the exact-set assertion above cannot pass by decay.
     assert.match(
       'const subtle = globalThis.crypto?.subtle; await subtle.digest("SHA-256", bytes);',
-      WEB_CRYPTO_PATTERN,
+      WEB_CRYPTO_DIGEST_PATTERN,
     );
-    assert.match('await crypto.subtle.digest("SHA-256", bytes);', WEB_CRYPTO_PATTERN);
-    assert.doesNotMatch('const crypto = 1; const subtle = 2;', WEB_CRYPTO_PATTERN);
+    assert.match('await crypto.subtle.digest("SHA-256", bytes);', WEB_CRYPTO_DIGEST_PATTERN);
+    assert.doesNotMatch('const crypto = 1; const subtle = 2;', WEB_CRYPTO_DIGEST_PATTERN);
+    assert.doesNotMatch(
+      'globalThis.crypto.getRandomValues(new Uint8Array(10));',
+      WEB_CRYPTO_DIGEST_PATTERN,
+      'getRandomValues is not the digest surface',
+    );
 
     // Positive pin: the one allowed site really hashes with SHA-256 (the algorithm
     // is pinned, not the receiver spelling) and builds the hex digest byte-wise.

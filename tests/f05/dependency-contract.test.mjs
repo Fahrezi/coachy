@@ -28,8 +28,17 @@ const MANIFESTS = [
   'packages/storage/package.json',
 ];
 
-/** DR-06 runtime allowlist for apps/web (zod arrives in F04, unchanged by F05). */
-const ALLOWED_RUNTIME = ['react', 'react-dom', 'react-router-dom', 'zod'];
+/**
+ * Phase 06 QA-only re-pin (pre-authorized, DR-74 §A / DR-76 item 2, exact and
+ * additive): the activity-import phase adds the two internal workspace links and
+ * the two MIT parser libraries. Nothing is removed or loosened — every previous
+ * name stays, and all four additions stay on the allowlist only as runtime
+ * dependencies, so `vite-plugin-pwa` remains dev-only.
+ */
+const DR74_RUNTIME = ['@coach/shared', '@coach/storage', 'fast-xml-parser', 'fit-file-parser'];
+
+/** DR-06 runtime allowlist for apps/web (zod arrives in F04; DR-74 adds four names). */
+const ALLOWED_RUNTIME = ['react', 'react-dom', 'react-router-dom', 'zod', ...DR74_RUNTIME];
 
 /** DR-06 + DR-09 dev allowlist for apps/web (vite-plugin-pwa is DR-06). */
 const ALLOWED_DEV = [

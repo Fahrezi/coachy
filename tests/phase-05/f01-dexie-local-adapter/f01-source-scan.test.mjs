@@ -146,15 +146,22 @@ describe('REQ-F01-10 / DR-65 — dependency posture', () => {
   });
 
   it('changes no other manifest key (name, private, type, scripts)', () => {
+    // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A item 4 / §D, DR-76
+    // item 2, exact and additive): `packages/storage` gains exactly one key,
+    // `exports`, so `apps/web` can resolve the package under
+    // `moduleResolution: Bundler`. The key set is still pinned exhaustively and
+    // the new value is pinned positively below — nothing else may move.
     assert.deepStrictEqual(Object.keys(manifest).sort(), [
       'dependencies',
       'devDependencies',
+      'exports',
       'name',
       'private',
       'scripts',
       'type',
       'version',
     ]);
+    assert.deepStrictEqual(manifest.exports, { '.': './src/index.ts' });
     assert.equal(manifest.name, '@coach/storage');
     assert.equal(manifest.private, true);
     assert.equal(manifest.type, 'module');
@@ -768,18 +775,43 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
     }
   });
 
-  it('wires nothing from packages/storage into apps/web', () => {
+  it('wires the storage package into apps/web only through the DR-74 link', () => {
+    // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A items 3-5 / §D, DR-76
+    // item 2): Phase 06 legitimately consumes the Phase 05 adapter. The
+    // pre-Phase-06 blanket ban becomes an exact, stricter contract:
+    //   - `dexie` itself stays unimportable from the web app (the sanctioned
+    //     path is the `@coach/storage` link, DR-74 §D);
+    //   - `@coach/storage` is imported by exactly the pinned file set;
+    //   - `LocalAdapter`/`createLocalAdapter` appear only in that file set.
+    const storageImporters = [];
     for (const file of listFiles(join(REPO_ROOT, 'apps', 'web', 'src'))) {
       const source = readFileSync(join(REPO_ROOT, file), 'utf8');
 
-      for (const token of ['@coach/storage', 'LocalAdapter', 'createLocalAdapter', 'dexie']) {
-        assert.equal(
-          source.includes(token),
-          false,
-          `${file} must not reference ${token} (no apps/web change in F01)`,
+      assert.equal(
+        source.includes('dexie'),
+        false,
+        `${file} must not reference dexie directly (DR-74 §D: the link is the only path)`,
+      );
+
+      if (source.includes('@coach/storage')) {
+        storageImporters.push(file);
+      }
+
+      if (/LocalAdapter|createLocalAdapter/.test(source)) {
+        assert.ok(
+          ['apps/web/src/storage/localDb.ts', 'apps/web/src/storage/localDb.test.ts'].includes(
+            file,
+          ),
+          `${file} must not name the adapter outside storage/localDb`,
         );
       }
     }
+
+    assert.deepStrictEqual(storageImporters.sort(), [
+      'apps/web/src/import/activityStore.test.ts',
+      'apps/web/src/import/activityStore.ts',
+      'apps/web/src/storage/localDb.ts',
+    ]);
   });
 });
 

@@ -10,3 +10,4 @@ Active-time and per-agent log. Record every agent call from start.
 | 2026-12-22T~11:00 | 2026-12-22T12:20:13+07:00 | F02 dev+QA author (parallel), QA verify, rework, re-verify, gate | — | F02 accepted after rework 1 |
 | 2026-12-22T12:20:13+07:00 | 2026-12-22 (end of the F03 pass) | F03 dev+QA author (parallel), QA verify, PM gate | — | F03 accepted, rework loop 0; per-agent span not instrumented |
 | 2026-12-22T~11:15 | 2026-12-22T13:16:30+07:00 | F03 dev+QA author (parallel), QA verify, gate | — | F03 accepted |
+| 2026-12-22T~11:30 | 2026-12-22T13:47:43+07:00 | F04 dev+QA author (parallel), QA verify, gate | — | F04 accepted; all features done |

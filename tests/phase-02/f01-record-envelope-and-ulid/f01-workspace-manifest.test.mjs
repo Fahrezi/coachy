@@ -160,6 +160,14 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
         'react-dom',
         'react-router-dom',
         'zod',
+        // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A / DR-76 item 2,
+        // exact and additive, `B-06-03`): the activity-import phase adds the two
+        // internal workspace links and the two MIT parser libraries. Nothing is
+        // removed and the per-manifest check stays a membership allowlist.
+        '@coach/shared',
+        '@coach/storage',
+        'fast-xml-parser',
+        'fit-file-parser',
         'vite',
         '@vitejs/plugin-react',
         'typescript',

@@ -318,15 +318,26 @@ describe('REQ-F10-1 — dependency posture (DR-16 retired by DR-65, pinned posit
     assert.equal(manifest.private, true);
     assert.equal(manifest.type, 'module');
     assert.deepStrictEqual(manifest.scripts, { typecheck: 'tsc --noEmit' });
+    // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A item 4 / §D, DR-76
+    // item 2, exact and additive): `apps/web` cannot resolve this package under
+    // `moduleResolution: Bundler` without an entry point, so `packages/storage`
+    // gains exactly one key. Nothing else moved — the key set is still pinned
+    // exhaustively, and the new key's value is pinned positively below.
     assert.deepStrictEqual(Object.keys(manifest).sort(), [
       'dependencies',
       'devDependencies',
+      'exports',
       'name',
       'private',
       'scripts',
       'type',
       'version',
     ]);
+    assert.deepStrictEqual(
+      manifest.exports,
+      { '.': './src/index.ts' },
+      'the only allowed storage entry point is the workspace source barrel',
+    );
   });
 
   it('src imports only relative modules plus dexie in the three approved modules', () => {

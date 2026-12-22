@@ -154,7 +154,23 @@ describe('AC-F03-11 — the /plan page and the route tree are unchanged', () => 
     assert.equal(headings.length, 1, 'PlanPage must render exactly one <h1>');
     assert.match(page, />\s*Plan\s*</, 'the <h1> must still read "Plan"');
     assert.equal((page.match(/<a\b/g) ?? []).length, 0, 'PlanPage must render no <a> element');
-    assert.match(page, /<ImportPanel\s*\/?>/, 'PlanPage must mount <ImportPanel />');
+    // QA guard re-pin (Phase 06 phase-end pass, DR-76 item 3; QA test-asset
+    // correction, nothing weakened): F04 gives the panel an `onSaved` prop, so
+    // the mount is `<ImportPanel onSaved={…} />` and the old
+    // `<ImportPanel />`-only regex no longer matches. The pin is now textual and
+    // stricter — the exact named import from `../import/ImportPanel` **and** the
+    // JSX mount carrying the derived re-read callback.
+    assert.match(
+      page,
+      /import\s*\{\s*ImportPanel\s*,\s*selectPlan\s*\}\s*from\s*'\.\.\/import\/ImportPanel';/,
+      'PlanPage must import ImportPanel and selectPlan from ../import/ImportPanel',
+    );
+    assert.match(page, /<ImportPanel\b/, 'PlanPage must mount <ImportPanel>');
+    assert.match(
+      page,
+      /<ImportPanel\s+onSaved=\{[^}]+\}\s*\/>/,
+      'PlanPage must mount <ImportPanel onSaved={…} /> so a save re-reads the store',
+    );
   });
 
   it('adds no import/upload route or nav entry', () => {

@@ -675,14 +675,27 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
     assert.deepStrictEqual(referrers, ['routes/SettingsPage.tsx', 'storage/persist.ts']);
   });
 
-  it('apps/web still imports neither dexie nor @coach/storage', () => {
+  it('apps/web reaches the storage package only through the DR-74 link', () => {
+    // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A items 3-5 / §D, DR-76
+    // item 2): Phase 06 legitimately consumes the Phase 05 adapter through the
+    // `@coach/storage` workspace link. `dexie` stays unimportable from the web
+    // app, and the importing files are pinned exactly, so nothing may widen.
+    const storageImporters = [];
     for (const file of listFiles(WEB_SRC)) {
       const source = readFileSync(join(REPO_ROOT, file), 'utf8');
 
-      for (const token of ['@coach/storage', 'LocalAdapter', 'createLocalAdapter', 'dexie']) {
-        assert.equal(source.includes(token), false, `${file} must not reference ${token}`);
+      assert.equal(source.includes('dexie'), false, `${file} must not reference dexie directly`);
+
+      if (source.includes('@coach/storage')) {
+        storageImporters.push(file);
       }
     }
+
+    assert.deepStrictEqual(storageImporters.sort(), [
+      'apps/web/src/import/activityStore.test.ts',
+      'apps/web/src/import/activityStore.ts',
+      'apps/web/src/storage/localDb.ts',
+    ]);
   });
 });
 
@@ -739,7 +752,16 @@ describe('AC-F02-8 / REQ-F02-6 — persist.ts posture', () => {
   it('is the only new file: no other storage helper module was added to apps/web', () => {
     const files = listFiles(join(WEB_SRC, 'storage')).map((file) => file.split('/').pop());
 
-    assert.deepStrictEqual(files, ['persist.test.ts', 'persist.ts']);
+    // Phase 06 QA-only re-pin (pre-authorised, DR-74 §A item 3 / DR-76 item 2):
+    // F01 adds the browser adapter factory `localDb.ts` (+ its colocated test)
+    // next to the Phase 05 `persist` helper. The directory is still pinned
+    // exhaustively, so no third helper may appear.
+    assert.deepStrictEqual(files, [
+      'localDb.test.ts',
+      'localDb.ts',
+      'persist.test.ts',
+      'persist.ts',
+    ]);
   });
 });
 
@@ -823,8 +845,16 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
     assert.equal(storageManifest.optionalDependencies, undefined);
   });
 
-  it('apps/web keeps exactly its pre-phase dependency set', () => {
+  it('apps/web keeps exactly its pre-phase dependency set plus the DR-74 additions', () => {
+    // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A / DR-76 item 2, exact):
+    // the activity-import phase adds the two internal workspace links and the
+    // two MIT parser libraries. Every previous name stays and the set is pinned
+    // exactly, so no further dependency may appear.
     assert.deepStrictEqual(Object.keys(webManifest.dependencies ?? {}).sort(), [
+      '@coach/shared',
+      '@coach/storage',
+      'fast-xml-parser',
+      'fit-file-parser',
       'react',
       'react-dom',
       'react-router-dom',
@@ -845,13 +875,13 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
         'vitest',
         'wrangler',
       ],
-      'no new apps/web dependency may be added by F02',
+      'no new apps/web devDependency may be added by F02 or Phase 06',
     );
     assert.equal(webManifest.peerDependencies, undefined);
     assert.equal(webManifest.optionalDependencies, undefined);
   });
 
-  it('apps/web keeps the same scripts and no workspace dependency on @coach/storage', () => {
+  it('apps/web keeps the same scripts and only the two DR-74 workspace links', () => {
     assert.deepStrictEqual(webManifest.scripts, {
       build: 'vite build',
       deploy: 'wrangler pages deploy dist',
@@ -862,11 +892,28 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
     for (const section of ['dependencies', 'devDependencies']) {
       const names = Object.keys(webManifest[section] ?? {});
 
+      // Phase 06 QA-only re-pin (DR-74 §A item 3 / §D, DR-76 item 2): exactly
+      // two `workspace:*` links are sanctioned, both in `dependencies`, with no
+      // `link:`/`file:` protocol anywhere.
       assert.deepStrictEqual(
-        names.filter((name) => name.startsWith('@coach/')),
-        [],
+        names.filter((name) => name.startsWith('@coach/')).sort(),
+        section === 'dependencies' ? ['@coach/shared', '@coach/storage'] : [],
       );
+      for (const name of names) {
+        assert.equal(
+          /^(link|file):/.test(String(webManifest[section][name])),
+          false,
+          `${name} uses a forbidden local protocol`,
+        );
+      }
     }
+    assert.deepStrictEqual(
+      Object.entries(webManifest.dependencies ?? {})
+        .filter(([, range]) => /^workspace:/.test(String(range)))
+        .map(([name, range]) => `${name}=${range}`)
+        .sort(),
+      ['@coach/shared=workspace:*', '@coach/storage=workspace:*'],
+    );
   });
 });
 

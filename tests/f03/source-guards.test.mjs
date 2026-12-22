@@ -331,7 +331,6 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
       { name: 'serviceWorker', pattern: /serviceWorker/ },
       { name: '@tanstack', pattern: /@tanstack\// },
       { name: 'dexie', pattern: /from\s+['"]dexie['"]/ },
-      { name: '@coach/* package', pattern: /from\s+['"]@coach\// },
     ];
     for (const source of sources) {
       for (const rule of forbidden) {
@@ -342,6 +341,30 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
         );
       }
     }
+
+    // QA re-pin (DR-74 §A item 3, DR-76 item 2): the pre-Phase-06 rule was
+    // "no `@coach/*` import anywhere in apps/web/src". DR-74 sanctions exactly
+    // two workspace packages (`@coach/shared`, `@coach/storage`), so the guard
+    // becomes an exact specifier allowlist: every other `@coach/*` package
+    // (fitness, planner, coach-engine, agent, api, …) stays forbidden, which is
+    // stricter than a blanket pattern because the permitted names are pinned.
+    const workspaceImports = new Set();
+    for (const source of sources) {
+      for (const match of source.text.matchAll(/from\s+['"](@coach\/[^'"]+)['"]/g)) {
+        workspaceImports.add(match[1]);
+        assert.ok(
+          ['@coach/shared', '@coach/storage'].includes(match[1]),
+          `${match[1]} imported by ${source.relative} is outside the DR-74 workspace links`,
+        );
+      }
+    }
+    // Bite control: the allowlist is not vacuous — both sanctioned packages are
+    // really imported by web production source.
+    assert.deepEqual(
+      [...workspaceImports].sort(),
+      ['@coach/shared', '@coach/storage'],
+      `expected exactly the two DR-74 workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
+    );
   });
 
   it('F04 scoping: zod and the /api/health endpoint are confined to apps/web/src/api/**', () => {
@@ -355,9 +378,20 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
       { name: 'zod', pattern: /from\s+['"]zod['"]/ },
       { name: 'api health endpoint', pattern: /['"]\/api\/health['"]/ },
     ];
+    const zodAllowlist = [
+      'apps/web/src/api/health.ts',
+      'apps/web/src/import/parse/schema.ts',
+      'apps/web/src/import/types.ts',
+    ];
     for (const source of sources) {
       if (source.relative.startsWith('apps/web/src/api/')) continue;
       for (const rule of allowedEverywhereElse) {
+        // QA re-pin (AGENTS.md "validate all external input with zod"; DR-14,
+        // DR-74 §A item 5, DR-76 item 2): Phase 06 validates imported files and
+        // manual drafts with `zod` in exactly two import modules. Those two files
+        // are exempted by exact path below; every other source file keeps the
+        // ban, and the exact importer set is pinned positively afterwards.
+        if (rule.name === 'zod' && zodAllowlist.includes(source.relative)) continue;
         assert.equal(
           rule.pattern.test(source.text),
           false,
@@ -368,12 +402,21 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
 
     const zodImporters = sources
       .filter((source) => /from\s+['"]zod['"]/.test(source.text))
-      .map((source) => source.relative);
+      .map((source) => source.relative)
+      .sort();
     assert.ok(zodImporters.length >= 1, 'the health client must import zod');
     assert.equal(
-      zodImporters.every((file) => file.startsWith('apps/web/src/api/')),
+      zodImporters.includes('apps/web/src/api/health.ts'),
       true,
-      `zod must only be imported by apps/web/src/api/**, found in ${zodImporters.join(', ')}`,
+      'the health client must keep importing zod',
+    );
+    // Exact set (stricter than the previous "api/** only" membership check):
+    // any new `zod` import site in web source fails here and must come with a
+    // card line and a reviewed re-pin.
+    assert.deepEqual(
+      zodImporters,
+      [...zodAllowlist].sort(),
+      `zod importers must be exactly the pinned set, got ${zodImporters.join(', ')}`,
     );
   });
 
