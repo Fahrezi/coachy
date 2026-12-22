@@ -53,6 +53,23 @@ describe('web source invariants', () => {
     expect(paths).toContain('./routes/SettingsPage.tsx');
     expect(paths).toContain('./routes/NotFoundPage.tsx');
     expect(paths).toContain('./dev/LoadDemoProfileStub.tsx');
+    // Phase 06 F01 (DR-76 item 2, pre-authorized, additive): the written modules are scanned.
+    expect(paths).toContain('./import/types.ts');
+    expect(paths).toContain('./import/activity.ts');
+    expect(paths).toContain('./import/duplicates.ts');
+    expect(paths).toContain('./import/activityStore.ts');
+    expect(paths).toContain('./storage/localDb.ts');
+    // Phase 06 F03 (DR-76 item 2, pre-authorized, additive): the worker boundary and the import UI.
+    expect(paths).toContain('./import/parse.worker.ts');
+    expect(paths).toContain('./import/workerClient.ts');
+    expect(paths).toContain('./import/services.tsx');
+    expect(paths).toContain('./import/ImportPanel.tsx');
+    expect(paths).toContain('./import/PreviewForm.tsx');
+    // Phase 06 F04 (DR-76 item 2, pre-authorized, additive): manual entry, matching and the
+    // derived session statuses.
+    expect(paths).toContain('./import/match.ts');
+    expect(paths).toContain('./import/ManualEntryForm.tsx');
+    expect(paths).toContain('./import/MatchSummary.tsx');
   });
 
   it('contains no network access outside the health client', () => {
@@ -165,6 +182,66 @@ describe('web source invariants', () => {
     ).toStrictEqual(['./routes/SettingsPage.tsx']);
   });
 
+  // DR-74 §C / AC-F01-10 (Phase 06 F01, pre-authorized, additive): WebCrypto is the single digest
+  // path for the import write path, and it lives in exactly one module. Positive pins only.
+  const DUPLICATES_MODULE = './import/duplicates.ts';
+
+  it('F01: crypto.subtle has exactly one call site, in the duplicate helper', () => {
+    expect(filesMatching(/crypto\s*\.\s*subtle/)).toStrictEqual([DUPLICATES_MODULE]);
+  });
+
+  it('F01: the duplicate and digest helpers never touch the network', () => {
+    const duplicates = entries.find(([path]) => path === DUPLICATES_MODULE)?.[1] ?? '';
+
+    expect(duplicates).toMatch(/subtle\.digest/);
+    expect(duplicates).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\//);
+  });
+
+  // DR-74 §B / REQ-F03-2 (Phase 06 F03, pre-authorized, additive): the worker is created in
+  // exactly one module and the worker file stays a thin adapter. Positive pins only.
+  const WORKER_CLIENT = './import/workerClient.ts';
+  const WORKER_FILE = './import/parse.worker.ts';
+
+  it('F03: new Worker( has exactly one call site, in the worker client', () => {
+    expect(filesMatching(/\bnew\s+Worker\s*\(/)).toStrictEqual([WORKER_CLIENT]);
+  });
+
+  it('F03: the worker client is one-shot, bounded by 10 s and free of network/console', () => {
+    const client = entries.find(([path]) => path === WORKER_CLIENT)?.[1] ?? '';
+
+    expect(client).toMatch(/new Worker\(/);
+    expect(client).toMatch(/\.terminate\(\)/);
+    expect(client).toMatch(/DEFAULT_PARSE_TIMEOUT_MS = 10_000/);
+    expect(client).toMatch(/export function createWorkerParseFile\(/);
+    expect(client).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|console\./);
+  });
+
+  it('F03: the worker file only relays messages to the pure parser', () => {
+    const worker = entries.find(([path]) => path === WORKER_FILE)?.[1] ?? '';
+
+    expect(worker).toMatch(/onmessage/);
+    expect(worker).toMatch(/parseActivityFile\(/);
+    expect(worker).toMatch(/postMessage\(/);
+    expect(worker).not.toMatch(
+      /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|console\.|localStorage|indexedDB/,
+    );
+  });
+
+  it('F03: the import components construct no worker, no adapter and no clock', () => {
+    for (const path of [
+      './import/ImportPanel.tsx',
+      './import/PreviewForm.tsx',
+      './routes/PlanPage.tsx',
+    ]) {
+      const source = entries.find(([entry]) => entry === path)?.[1] ?? '';
+
+      expect(source).not.toMatch(
+        /\bnew Worker\s*\(|crypto\s*\.\s*subtle|createBrowserActivityStore|new Date\(\)|\bfetch\s*\(|console\./,
+      );
+      expect(source).not.toMatch(/from\s+['"]@coach\//);
+    }
+  });
+
   it('contains no HTML injection surface', () => {
     expect(
       filesMatching(/dangerouslySetInnerHTML|\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML/),
@@ -192,5 +269,63 @@ describe('web source invariants', () => {
       expect(shell).toContain(`label: '${label}'`);
     }
     expect(shell).not.toMatch(/\{[^}]*dangerously/);
+  });
+
+  // Phase 06 F04 (DR-76 item 2, pre-authorized, additive): the matching module is pure, the
+  // session status is derived on read and never stored, and the manual form validates with the
+  // shared draft schema. Positive pins only; no existing assertion is relaxed.
+  const MATCH_MODULE = './import/match.ts';
+  const MANUAL_FORM = './import/ManualEntryForm.tsx';
+  const MATCH_SUMMARY = './import/MatchSummary.tsx';
+
+  it('F04: the matching module reads no clock, no randomness and no I/O', () => {
+    const match = entries.find(([path]) => path === MATCH_MODULE)?.[1] ?? '';
+
+    expect(match).toMatch(/export function matchActivities\(/);
+    expect(match).toMatch(/export function resolvePlannedSessionId\(/);
+    expect(match).toMatch(/DONE_RATIO = 0\.7/);
+    expect(match).toMatch(/PARTIAL_RATIO = 0\.3/);
+    expect(match).not.toMatch(
+      /\bnew Date\s*\(|Date\.now\(|\bMath\.random\b|\bIntl\.|globalThis\.crypto|\bfetch\s*\(|console\.|localStorage/,
+    );
+  });
+
+  it('F04: no module writes a plan record or a derived status', () => {
+    expect(filesMatching(/\bwrite\(\s*['"]plans['"]|\bsavePlan\b/)).toStrictEqual([]);
+    // Session status is derived, never persisted: the summary component only renders what it is
+    // handed and never computes or stores a status of its own.
+    const summary = entries.find(([path]) => path === MATCH_SUMMARY)?.[1] ?? '';
+
+    expect(summary).not.toMatch(/status\s*:\s*['"]|matchActivities\s*\(/);
+    for (const path of [MATCH_MODULE, MATCH_SUMMARY]) {
+      const source = entries.find(([entry]) => entry === path)?.[1] ?? '';
+
+      expect(source).not.toMatch(/\.(?:write|saveActivity|listActivities|listPlans)\s*\(/);
+    }
+  });
+
+  it('F04: the manual entry form validates with the shared draft schema and writes nothing', () => {
+    const manual = entries.find(([path]) => path === MANUAL_FORM)?.[1] ?? '';
+
+    expect(manual).toMatch(/activityDraftSchema\.safeParse\(/);
+    expect(manual).toMatch(/FUTURE_TOLERANCE_MS = 5 \* 60 \* 1000/);
+    expect(manual).not.toMatch(
+      /saveActivity\s*\(|\.write\s*\(|listActivities\s*\(|\bfetch\s*\(|dangerouslySetInnerHTML|console\.|@coach\//,
+    );
+  });
+
+  it('F04: the four UI status words live in exactly one module', () => {
+    expect(filesMatching(/'(?:Done|Partial|Missed|Planned)'/)).toStrictEqual([MATCH_SUMMARY]);
+  });
+
+  it('F04: the route derives "missed on open" with the injected clock and zone', () => {
+    const planPage = entries.find(([path]) => path === './routes/PlanPage.tsx')?.[1] ?? '';
+
+    expect(planPage).toMatch(/matchActivities\(\{/);
+    expect(planPage).toMatch(/today:\s*deriveLocalDate\(now\(\), timeZone\)/);
+    expect(planPage).toMatch(/store\.listActivities\(\)/);
+    expect(planPage).toMatch(/store\.listPlans\(\)/);
+    // Freshness after a save comes from re-reading, never from a store mutation.
+    expect(planPage).not.toMatch(/\.(?:write|saveActivity|savePlan)\s*\(/);
   });
 });

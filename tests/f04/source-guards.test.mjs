@@ -233,23 +233,43 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
     );
   });
 
-  it('zod is imported only by the health client (api module)', () => {
+  it('zod is imported only by the health client and the two import schemas', () => {
+    // QA re-pin (AGENTS.md zod-validation rule, DR-14, DR-74 §A item 5, DR-76
+    // item 2): Phase 06 validates external file bytes and manual drafts with
+    // `zod` in exactly two import modules. The pre-Phase-06 "api/** only"
+    // membership check becomes an exact importer set — stricter, because any
+    // new zod site now fails and needs a reviewed re-pin.
+    const zodAllowlist = [
+      'apps/web/src/api/health.ts',
+      'apps/web/src/import/parse/schema.ts',
+      'apps/web/src/import/types.ts',
+    ];
     const zodImporters = production
       .filter((source) => /from\s+['"]zod['"]/.test(source.text))
-      .map((source) => source.relative);
+      .map((source) => source.relative)
+      .sort();
     assert.ok(zodImporters.length >= 1, 'the health client must import zod');
+    assert.equal(
+      zodImporters.includes('apps/web/src/api/health.ts'),
+      true,
+      'the health client must keep importing zod',
+    );
     for (const importer of zodImporters) {
       assert.ok(
-        importer.startsWith('apps/web/src/api/'),
-        `zod must only be imported by apps/web/src/api/**, found in ${importer}`,
+        zodAllowlist.includes(importer),
+        `zod is imported by ${importer}, outside the pinned DR-74 allowlist`,
       );
     }
+    assert.deepEqual(
+      zodImporters,
+      [...zodAllowlist].sort(),
+      `zod importers must be exactly the pinned set, got ${zodImporters.join(', ')}`,
+    );
   });
 
   it('no placeholder workspace packages, query library or Dexie imported by the web app', () => {
     for (const source of production) {
       for (const rule of [
-        { name: '@coach/* package', pattern: /from\s+['"]@coach\// },
         { name: '@tanstack', pattern: /@tanstack\// },
         { name: 'dexie', pattern: /from\s+['"]dexie['"]/ },
         { name: 'PWA plugin', pattern: /vite-plugin-pwa|virtual:pwa-register/i },
@@ -261,6 +281,30 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
         );
       }
     }
+
+    // QA re-pin (DR-74 §A item 3, DR-76 item 2): the pre-Phase-06 rule was
+    // "no `@coach/*` import in web source". DR-74 sanctions exactly the two
+    // workspace packages `@coach/shared` (types/schema) and `@coach/storage`
+    // (adapter); the placeholder packages (fitness, planner, coach-engine,
+    // agent, api) stay forbidden. The permitted specifiers are pinned exactly,
+    // which is stricter than a blanket pattern. This is also the guard that
+    // covers `apps/web/src/import/match.ts`'s type-only `@coach/shared` import.
+    const workspaceImports = new Set();
+    for (const source of production) {
+      for (const match of source.text.matchAll(/from\s+['"](@coach\/[^'"]+)['"]/g)) {
+        workspaceImports.add(match[1]);
+        assert.ok(
+          ['@coach/shared', '@coach/storage'].includes(match[1]),
+          `${match[1]} imported by ${source.relative} is outside the DR-74 workspace links`,
+        );
+      }
+    }
+    // Bite control: both sanctioned packages are really imported by web source.
+    assert.deepEqual(
+      [...workspaceImports].sort(),
+      ['@coach/shared', '@coach/storage'],
+      `expected exactly the two DR-74 workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
+    );
   });
 });
 

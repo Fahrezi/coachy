@@ -29,9 +29,38 @@ const webPkg = readJson(path.join(webDir, 'package.json'));
 const rootPkg = readJson(path.join(repoRoot, 'package.json'));
 const apiPkg = readJson(path.join(repoRoot, 'apps/api/package.json'));
 
-/** DR-06 `apps/web` runtime allowlist (zod arrives here in F04). */
-const ALLOWED_RUNTIME = ['react', 'react-dom', 'react-router-dom', 'zod'];
-const REQUIRED_RUNTIME = ['react', 'react-dom', 'react-router-dom', 'zod'];
+/**
+ * DR-06 `apps/web` runtime allowlist (zod arrives here in F04).
+ *
+ * Phase 06 F01 QA-only re-pin (DR-74 §D / DR-76 item 2, pre-authorized, additive
+ * and exact, nothing lowered): `apps/web` gains the two internal workspace links
+ * (`@coach/shared`, `@coach/storage`) and the two MIT parser libraries
+ * (`fit-file-parser`, `fast-xml-parser`) as runtime dependencies — before → after
+ * `[react, react-dom, react-router-dom, zod]` → the six-plus-four list below.
+ * `FORBIDDEN` stays byte-identical (the bite control below re-pins it), the
+ * per-importer structure is unchanged, both `apps/*` branches are unchanged and
+ * the resolved-copy assertions stay exactly as they were.
+ */
+const ALLOWED_RUNTIME = [
+  'react',
+  'react-dom',
+  'react-router-dom',
+  'zod',
+  '@coach/shared',
+  '@coach/storage',
+  'fit-file-parser',
+  'fast-xml-parser',
+];
+const REQUIRED_RUNTIME = [
+  'react',
+  'react-dom',
+  'react-router-dom',
+  'zod',
+  '@coach/shared',
+  '@coach/storage',
+  'fit-file-parser',
+  'fast-xml-parser',
+];
 
 /** DR-06 `apps/web` dev allowlist as amended by DR-09. */
 const ALLOWED_DEV = [

@@ -563,12 +563,17 @@ describe('AC-F03-10 — no new dependency and no UI wiring', () => {
     assert.equal(storageManifest.optionalDependencies, undefined);
   });
 
-  it('apps/web imports neither the storage package nor FileExport (no UI in F03)', () => {
+  it('apps/web imports no FileExport, and the storage link only where DR-74 pins it', () => {
+    // Phase 06 QA-only re-pin (pre-authorized, DR-74 §A items 3-5, DR-76 item
+    // 2): Phase 06 legitimately imports the Phase 05 adapter through the
+    // `@coach/storage` workspace link. The blanket ban becomes an exact file
+    // set; the file-export tokens stay forbidden everywhere in the web app, so
+    // F03's "no UI wiring" property is preserved and tightened.
+    const storageImporters = [];
     for (const file of listFiles(WEB_SRC)) {
       const source = readFileSync(join(REPO_ROOT, file), 'utf8');
 
       for (const token of [
-        '@coach/storage',
         'file-export',
         'exportAll',
         'importAll',
@@ -577,7 +582,17 @@ describe('AC-F03-10 — no new dependency and no UI wiring', () => {
       ]) {
         assert.equal(source.includes(token), false, `${file} must not reference ${token} (F03)`);
       }
+
+      if (source.includes('@coach/storage')) {
+        storageImporters.push(file);
+      }
     }
+
+    assert.deepStrictEqual(storageImporters.sort(), [
+      'apps/web/src/import/activityStore.test.ts',
+      'apps/web/src/import/activityStore.ts',
+      'apps/web/src/storage/localDb.ts',
+    ]);
   });
 
   it('all fourteen collection names are still contracted in types.ts', () => {

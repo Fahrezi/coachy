@@ -759,6 +759,140 @@ gate, both **non-blocking and QA-owned**:
   instrumented). **No `OWNER_APPROVED.md`, nothing merged, no milestone tag, no deploy or secret
   command; no code, test, config or git write by PM.**
 
+## Phase 06 F01 gate — ACCEPT at rework loop 0 (2026-12-22)
+
+Gate `docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`. QA **PASS WITH
+NOTES**, **0 blocker / 0 major / 0 minor** product defects; the two items QA found and fixed were its
+own assets (`B-06-01`, `B-06-02`). No acceptance criterion, tolerance or guardrail lowered.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-01 | 2026-12-22 | 06 | **`D-06-F01-1` (QA-owned fixture, fixed in-pass).** `tests/phase-06/f01-activity-write-path/f01-fixtures.ts` defined `OTHER_SHA256 = '0'.repeat(64)` and the "uppercase digest" negative used `OTHER_SHA256.toUpperCase()`, which for an all-digit digest is the **same valid lowercase string** — the case was accepted by the shared schema and the old assertion could never pass. Fixed: the fixture is now `'0123456789abcdef'.repeat(4)` and the test first proves the fixture really carries case (`not.toBe`, `/^[0-9A-F]{64}$/`) before expecting rejection. Nothing weakened — the negative case is now real and regression-guarded. No product code touched. | F01 test report §QA Test Fixes; F01 gate | closed — QA fix landed, F01 suite 28/28 |
+| B-06-02 | 2026-12-22 | 06 | **`D-06-F01-2` (QA-owned guard, fixed in-pass).** `f01-source-scan.test.mjs` detected WebCrypto by `source.includes('crypto.subtle')`, so it matched the **string inside an error message** rather than a call site while the positive pin `/crypto\.subtle\.digest/` missed the real implementation form (`const subtle = globalThis.crypto?.subtle; subtle.digest('SHA-256', …)`). Fixed with a wider detector (`crypto.subtle`, `crypto?.subtle`, `globalThis.crypto`, aliased `subtle.digest`), an algorithm pin (`digest('SHA-256')` + `toString(16)`) and detector bite controls. Strictly wider than before; REQ-F01-5 holds (one WebCrypto site, digests match `node:crypto`). No product defect, no production code touched. | F01 test report §QA Test Fixes; F01 gate | closed — QA fix landed, guards 11/11 with zero `not ok` |
+| B-06-03 | 2026-12-22 | 06 | **Stale phase-02 pin left on purpose (DR-76 item 3).** `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs` (`appAllow.web`) still lists the pre-F01 `apps/web` dependency names → `# tests 11 # pass 10 # fail 1` (single `not ok`: `apps/web/package.json: @coach/shared is outside the allowlist`). It pins **no** `packages/storage` manifest key set, so card re-pin item 4 does not apply. Action: the **one** phase-end guard re-pin pass after F04 adds the four DR-74 names (exact, additive); **closure requirement: that file green with zero `not ok` before the Phase 06 phase gate** (a QA suite cannot be red at the phase gate — `B-01-06` precedent). Owner: QA at the phase-end pass. | F01 test report §Guard Re-Pin Diffs; F01 gate; DR-76 item 3 | open — must close before the Phase 06 gate |
+| B-06-04 | 2026-12-22 | 06 | **Phase 06 F01 is uncommitted at gate time** (QA Environment: "clean clone: no", working tree on `phase-06-activity-import`; every F01 number is working-tree evidence; `B-03-02`… class). **Commit is now AUTHORIZED** — F01 **ACCEPT at rework loop 0**. Action: orchestrator commits F01 (`phase-06: activity write path, duplicates and dependency foundation [F01]`) with **explicit paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/package.json`, `packages/storage/package.json` (the `exports` key only), `pnpm-lock.yaml`, `apps/web/src/import/{types,activity,duplicates,activityStore}{,.test}.ts`, `apps/web/src/storage/localDb{,.test}.ts`, `apps/web/src/source-scan.test.ts` (DR-10 scoping), `tests/f01/lib.mjs`, `tests/f01/workspace-contract.test.mjs`, `tests/f04/dependency-contract.test.mjs`, `tests/phase-06/vitest.config.ts`, `tests/phase-06/f01-activity-write-path/**`, the F01 reports and the PM doc updates. No per-feature clone (DR-76 item 5): the **single** phase-end `git clone` + full regression closes this item together with `B-06-03` and the phase gate; the F01-state expectations to match are in the gate §Commit authorization (`pnpm test` **74 / 2134** ×4 `NODE_ENV`, typecheck **8** `Done`, F01 suite 28/28, guards 11/11, `tests/f01/workspace-contract` 58/58, `tests/f04/dependency-contract` 9/9, CSS 7.40 kB = new baseline). | F01 test report §Environment; F01 gate §Commit authorization | open — commit AUTHORIZED; clone half rides on the phase-end clone |
+| B-06-05 | 2026-12-22 | 06 | **FIT cadence is unreachable through the parser library (`avg_running_cadence` dropped).** `fit-file-parser@3.1.3` maps session fields through its own profile table and silently drops session field 146, so a synthetic FIT carrying both `avg_cadence = 84` (bike) and `avg_running_cadence = 88` parses to `avg_cadence` only (dev Known Gap 1, QA note 1). **PM decision (F02 gate, DR-78): RATIFIED as the recorded contract, no rework** — REQ-F02-3/DR-75 item 8 allow only `avg_running_cadence` and say "absent means `null`", so AC-F02-2's FIT cadence expectation is `null` and `FIT_BIKE_CADENCE` still proves no bike doubling; nothing is asserted lower than the card. Action (future card, not Phase 6): either authorise a raw FIT session-field decode beside the library (no new dependency) or record a DR-75 mapping change (e.g. record-level running cadence), with its own card line and QA pin. Until then TCX/GPX cadence (`Cadence`, `gpxtpx:cad`, R-03) is the only real cadence source. | F02 dev report Known Gap 1; F02 test report note 1; F02 gate; DR-78 | open — observation, future card, no Phase 6 action |
+| B-06-06 | 2026-12-22 | 06 | **Phase 06 F02 is uncommitted AND its gate is SEND BACK — no commit is authorized** (QA Environment: "clean clone: no", branch `phase-06-activity-import`, nothing staged; every F02 number is working-tree evidence; `B-03-02`… class). `git add -A` is never used. At **ACCEPT** the orchestrator commits F02 (`phase-06: pure FIT/GPX/TCX parsers... [F02]`) with **explicit paths only**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/src/import/parse/{limits,errors,schema,normalize,fit,gpx,tcx,index}{,.test}.ts` (as reworked), `tests/phase-06/f02-parse/**`, `tests/fixtures/phase-06/**`, the F02 reports (card, dev report incl. `## Rework 1`, test report, gate) and the PM doc updates. No per-feature clone (DR-76 item 5): the single phase-end `git clone` + full regression closes this with `B-06-03`; expected numbers are re-measured at the ACCEPT gate. | F02 test report §Environment; F02 gate; DR-78 | **superseded by `B-06-08`** — the round-2 gate is ACCEPT (`DR-79`), so the commit is now authorized; no commit was made while the gate was SEND BACK |
+| B-06-07 | 2026-12-22 | 06 | **`D-06-F02-4` (new, minor) — very short / partial-root truncations are classified `unsupported-format` instead of `corrupt`** (round-2 QA, `D-06-F02-4`). `parseActivityFile('probe.tcx', TCX_MAIN.bytes.subarray(0, 1..4))` and cuts leaving a **partial root element name** (`…?>\n<T`, `…<Tra`, `…<TrainingCenterDataba`, offsets 41-69 of that fixture) throw `ImportError('unsupported-format')`, not `corrupt`, because `detectFormat` (REQ-F02-1 content-mismatch decision) runs before the reader and a 1-4-byte head / partial root name is neither `<?xml`-prefixed nor a matching root. **PM decision (round-2 gate, `DR-79`): BACKLOG, not a rework** — fail-closed (throws), bounded and payload-free, **no numbers imported** (810-cut truncation sweep: zero silent imports), `<?xml`-prefixed and longer prolog cuts **are** `corrupt` (5 bytes onwards) and the reader is `corrupt` for all of them, AC-F02-5's named cases all pass, and the card names no code for a partial root name — message classification only, so no acceptance criterion changes. Action (a later card, not Phase 6): decide whether the `detectFormat` content-sniff must defer to the well-formedness gate for XML extensions, or record the classification as the contract; whichever it is must come with its own card line, QA pins on the truncation boundary, and no weakening of AC-F02-5. | F02 test report `D-06-F02-4`; F02 gate §Round 2; DR-79 | open — non-blocking observation, no Phase 6 action |
+| B-06-08 | 2026-12-22 | 06 | **Phase 06 F02 is uncommitted at gate time — commit AUTHORIZED** (round 2, `DR-79`; QA Environment "clean clone: no"; every F02 number is working-tree evidence). Action: orchestrator commits F02 (`phase-06: pure FIT/GPX/TCX parsers [F02]`) with **explicit paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/src/import/parse/{limits,errors,schema,normalize,fit,gpx,tcx,index}{,.test}.ts` (as reworked), `tests/phase-06/f02-parse/**`, `tests/fixtures/phase-06/**`, the F02 reports (card, dev report incl. `## Rework 1`, test report, gate) and the PM doc updates. `apps/web/package.json` and `pnpm-lock.yaml` are **unchanged by F02** (the dependency landed in F01) and belong to the F01 commit (`B-06-04`), not this one. No per-feature clone (DR-76 item 5): the **single** phase-end `git clone` + full regression after F04 closes this item with `B-06-03`/`B-06-04`; the phase-end expectation starts from the F02-state figures `pnpm test` **82 files / 2251 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, F02 suite **40** + guards **19/19**, build = DR-77 baseline (no re-pin at F02). | F02 test report §Environment; F02 gate §Round 2; DR-79 | open — commit AUTHORIZED; clone half rides on the single phase-end clone |
+
+- **F02 gate round 2 (2026-12-22 — ACCEPT at rework loop 1, `DR-79`)**: **`D-06-F02-1`, `D-06-F02-2` and
+  `D-06-F02-3` CLOSED** on evidence; QA **PASS WITH NOTES**, 0 blocker / 0 major / **1 minor** → new
+  **`B-06-07`** (very short / partial-root truncation classification; fail-closed, backlog only). New
+  **`B-06-08`** (F02 commit AUTHORIZED, explicit paths only) supersedes **`B-06-06`**. Ratifications from
+  round 1 stand (`B-06-05` FIT cadence `null`; split/lap/sentinel defaults). `B-06-03` (stale phase-02 F01
+  pin) and `B-06-04` (F01 commit) unchanged, both due before the Phase 06 gate. No AC, tolerance,
+  threshold or guardrail changed or lowered; no `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or
+  secret command; PM made no code, test, config or git change.
+
+- **F02 gate (2026-12-22 — SEND BACK, rework loop 1, `DR-78`)**: three product defects, **all fixed in
+  the rework, none backlogged** — `D-06-F02-1` (major, malformed/truncated XML half-parsed → **R-01**),
+  `D-06-F02-2` (minor, DOCTYPE/ENTITY reported `unsupported-format` → **R-02**), `D-06-F02-3` (major,
+  TCX `Extensions`/`ns3:hr` not read → **R-03**). New non-blocking items: `B-06-05` (FIT cadence
+  unreachable, ratified) and `B-06-06` (no F02 commit while SEND BACK). Ratified defaults: FIT `cadence`
+  `null`; 1 km interpolation with sub-meter remainder dropped; unusable device laps → auto-splits;
+  `0xFF`-style sentinels = "not reported". `B-06-03` (stale phase-02 F01 pin) and `B-06-04` (F01 commit)
+  unchanged, both due before the Phase 06 gate. No `OWNER_APPROVED.md`, nothing merged, no tag, no
+  deploy or secret command; PM made no code, test, config or git change.
+
+- **Ratified as card clarifications/defaults** (no rework, no AC change): `parseActivityDraft` extra
+  export; `deriveLocalDate` rejecting a bare UTC offset (`'+07:00'`) with `RangeError` (DR-75 item 6
+  read strictly); draft `elapsedTimeS: null` → absent record field (shared schema `.optional()`).
+- **Rulings:** the DR-76 item 4 cap counts guard **files** (2 ≤ 6, 11 assertions reported as measured);
+  the parser libraries' bundle cost and the CSS `7.40 kB` baseline are re-pinned once at the phase end.
+- **Open, non-blocking, unchanged:** `B-05-03`, `B-05-04`, `B-05-05` (owner — Phase 09 Settings UI),
+  `B-05-06`, `B-05-08`, `B-05-09`, and the earlier `B-02-05`/`B-02-08` (Phase 8 half)/`B-02-10`
+  (decided)/`B-02-12`/`B-02-18`/`B-03-03`/`B-03-05`/`B-03-06`/`B-03-11` items.
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
+## Phase 06 F03 gate — ACCEPT at rework loop 0 (2026-12-22 — DR-80)
+
+Gate `docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md`. QA **PASS WITH NOTES**,
+**0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**; caps held (34/34 Vitest, 2 guard
+files / 12 assertions). The three items QA found were its own assets, fixed in-pass
+(`QA-06-F03-1` … `QA-06-F03-3`); no rework consumed.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-09 | 2026-12-22 | 06 | **Phase 06 F03 is uncommitted at gate time — commit AUTHORIZED** (QA Environment "clean clone: no"; every F03 number is working-tree evidence; `B-03-02`… class). Action: orchestrator commits F03 (`phase-06: web worker import, upload, preview and save [F03]`) with **explicit paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/src/import/{parse.worker.ts,workerClient{,.test}.ts,services{,.test}.tsx,ImportPanel{,.test}.tsx,PreviewForm{,.test}.tsx}`, `apps/web/src/routes/{PlanPage.tsx,pages.test.tsx,PlanPage.test.tsx if created}`, `apps/web/src/source-scan.test.ts`, `tests/phase-06/f03-import-ui/**`, the F03 reports (card, dev report, test report, gate) and the PM doc updates. **Out:** `apps/web/package.json`, `pnpm-lock.yaml`, `packages/**`, any root config/script. No per-feature clone (DR-76 item 5): the **single** phase-end `git clone` + full regression after F04 closes this with `B-06-03`/`B-06-04`/`B-06-08`. | F03 test report §Environment; F03 gate §5; DR-80 | open — commit AUTHORIZED; clone half rides on the single phase-end clone |
+| B-06-10 | 2026-12-22 | 06 | **Preview distance precision — a ≤ 5 m round-trip** (F03 QA note N-1, dev latent). `PreviewForm` displays `(m/1000).toFixed(2)` km and saves `Math.round(km × 1000)`, so an unedited import can differ from the parser by up to 5 m (fixture `distanceM 11509` → shown `11.51` → stored `11510`). **PM ruling (F03 gate, DR-80 (2)): ACCEPT AS-IS** — the card pins the unit, not the display precision, the stored value **equals the displayed value** (the user never sees one number and saves another), and QA pinned `record.distanceM === round(shownKm × 1000)` **and** drift ≤ 5 m so it cannot silently widen. Action (later card, not Phase 6): the display-precision decision (e.g. 3 decimals, or a meters field) belongs to the **Phase 7 run review display** or a UI-polish card, with its own card line and a tighter pin; the ≤ 5 m assertion must not be loosened in the meantime. | F03 test report note N-1; F03 gate §2; DR-80 | open — observation, no Phase 6 action |
+| B-06-11 | 2026-12-22 | 06 | **Route composition root: the shipped `/plan` save path has no behavioural test** (F03 QA note N-2 + `QA-06-F03-3`). `PlanPage` builds the real browser services itself (REQ-F03-3/8, DR-74 §C), so jsdom cannot drive upload → preview → save through the page (`Worker` and IndexedDB do not exist there); an injected provider is ignored by design. Coverage stands on the panel suite with injected services, 12 QA source/purity assertions, the dev's 4 additive `source-scan` pins and the emitted worker chunk in `pnpm build`. **PM ruling (F03 gate, DR-80 (3)): ACCEPT WITH CARRIED DEBT, not waived** — QA's replacement page test is wider on what it does check (2 paragraphs, 0 buttons, 0 links, 0 extra `<main>`, labelled file control), and the lost through-page save coverage is carried here. Action: the **Phase 9 real-browser e2e card** (Playwright milestone) owns one upload→preview→save smoke test against the real worker + Dexie on `/plan`, with its own card line, fixtures and a duplicate-refusal case; no Phase 6 action and no assertion lowered meanwhile. | F03 test report note N-2 + §QA-Owned Fixes; F03 gate §3; DR-80 | open — observation, owner Phase 9 e2e. **Extended at the F04 gate (DR-81 C):** the same Phase 9 owner also carries the **note-render** pin (F04 note N-2) — the first surface that displays a note must render it as text and pin it. |
+| B-06-12 | 2026-12-22 | 06 | **Two display/bundle observations, accepted as-is.** (a) **N-5 copy** — the panel hint says "Files up to 10 MB" while the gate is 10 MiB (`10 485 760` bytes); the string is the card-pinned literal matching the build plan's "max 10 MB" and the gate is asserted from both sides, so it is card-faithful (a copy change would need a card line + a re-pin). (b) **N-3 bundle** — `pnpm build` now emits `parse.worker-*.js` **362.21 kB**, main `index-*.js` **540.90 kB** (Vite >500 kB advisory) and CSS **8.01 kB**, precache **8 entries / 890.45 KiB**; the measured baseline is re-pinned once at the phase end (DR-76 item 5). The size-review candidate (`B-01-10`: full `zod`, now plus the parser libraries and a second chunk) stays open — a narrower import / `zod/mini` / lazy-loading review is a later card needing a PM record, and no test pins a byte count. | F03 test report notes N-3/N-5; F03 gate §2; DR-80; `B-01-10` | open — observations, phase-end re-pin only, no Phase 6 code action |
+
+- **N-4 (stale guard pins) is not a backlog item** — it is a **binding phase-end obligation** (F03 gate
+  §2/§6, DR-80 (5)): `tests/f03/package-contract` (2), `tests/f03/source-guards` (2),
+  `tests/f04/source-guards` (2), `tests/f05` (1), `tests/f06` (1) plus `B-06-03` must be **green with
+  zero `not ok` before the Phase 06 gate**, re-pinned once in the post-F04 pass under DR-76 item 2/3.
+- **Unchanged, due before the Phase 06 gate:** `B-06-03` (stale phase-02 F01 pin), `B-06-04` (F01
+  commit), `B-06-08` (F02 commit); **`B-06-09`** (F03 commit) is new. `B-06-05` (FIT cadence) and
+  `B-06-07` (truncation classification) stay open observations with no Phase 6 action.
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
+## Phase 06 F04 gate — ACCEPT at rework loop 0 (2026-12-22 — DR-81)
+
+Gate `docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md`. QA **PASS WITH
+NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**; caps held (40/40 Vitest,
+3 guard files / 15 assertions). The three reds QA found were its own assets, fixed in-pass
+(`QA-06-F04-1` … `-3`); **no rework consumed**. **All four Phase 06 features are now accepted.**
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-13 | 2026-12-22 | 06 | **Phase 06 F04 is uncommitted at gate time — commit AUTHORIZED** (QA Environment "clean clone: no", HEAD `2d829d1` + uncommitted F04 tree; every F04 number is working-tree evidence; `B-03-02`… class). Action: orchestrator commits F04 (`phase-06: manual entry, session matching and backfill [F04]`) with **explicit paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/src/import/{match,ManualEntryForm,MatchSummary}{,.test}.ts(x)`, `apps/web/src/import/ImportPanel{,.test}.tsx`, `apps/web/src/routes/{PlanPage,PlanPage.test,pages.test}.tsx`, `apps/web/src/source-scan.test.ts`, `tests/phase-06/f04-manual-entry-matching/**`, `tests/phase-06/f03-import-ui/f03-plan-page.acceptance.test.tsx` (QA re-pin), the F04 reports (card, dev report, test report, gate) and the PM doc updates. **Out:** `apps/web/package.json`, `pnpm-lock.yaml`, `packages/**`, any root config/script, any other `tests/**`. No per-feature clone (DR-76 item 5): the **single** phase-end `git clone` + full regression closes this item together with `B-06-03`/`B-06-04`/`B-06-08`/`B-06-09`. | F04 test report §Environment; F04 gate §6; DR-81 E | open — commit AUTHORIZED; clone half rides on the single phase-end clone |
+| B-06-14 | 2026-12-22 | 06 | **F04 hit the Vitest cap exactly (40/40) — no seeded property sweep for AC-F04-10.** QA note N-5. **PM ruling (F04 gate, DR-81 C): CAP HELD, no increase.** AC-F04-10's planned test is the ×3 determinism/immutability block (green, 27 cases incl. a `structuredClone` comparison), which satisfies the criterion as written; a large seeded sweep would need a cap raise **and** a new card, which execution rules §2 (≤50 Vitest, no extra matrix sweeps) and §6 (max 4 cards) forbid this phase. QA's last slot correctly went to the only otherwise-uncovered AC (AC-F04-8 route-level derived read). Action (not Phase 6): a later QA-infra card may add a seeded property sweep for the matcher with its own cap line, before → after reporting and no assertion lowered. Until then the ×3 block stays the recorded evidence for AC-F04-10. | F04 test report note N-5; F04 gate §2; DR-81 C | open — non-blocking observation, later QA-infra card |
+
+- **`B-06-11` extended (DR-81 C):** the same **Phase 9** owner now also carries the **note-render path**
+  (F04 QA note N-2) — AC-F04-12's "notes rendered as text" half has no F04 surface, so the first screen
+  that displays a note must render it as text and **pin** it. Not waived, no Phase 6 action.
+- **`B-06-03` / `N-3` binding phase-end obligation:** the five enumerated stale guard families
+  (`tests/f03/package-contract` 2, `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1,
+  `tests/f06` 1 — now including the `match.ts` **type-only** `@coach/shared` import) plus `B-06-03` must be
+  **green with zero `not ok`** in the one post-F04 re-pin pass, before the Phase 06 gate.
+- **Unchanged, due before the Phase 06 gate:** `B-06-03` (stale phase-02 F01 pin), `B-06-04` (F01 commit),
+  `B-06-08` (F02 commit), `B-06-09` (F03 commit) and the new **`B-06-13`** (F04 commit). `B-06-05` (FIT
+  cadence), `B-06-07` (truncation classification), `B-06-10` (preview precision), `B-06-11` (route
+  composition root + note render, Phase 9), `B-06-12` (copy + bundle, phase-end re-pin only) and
+  **`B-06-14`** (cap) stay open observations with no Phase 6 code action.
+- **Next: phase end** — one guard re-pin pass, bundle baseline re-pin, one full Phase 01–06 regression +
+  one fresh clone at the final Phase 06 commit, then PM closeout (`phase-report.md` + `phase-gate.md`) and
+  `state.md` → `awaiting_owner`. **Discharged** — see the Phase 06 phase-gate record below.
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
+## Phase 06 phase gate — complete, `awaiting_owner` (2026-12-22 — DR-82)
+
+Gate `docs/reports/phase-06/phase-gate.md` + `phase-report.md`; QA regression
+`docs/reports/phase-06/phase-regression-report.md`, verdict **PASS WITH NOTES**, **0 product defects**,
+**4 minor** (all QA test assets; three closed in the pass). **4/4 features ACCEPT** (F01, F03, F04 at
+rework loop 0; **F02 at rework loop 1 round 2**, the phase's single budgeted rework, spent and closed);
+**all 14 Phase 6 acceptance criteria PASS**. Branch `phase-06-activity-import` at **`baecac0`**.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-15 | 2026-12-22 | 06 | **The QA guard re-pin diff is now committed (was the only gate blocker).** The one permitted re-pin pass touched **12 `tests/**` files** (`+348 / −48`, exact/additive, nothing deleted/skipped/lowered, bite controls kept or added) and closed the `N-3`/`N-4` debt *plus* **10 assertions the enumeration had missed** (`D-06-R-01`, `D-06-R-02`). The regression measured the identical clone + re-pin state (`90 / 2352` ×4 `NODE_ENV`, **1196** guard assertions zero `not ok`, runners `2372 / 742 / 1100 / 553 / 142`). Orchestrator committed it with **explicit paths only, never `git add -A`** at phase HEAD **`baecac0`**; working tree and clone+re-pin agree, so the gate rests on the committed state. | phase-regression-report §1/§6; phase-gate | **closed** — committed at `baecac0` |
+| B-06-16 | 2026-12-22 | 06 | **`D-06-R-04` (new, minor, QA-owned) — the Phase 04 runner keeps the 5 s default timeout** (recurrence of `D-05-R-02`/`B-05-03`). Measured under concurrent load: `FAIL f01-package-and-purity.test.ts > typechecks a virtual planner module importing both workspace packages (strict)` → `Error: Test timed out in 5000ms`; the three **isolated** runs are `1100/1100`. Not Phase 06 product code and not reproducible in the serial regression. **Not fixed here** — a Phase 04 runner/asset change is outside this pass's authorization. Action (later QA-infra card): a QA-only `testTimeout` headroom raise on that runner (assertion kept, no skip/retry, before → after reported). Until then the phase-04 runner stays **isolated** and claims are reported in both forms. | phase-regression-report `D-06-R-04` §7; phase-gate; `B-05-03` class | open — non-blocking, QA-infra card |
+
+- **Closed at this gate (7):** **`B-06-15`** (above), **`B-06-03`** (`tests/phase-02/f01-…/f01-workspace-manifest`
+  **35/35**, was 34/35; its knock-on `D-06-R-03` also closed → phase-04 runner **1100/1100**),
+  **`B-06-04`** / **`B-06-08`** / **`B-06-09`** / **`B-06-13`** (F01/F02/F03/F04 commits present at HEAD,
+  clone clean and green — one clone discharged all four), **`B-06-12`** (bundle baseline
+  **worker 362.21 kB / CSS 8.41 kB / main 551.86 kB │ gzip 174.29 / precache 8 / 901.53 KiB** recorded and
+  reproduced identically in three builds; the size review itself stays with `B-01-10`). Earlier closures
+  `B-06-01`/`B-06-02` re-verified; `B-06-06` was superseded by `B-06-08`.
+- **Open, non-blocking (6), each owned by a later card:** **`B-06-05`** (FIT cadence unreachable —
+  `fit-file-parser` drops `avg_running_cadence`; ratified `null`), **`B-06-07`** (1–4-byte /
+  partial-root truncations report `unsupported-format`; fail-closed, no numbers imported), **`B-06-10`**
+  (≤ 5 m preview display round-trip; the pin must not widen), **`B-06-11`** (**Phase 9** real-browser e2e
+  — upload→preview→save on the real worker + Dexie, **plus** the note-render pin), **`B-06-14`** (Vitest
+  cap hit exactly at 40/40; no seeded property sweep), **`B-06-16`** (above).
+- **Owner review:** **`OA-09`** (`docs/reports/owner-actions.md` §"Phase 06 owner review") — accept or
+  override **DR-74 … DR-82**, acknowledge the six open non-blocking items and the **time-log result**
+  (measured span **2 h 54 min 04 s**; phase-end tail uninstrumented → the 4 h target is **not
+  certifiable**).
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
 
 
 

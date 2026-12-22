@@ -14,7 +14,18 @@ const webPkg = readJson(path.join(webDir, 'package.json'));
 const apiPkg = readJson(path.join(repoRoot, 'apps/api/package.json'));
 const rootPkg = readJson(path.join(repoRoot, 'package.json'));
 
-const REQUIRED_RUNTIME = ['react', 'react-dom', 'react-router-dom'];
+/**
+ * Phase 06 QA-only re-pin (pre-authorized, DR-74 §A / DR-76 item 2, exact and
+ * additive): the activity-import phase adds the two internal workspace links
+ * and the two MIT parser libraries to `apps/web` runtime dependencies. Nothing
+ * is removed, skipped or loosened — every name below is required, so the pin
+ * is strictly stronger than the pre-Phase-06 allowlist.
+ */
+const DR74_RUNTIME = ['@coach/shared', '@coach/storage', 'fast-xml-parser', 'fit-file-parser'];
+/** DR-74 workspace links: the only entries allowed to use a local protocol. */
+const DR74_WORKSPACE_LINKS = ['@coach/shared', '@coach/storage'];
+
+const REQUIRED_RUNTIME = ['react', 'react-dom', 'react-router-dom', ...DR74_RUNTIME];
 /** DR-06 web allowlist plus DR-09 dev additions; `zod` arrives in F04. */
 const ALLOWED_RUNTIME = [...REQUIRED_RUNTIME, 'zod'];
 const REQUIRED_DEV = [
@@ -177,17 +188,37 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
     assert.match(webImporter, /wrangler:\s*\n\s*specifier: \^4\.173\.1/);
   });
 
-  it('no workspace/link/file protocol dependencies in apps/web', () => {
+  it('only the two DR-74 workspace links use a local protocol in apps/web', () => {
     const entries = [
       ...Object.entries(webPkg.dependencies ?? {}),
       ...Object.entries(webPkg.devDependencies ?? {}),
     ];
+    const localProtocol = entries
+      .filter(([, range]) => /^(workspace|link|file):/.test(String(range)))
+      .map(([name, range]) => `${name}=${range}`)
+      .sort();
+    // QA re-pin (DR-74 §A item 3, DR-76 item 2): the pre-Phase-06 assertion was
+    // "no local protocol at all". DR-74 sanctions exactly two `workspace:*`
+    // links, so the guard is now an exact set (stricter: the specifiers are
+    // pinned too, and `link:`/`file:` stay forbidden for every entry).
+    assert.deepEqual(
+      localProtocol,
+      ['@coach/shared=workspace:*', '@coach/storage=workspace:*'],
+      `apps/web may only link the two DR-74 packages, got ${localProtocol.join(', ')}`,
+    );
     for (const [name, range] of entries) {
       assert.equal(
-        /^(workspace|link|file):/.test(String(range)),
+        /^(link|file):/.test(String(range)),
         false,
-        `${name} uses a local protocol (${range})`,
+        `${name} uses a forbidden local protocol (${range})`,
       );
+      if (!DR74_WORKSPACE_LINKS.includes(name)) {
+        assert.equal(
+          /^workspace:/.test(String(range)),
+          false,
+          `${name} is not a DR-74 workspace link (${range})`,
+        );
+      }
     }
   });
 

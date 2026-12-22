@@ -1,10 +1,145 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — **`awaiting_owner`**
-  (phase **complete**, **STOPPED FOR OWNER REVIEW**; owner gate **REQUIRED**; **no `OWNER_APPROVED.md`
-  exists**, nothing merged into `integration`, **no milestone tag** — `m1-ready` is only eligible after
-  the Phase 11 owner approval; branch `phase-05-local-database` at **`a959b4c`**, created from
+- **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — COMPLETE,
+  `awaiting_owner` — STOPPED FOR OWNER REVIEW.** Branch `phase-06-activity-import` at **`baecac0`**
+  (features at `91ad39b`; commits `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 =
+  **125 files, +26 895 / −29**, plus the QA re-pin commit, 12 `tests/**` files, `+348 / −48`).
+  **4/4 feature gates ACCEPT** (F01, F03, F04 at rework loop 0; **F02 at rework loop 1 round 2**, the
+  phase's single budgeted rework, spent and closed), **0 blocker / 0 major**, **0 product defects**;
+  **QA full Phase 01–06 regression PASS WITH NOTES** — one guard re-pin pass (12 files, exact/additive,
+  closure of the `N-3`/`N-4` debt plus 10 assertions the enumeration had missed, `D-06-R-01/02`), root
+  `pnpm test` **90 files / 2352 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, lint/format/build 0,
+  **1196 `node --test` assertions with zero `not ok`** (`tests/f01…f07` **515** + `tests/phase-02…06`
+  **681**), isolated runners phase-02 **47 / 2372**, phase-03 **44 / 742**, phase-04 **48 / 1100**,
+  phase-05 **29 / 553**, phase-06 **27 / 142**, one fresh clone outside the repo, **all 14 Phase 6
+  acceptance criteria PASS** (manual entry, FIT/GPX/TCX parsers, worker/preview/save, matching/backfill/
+  missed, **no Strava**, 375 px/offline). Bundle baseline re-pinned once: worker **362.21 kB**, CSS
+  **8.41 kB**, main **551.86 kB** │ gzip 174.29, precache 8 / **901.53 KiB**. **4 minor, all QA test
+  assets** — three closed in the pass, one pre-existing load flake (`D-06-R-04` → `B-06-16`); nothing
+  retried until green, no timeout raised, no assertion changed. **Closed:** `B-06-15` (QA re-pin
+  committed at `baecac0` — the only gate-blocking item), `B-06-03`, `B-06-04`, `B-06-08`, `B-06-09`,
+  `B-06-13`, `B-06-12`. **Open non-blocking:** `B-06-05`, `B-06-07`, `B-06-10`, `B-06-11` (**Phase 9**),
+  `B-06-14`, `B-06-16`. Artifacts: `phase-report.md`, `phase-gate.md`, `phase-regression-report.md`,
+  `plan.md`, `state.md` (**`awaiting_owner`**), four cards + dev/test/gate reports, **DR-74 … DR-82**
+  (**DR-82** = this gate), **`OA-09`** + the Phase 06 review section in `docs/reports/owner-actions.md`.
+  **Time: not certifiable** — measured span `2026-12-22 10:53:39` → `13:47:43` = **2 h 54 min 04 s**,
+  phase-end tail uninstrumented, active minutes logged for only 2 of 7 checkpoints (recorded, not
+  hidden). **Next action: STOP — owner review of Phase 06** (owner gate **REQUIRED**); only the owner
+  writes `docs/reports/phase-06/OWNER_APPROVED.md` (`Authorized next phase: 07`), after which the
+  orchestrator merges into `integration` (**no milestone tag**; `m1-ready` only after Phase 11) and
+  `/phase 7` becomes allowed. **No `OWNER_APPROVED.md` exists; nothing merged; no tag; no deploy or
+  secret command; no code, test, config or git write by PM; no escalation open; not blocked.**
+- *(Superseded — Phase 06 F04 gate; kept as history.)* **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+  **all four features ACCEPT** (F01, F03, F04 at rework loop 0; F02 at rework loop 1, round 2, spent and
+  closed); not blocked; no escalation open. Phase end in progress.** F04 gate
+  `docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md` (**DR-81**): QA **PASS
+  WITH NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**; F04 QA suite
+  **40/40** (×3), guards **15/15** with zero `not ok` (×2), whole Phase 06 runner **27 files / 142 tests**
+  (×3), `vitest --project apps/web` 33 files / 456 tests, `tests/f01` 78/78, `tests/f02` 38/38, `tests/f07`
+  56/56; gauntlet (QA-reproduced) install 0, lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **90 files
+  / 2352 tests** under `NODE_ENV` unset and `production`, `pnpm format:check` **0** (was 7 QA-owned
+  untracked files), `pnpm build` 0 (`parse.worker-*.js` 362.21 kB, CSS 8.41 kB, main 551.86 kB, precache 8
+  entries / 901.53 KiB — re-pinned once at the phase end). Caps held (40/40 Vitest — exactly at the cap,
+  `B-06-14`; 3 guard files / 15 assertions). The three items QA found were QA-owned assets, fixed in-pass
+  (`QA-06-F04-1`…`3`, each strictly stronger) with **no rework consumed**. **Ratified (DR-81 A): `selectPlan`**
+  — most recent `updatedAt`, lowest `id` on a tie, `null` when empty; one definition shared by the save link
+  and the `PlanPage` derived read; `match.ts` unchanged; card updated post-gate; no AC changed. Note rulings:
+  **N-2 AS-IS with the path carried** (note-render pin → `B-06-11`, Phase 9), **N-3 DEFERRED AND BINDING**
+  (`tests/f03/package-contract` 2, `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1,
+  `tests/f06` 1 + `B-06-03` + the `match.ts` type-only import — green with zero `not ok` before the Phase 06
+  gate), **N-4** bundle re-pin at the phase end (DR-76 item 5), **N-5 CAP HELD** (no seeded sweep →
+  `B-06-14`), **N-6** dev-owned test audit accepted, **N-7 AS-IS** (DR-75 item 6). **`B-06-13` — F04 commit
+  AUTHORIZED** (`phase-06: manual entry, session matching and backfill [F04]`, **explicit paths only, never
+  `git add -A`**). **Next: phase end** — the one QA guard re-pin pass, the bundle baseline re-pin, the four
+  commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06 regression + **one** fresh
+  `git clone`, then PM closeout (`phase-report.md` + `phase-gate.md`) and `state.md` → `awaiting_owner`.
+- *(Superseded — Phase 06 F03 gate; kept as history.)* **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+  feature F04 of four, **F03 ACCEPT at rework loop 0**; not blocked; no escalation open.** F03 gate
+  `docs/reports/phase-06/features/F03-worker-upload-preview-save-gate.md` (**DR-80**): QA **PASS WITH
+  NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F03-1 … AC-F03-12 all PASS**; F03 QA suite **34/34**
+  (×5 after the fixes), guards **12/12** with zero `not ok` (×4), whole Phase 06 runner 21 files / 102
+  tests, `tests/f01` 78/78, `tests/f02` 38/38, `tests/f07` 56/56; gauntlet (QA-reproduced) install 0,
+  lint 0, `pnpm typecheck` **8** `Done`, `pnpm test` **86 files / 2295 tests** under `NODE_ENV` unset and
+  `production`, `pnpm format:check` 0, `pnpm build` 0 (`parse.worker-*.js` 362.21 kB, CSS 8.01 kB, main
+  540.90 kB, precache 8 entries / 890.45 KiB — re-pinned once at the phase end). Caps held (34/34
+  Vitest, 2 guard files / 12 assertions); the three QA-found items were QA-owned assets, fixed in-pass
+  (`QA-06-F03-1`…`3`) with **no rework consumed** — the phase's single budgeted rework stays spent on
+  F02. Note rulings: **N-1 ACCEPT AS-IS** (≤ 5 m preview display round-trip, stored = displayed →
+  `B-06-10`), **N-2 ACCEPT WITH CARRIED DEBT** (route composition root has no jsdom behavioural test →
+  `B-06-11`, owner Phase 9 real-browser e2e), **N-3** bundle re-pin at the phase end (DR-76 item 5),
+  **N-4 DEFERRED AND BINDING** (pre-existing stale pins: `tests/f03/package-contract` 2,
+  `tests/f03/source-guards` 2, `tests/f04/source-guards` 2, `tests/f05` 1, `tests/f06` 1 plus `B-06-03`
+  — must be **green with zero `not ok` before the Phase 06 gate** in the one post-F04 re-pin pass),
+  **N-5 ACCEPT AS-IS** (card-pinned "10 MB" copy). **`B-06-09` — F03 commit AUTHORIZED**
+  (`phase-06: web worker import, upload, preview and save [F03]`, **explicit paths only, never
+  `git add -A`**). **Next: PM plans F04** (manual entry + same-date matching + backfill); then the guard
+  re-pin pass, the bundle re-pin, and the single phase-end clone + full regression (DR-76 item 5).
+- *(Superseded — Phase 06 F02 gate round 2; kept as history.)* **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+  feature F03 of four, **F02 ACCEPT at rework loop 1 (round 2)**; not blocked; no escalation open.** F02
+  gate `docs/reports/phase-06/features/F02-fit-gpx-tcx-parsers-gate.md` **§Round 2** (**DR-79**): QA
+  **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor `D-06-F02-4`**, **AC-F02-1 … AC-F02-11 all PASS**;
+  the four round-1 red tests flipped PASS **unedited** (QA files hash-pinned, mtimes predate the rework
+  edits; caps unchanged — 40 Vitest acceptance tests + 4 guard files / 19 assertions); root gauntlet green
+  (`pnpm install --frozen-lockfile` 0, `pnpm lint` 0, `pnpm typecheck` **8** `Done`, `pnpm test` **82 files
+  / 2251 tests** under `NODE_ENV` unset and `production`, `pnpm format:check` 0, `pnpm build` 0 = **DR-77
+  baseline**, so **no re-pin at F02**). Rework audit (QA): Allowed Files only, no new file, no new
+  dependency, no `any`, no extra public surface beyond the authorised `hasForbiddenDeclaration`, reader
+  order `decode → declaration → XMLValidator → root → parser → asNode`, DOCTYPE refused before the root
+  sniff with one declaration definition. **Closures:** `D-06-F02-1` (major) and `D-06-F02-3` (major) and
+  `D-06-F02-2` (minor) **CLOSED** — malformed/truncated XML → `ImportError('corrupt')` with nothing
+  returned (810-cut sweep: **zero silent imports**); DOCTYPE/ENTITY → `corrupt` on `detectFormat` and
+  `parseActivityFile` with no entity text; `TCX_NS3_HR` → `avgHr 152` / `maxHr 152`. **New minor
+  `D-06-F02-4`** (a 1-4-byte cut or a partial root name reports `unsupported-format` instead of `corrupt`)
+  → **backlog `B-06-07`**, not a rework: fail-closed, bounded, payload-free, imports no numbers, no AC
+  change, nothing pinned as guaranteed. **`B-06-08` — F02 commit AUTHORIZED**
+  (`phase-06: pure FIT/GPX/TCX parsers [F02]`, **explicit paths only, never `git add -A`**); `B-06-06` is
+  superseded; `B-06-03` (stale phase-02 F01 pin) and `B-06-04` (F01 commit) unchanged, both due before the
+  Phase 06 gate; no per-feature clone / no full regression per feature (DR-76 item 5). Ratifications stand
+  (`B-06-05` FIT `cadence` `null`; split/lap/sentinel defaults). **Next: PM plans F03** (worker boundary +
+  upload/preview/save UI). F01 **ACCEPT at rework loop 0** (2026-12-22,
+  `docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`): QA **PASS WITH
+  NOTES**, 0 blocker / 0 major / 0 minor, AC-F01-1 … AC-F01-10 PASS; F01 suite **28/28** (+`TZ=UTC`,
+  `TZ=Pacific/Kiritimati` 28/28), F01 guards **11/11** with zero `not ok`,
+  `tests/f01/workspace-contract` **58/58**, `tests/f04/dependency-contract` **9/9**, lint 0,
+  `pnpm typecheck` **8** `Done`, `pnpm test` **74 files / 2134 tests** ×2 `NODE_ENV`, format 0, build 0
+  (CSS **7.40 kB** new measured baseline; JS 348.71 kB │ gzip 108.40 kB = DR-71 baseline). Ratified as
+  card clarifications/defaults: extra export `parseActivityDraft`, `deriveLocalDate` rejecting a bare
+  UTC offset (`RangeError`), `elapsedTimeS: null` draft → absent record field. Rulings: DR-76 cap counts
+  guard **files**; the stale phase-02 F01 manifest pin stays stale to the phase-end pass (`B-06-03`).
+  Both QA-found items were QA-owned and fixed in-pass (`B-06-01`/`B-06-02`). **F01 commit AUTHORIZED**
+  (`B-06-04`, explicit paths only). Branch `phase-06-activity-import`, created
+  from `integration` after `docs/reports/phase-05/OWNER_APPROVED.md` (2026-12-22, "Authorized next
+  phase: 06"; owner notes: apply the faster Phase 6 execution rules). Artifacts: `plan.md`, `state.md`
+  (current feature **F03**, rework loop 1 spent and closed), four cards
+  `features/F01-activity-write-path-and-duplicates.md`, `F02-fit-gpx-tcx-parsers.md`,
+  `F03-worker-upload-preview-save.md`, `F04-manual-entry-matching-and-backfill.md`; records **DR-74**
+  (dependencies `fit-file-parser` + `fast-xml-parser` in `apps/web`, `@coach/shared` + `@coach/storage`
+  workspace links, `packages/storage` additive `exports` key, worker/test setup with injected services),
+  **DR-75** (contract defaults: duplicate `±300 s`/`5 %`, `< 30 %` → missed, same-day summation,
+  derived-not-stored status, backfill with a 5-minute future limit, timezone, splits, cadence,
+  rounding, `/plan` placement), **DR-76** (test layout `tests/phase-06/**` + `tests/fixtures/phase-06/**`,
+  per-feature caps ≤50 Vitest / ≤15 node guards with no mutation testing, one guard re-pin pass, one
+  clone, one regression), **DR-78** (F02 round-1 SEND BACK + the three rework instructions; superseded),
+  **DR-79** (F02 round-2 ACCEPT, `D-06-F02-4` backlogged, F02 commit authorized). Execution rules in force:
+  `docs/reports/phase-06/execution-rules.md`
+  (per-agent active-time log, capped suites, parallel QA authoring, max 4 cards). Scope: activity write
+  path + duplicate detection + dependency foundation → pure FIT/GPX/TCX parsers (10 MB cap, typed
+  errors, laps or 1 km splits) → Worker boundary + upload/preview/save UI on the existing `/plan`
+  route → manual entry form + same-local-date matching (done ≥70 %, partial 30–70 %, missed on open) +
+  backfill. Out of scope: Strava (Phase 15), any `packages/shared`/`packages/storage/src` change,
+  persisted session status, route/nav expansion, network, server data. Next: **PM plans F03**; the
+  orchestrator commits F01 and F02 (explicit paths only); the single phase-end clone + full regression
+  runs after F04.
+- **Phase 05 — local database (Dexie `LocalAdapter` + FileExport + persist) — COMPLETE and
+  owner-approved 2026-12-22** (`docs/reports/phase-05/OWNER_APPROVED.md`, "Approved. Apply faster
+  execution rules to Phase 6…"; authorized next phase 06). Branch `phase-05-local-database` at
+  `a959b4c`; three features ACCEPT at rework loop 0 (`DR-70`/`DR-71`/`DR-72`); QA regression
+  **PASS WITH NOTES, 0 product defects**, fresh clone at `a959b4c`; `DR-73` = the phase gate; `OA-08`
+  answered by the approval. Historical detail below.
+- Phase 05 record (pre-approval snapshot, kept as history — the phase is now approved):
+  **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — was **`awaiting_owner`**
+  (phase complete, stopped for owner review; branch `phase-05-local-database` at **`a959b4c`**, created from
   `integration` after the Phase 04 owner approval,
   `docs/reports/phase-04/OWNER_APPROVED.md`, 2026-12-21, "Authorized next phase: 05", 4-hour active-time
   target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md`

@@ -351,10 +351,23 @@ describe('REQ-F06-8: no new dependency and no server/API change', () => {
   it('apps/web dependency manifests stay on the Phase 1 DR-06 + DR-09 allowlist', () => {
     const webPkg = readJson(path.join(webDir, 'package.json'));
     const runtime = Object.keys(webPkg.dependencies ?? {}).sort();
+    // QA re-pin (pre-authorized, DR-74 §A / DR-76 item 2, exact): Phase 06 adds
+    // the two internal workspace links and the two MIT parser libraries. The
+    // exact set is pinned, so F06's own "no new dependency" claim still holds
+    // and any further addition fails.
     assert.deepEqual(
       runtime,
-      ['react', 'react-dom', 'react-router-dom', 'zod'],
-      'F06 must not add a runtime dependency',
+      [
+        '@coach/shared',
+        '@coach/storage',
+        'fast-xml-parser',
+        'fit-file-parser',
+        'react',
+        'react-dom',
+        'react-router-dom',
+        'zod',
+      ],
+      'F06 must not add a runtime dependency beyond the DR-74 set',
     );
     const allowedDev = [
       'vite',
