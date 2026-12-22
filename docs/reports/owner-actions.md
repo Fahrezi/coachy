@@ -11,6 +11,101 @@ Only the owner performs these. Agents never deploy, set secrets, or use producti
 | OA-05 | 2 | Confirm or override the recorded Phase 02 contract defaults | No command needed — read `docs/reports/phase-02/phase-gate.md` §"Open Items" and `docs/reports/decisions.md` **DR-14**, **DR-18**, **DR-20**, **DR-22**, then confirm the four recorded defaults as-is or record an override: (a) **DR-18** field-level defaults where `COACH_APP_BUILD_PLAN_V2.md` is silent — key-naming rule, `bGoalTimeS`, sanity bounds, `UserSettings` with no secret field, structure-only `Template` validation, `Template` treated as a file document with a **slug `id`** (not a ULID record), `PlannedSession`/`PlanWeek`/`Plan` shapes, `Activity` denormalized `localDate` + embedded `laps`, the four v2 §5.4 adjustment types only, `AgentSnapshot` compact session shape, and a **required `AgentOutput.schemaVersion: 1`**; (b) **DR-20** — `B-01-01` closed by a QA-owned workspace guard, root `typecheck` script unchanged; (c) **DR-22** — three one-line root-config ignore additions (`.gitignore` `.vite/`, `eslint.config.js` `'**/.vite/**'`, `.prettierignore` `.vite/`); (d) **DR-14** — `zod ^4.6.7` in `packages/shared` only, the other five `packages/*` importers dependency-free. | `docs/reports/owner-feedback.md` | **discharged — Phase 02 owner approval, 2026-12-17** ("Approved. Continue to next phase. Recorded defaults accepted as documented.", `docs/reports/phase-02/OWNER_APPROVED.md`; was due at the Phase 02 review). Recommended default was: accept as recorded; non-blocking |
 | OA-06 | 3 | Confirm or override the recorded Phase 03 contract defaults | No command needed — read `docs/reports/phase-03/phase-gate.md`, `phase-report.md` and `docs/reports/decisions.md` **DR-37**, **DR-38**, **DR-41 C/D**, **DR-46**, **DR-47**, **DR-48**, then confirm as-is or record an override: (a) **DR-38 item 1** — the Appendix C time/pace rows are asserted as **compositions from the measured VDOT** (`equivalentTime(vdotFromResult(...), d)`) against the printed 2-dp labels, with the Appendix's own tolerances (±1 s times, 0.05 VDOT, ±2 s/km paces); the printed labels lose up to ≈3 s on a marathon equivalent; (b) **DR-38 item 2** — the label boundaries at exactly **0.15** / **0.30** (`<= 0.15` realistic, `<= 0.30` ambitious, `> 0.30` unlikely, zero/negative rate realistic); (c) **DR-38 item 3** — `selectBaselineVdot(results, now)` takes `now` as a **local calendar date** (`YYYY-MM-DD`) with an **inclusive 56-day** window, not an instant, so the package stays clock- and timezone-free; (d) **DR-38 item 4** — `volumeReadiness` takes `peakWeeklyKm`, `peakLongRunKm`, `longRunStepKm` from the caller in addition to the three template `constraints` fields, and reports the long-run-share flag **without applying it** (the +10 % rule is never relaxed); (e) **DR-38 item 5** — the `stale` fallback takes the most recent result of **any** kind, `null` on empty, future-dated results ignored; (f) **DR-37** — `packages/fitness` stays **dependency-free** with structural input types and one frozen `FITNESS_CONFIG` object; (g) **DR-41 C/D** — the F02 inverse tolerance is a **tolerance-free nearest-second optimality** (binding) plus per-distance bands **0.10 at 1 000 m** / **0.05 unchanged from 5 000 m up** (0.05 is arithmetically unattainable at 1 km with whole-second output), and the 48 h bracket endpoint is asserted at **200 000 m** (reachable only from ≈72.7 km up; a 48 h request at 5 km / 42 195 m correctly throws `RangeError`) → `B-03-03`; (h) **DR-46 / DR-47** — F06 fails **closed** with `RangeError` on degenerate magnitudes (no clamp, no `Math.log1p` rewrite, no `1e-14` literal), accepted at rework loop 1; (i) **`B-03-01`** — the README refresh for `packages/fitness` is deferred to the **Phase 4 card**. | `docs/reports/owner-feedback.md` | **discharged — Phase 03 owner approval, 2026-12-17** ("Approved. Continue to next phase. Recorded defaults accepted as documented.", `docs/reports/phase-03/OWNER_APPROVED.md`; was due at the Phase 03 review; record corrected at the Phase 04 F01 gate, **DR-52 E** — the owner's note explicitly answers this item, unlike the generic Phase 01 note). Recommended default was: **accept as recorded**; non-blocking (every item is a recorded PM default that keeps every Appendix C number inside its stated tolerance; a later card may change one with its own record). Optional local re-run: `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` — and, if you want to see the model, `pnpm vitest run packages/fitness/src` (all local; never run `deploy:api`/`deploy:web`) |
 | OA-07 | 4 | Confirm or override the recorded Phase 04 contract defaults | No command needed — read `docs/reports/phase-04/phase-gate.md`, `phase-report.md` (incl. regression note `N-R-03`) and `docs/reports/decisions.md` **DR-49 … DR-64**, then confirm as-is or record an override: (a) **DR-49** — `packages/planner` links `@coach/shared` + `@coach/fitness` as `workspace:*`, `@coach/shared`/`@coach/fitness` each gain one additive `"exports": { ".": "./src/index.ts" }` key, and no new external dependency is added; (b) **DR-50** — the §4.1-§4.3 contract defaults: `parseTemplate` aggregates issues into `TemplateValidationError`, **rejects** (never strips) control characters (`B-02-08` Phase 4 half), 256 KB / 500-char caps, CSV needs the caller's `header`, the regex-only pace grammar and the named-function-only expression parser (no `eval`); `generatePlan` start-on-next-Monday / whole-weeks / 30-week owner plan / phase allocation / recovery every 4th week at ×0.7 / 3-week taper / +10 % cap with the documented carve-outs / pace blend capped at `FITNESS_CONFIG.realisticMaxRate` / stale-fitness week-1 5K time trial / four warning codes / deterministic `inputHash` + ULIDs; **`B-02-10`** decided with **no** `Plan.version` ceiling and unchanged progression bounds; **`B-03-11`** decided (seed a brand-new runner's volume, non-degenerate constraint inputs, **no clamp** on the model's behalf); `rebaselinePlan(plan, newVdot, now)` re-prices **future weeks only** with **`effectiveVdot = newVdot` for every future week and no reconstructed goal blend** — consequence (`N-R-03`, measured): a rebaseline to a *faster* VDOT makes the late-plan **easy** paces numerically *slower* where the original plan had already blended toward the goal (taper-week `easy_slow` 475 → **498** s/km at `newVdot 32`), while the VDOT-token paces of those weeks get faster relative to week 1 — this is the recorded contract, not a defect, and the owner may override it (an override would be a card + record + re-baselined tests, i.e. a rework, not a doc change); (c) **DR-51** — Phase 04 QA layout `tests/phase-04/**` + the isolated runner, the pre-authorized guard-pin extensions and the standing gate rules; (d) **DR-52 / DR-53 / DR-54 / DR-55 / DR-56 / DR-57 / DR-58 / DR-59 / DR-60 / DR-61 / DR-62 / DR-63** — the F01-F07 gate rulings, each QA-only test adaptation confirmed in writing as **scoping-only and stricter** (exact sets, nothing deleted/skipped/lowered, bite controls kept, diffs reported), the F03 and F04 **SEND BACK** rounds and their **additive** card amendments (exception (c) with bounds (c1)/(c2), `shrinkWeekToCap` shrink-to-floor, new AC-F04-13/AC-F04-14, new AC-F05-9; no factor, tolerance, floor, grammar, size rule or warning code changed), the `node:fs` test-seam allowance, and the two backlogged QA-owned infrastructure arms; (e) **`B-03-01`** — the README refresh is **CLOSED** (four real packages / two placeholders, `Phases 5–11` still missing, `tests/f07` byte-untouched). | `docs/reports/owner-feedback.md` | **pending — Phase 04 review** (opened at the Phase 04 gate, 2026-12-21, **DR-64**; due at the Phase 04 review, non-blocking). Recommended default: **accept as recorded** (the Phase 02 / Phase 03 precedent), with `N-R-03` noted. Optional local verification: `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm vitest run packages/planner` (9 files / 466 tests) — all local; never run `deploy:api` / `deploy:web` |
+| OA-08 | 5 | Confirm or override the recorded Phase 05 contract defaults, and acknowledge the time overrun | No command needed — read `docs/reports/phase-05/phase-gate.md`, `phase-report.md` (incl. §"Time") and `docs/reports/decisions.md` **DR-65 … DR-73**, then confirm as-is or record an override: (a) **DR-65** — `dexie` `^4.4.7` (runtime) + `fake-indexeddb` `^6.2.9` (dev) in `packages/storage` **only**, **no** `@coach/shared` link, **no** `zod` there, `tsconfig` gains exactly `lib: ['ES2022','DOM']`; (b) **DR-66** — `LocalAdapter` semantics where the build plan is silent: `read` returns tombstones, soft delete sets `deletedAt === updatedAt === now`, inclusive `updatedSince`, `list` in `id` code-unit order, `includeDeleted` default `false`, one `onChange` per committed write/delete and none for no-ops, fail-closed `RangeError` naming field paths and never values; (c) **DR-67** — the five review tables appended after the nine, `STORAGE_SCHEMA_VERSION` **1 → 2** with a registered data-no-op migration exercised through `applySchema`, the `requestPersistentStorage` matrix, and exactly one `role="status"` banner with fixed text on `'denied'` only; (d) **DR-68 incl. escalation `E-05-01`** — blob/`sha256:` canonical checksum/four import counters/one-transaction atomicity contract, and **import-file validation by hand-written fail-closed guards instead of adding `zod` to `packages/storage`** (recommended and recorded default **B**; an override to **A** changes internals only — every F03 acceptance criterion is mechanism-neutral and no test changes); (e) **DR-69** — test layout, pre-authorized QA-only pin extensions, standing gate rules (four-`NODE_ENV` matrix, isolated phase-02/04 runners, sequential build-bearing suites, zero `not ok` claims); (f) **DR-70 / DR-71 / DR-72 / DR-73** — the three feature gates and this phase gate. **Acknowledge two non-code items:** **`B-05-05`** (React `StrictMode` in a dev build calls `persist()` twice; production once, banner once, advisory API) is a **Phase 09 Settings UI** item, **not** a Phase 05 defect; and the **4 h active-time target was EXCEEDED** (measured span `2026-12-21 19:15:45` → `2026-12-22 10:22:49` = **15 h 07 min** wall clock; the time log carries no per-checkpoint active minutes, so active time is not quantifiable more precisely — recorded, not hidden). | `docs/reports/owner-feedback.md` | **pending — due at the Phase 05 review** (non-blocking; no Phase 05 code behaviour depends on the answer; recommended default **accept as recorded**) |
+
+## Phase 05 owner review
+
+Phase 05 is **complete and awaiting owner approval** (`docs/reports/phase-05/state.md` status
+`awaiting_owner`; branch `phase-05-local-database` at **`a959b4c`**; three commits `3f1a117` F01 ·
+`cdef174` F02 · `a959b4c` F03, range **92 files, `+19 300/−148`**). Workflow stops here
+(`docs/workflow/WORKFLOW.md` §3-4). Nothing is merged into `integration` or `main`, no tag exists
+(`m1-ready` is only eligible after the Phase 11 owner approval), no deploy or secret command was run,
+and **no `docs/reports/phase-05/OWNER_APPROVED.md` exists — PM never creates it.**
+
+### 1. Read (in this order)
+
+1. `docs/reports/phase-05/phase-gate.md` — the gate: **3/3 feature gates ACCEPT** (F01, F02, F03, each
+   at rework loop 0), regression **PASS WITH NOTES** (fresh clone at `a959b4c`, **0 product defects**,
+   2 minor QA-owned runner flakes), owner gate **REQUIRED**, milestone tag **not yet**, and the
+   **time overrun** recorded.
+2. `docs/reports/phase-05/phase-report.md` — what was delivered (`packages/storage`: Dexie schema +
+   `LocalAdapter` over fourteen collections, five review tables + v1→v2 migration registry,
+   `requestPersistentStorage` + the one Settings banner, and FileExport with `sha256:` checksum,
+   validated import, dry-run counters and all-or-nothing rejection), per-feature evidence, the command
+   matrix, the backlog, the owner checklist and the **§Time overrun** record.
+3. `docs/reports/phase-05/phase-regression-report.md` — QA's independent full regression (fresh clone
+   outside the repo, **0 product defects**, **15** spec-derived probe assertions ×3 runs).
+4. `docs/reports/phase-05/plan.md` and `state.md` — the contracted scope and the phase record.
+5. `docs/reports/backlog.md` and `docs/reports/decisions.md` (**DR-65 … DR-73**) — the open non-blocking
+   items and every PM decision taken during the phase.
+6. Feature detail as needed: `docs/reports/phase-05/features/F01…F03` cards, dev reports, QA test
+   reports and gate reports.
+
+### 2. Answer `OA-08` (no manual browser check applies)
+
+Phase 5 delivers a data layer plus **one** Settings banner — no route, nav entry, page or flow — so
+there is **no** new 375 px / offline / manual browser check to run: the banner is jsdom-invisible
+without `navigator.storage` (so `tests/f03` 76/76 and `tests/f06` 56/56 stay green) and the offline
+posture is pinned by the source scans (**no** `fetch`/`XMLHttpRequest`/`WebSocket`/`console` in
+`packages/storage/src`; **no network in any suite**). `OA-01`/`OA-02`/`OA-03` remain **pending — not yet
+reported by the owner** (optional, non-blocking); `OA-04` stays open for Phase 12; the other rows are
+as recorded in the table above. The one item is **`OA-08`**: confirm the recorded Phase 05 defaults
+(**DR-65**, **DR-66**, **DR-67**, **DR-68** incl. **`E-05-01`**, **DR-69**, **DR-70/71/72/73**) as-is or
+record an override — **recommended default: accept as recorded** — and acknowledge `B-05-05` (Phase 09)
+and the **time overrun**. Optional local verification (all local; never run `deploy:api` or
+`deploy:web`): `pnpm install && pnpm lint && pnpm typecheck && pnpm test`, and
+`pnpm vitest run --project packages/storage` to see the adapter/export suite.
+
+### 3. Record the decision in `docs/reports/owner-feedback.md`
+
+- **Approve:** write `docs/reports/phase-05/OWNER_APPROVED.md` (template in
+  `docs/workflow/TEMPLATES.md`: date, `Decision: APPROVED`, owner notes, `Authorized next phase: 06`).
+  The orchestrator then merges `phase-05-local-database` into `integration` (**no milestone tag**) and
+  `/phase 6` becomes allowed.
+- **Reject / request changes:** write the notes in `docs/reports/owner-feedback.md`. The phase stays on
+  the branch; PM opens a rework loop from your feedback.
+
+### Notes for the owner
+
+- **Every Phase 5 number is measured on a clean clone, not tuned.** At `a959b4c`: install 0, lint 0,
+  format 0, `pnpm typecheck` **8** `Done`, `pnpm test` **69 files / 2094 tests** in all four
+  `NODE_ENV` values, build = the `DR-71` baseline **unchanged** (348.71 kB │ gzip 108.40 kB, precache
+  7 / 348.36 KiB), `test:e2e` 0, `wrangler deploy --dry-run` 0, Phase 01 suites **515/515** sequential
+  (`tests/f04` **whole 122/122**), phase-02 node **269/269** + isolated vitest **47 / 2372**, phase-03
+  **207** + **44 / 742**, phase-04 isolated **48 / 1100**, phase-05 **29 / 553** ×3 + `node --test`
+  **148 / 148** ×2, `packages/storage` **8 / 169**, and **15 independent probe assertions ×3**.
+- **The headline behaviours:** fourteen collections after F02 (nine Phase-2 names frozen in place + the
+  five review tables); a **genuine raw-Dexie v1 database** with rows in all nine stores reopened to v2
+  with every row preserved and the five new tables empty; the `sha256:` checksum re-derived
+  **independently** with `node:crypto` over canonical JSON; a corrupt/mismatched/schemaVersion-3 file
+  rejected with the export **byte-identical** afterwards; a 7 000-record volume boundary; and export →
+  empty → import giving the same checksum over all fourteen collections.
+- **No rework loop was needed** (3/3 features at loop 0/3) and **no acceptance criterion, tolerance,
+  threshold, guardrail or test was weakened** anywhere in the phase. Three minors were backlogged:
+  `B-05-01` (dev-owned vacuous `@ts-expect-error`) **closed at F03** with an independent bite proof,
+  `B-05-05` (**Phase 09** owner, dev-StrictMode double `persist()`), `B-05-06` (QA-owned aggregate
+  flake, **not reproduced** at this regression).
+- **The two regression reds are QA-owned harness flakes, not product defects** (`D-05-R-01` →
+  `B-05-08` phase-02 runner 5 s default timeout, slowest test 3 444 ms; `D-05-R-02` → `B-05-09`
+  phase-04 runner load flake, both arms green standalone). Nothing was retried until green, no timeout
+  was bumped and no assertion changed — the fix belongs to a later QA-infra card.
+- **`B-05-07` is CLOSED** — the F03 commit landed and the single phase-end fresh clone discharged every
+  commit/clone item in one pass.
+- The Phase 05 QA layers are `tests/phase-05/**` (29 Vitest files / 553 tests + 5 `node --test` scan
+  files / 148 tests). They are intentionally **not** wired into the root `pnpm test`; run them with
+  `npx vitest run --config tests/phase-05/vitest.config.ts` (**isolated**) and
+  `node --test tests/phase-05/f*/*.test.mjs`. Keep the phase-02/phase-04 runners isolated and the
+  build-bearing earlier suites sequential.
+- Expected non-fatal pnpm notices remain: `Ignored build scripts: esbuild, workerd` (`B-01-03`), and
+  `pnpm test:e2e` is still the honest Phase 1 placeholder (Phase 9 arrival).
+- **Non-blocking backlog carried to later cards:** `B-05-03` (Phase-02 runner timeout), `B-05-04`
+  (Dexie `backendDB()` seam — watch item only), `B-05-05` (**Phase 09**), `B-05-06` (QA harness),
+  `B-05-08`, `B-05-09` (QA harness), plus the carried Phase 01-04 items (`B-02-18` — the `mergeRecords`
+  instant-grammar leniency got **no separate ruling** in Phase 5 and stays with the **Phase 13** Drive-sync
+  card, `B-02-12` → Phase 8, `B-03-06`, `B-04-09` → Phase 8 R01, `B-04-11`, `B-04-19`, `B-04-20`, …).
+- **Time:** the 4 h active target was **exceeded** — 15 h 07 min measured span (`19:15:45` →
+  `10:22:49` next day) with per-checkpoint active minutes missing from `time-log.md`. No check or test
+  was skipped because of it; the process fix is to log active minutes per checkpoint in Phase 06.
 
 ## Phase 04 owner review
 

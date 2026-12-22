@@ -1,14 +1,18 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — **`in_progress`**,
-  branch `phase-05-local-database` (created from `integration` after the Phase 04 owner approval,
+- Current phase: **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — **`awaiting_owner`**
+  (phase **complete**, **STOPPED FOR OWNER REVIEW**; owner gate **REQUIRED**; **no `OWNER_APPROVED.md`
+  exists**, nothing merged into `integration`, **no milestone tag** — `m1-ready` is only eligible after
+  the Phase 11 owner approval; branch `phase-05-local-database` at **`a959b4c`**, created from
+  `integration` after the Phase 04 owner approval,
   `docs/reports/phase-04/OWNER_APPROVED.md`, 2026-12-21, "Authorized next phase: 05", 4-hour active-time
-  target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md` (**all three
-  features ACCEPT** — F01, F02, F03, each at rework loop 0; next action: F03 commit + QA phase
-  regression), three feature cards `features/F01-dexie-local-adapter.md`,
+  target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md`
+  (**`awaiting_owner`**; **all three features ACCEPT** — F01, F02, F03, each at rework loop 0; phase
+  report + phase gate written, **DR-73**), `phase-report.md`, `phase-gate.md`,
+  `phase-regression-report.md`, three feature cards `features/F01-dexie-local-adapter.md`,
   `features/F02-review-tables-migrations-persist.md`, `features/F03-file-export-import.md`; decisions
-  **DR-65 … DR-72**; time log `docs/reports/phase-05/time-log.md`. Scope: `LocalAdapter` on Dexie over
+  **DR-65 … DR-73**; time log `docs/reports/phase-05/time-log.md`. Scope: `LocalAdapter` on Dexie over
   the nine base collections (CRUD/filters/soft-delete/`onChange`, fake-indexeddb) → five review tables +
   v1→v2 migration registry + `navigator.storage.persist()` helper and the minimal Settings banner →
   FileExport (`schemaVersion` + checksum export, validated import with dry-run summary, corrupt/
@@ -110,6 +114,40 @@
   fresh `git clone`, then PM `phase-report.md` + `phase-gate.md` → `awaiting_owner`** (owner gate
   required; no `OWNER_APPROVED.md`, nothing merged, no milestone tag). No production code, test,
   config or git write by PM; no escalation open; not blocked.
+- **Phase 05 completion evidence (`DR-73`, 2026-12-22):** QA full Phase 05 regression **PASS WITH
+  NOTES**, **0 product defects**, fresh clone **outside** the repo at
+  **`a959b4c8a0db3145455f4c31a8277da9336538e2`** (branch `phase-05-local-database`; three commits
+  `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**) —
+  clone `git status --porcelain` 0 lines before and after every command; commit leak check 0;
+  `pnpm install --frozen-lockfile` 0 (`Done in 536ms`); `pnpm lint` 0; `pnpm format:check` 0;
+  `pnpm typecheck` **8** `Done`; `pnpm test` **69 files / 2094 tests** ×4 `NODE_ENV` (`unset`,
+  `development`, `test`, `production`); `pnpm build` = **`DR-71` baseline unchanged**
+  (`index-ByYKfX4s.js` 348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB); `pnpm test:e2e` 0;
+  `wrangler deploy --dry-run` 0 (**no deploy, no secret command**); `tests/f01` **78/78** (exact flat
+  **16**-file `packages/storage/src` set, **16**-name surface), f02 38, f03 76, f04 **whole 122/122**,
+  f05 89, f06 56, f07 56 → **515/515** sequential zero `not ok`; phase-02 `node --test` **269/269** +
+  isolated Vitest **47 / 2372** (3 of 4 runs); phase-03 `node --test` **207/207** + isolated Vitest
+  **44 / 742**; phase-04 isolated runner **48 / 1100** (2 of 3 runs); phase-05 isolated runner
+  **29 / 553** ×3 + `node --test` **148/148** ×2; `packages/storage` **8 / 169**; **15 independent
+  spec-derived probe assertions ×3 runs**. **2 minor QA-owned runner flakes, no product defect:**
+  `D-05-R-01` → **`B-05-08`** (phase-02 runner 5 s default timeout; slowest test 3 444 ms),
+  `D-05-R-02` → **`B-05-09`** (phase-04 runner load flake; both arms green standalone 17/17 and 8/8) —
+  nothing retried until green, no timeout raised, no assertion changed. **Backlog: `B-05-07` CLOSED**
+  (F03 commit + the single phase-end clone discharged every commit/clone item); `B-05-01`/`B-05-02`
+  stay closed and were re-verified; **open non-blocking:** `B-05-03` (Phase-02 runner timeout, now with
+  a recorded regression occurrence), `B-05-04` (`backendDB()` seam, watch item only), `B-05-05`
+  (**owner Phase 09 Settings UI**), `B-05-06` (not reproduced), `B-05-08`, `B-05-09`. **`OA-08` opened**
+  (`docs/reports/owner-actions.md` §"Phase 05 owner review") — confirm or override **DR-65 … DR-73**
+  incl. escalation **`E-05-01`/`DR-68`** (hand-written fail-closed import validation instead of `zod`
+  in `packages/storage`; recommended default **B**), acknowledge `B-05-05` (Phase 09) and the **time
+  overrun**. **Time: the 4 h active target was EXCEEDED and is recorded — measured span
+  `2026-12-21 19:15:45` → `2026-12-22 10:22:49` = 15 h 07 min wall clock**; per-checkpoint active
+  minutes were not instrumented, so no smaller active figure is claimed; standing rule for Phase 06
+  onward: log active minutes per checkpoint. **Next action: STOP — owner review of Phase 05**
+  (`phase-gate.md`, `phase-report.md`, `phase-regression-report.md`, `OA-08`); only the owner writes
+  `OWNER_APPROVED.md` (`Authorized next phase: 06`), after which the orchestrator merges the branch into
+  `integration` (**no milestone tag**). No code, test, config or git write by PM; no escalation open;
+  not blocked.
 - Phase 04 (historical record, **approved by the owner 2026-12-21**): **04 — planner (template engine and plan generator)** — **`awaiting_owner`** (phase
   complete, **stopped for owner review**): **all seven features ACCEPT** (F01, F02, F05, F06, F07 at
   rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed); **QA Phase 04 full regression

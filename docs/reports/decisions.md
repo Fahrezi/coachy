@@ -4545,6 +4545,63 @@ baseline, e2e 0). `packages/storage/src` exact flat set **16** files, runtime su
    orchestrator sets `state.md` to `awaiting_owner`. Phase 05 stays `in_progress`; **no owner approval
    implied**.
 
+## DR-73: Phase 05 phase gate — complete, `awaiting_owner` (time overrun recorded)
+
+Raised at **Phase 05 phase gate** (`docs/reports/phase-05/phase-gate.md`; report
+`docs/reports/phase-05/phase-report.md`; state `docs/reports/phase-05/state.md` → **`awaiting_owner`**).
+
+1. **Feature gates 3/3 ACCEPT** — F01 (`DR-70`), F02 (`DR-71`), F03 (`DR-72`), **every one at rework
+   loop 0/3**; **0 blocker / 0 major**; three minors, none blocking: `B-05-01` (closed at F03 with an
+   independent bite proof), `B-05-05` (**owner Phase 09 Settings UI**), `B-05-06` (QA-owned aggregate
+   flake, not reproduced at this regression); `D-05-F03-02` was fixed QA-only at the F03 gate. Nothing
+   waived, nothing lowered, no acceptance criterion, tolerance, threshold, guardrail or test weakened.
+2. **QA Phase 05 full regression: PASS WITH NOTES, 0 product defects**, fresh clone **outside** the
+   repository at `a959b4c8a0db3145455f4c31a8277da9336538e2` on branch `phase-05-local-database` (three
+   commits `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**): clone
+   `git status --porcelain` **0 lines** before and after every command; commit leak check 0; install 0
+   (`Done in 536ms`); lint 0; format 0; `pnpm typecheck` **8** `Done`; `pnpm test` **69 files / 2094
+   tests** in all four `NODE_ENV` values; `pnpm build` = **`DR-71` baseline unchanged** (`index-ByYKfX4s.js`
+   348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB); `pnpm test:e2e` 0; `wrangler deploy --dry-run` 0
+   (**no deploy, no secret command**); `tests/f01`…`f07` **515/515** sequential zero `not ok` (`tests/f04`
+   **whole 122/122**, gate directive honoured); phase-02 `node --test` **269/269** + isolated Vitest
+   **47 / 2372** (3 of 4 runs); phase-03 `node --test` **207/207** + isolated Vitest **44 / 742**;
+   phase-04 isolated runner **48 / 1100** (2 of 3 runs); phase-05 isolated runner **29 / 553** ×3 +
+   `node --test` **148/148** ×2; `packages/storage` **8 / 169**; **independent spec-derived probe
+   15/15 ×3 runs**; every Phase 5 acceptance criterion PASS and **no defect against the phase's
+   production code**.
+3. **The two regression minors are QA-owned runner infrastructure, not product defects, and are
+   backlogged rather than tuned away:** **`D-05-R-01` → `B-05-08`** (`tests/phase-02` isolated runner
+   red in 1 of 4 runs — `2371/2372`; the runner sets no `testTimeout` and its slowest test measures
+   **3 444 ms** against the 5 s default; the `B-05-03` class, QA-only headroom fix in a later card) and
+   **`D-05-R-02` → `B-05-09`** (`tests/phase-04` isolated runner red in 1 of 3 runs — `1098/1100`; the
+   `tsc` arm and the 500-case grid arm both pass standalone 17/17 and 8/8 → load flake). Nothing was
+   retried until green, no timeout raised, no assertion changed, no test skipped; a red that reproduces
+   standalone or twice in a row becomes a real defect (stop and report).
+4. **Backlog:** **`B-05-07` CLOSED** (F03 commit + the single phase-end fresh clone discharged every
+   commit/clone item in one pass, every expected number met); `B-05-01`/`B-05-02` stay closed and were
+   re-verified in the clone. **Open, non-blocking:** `B-05-03` (Phase-02 runner timeout; now has a
+   recorded regression occurrence), `B-05-04` (`backendDB()` + raw `getAll()` seam — exercised on read,
+   list and export over all fourteen collections; **watch item only**), `B-05-05` (**Phase 09**),
+   `B-05-06` (not reproduced), `B-05-08`, `B-05-09` (QA infra). Carried Phase 01-04 items unchanged; no
+   earlier item reopens.
+5. **Owner gate REQUIRED; `OA-08` opened** (`docs/reports/owner-actions.md` §"Phase 05 owner review") —
+   confirm or override **DR-65 … DR-73**, incl. escalation **`E-05-01`/`DR-68`** (hand-written
+   fail-closed import validation instead of adding `zod` to `packages/storage`; recommended and
+   recorded default **B**, mechanism-neutral for every behavioural AC), plus acknowledgement of
+   `B-05-05` (Phase 09) and the **time overrun**. Recommended default: **accept as recorded**.
+6. **Time: the 4 h active-time target was EXCEEDED and is recorded, not hidden.** Against the Phase 04
+   approval's 4-hour target, the measured span is `2026-12-21T19:15:45+07:00` (phase start) →
+   `2026-12-22T10:22:49+07:00` (F03 ACCEPT) = **15 h 07 min wall clock**
+   (`docs/reports/phase-05/time-log.md`). The log carries **no per-checkpoint active minutes**, so a
+   more precise active figure is not available and none is invented; **standing rule for Phase 06
+   onward: the time log records active minutes per checkpoint**, because a timestamp-only log cannot
+   separate active work from idle gaps and makes the cap unenforceable. No acceptance criterion, test,
+   gate step or regression command was skipped or weakened because of the overrun.
+7. **`state.md` is `awaiting_owner` and the workflow stops here.** No `OWNER_APPROVED.md` exists (PM
+   never creates it), nothing is merged into `integration` or `main`, **no milestone tag** (`m1-ready`
+   is only eligible after the Phase 11 owner approval), no deploy or secret command was run, and PM made
+   no code, test, config or git change. No escalation open; not blocked.
+
 
 
 

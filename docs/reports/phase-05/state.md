@@ -2,15 +2,47 @@
 
 - Phase: 05
 - Title: local-database
-- Status: in_progress
+- Status: **awaiting_owner** (phase complete — stopped for owner review; owner gate REQUIRED; no
+  `OWNER_APPROVED.md` exists, nothing merged, no milestone tag)
 - Current feature: none — **all three features ACCEPT** (F01, F02, F03, each at rework loop 0)
 - Feature order: F01, F02, F03
 - Rework loop: 0
 - Blocked: no
-- Next: orchestrator commits F03 (`phase-05: file export and validated import [F03]`, explicit paths
-  only — `B-05-07`), then **QA runs the full Phase 05 regression** + the single phase-end fresh
-  `git clone`; then PM writes `phase-report.md` + `phase-gate.md` and the status moves to
-  `awaiting_owner` (owner gate still required; no `OWNER_APPROVED.md`)
+- Next: **STOP — owner review of Phase 05** (`phase-gate.md`, `phase-report.md`,
+  `phase-regression-report.md`, **`OA-08`**). The owner either writes
+  `docs/reports/phase-05/OWNER_APPROVED.md` (`Authorized next phase: 06`) — after which the orchestrator
+  merges `phase-05-local-database` into `integration` (no milestone tag; `m1-ready` only after the
+  Phase 11 approval) — or records notes in `docs/reports/owner-feedback.md`, in which case the phase
+  stays on the branch and PM opens a rework loop from the feedback.
+
+## Phase 05 completion record (`DR-73`)
+- QA full Phase 05 regression **PASS WITH NOTES**, **0 product defects**, **2 minor QA-owned runner
+  flakes** (`D-05-R-01` → **`B-05-08`**, `D-05-R-02` → **`B-05-09`**), fresh clone outside the repo at
+  **`a959b4c`** (three commits `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files,
+  `+19 300/−148`**).
+- Measured: install 0 (`Done in 536ms`), lint 0, format 0, `pnpm typecheck` **8 `Done`**,
+  `pnpm test` **69 files / 2094 tests** ×4 `NODE_ENV`, build = **`DR-71` baseline** (`index-ByYKfX4s.js`
+  348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB), e2e 0, wrangler dry-run 0 (no deploy, no
+  secret); `tests/f01`…`f07` **515/515** sequential zero `not ok` (f01 78 · f02 38 · f03 76 · f04 122 ·
+  f05 89 · f06 56 · f07 56); phase-02 node **269/269** + isolated vitest **47 / 2372** in 3 of 4 runs;
+  phase-03 node **207/207** + isolated vitest **44 / 742**; phase-04 isolated runner **48 / 1100** in
+  2 of 3 runs; phase-05 isolated runner **29 / 553** ×3 + `node --test` **148/148** ×2;
+  `packages/storage` **8 / 169**; **independent probe 15/15 ×3**; clone clean before/after every
+  command; commit leak check 0.
+- Backlog: **`B-05-07` CLOSED** (F03 commit + the single phase-end clone); `B-05-01`, `B-05-02` stay
+  closed and were re-verified; **opened `B-05-08` / `B-05-09`** (QA-owned harness flakes, non-blocking);
+  `B-05-03`, `B-05-04`, `B-05-05` (Phase 09), `B-05-06` stay open non-blocking.
+- Owner actions: **`OA-08`** opened (`docs/reports/owner-actions.md` §"Phase 05 owner review") —
+  confirm or override **DR-65 … DR-72**, incl. escalation **`E-05-01`/`DR-68`** (hand-written
+  fail-closed import validation instead of `zod` in `packages/storage`), plus `B-05-05` (Phase 09) and
+  the **time overrun** (see below). Recommended default: accept as recorded.
+- **Time: 4 h active target EXCEEDED.** Measured span phase start `2026-12-21T19:15:45+07:00` → F03
+  ACCEPT `2026-12-22T10:22:49+07:00` = **15 h 07 min** wall clock; the time log carries no
+  per-checkpoint active minutes, so active time is **not quantifiable more precisely and is not
+  estimated down** (`time-log.md`, phase-report §Time). No check, test or gate step was skipped or
+  weakened because of the overrun.
+- PM wrote only `docs/reports/**` and `memory-bank/**`: no code, test, config or git write in this
+  phase.
 
 ## F01 gate record (ACCEPT, rework loop 0 — `DR-70`)
 - Gate: `features/F01-dexie-local-adapter-gate.md`. QA **PASS WITH NOTES**, **0 blocker / 0 major /
@@ -82,6 +114,8 @@
 - Next: **QA Phase 05 full regression** (current + earlier phases, `DR-69 C` four-`NODE_ENV` matrix,
   phase-02/phase-04 runners isolated, build-bearing earlier suites sequential, **one** fresh clone),
   then PM `phase-report.md` + `phase-gate.md` → `awaiting_owner`. **No owner approval implied.**
+  **Discharged** — see the "Phase 05 completion record" at the top (regression PASS WITH NOTES at
+  `a959b4c`, report + gate written, status `awaiting_owner`).
 
 ## Notes
 - Scope: Dexie `LocalAdapter` over the nine base collections (F01) → five review tables + v1→v2

@@ -1,6 +1,46 @@
 # Active Context
 
-- **Current (2026-12-21 — Phase 05 F03 gate, `DR-72`): Phase 05 `in_progress` — ALL THREE features
+- **Current (2026-12-22 — Phase 05 phase gate, `DR-73`): Phase 05 COMPLETE — `awaiting_owner`,
+  STOPPED FOR OWNER REVIEW.** Branch `phase-05-local-database` at
+  **`a959b4c8a0db3145455f4c31a8277da9336538e2`** (`phase-05: file export and validated import [F03]`;
+  three commits `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**).
+  Artifacts: `docs/reports/phase-05/phase-gate.md`, `phase-report.md`,
+  `phase-regression-report.md`, `plan.md`, `state.md` (**`awaiting_owner`**),
+  `features/F01…F03-*`; decision **DR-73** in `docs/reports/decisions.md`; **`OA-08`** + the Phase 05
+  review section in `docs/reports/owner-actions.md`. **Feature gates 3/3 ACCEPT** (F01 `DR-70`, F02
+  `DR-71`, F03 `DR-72` — **every one at rework loop 0/3**), **0 blocker / 0 major**; minors `B-05-01`
+  (closed at F03, independent bite proof), `B-05-05` (owner Phase 09), `B-05-06` (QA-owned, not
+  reproduced), `D-05-F03-02` fixed QA-only. **QA Phase 05 full regression PASS WITH NOTES, 0 product
+  defects**, fresh clone outside the repo: clone clean before/after every command, commit leak check 0,
+  install 0 (`Done in 536ms`), lint 0, format 0, `pnpm typecheck` **8** `Done`, `pnpm test` **69 files /
+  2094 tests** ×4 `NODE_ENV`, `pnpm build` = **`DR-71` baseline unchanged** (348.71 kB │ gzip
+  108.40 kB, precache 7 / 348.36 KiB), `test:e2e` 0, wrangler dry-run 0 (no deploy, no secret);
+  `tests/f01`…`f07` **515/515** sequential zero `not ok` (f01 **78** with the exact flat **16**-file
+  storage `src` set / **16**-name surface, f02 38, f03 76, f04 **whole 122/122**, f05 89, f06 56,
+  f07 56); phase-02 node **269/269** + isolated Vitest **47 / 2372** (3 of 4 runs); phase-03 node
+  **207/207** + isolated **44 / 742**; phase-04 isolated **48 / 1100** (2 of 3 runs); phase-05 isolated
+  **29 / 553** ×3 + `node --test` **148/148** ×2; `packages/storage` **8 / 169**; **independent probe
+  15/15 ×3**. **2 minor QA-owned runner flakes → backlog, not product defects:** `D-05-R-01` →
+  **`B-05-08`** (phase-02 runner 5 s default timeout, slowest test 3 444 ms — the `B-05-03` class;
+  QA-only headroom fix next) and `D-05-R-02` → **`B-05-09`** (phase-04 runner load flake, `tsc` +
+  500-case grid arms, both green standalone 17/17 and 8/8). Nothing retried until green, no timeout
+  raised, no assertion changed. **Backlog: `B-05-07` CLOSED** (F03 commit + the single phase-end clone
+  discharged every commit/clone item); `B-05-01`/`B-05-02` remain closed and were re-verified;
+  **open non-blocking:** `B-05-03`, `B-05-04` (watch item only, no owner action left), `B-05-05`
+  (**Phase 09 Settings UI**), `B-05-06`, `B-05-08`, `B-05-09`. **`OA-08`** asks the owner to confirm or
+  override **DR-65 … DR-73** (incl. escalation **`E-05-01`/`DR-68`** — hand-written fail-closed import
+  validation instead of `zod` in `packages/storage`, recommended default **B**; every behavioural AC is
+  mechanism-neutral), and to acknowledge `B-05-05` and the **time overrun**. **TIME: the 4 h active
+  target was EXCEEDED — measured span `2026-12-21 19:15:45` → `2026-12-22 10:22:49` = 15 h 07 min wall
+  clock**, recorded in the phase report and the time log; per-checkpoint active minutes were never
+  instrumented, so no smaller active figure is claimed — **standing rule for Phase 06 onward: log
+  active minutes per checkpoint.** **Next action: STOP — owner review of Phase 05** (owner gate
+  **REQUIRED**); only the owner writes `docs/reports/phase-05/OWNER_APPROVED.md` (`Authorized next
+  phase: 06`), after which the orchestrator merges `phase-05-local-database` into `integration`
+  (**no milestone tag**; `m1-ready` only after the Phase 11 approval) and `/phase 6` becomes allowed.
+  **No `OWNER_APPROVED.md` exists; nothing merged; no tag; no deploy or secret command; no code, test,
+  config or git write by PM; no escalation open; not blocked.**
+- *(Superseded by the phase gate above — kept as history:)* **F03 gate (2026-12-21 — `DR-72`): Phase 05 `in_progress` — ALL THREE features
   ACCEPT (F01, F02, F03, each at rework loop 0); ALL F03 criteria PASS; no feature left in the phase.**
   Branch `phase-05-local-database`. Gate:
   `docs/reports/phase-05/features/F03-file-export-import-gate.md`; state

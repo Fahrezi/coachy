@@ -840,8 +840,10 @@
   approval implied; no milestone tag.**
 
 - [x] 4 Planner
-- [~] 5 Local DB + review tables — **in progress** (branch `phase-05-local-database`,
-  2026-12-21; 4 h active-time target): F01 Dexie schema + `LocalAdapter` over the nine base
+- [ ] 5 Local DB + review tables — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
+  `phase-05-local-database` at **`a959b4c`** (2026-12-21 → 2026-12-22; three commits `3f1a117` F01 ·
+  `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**; **4 h active-time target
+  EXCEEDED** — measured span **15 h 07 min**, recorded not hidden): F01 Dexie schema + `LocalAdapter` over the nine base
   collections → F02 five review tables + v1→v2 migration registry + `navigator.storage.persist()`
   helper and minimal Settings banner → F03 FileExport (export all 14 collections with
   `schemaVersion` + checksum, validated import with dry-run summary, corrupt/mismatched reject
@@ -871,12 +873,30 @@
   `sha256:` checksum, fail-closed validated import, dry-run, all-or-nothing apply, round-trip
   equality; `src` **16** files, barrel **16** names). `D-05-F03-01` → **`B-05-06`** (F06 root-commands
   aggregate flake, QA-owned watch item); `D-05-F03-02` **CLOSED QA-only**; **`B-05-01` CLOSED**;
-  `B-05-07` = F03 commit authorized + single phase-end clone.
-  **All three Phase 05 features ACCEPT (F01, F02, F03 — each at rework loop 0)**; current feature
-  **none**, rework loop 0, not blocked; `DR-65` … `DR-72`; escalation **E-05-01** (`DR-68`,
-  import-validation mechanism, recorded default, non-blocking). **Next: commit F03 → QA full Phase 05
-  regression + single fresh clone → PM `phase-report.md`/`phase-gate.md` → `awaiting_owner`.**
-  No owner approval implied.
+  `B-05-07` = F03 commit **landed at `a959b4c`** + single phase-end clone (see the completion record
+  below).
+  **All three Phase 05 features ACCEPT (F01, F02, F03 — each at rework loop 0)**. **Phase 05
+  completion (`DR-73`, 2026-12-22): QA full regression PASS WITH NOTES, 0 product defects**, fresh
+  clone **outside** the repo at **`a959b4c`** — clone clean before/after every command, commit leak
+  check 0, install 0 (`Done in 536ms`), lint 0, format 0, `pnpm typecheck` **8** `Done`, `pnpm test`
+  **69 files / 2094 tests** ×4 `NODE_ENV`, `pnpm build` = `DR-71` baseline unchanged (348.71 kB │ gzip
+  108.40 kB, precache 7 / 348.36 KiB), `test:e2e` 0, wrangler dry-run 0 (no deploy, no secret),
+  `tests/f01` **78/78** (exact flat **16**-file storage `src`, **16**-name surface), f02 38, f03 76,
+  f04 **whole 122/122**, f05 89, f06 56, f07 56 → **515/515** sequential zero `not ok`; phase-02 node
+  **269/269** + isolated **47 / 2372** (3 of 4 runs); phase-03 node **207/207** + isolated **44 / 742**;
+  phase-04 isolated **48 / 1100** (2 of 3 runs); phase-05 isolated **29 / 553** ×3 + `node --test`
+  **148/148** ×2; `packages/storage` **8 / 169**; probe **15/15 ×3**. **2 minor QA-owned runner flakes
+  → backlog, no product defect:** `D-05-R-01` → **`B-05-08`** (phase-02 runner 5 s default timeout,
+  slowest test 3 444 ms), `D-05-R-02` → **`B-05-09`** (phase-04 runner load flake, arms green
+  standalone 17/17 and 8/8) — nothing retried until green, no timeout raised, no assertion changed.
+  **`B-05-07` CLOSED** (single phase-end clone); `B-05-01`/`B-05-02` closed and re-verified; open
+  non-blocking: `B-05-03`, `B-05-04` (watch), `B-05-05` (**Phase 09**), `B-05-06`, `B-05-08`,
+  `B-05-09`. **`OA-08` opened** for **DR-65 … DR-73** incl. escalation **`E-05-01`/`DR-68`**
+  (recommended default **B**), `B-05-05` and the **time overrun**. `phase-report.md` + `phase-gate.md`
+  written (**DR-73**); state **`awaiting_owner`**. **Next: STOP — owner review of Phase 05** (owner
+  gate **REQUIRED**); only the owner writes `OWNER_APPROVED.md` (`Authorized next phase: 06`), after
+  which the orchestrator merges into `integration` (**no milestone tag**; `m1-ready` only after
+  Phase 11). No owner approval implied; nothing merged; no tag.
 - [ ] 6 Activity import + backfill
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules
