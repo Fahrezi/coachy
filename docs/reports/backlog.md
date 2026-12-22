@@ -856,7 +856,40 @@ NOTES**, **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**;
   **`B-06-14`** (cap) stay open observations with no Phase 6 code action.
 - **Next: phase end** — one guard re-pin pass, bundle baseline re-pin, one full Phase 01–06 regression +
   one fresh clone at the final Phase 06 commit, then PM closeout (`phase-report.md` + `phase-gate.md`) and
-  `state.md` → `awaiting_owner`.
+  `state.md` → `awaiting_owner`. **Discharged** — see the Phase 06 phase-gate record below.
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
+## Phase 06 phase gate — complete, `awaiting_owner` (2026-12-22 — DR-82)
+
+Gate `docs/reports/phase-06/phase-gate.md` + `phase-report.md`; QA regression
+`docs/reports/phase-06/phase-regression-report.md`, verdict **PASS WITH NOTES**, **0 product defects**,
+**4 minor** (all QA test assets; three closed in the pass). **4/4 features ACCEPT** (F01, F03, F04 at
+rework loop 0; **F02 at rework loop 1 round 2**, the phase's single budgeted rework, spent and closed);
+**all 14 Phase 6 acceptance criteria PASS**. Branch `phase-06-activity-import` at **`baecac0`**.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-15 | 2026-12-22 | 06 | **The QA guard re-pin diff is now committed (was the only gate blocker).** The one permitted re-pin pass touched **12 `tests/**` files** (`+348 / −48`, exact/additive, nothing deleted/skipped/lowered, bite controls kept or added) and closed the `N-3`/`N-4` debt *plus* **10 assertions the enumeration had missed** (`D-06-R-01`, `D-06-R-02`). The regression measured the identical clone + re-pin state (`90 / 2352` ×4 `NODE_ENV`, **1196** guard assertions zero `not ok`, runners `2372 / 742 / 1100 / 553 / 142`). Orchestrator committed it with **explicit paths only, never `git add -A`** at phase HEAD **`baecac0`**; working tree and clone+re-pin agree, so the gate rests on the committed state. | phase-regression-report §1/§6; phase-gate | **closed** — committed at `baecac0` |
+| B-06-16 | 2026-12-22 | 06 | **`D-06-R-04` (new, minor, QA-owned) — the Phase 04 runner keeps the 5 s default timeout** (recurrence of `D-05-R-02`/`B-05-03`). Measured under concurrent load: `FAIL f01-package-and-purity.test.ts > typechecks a virtual planner module importing both workspace packages (strict)` → `Error: Test timed out in 5000ms`; the three **isolated** runs are `1100/1100`. Not Phase 06 product code and not reproducible in the serial regression. **Not fixed here** — a Phase 04 runner/asset change is outside this pass's authorization. Action (later QA-infra card): a QA-only `testTimeout` headroom raise on that runner (assertion kept, no skip/retry, before → after reported). Until then the phase-04 runner stays **isolated** and claims are reported in both forms. | phase-regression-report `D-06-R-04` §7; phase-gate; `B-05-03` class | open — non-blocking, QA-infra card |
+
+- **Closed at this gate (7):** **`B-06-15`** (above), **`B-06-03`** (`tests/phase-02/f01-…/f01-workspace-manifest`
+  **35/35**, was 34/35; its knock-on `D-06-R-03` also closed → phase-04 runner **1100/1100**),
+  **`B-06-04`** / **`B-06-08`** / **`B-06-09`** / **`B-06-13`** (F01/F02/F03/F04 commits present at HEAD,
+  clone clean and green — one clone discharged all four), **`B-06-12`** (bundle baseline
+  **worker 362.21 kB / CSS 8.41 kB / main 551.86 kB │ gzip 174.29 / precache 8 / 901.53 KiB** recorded and
+  reproduced identically in three builds; the size review itself stays with `B-01-10`). Earlier closures
+  `B-06-01`/`B-06-02` re-verified; `B-06-06` was superseded by `B-06-08`.
+- **Open, non-blocking (6), each owned by a later card:** **`B-06-05`** (FIT cadence unreachable —
+  `fit-file-parser` drops `avg_running_cadence`; ratified `null`), **`B-06-07`** (1–4-byte /
+  partial-root truncations report `unsupported-format`; fail-closed, no numbers imported), **`B-06-10`**
+  (≤ 5 m preview display round-trip; the pin must not widen), **`B-06-11`** (**Phase 9** real-browser e2e
+  — upload→preview→save on the real worker + Dexie, **plus** the note-render pin), **`B-06-14`** (Vitest
+  cap hit exactly at 40/40; no seeded property sweep), **`B-06-16`** (above).
+- **Owner review:** **`OA-09`** (`docs/reports/owner-actions.md` §"Phase 06 owner review") — accept or
+  override **DR-74 … DR-82**, acknowledge the six open non-blocking items and the **time-log result**
+  (measured span **2 h 54 min 04 s**; phase-end tail uninstrumented → the 4 h target is **not
+  certifiable**).
 - **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
   or git write by PM.**
 

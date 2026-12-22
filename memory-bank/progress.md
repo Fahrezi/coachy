@@ -899,8 +899,36 @@
   which the orchestrator merges into `integration` (**no milestone tag**; `m1-ready` only after
   Phase 11). **Owner review is done: approved 2026-12-22** ("Approved. Apply faster execution rules to
   Phase 6…"), which also answers `OA-08`; the orchestrator merges `phase-05-local-database` into
-  `integration` with no milestone tag. Phase 05 is closed; Phase 06 is the current phase (see below).
-- [ ] 6 Activity import + backfill — **`in_progress` (started 2026-12-22)** — branch
+  `integration` with no milestone tag. Phase 05 is closed; Phase 06 is complete and `awaiting_owner`
+  (see below).
+- [ ] 6 Activity import + backfill — **phase COMPLETE, `awaiting_owner` (stopped for owner review,
+  2026-12-22)** — branch `phase-06-activity-import` at **`baecac0`** (features at `91ad39b`; commits
+  `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 = **125 files, `+26 895/−29`**, plus the QA
+  re-pin commit, 12 `tests/**` files, `+348/−48`). **4/4 feature gates ACCEPT** (F01, F03, F04 at rework
+  loop 0; **F02 at rework loop 1 round 2**, the phase's single budgeted rework, spent and closed),
+  **0 blocker / 0 major / 0 product defects**; **all 14 Phase 6 acceptance criteria PASS** (manual entry;
+  FIT/GPX/TCX parsers with the 1 % band and the 10 MiB gate; worker + editable preview + save; SHA-256 +
+  ±300 s/5 % duplicate refusal; same-local-date matching with the 70 %/30 % thresholds; `missed` on open
+  derived not persisted; backfill; **no Strava / no network / no new server surface**; 375 px + offline;
+  untrusted-input handling; privacy). **QA Phase 01–06 regression PASS WITH NOTES** — one guard re-pin pass
+  (12 files, exact/additive) closing the `N-3`/`N-4` debt plus 10 assertions the enumeration had missed
+  (`D-06-R-01`/`-02`; `D-06-R-03` = the `B-06-03` knock-on), root `pnpm test` **90 files / 2352 tests** ×4
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, lint/format/build 0, **1196 `node --test` assertions with zero
+  `not ok`** (Phase 01 **515**: 78/38/76/122/89/56/56 + phase-02…06 **681**: 269/207/148/57), runners
+  `2372 / 742 / 1100 / 553 / 142`, one fresh clone outside the repo, build re-pinned once (worker
+  **362.21 kB**, CSS **8.41 kB**, main **551.86 kB** │ gzip 174.29, precache **8 / 901.53 KiB**).
+  **Closed 7:** `B-06-15` (QA re-pin committed — the only gate blocker), `B-06-03`, `B-06-04`, `B-06-08`,
+  `B-06-09`, `B-06-13`, `B-06-12`. **Open non-blocking 6:** `B-06-05`, `B-06-07`, `B-06-10`,
+  **`B-06-11`** (Phase 9 e2e + note-render pin), `B-06-14`, `B-06-16`. **DR-74 … DR-82** (**DR-82** = the
+  phase gate); `phase-report.md` + `phase-gate.md` written; state **`awaiting_owner`**; **`OA-09`** opened
+  for the owner (accept/override DR-74 … DR-82, acknowledge the six open items and the time-log result).
+  **Time: 4 h target NOT CERTIFIABLE** — measured span `2026-12-22 10:53:39` → `13:47:43` = **2 h 54 min
+  04 s** with the phase-end tail uninstrumented and active minutes on only 2 of 7 checkpoints (recorded,
+  not hidden). **Next: STOP — owner review of Phase 06**; only the owner writes
+  `docs/reports/phase-06/OWNER_APPROVED.md` (`Authorized next phase: 07`), after which the orchestrator
+  merges into `integration` (**no milestone tag**; `m1-ready` only after Phase 11) and `/phase 7` becomes
+  allowed. **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test,
+  config or git write by PM.** Historical phase-start record below — branch
   `phase-06-activity-import`, created from `integration` after the Phase 05 owner approval. Artifacts:
   `docs/reports/phase-06/plan.md`, `state.md` (**all four features ACCEPT**, rework loop 1 spent and closed
   on F02, phase end in progress, not blocked),

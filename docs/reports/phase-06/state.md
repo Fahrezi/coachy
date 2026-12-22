@@ -2,16 +2,38 @@
 
 - Phase: 06
 - Title: activity-import
-- Status: in_progress (all four features accepted; phase end in progress)
-- Current feature: **none — F04 accepted** (manual entry + same-date matching + backfill). Feature order
-  F01, F02, F03, F04: **all ACCEPT**
+- Status: **`awaiting_owner`** — phase COMPLETE, **stopped for owner review** (WORKFLOW §3-4)
+- Current feature: **none — all four features ACCEPT** (F01 activity write path + duplicates,
+  F02 FIT/GPX/TCX parsers, F03 worker + upload/preview/save, F04 manual entry + matching + backfill)
 - Rework loop: 1 (F02 — **spent and closed at round 2**, execution rules §2; F01, F03 and F04 at loop 0)
-- Blocked: no
-- Next: **phase end** — (1) the one QA guard re-pin pass (F03/F04 gate `N-3`/`N-4` + `B-06-03`, green with
-  zero `not ok`); (2) bundle baseline re-pin (DR-76 item 5); (3) orchestrator commits F01 (`B-06-04`),
-  F02 (`B-06-08`), F03 (`B-06-09`) and F04 (`B-06-13`), explicit paths only, never `git add -A`; (4) one
-  full Phase 01–06 regression + one fresh `git clone` at the final commit; (5) PM closeout
-  (`phase-report.md` + `phase-gate.md`, status/backlog/memory-bank) and `state.md` → `awaiting_owner`
+- Blocked: no; escalations open: **none**
+- Next: **owner review** — read `phase-gate.md`, `phase-report.md`, `phase-regression-report.md`,
+  `plan.md`, this file, `backlog.md`, `decisions.md` (**DR-74 … DR-82**), answer **`OA-09`**
+  (`docs/reports/owner-actions.md` §"Phase 06 owner review"), then either write
+  `docs/reports/phase-06/OWNER_APPROVED.md` (`Authorized next phase: 07`; the orchestrator then merges
+  `phase-06-activity-import` into `integration`, **no milestone tag**) or record notes in
+  `docs/reports/owner-feedback.md` (phase stays on the branch; PM opens a rework loop). **PM does not
+  write `OWNER_APPROVED.md`; nothing is merged; no tag; no deploy or secret command.**
+
+## Phase completion record (2026-12-22 — `DR-82`)
+
+- **4/4 feature gates ACCEPT** (F01, F03, F04 at rework loop 0; F02 at rework loop 1 round 2, spent and
+  closed), **0 blocker / 0 major**, **no acceptance criterion, tolerance, threshold, guardrail or test
+  weakened** anywhere in the phase.
+- **QA full Phase 01–06 regression PASS WITH NOTES, 0 product defects**, 4 minor (3 QA assets closed in
+  the pass, 1 pre-existing load flake → `B-06-16`); one guard re-pin pass (12 `tests/**` files,
+  `+348 / −48`); root `90 files / 2352 tests` ×4 `NODE_ENV`, typecheck **8** `Done`, lint/format/build 0,
+  **1196 `node --test` assertions with zero `not ok`**, runners `2372 / 742 / 1100 / 553 / 142`; bundle
+  baseline re-pinned once (worker **362.21 kB**, CSS **8.41 kB**, main **551.86 kB** │ gzip 174.29,
+  precache 8 / **901.53 KiB**); one fresh clone outside the repo.
+- **Closed at this gate:** `B-06-15` (QA re-pin committed at phase HEAD **`baecac0`** — the only item
+  blocking the gate), `B-06-03`, `B-06-04`, `B-06-08`, `B-06-09`, `B-06-13`, `B-06-12`. **Open
+  non-blocking:** `B-06-05`, `B-06-07`, `B-06-10`, `B-06-11` (**Phase 9**), `B-06-14`, `B-06-16`.
+- **`OA-09`** opened. **Time:** measured span `2026-12-22 10:53:39` → `13:47:43` = **2 h 54 min 04 s**;
+  the phase-end tail is uninstrumented, so the 4 h active target is **not certifiable** — recorded, not
+  hidden (`phase-report.md` §Time).
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config or
+  git write by PM.**
 
 ## Phase start record (2026-12-22)
 

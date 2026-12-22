@@ -4960,6 +4960,51 @@ and `state.md` → `awaiting_owner`.
 clone (DR-76 item 5). No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM
 made no code, test, config or git change.
 
+## DR-82: Phase 06 gate — phase COMPLETE, `awaiting_owner`; regression PASS WITH NOTES, guard re-pin committed, no approval implied
+
+Gate `docs/reports/phase-06/phase-gate.md` + `phase-report.md`; QA regression
+`docs/reports/phase-06/phase-regression-report.md`. Branch `phase-06-activity-import` at **`baecac0`**
+(features at `91ad39b`; commits `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 = **125
+files, +26 895 / −29**, plus the QA re-pin commit, 12 `tests/**` files, `+348 / −48`). State
+`awaiting_owner`; workflow stops for owner review (WORKFLOW §3-4).
+
+**A. Feature gates: 4/4 ACCEPT, 0 blocker / 0 major.** F01, F03 and F04 at rework loop 0; **F02 at
+rework loop 1, round 2** — the phase's single budgeted rework, spent and closed (round 1 = `DR-78`, round
+2 = `DR-79`); no owner escalation triggered. Every minor was a QA-owned asset or a recorded observation;
+**no acceptance criterion, tolerance, threshold, guardrail or test was weakened, skipped or deleted
+anywhere in the phase**, and no test was retried until green.
+
+**B. Regression: PASS WITH NOTES — 0 product defects, 4 minor, all QA test assets.** One guard re-pin
+pass (12 files, exact/additive, bite controls kept or added) closed the `N-3`/`N-4` debt **plus 10
+assertions the enumeration had missed** (`D-06-R-01`, `D-06-R-02`; `D-06-R-03` was `B-06-03`'s knock-on
+Phase 04 red). Root `pnpm test` **90 files / 2352 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`,
+lint/format/build 0, **1196 `node --test` assertions with zero `not ok`** (`tests/f01…f07` **515** +
+`tests/phase-02…06` **681**), runners phase-02 **47 / 2372**, phase-03 **44 / 742**, phase-04
+**48 / 1100**, phase-05 **29 / 553**, phase-06 **27 / 142**, one fresh clone outside the repo, **all 14
+Phase 6 acceptance criteria PASS**. Bundle baseline re-pinned **once** (DR-76 item 5): worker
+**362.21 kB**, CSS **8.41 kB**, main **551.86 kB** │ gzip 174.29 (Vite >500 kB advisory), precache
+**8 / 901.53 KiB**, identical content hashes in all three build states. `D-06-R-04` (Phase 04 runner 5 s
+default under load, recurrence of `B-05-03`) is backlogged as **`B-06-16`**, not fixed here (a Phase 04
+runner change is outside the pass's authorization); the phase-04 runner stays isolated and claims are
+reported in both forms.
+
+**C. Backlog.** **Closed: 7** — `B-06-15` (QA re-pin committed at `baecac0`; it was the only gate
+blocker and the regression measured the identical clone + re-pin state), `B-06-03`, `B-06-04`,
+`B-06-08`, `B-06-09`, `B-06-13`, `B-06-12` (one clone discharged the commit/clone group). **Open,
+non-blocking: 6** — `B-06-05` (FIT cadence), `B-06-07` (truncation classification), `B-06-10` (≤ 5 m
+preview round-trip), `B-06-11` (**Phase 9** e2e + note-render pin), `B-06-14` (Vitest cap 40/40),
+`B-06-16` (above). Carried Phase 01–05 items stay open; **no earlier item reopens**.
+
+**D. Owner gate REQUIRED; no approval implied.** `OA-09` opened (`docs/reports/owner-actions.md`
+§"Phase 06 owner review") — accept or override **DR-74 … DR-82** (recommended default: accept as
+recorded), acknowledge the six open items and the **time-log result**. **Time: the 4 h active target is
+not certifiable** — measured span `2026-12-22 10:53:39` → `13:47:43` (+07:00) = **2 h 54 min 04 s**, with
+the phase-end tail (re-pin, regression, clone, closeout) uninstrumented and per-checkpoint active minutes
+present for only 2 of 7 rows; the Phase 05 standing rule is only partially honoured and the log has gaps
+to fix in Phase 07. No smaller active figure is claimed. **No `OWNER_APPROVED.md` is written by PM;
+nothing is merged into `integration` or `main`; no milestone tag** (`m1-ready` only after the Phase 11
+owner approval); no deploy or secret command; PM made no code, test, config or git write.
+
 
 
 

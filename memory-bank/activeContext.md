@@ -1,6 +1,53 @@
 # Active Context
 
-- **Current (2026-12-22 — Phase 06 F04 gate): Phase 06 `in_progress`, phase end in progress, **all four
+- **Current (2026-12-22 — Phase 06 GATE: phase COMPLETE, `awaiting_owner`, STOPPED FOR OWNER REVIEW):
+  Phase 06 `awaiting_owner`, **4/4 features ACCEPT** (F01, F03, F04 at rework loop 0; **F02 at rework
+  loop 1, round 2**, the phase's single budgeted rework, spent and closed), **0 blocker / 0 major /
+  0 product defects**, not blocked, no escalation open; branch `phase-06-activity-import` at **`baecac0`**
+  (features at `91ad39b`; commits `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 =
+  **125 files, +26 895/−29**, plus the QA re-pin commit — 12 `tests/**` files, `+348/−48`)** — records
+  **DR-74 … DR-82** (**DR-82** = this gate), owner action **`OA-09`**. Artifacts:
+  `docs/reports/phase-06/phase-gate.md`, `phase-report.md`, `phase-regression-report.md`, `plan.md`,
+  `state.md` (**`awaiting_owner`**), four cards + dev/test/gate reports, `time-log.md`,
+  `execution-rules.md`. **Phase 6 acceptance: 14/14 PASS** — manual entry (note 200 accepted / 201
+  refused, not truncated), FIT/GPX/TCX parsers (1 % band, 10 MiB gate asserted from both sides, clear
+  corrupt error, `ImportError` only, bounded payload-free messages), worker + editable preview + save
+  (posted once / replied once / terminated, 10 s timeout, emitted `parse.worker-*.js` 362.21 kB),
+  duplicate refusal (SHA-256 digest matching `node:crypto`, else ±300 s **and** 5 %), same-local-date
+  matching (7 000/10 000 `done`, 6 999 `partial`, 3 000 `partial`, 2 999 `missed`; `17:30Z` → Jakarta
+  `2026-12-23` vs UTC `2026-12-22`), `missed` on open **derived on read, only `activities` written**,
+  backfill 2020 accepted + `missed → done` with no migration, **no Strava** (no `strava` in any Phase 06
+  source; `apps/api`, `packages/{shared,planner,fitness,coach-engine,agent}`, `db`, `templates`,
+  `scripts` **0 lines**), 375 px (every control labelled, ≥ 44 px in all four states, no fixed width
+  > 320 px) and offline (precache 8 entries, no `/api/` URL), XSS/control-char handling, privacy
+  (`console.` 0 hits in `apps/web/src`). **QA full Phase 01–06 regression PASS WITH NOTES** — one guard
+  re-pin pass (12 files, exact/additive) closing the `N-3`/`N-4` debt **plus 10 assertions the
+  enumeration had missed** (`D-06-R-01` 9 un-enumerated stale pins + 1 more, `D-06-R-02` the AC-F01-10
+  detector, `D-06-R-03` the Phase 04 knock-on of `B-06-03`); root `pnpm test` **90 files / 2352 tests**
+  ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, install/lint/format/build 0, **1196 `node --test`
+  assertions with zero `not ok`** (`tests/f01…f07` **515** · 78/38/76/122/89/56/56 + `tests/phase-02…06`
+  **681** · 269/207/148/57), runners phase-02 **47 / 2372**, phase-03 **44 / 742**, phase-04
+  **48 / 1100**, phase-05 **29 / 553**, phase-06 **27 / 142**, one fresh clone outside the repo, build
+  re-pinned **once** (worker **362.21 kB**, CSS **8.41 kB**, main **551.86 kB** │ gzip 174.29, precache
+  **8 / 901.53 KiB**, identical content hashes in all three build states). `D-06-R-04` (Phase 04 runner
+  5 s default under concurrent load; 3 isolated runs 1100/1100) → **`B-06-16`**, not fixed here. **Backlog:
+  CLOSED 7** — **`B-06-15`** (QA re-pin committed at `baecac0`; it was the only gate blocker),
+  `B-06-03` (`tests/phase-02/f01-…` 35/35), `B-06-04`, `B-06-08`, `B-06-09`, `B-06-13` (all four commits
+  present, one clone discharged them), `B-06-12` (bundle baseline recorded ×3); `B-06-01`/`B-06-02`
+  re-verified, `B-06-06` superseded. **Open non-blocking: 6** — `B-06-05` (FIT cadence), `B-06-07`
+  (truncation classification), `B-06-10` (≤ 5 m preview round-trip), **`B-06-11` (Phase 9** e2e +
+  note-render pin), `B-06-14` (cap 40/40), `B-06-16`. **TIME: the 4 h active target is NOT CERTIFIABLE**
+  — measured span `2026-12-22 10:53:39` → `13:47:43` (+07:00) = **2 h 54 min 04 s**, phase-end tail
+  (re-pin, regression, clone, closeout) uninstrumented, active minutes logged for only 2 of 7
+  checkpoints, and the log has overlapping/duplicate F03 rows to fix next phase; no smaller active
+  figure is claimed. **Next: STOP — owner review of Phase 06** (owner gate **REQUIRED**); read the gate +
+  report + regression, answer **`OA-09`** (accept/override **DR-74 … DR-82**, recommended **accept as
+  recorded**; acknowledge the six open items and the time-log result), then only the owner writes
+  `docs/reports/phase-06/OWNER_APPROVED.md` (`Authorized next phase: 07`), after which the orchestrator
+  merges `phase-06-activity-import` into `integration` (**no milestone tag**; `m1-ready` only after the
+  Phase 11 approval) and `/phase 7` becomes allowed. **No `OWNER_APPROVED.md`, nothing merged, no tag, no
+  deploy or secret command, no code/test/config/git write by PM.**
+- *(Superseded — Phase 06 F04 gate; kept as history.)* **Phase 06 `in_progress`, phase end in progress, **all four
   features ACCEPT**, rework loop 1 spent and closed on F02, not blocked; F04 ACCEPT at rework loop 0**
   (`docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md`, **DR-81**). QA **PASS
   WITH NOTES** — **0 blocker / 0 major / 0 minor**, **AC-F04-1 … AC-F04-12 all PASS**; F04 QA suite

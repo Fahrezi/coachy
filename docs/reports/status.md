@@ -1,7 +1,36 @@
 # Status
 
 - Workflow setup: complete.
-- **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+- **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — COMPLETE,
+  `awaiting_owner` — STOPPED FOR OWNER REVIEW.** Branch `phase-06-activity-import` at **`baecac0`**
+  (features at `91ad39b`; commits `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 =
+  **125 files, +26 895 / −29**, plus the QA re-pin commit, 12 `tests/**` files, `+348 / −48`).
+  **4/4 feature gates ACCEPT** (F01, F03, F04 at rework loop 0; **F02 at rework loop 1 round 2**, the
+  phase's single budgeted rework, spent and closed), **0 blocker / 0 major**, **0 product defects**;
+  **QA full Phase 01–06 regression PASS WITH NOTES** — one guard re-pin pass (12 files, exact/additive,
+  closure of the `N-3`/`N-4` debt plus 10 assertions the enumeration had missed, `D-06-R-01/02`), root
+  `pnpm test` **90 files / 2352 tests** ×4 `NODE_ENV`, `pnpm typecheck` **8** `Done`, lint/format/build 0,
+  **1196 `node --test` assertions with zero `not ok`** (`tests/f01…f07` **515** + `tests/phase-02…06`
+  **681**), isolated runners phase-02 **47 / 2372**, phase-03 **44 / 742**, phase-04 **48 / 1100**,
+  phase-05 **29 / 553**, phase-06 **27 / 142**, one fresh clone outside the repo, **all 14 Phase 6
+  acceptance criteria PASS** (manual entry, FIT/GPX/TCX parsers, worker/preview/save, matching/backfill/
+  missed, **no Strava**, 375 px/offline). Bundle baseline re-pinned once: worker **362.21 kB**, CSS
+  **8.41 kB**, main **551.86 kB** │ gzip 174.29, precache 8 / **901.53 KiB**. **4 minor, all QA test
+  assets** — three closed in the pass, one pre-existing load flake (`D-06-R-04` → `B-06-16`); nothing
+  retried until green, no timeout raised, no assertion changed. **Closed:** `B-06-15` (QA re-pin
+  committed at `baecac0` — the only gate-blocking item), `B-06-03`, `B-06-04`, `B-06-08`, `B-06-09`,
+  `B-06-13`, `B-06-12`. **Open non-blocking:** `B-06-05`, `B-06-07`, `B-06-10`, `B-06-11` (**Phase 9**),
+  `B-06-14`, `B-06-16`. Artifacts: `phase-report.md`, `phase-gate.md`, `phase-regression-report.md`,
+  `plan.md`, `state.md` (**`awaiting_owner`**), four cards + dev/test/gate reports, **DR-74 … DR-82**
+  (**DR-82** = this gate), **`OA-09`** + the Phase 06 review section in `docs/reports/owner-actions.md`.
+  **Time: not certifiable** — measured span `2026-12-22 10:53:39` → `13:47:43` = **2 h 54 min 04 s**,
+  phase-end tail uninstrumented, active minutes logged for only 2 of 7 checkpoints (recorded, not
+  hidden). **Next action: STOP — owner review of Phase 06** (owner gate **REQUIRED**); only the owner
+  writes `docs/reports/phase-06/OWNER_APPROVED.md` (`Authorized next phase: 07`), after which the
+  orchestrator merges into `integration` (**no milestone tag**; `m1-ready` only after Phase 11) and
+  `/phase 7` becomes allowed. **No `OWNER_APPROVED.md` exists; nothing merged; no tag; no deploy or
+  secret command; no code, test, config or git write by PM; no escalation open; not blocked.**
+- *(Superseded — Phase 06 F04 gate; kept as history.)* **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
   **all four features ACCEPT** (F01, F03, F04 at rework loop 0; F02 at rework loop 1, round 2, spent and
   closed); not blocked; no escalation open. Phase end in progress.** F04 gate
   `docs/reports/phase-06/features/F04-manual-entry-matching-and-backfill-gate.md` (**DR-81**): QA **PASS
