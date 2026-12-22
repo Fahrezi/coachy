@@ -6,14 +6,15 @@
  *   - manifest posture: exactly `dexie` (4.x, runtime) and `fake-indexeddb`
  *     (6.x, dev) and no other key change (REQ-F01-10, DR-65);
  *   - `tsconfig.json` gains exactly `"lib": ["ES2022", "DOM"]` (DR-65 item 5);
- *   - the `src` file set is exactly the 14 contracted files, flat;
- *   - import allowlist: relative modules plus `dexie` only in the three modules
- *     that need it, `fake-indexeddb` only in colocated tests, never
- *     `fake-indexeddb/auto`, no `@coach/*`, `node:*` or `zod`;
+ *   - the `src` file set is exactly the 16 contracted files (F03 adds the
+ *     FileExport pair), flat;
+ *   - import allowlist: relative modules plus `dexie` only in the four modules
+ *     that need it (F03 adds `file-export.ts`), `fake-indexeddb` only in colocated
+ *     tests, never `fake-indexeddb/auto`, no `@coach/*`, `node:*` or `zod`;
  *   - purity/privacy: no `Date.now()`, no `console`, no network, no randomness,
  *     no `navigator`/`localStorage`, no HTML sink, no secret/environment read;
- *   - no cross-feature scope: no review table, no `file-export.ts`, no
- *     `apps/web` wiring (REQ-F01-11);
+ *   - no cross-feature scope: no review table, no `apps/web` wiring; the F01
+ *     placeholder is replaced by the F03 FileExport delegation;
  *   - test hygiene: no skipped/focused/todo test anywhere in this feature.
  *
  * Deterministic, no network. Run: node --test tests/phase-05/f01-*\/*.test.mjs
@@ -29,6 +30,7 @@ const STORAGE_SRC = join(STORAGE_DIR, 'src');
 
 const PRODUCTION_MODULES = [
   'adapter.ts',
+  'file-export.ts',
   'index.ts',
   'local-adapter.ts',
   'merge.ts',
@@ -39,6 +41,7 @@ const PRODUCTION_MODULES = [
 
 const COLOCATED_TESTS = [
   'adapter.test.ts',
+  'file-export.test.ts',
   'index.test.ts',
   'local-adapter.test.ts',
   'merge.test.ts',
@@ -47,14 +50,25 @@ const COLOCATED_TESTS = [
   'types.test.ts',
 ];
 
-/** The exact flat `src` set the card fixes: Phase 02's 8 files + 6 new (DR-69 B). */
+/**
+ * The exact flat `src` set: Phase 02's 8 files + F01's 6 new + F03's
+ * `file-export{,.test}.ts` (DR-69 B: 14 -> 16).
+ */
 const EXACT_SRC_SET = [...PRODUCTION_MODULES, ...COLOCATED_TESTS].sort();
 
-/** `dexie` is allowed in exactly these three modules (DR-69 B positive allowlist). */
-const DEXIE_MODULES = ['local-adapter.ts', 'migrations.ts', 'schema.ts'];
+/** `dexie` is allowed in exactly these four modules (DR-69 B positive allowlist). */
+const DEXIE_MODULES = ['file-export.ts', 'local-adapter.ts', 'migrations.ts', 'schema.ts'];
 
-/** The six modules the barrel must re-export (REQ-F01-1). */
-const BARREL_MODULES = ['types', 'adapter', 'merge', 'schema', 'migrations', 'local-adapter'];
+/** The seven modules the barrel must re-export (REQ-F01-1 + F03's file-export). */
+const BARREL_MODULES = [
+  'types',
+  'adapter',
+  'merge',
+  'schema',
+  'migrations',
+  'local-adapter',
+  'file-export',
+];
 
 const STORE_INDEX_STRING = 'id, updatedAt, deletedAt';
 
@@ -163,7 +177,7 @@ describe('REQ-F01-10 / DR-65 item 5 — tsconfig lib', () => {
   });
 });
 
-describe('layout — the exact 14-file src set (DR-69 B)', () => {
+describe('layout — the exact 16-file src set (DR-69 B: 14 -> 16)', () => {
   it('is flat and holds exactly the contracted files', () => {
     const entries = srcEntries();
 
@@ -184,7 +198,7 @@ describe('layout — the exact 14-file src set (DR-69 B)', () => {
     }
   });
 
-  it('the six new F01 files exist and assert with expect()', () => {
+  it('the six new F01 files and the F03 FileExport pair exist and assert with expect()', () => {
     for (const name of [
       'schema.ts',
       'schema.test.ts',
@@ -192,6 +206,8 @@ describe('layout — the exact 14-file src set (DR-69 B)', () => {
       'migrations.test.ts',
       'local-adapter.ts',
       'local-adapter.test.ts',
+      'file-export.ts',
+      'file-export.test.ts',
     ]) {
       const path = modulePath(name);
       assert.ok(existsSync(path), `missing packages/storage/src/${name}`);
@@ -254,7 +270,7 @@ describe('REQ-F01-10 — import allowlist', () => {
     }
   });
 
-  it('the three Dexie modules really import dexie (positive pin)', () => {
+  it('the four Dexie modules really import dexie (positive pin)', () => {
     for (const name of DEXIE_MODULES) {
       assert.ok(importSpecifiers(modulePath(name)).includes('dexie'), `${name} must import dexie`);
     }
@@ -343,7 +359,10 @@ describe('REQ-F01-1 — schema module content', () => {
   it('schema.ts declares the four contracted exports', () => {
     for (const pattern of [
       /export\s+const\s+STORAGE_DB_NAME\s*=\s*'coach-app'/,
-      /export\s+const\s+STORAGE_SCHEMA_VERSION\s*=\s*1\b/,
+      // DR-69 B (Phase 05 F02, QA-only, pre-authorized, exact): `DR-67` raises the
+      // schema version to the contracted literal `2`; the F01 pin said `1`. Still
+      // the exact literal, not a range, so a third version cannot slip in.
+      /export\s+const\s+STORAGE_SCHEMA_VERSION\s*=\s*2\b/,
       /export\s+const\s+STORAGE_STORES_BY_VERSION\b/,
       /export\s+function\s+applySchema\s*\(/,
     ]) {
@@ -367,13 +386,19 @@ describe('REQ-F01-1 — schema module content', () => {
     );
   });
 
-  it('local-adapter.ts declares LocalAdapter, createLocalAdapter and the pending constant', () => {
+  it('local-adapter.ts declares LocalAdapter and createLocalAdapter, and delegates export/import (F03)', () => {
     assert.match(localAdapterSource, /export\s+class\s+LocalAdapter\s+implements\s+StorageAdapter/);
     assert.match(localAdapterSource, /export\s+function\s+createLocalAdapter\s*\(/);
-    assert.match(
-      localAdapterSource,
-      /export\s+const\s+STORAGE_FILE_EXPORT_PENDING\s*=\s*'FileExport is delivered in Phase 5 F03'/,
+    // F03 (REQ-F03-8 / AC-F03-9): the F01 placeholder is retired and both members
+    // delegate to the FileExport module instead of throwing.
+    assert.equal(
+      /STORAGE_FILE_EXPORT_PENDING/.test(localAdapterSource),
+      false,
+      'the F01 placeholder constant must be gone (F03)',
     );
+    assert.match(localAdapterSource, /from\s+['"]\.\/file-export['"]/);
+    assert.match(localAdapterSource, /\bexportAll\s*\(/);
+    assert.match(localAdapterSource, /\bimportAll\s*\(/);
   });
 
   it('local-adapter.ts adds close() and deleteDatabase() (not part of StorageAdapter)', () => {
@@ -402,7 +427,6 @@ describe('REQ-F01-7 / AC-F01-14 — purity and privacy of the package', () => {
     [/\bperformance\.now\b/, 'performance.now'],
     [/\bgetRandomValues\b/, 'getRandomValues'],
     [/\brandomUUID\b/, 'randomUUID'],
-    [/\bcrypto\b/, 'crypto'],
     [/\bsetTimeout\b|\bsetInterval\b/, 'a timer'],
     [/\beval\s*\(/, 'eval('],
     [/\bnew\s+Function\s*\(/, 'new Function('],
@@ -440,9 +464,55 @@ describe('REQ-F01-7 / AC-F01-14 — purity and privacy of the package', () => {
     return code.replace(sanctioned, 'options.now');
   };
 
+  /**
+   * F03 (DR-68): the FileExport module must hash the canonical JSON, and the card
+   * fixes `crypto.subtle` as the seam. The single access is pinned as one exact
+   * snippet in `file-export.ts` and neutralised before the sweep, so any second
+   * `crypto` mention — or any other crypto API — still fails.
+   */
+  const SANCTIONED_SUBTLE = {
+    'file-export.ts': /crypto\s*\.\s*subtle/,
+  };
+
+  const withoutSanctioned = (name) => {
+    const code = withoutSanctionedClockDefault(name);
+    const subtle = SANCTIONED_SUBTLE[name];
+    if (subtle === undefined) {
+      return code;
+    }
+    assert.equal(
+      (code.match(new RegExp(subtle.source, 'g')) ?? []).length >= 1,
+      true,
+      `${name} must reach crypto.subtle at least once (DR-68)`,
+    );
+    return code.replace(new RegExp(subtle.source, 'g'), 'subtle');
+  };
+
+  it('reaches crypto.subtle only in file-export.ts', () => {
+    for (const name of PRODUCTION_MODULES) {
+      const code = readSource(modulePath(name));
+
+      if (name === 'file-export.ts') {
+        assert.match(code, /crypto\s*\.\s*subtle/);
+        assert.equal(
+          /crypto\s*\.\s*(?!subtle)/.test(code),
+          false,
+          'file-export.ts must not use any other crypto API',
+        );
+        assert.equal(
+          /\bnode:crypto\b|\bcreateHash\b|\bcreateHmac\b|\brandomBytes\b/.test(code),
+          false,
+          'file-export.ts must not import node:crypto',
+        );
+        continue;
+      }
+      assert.equal(/\bcrypto\b/.test(code), false, `${name} must not touch crypto (F03)`);
+    }
+  });
+
   it('reads the host clock only as the single contracted injected-now default', () => {
     for (const name of PRODUCTION_MODULES) {
-      const code = withoutSanctionedClockDefault(name);
+      const code = withoutSanctioned(name);
       assert.equal(
         /\bnew\s+Date\s*\(\s*\)/.test(code),
         false,
@@ -453,7 +523,7 @@ describe('REQ-F01-7 / AC-F01-14 — purity and privacy of the package', () => {
 
   it('no production module reads a clock, logs, uses the network, randomness or code execution', () => {
     for (const name of PRODUCTION_MODULES) {
-      const code = withoutSanctionedClockDefault(name);
+      const code = withoutSanctioned(name);
       for (const [pattern, label] of FORBIDDEN) {
         assert.equal(pattern.test(code), false, `${name} must not use ${label}`);
       }
@@ -480,6 +550,28 @@ describe('REQ-F01-7 / AC-F01-14 — purity and privacy of the package', () => {
           /\bglobalThis\b[\s\S]{0,120}?\.indexedDB\b/,
           'the single host-global read must be the indexedDB default',
         );
+      } else if (name === 'file-export.ts') {
+        // F03 (DR-68): the FileExport module reads the host global exactly once, and
+        // only for the contracted `crypto.subtle` hash seam — never indexedDB.
+        // Counted outside string literals, because the fail-closed error message
+        // (and any log-free diagnostic prose) may name the same API without reading
+        // it. Anything beyond one access — a second read, `crypto.randomUUID`, a
+        // `globalThis.indexedDB` — still fails.
+        const outsideStringLiterals = code.replace(
+          /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g,
+          '""',
+        );
+        assert.equal(
+          (outsideStringLiterals.match(/\bglobalThis\s*\.\s*crypto\b/g) ?? []).length,
+          1,
+          'file-export.ts must read globalThis.crypto exactly once (DR-68)',
+        );
+        assert.equal(
+          /\bglobalThis\s*\.\s*(?!crypto\b)/.test(outsideStringLiterals),
+          false,
+          'the only host-global read in file-export.ts must be crypto (DR-68)',
+        );
+        assert.equal(/\.indexedDB\b/.test(code), false, 'file-export.ts must not read indexedDB');
       } else {
         assert.equal(/\bglobalThis\b/.test(code), false, `${name} must not read a host global`);
         assert.equal(/\.indexedDB\b/.test(code), false, `${name} must not read indexedDB`);
@@ -574,26 +666,38 @@ describe('REQ-F01-7 / AC-F01-14 — purity and privacy of the package', () => {
 });
 
 describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
-  it('declares no review collection name in any production module', () => {
+  /**
+   * `types.ts` is the one module the contract gives the fourteen collection names
+   * to (`DR-67`: the five review names are appended after the nine base entries).
+   * The F01 arm forbade the review names in *every* production module; F02
+   * falsifies that for `types.ts` only, so the pin becomes an exact
+   * owner/non-owner split — the other seven modules still may not name them.
+   */
+  it('declares the review collection names in types.ts and nowhere else', () => {
     for (const name of PRODUCTION_MODULES) {
       const code = readSource(modulePath(name));
+      const ownsReviewNames = name === 'types.ts';
 
       for (const reviewName of REVIEW_COLLECTION_NAMES) {
         assert.equal(
           new RegExp(`['"\`]${reviewName}['"\`]`).test(code),
-          false,
-          `${name} must not declare the review collection ${reviewName} (F02 owns it)`,
+          ownsReviewNames,
+          ownsReviewNames
+            ? `${name} must declare the review collection ${reviewName} (DR-67)`
+            : `${name} must not declare the review collection ${reviewName} (types.ts owns it)`,
         );
       }
       assert.equal(
         /REVIEW_COLLECTION_NAMES/.test(code),
-        false,
-        `${name} must not reference REVIEW_COLLECTION_NAMES (F02 owns it)`,
+        ownsReviewNames,
+        ownsReviewNames
+          ? `${name} must declare REVIEW_COLLECTION_NAMES (DR-67)`
+          : `${name} must not reference REVIEW_COLLECTION_NAMES (types.ts owns it)`,
       );
     }
   });
 
-  it('a colocated test names the review collections only to pin their absence (DR-03)', () => {
+  it('colocated tests name review collections only where the contract pins them', () => {
     const reviewNamePattern = (reviewName) => new RegExp(`['"\`]${reviewName}['"\`]`);
     const mentioning = COLOCATED_TESTS.filter((name) =>
       REVIEW_COLLECTION_NAMES.some((reviewName) =>
@@ -601,32 +705,53 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
       ),
     );
 
-    // Exact: the pre-existing Phase 02 DR-03 absence pin, and nothing else.
-    assert.deepStrictEqual(
-      mentioning,
-      ['types.test.ts'],
-      'only the DR-03 absence pin may name a Phase 5 collection',
-    );
+    // Exact allowlist. F02 delivers the review tables, so the colocated suites that
+    // own their contract legitimately name them: `types.test.ts` keeps the DR-03
+    // absence pin, `index.test.ts`/`local-adapter.test.ts` enumerate the fourteen
+    // collections, `schema.test.ts`/`migrations.test.ts` open the fourteen stores in
+    // the v1→v2 upgrade, and F03's FileExport suite exercises all fourteen. The
+    // remaining colocated tests (`adapter.test.ts`, `merge.test.ts`) name none, and
+    // any new file naming a review collection still fails.
+    assert.deepStrictEqual(mentioning, [
+      'file-export.test.ts',
+      'index.test.ts',
+      'local-adapter.test.ts',
+      'migrations.test.ts',
+      'schema.test.ts',
+      'types.test.ts',
+    ]);
 
     const code = readSource(modulePath('types.test.ts'));
     for (const reviewName of REVIEW_COLLECTION_NAMES) {
+      // F02 (DR-67) makes each review name feed two pins: the contracted review
+      // list and the `COLLECTION_NAMES.slice(9)` assertion. Exact, so a third
+      // mention — or a dropped pin — fails.
       assert.equal(
         (code.match(new RegExp(reviewNamePattern(reviewName).source, 'g')) ?? []).length,
-        1,
-        `types.test.ts must name ${reviewName} exactly once`,
+        2,
+        `types.test.ts must name ${reviewName} exactly twice (review list + slice pin)`,
       );
     }
+    // The Phase-02 contract replaced the DR-03 "not in COLLECTION_NAMES" absence
+    // assertion with its positive inverse; the negative bite control is the review
+    // list not containing a base collection. Both must stay in place.
     assert.match(
       code,
-      /expect\(COLLECTION_NAMES\)\.not\.toContain\(reviewCollection\)/,
-      'the review names must feed the DR-03 negative assertion',
+      /expect\(COLLECTION_NAMES\)\.toContain\(name\)/,
+      'the review names must feed the positive COLLECTION_NAMES assertion',
+    );
+    assert.match(
+      code,
+      /expect\(REVIEW_COLLECTION_NAMES\)\.not\.toContain\(base\)/,
+      'the negative bite control (no base collection in the review list) must stay',
     );
   });
 
-  it('adds no file-export module and no persist helper in packages/storage/src', () => {
+  it('F03 delivers the file-export module and no persist helper lives in packages/storage', () => {
     const names = srcEntries().map((entry) => entry.name);
 
-    assert.equal(names.includes('file-export.ts'), false, 'file-export.ts belongs to F03');
+    assert.equal(names.includes('file-export.ts'), true, 'F03 delivers file-export.ts here');
+    assert.equal(names.includes('file-export.test.ts'), true, 'F03 delivers its colocated test');
     assert.equal(
       names.some((name) => /persist/i.test(name)),
       false,
@@ -635,7 +760,6 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
 
     for (const name of PRODUCTION_MODULES) {
       const code = readSource(modulePath(name));
-      assert.equal(/file-export/.test(code), false, `${name} must not reference file-export (F03)`);
       assert.equal(
         /navigator\.storage|\bpersist\s*\(/.test(code),
         false,

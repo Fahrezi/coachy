@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 
 import * as barrel from '../../../packages/storage/src/index';
+import * as fileExport from '../../../packages/storage/src/file-export';
 import * as localAdapter from '../../../packages/storage/src/local-adapter';
 import {
   isTombstone as mergeIsTombstone,
@@ -20,11 +21,13 @@ import {
 } from '../../../packages/storage/src/types';
 
 /**
- * DR-69 B (Phase 05 F01/F02, QA-only, pre-authorized, exact and additive): the
- * runtime surface grows 3 → 11 → 12 — F02 adds exactly `REVIEW_COLLECTION_NAMES`
- * (DR-67). Nothing is removed from the Phase 02 set and the assertion stays
- * `toEqual` on the full sorted key list, so an extra or a missing export still
- * fails.
+ * DR-69 B (Phase 05 F01/F02/F03, QA-only, pre-authorized, exact and additive):
+ * the runtime surface grows 3 → 11 → 12 → 16 — F02 adds exactly
+ * `REVIEW_COLLECTION_NAMES` (DR-67) and F03 retires `STORAGE_FILE_EXPORT_PENDING`
+ * in favour of the five FileExport names (F03 card §Interface Contract). Nothing
+ * is removed from the Phase 02 set without a stricter replacement and the
+ * assertion stays `toEqual` on the full sorted key list, so an extra or a missing
+ * export still fails.
  */
 const RUNTIME_EXPORTS = [
   'COLLECTION_NAMES',
@@ -38,7 +41,11 @@ const RUNTIME_EXPORTS = [
   'applySchema',
   'LocalAdapter',
   'createLocalAdapter',
-  'STORAGE_FILE_EXPORT_PENDING',
+  'ImportValidationError',
+  'canonicalExportJson',
+  'checksumOf',
+  'exportAll',
+  'importAll',
 ] as const;
 
 const ERASED_TYPE_NAMES = [
@@ -53,9 +60,9 @@ const ERASED_TYPE_NAMES = [
 ] as const;
 
 describe('REQ-F10-7 — the barrel exports every contract name', () => {
-  it('exposes exactly the twelve contracted runtime values and nothing else', () => {
+  it('exposes exactly the sixteen contracted runtime values and nothing else', () => {
     expect(Object.keys(barrel).sort()).toEqual([...RUNTIME_EXPORTS].sort());
-    expect(Object.keys(barrel)).toHaveLength(12);
+    expect(Object.keys(barrel)).toHaveLength(16);
   });
 
   it('retires PACKAGE_NAME', () => {
@@ -79,7 +86,14 @@ describe('REQ-F10-7 — the barrel exports every contract name', () => {
     expect(barrel.STORAGE_MIGRATIONS).toBe(migrations.STORAGE_MIGRATIONS);
     expect(barrel.LocalAdapter).toBe(localAdapter.LocalAdapter);
     expect(barrel.createLocalAdapter).toBe(localAdapter.createLocalAdapter);
-    expect(barrel.STORAGE_FILE_EXPORT_PENDING).toBe(localAdapter.STORAGE_FILE_EXPORT_PENDING);
+    // F03: the retired placeholder is replaced by the FileExport module surface,
+    // re-exported by identity rather than re-implemented in the barrel.
+    expect('STORAGE_FILE_EXPORT_PENDING' in localAdapter).toBe(false);
+    expect(barrel.ImportValidationError).toBe(fileExport.ImportValidationError);
+    expect(barrel.canonicalExportJson).toBe(fileExport.canonicalExportJson);
+    expect(barrel.checksumOf).toBe(fileExport.checksumOf);
+    expect(barrel.exportAll).toBe(fileExport.exportAll);
+    expect(barrel.importAll).toBe(fileExport.importAll);
   });
 
   it('the eight type names are erased at runtime (types are not values)', () => {

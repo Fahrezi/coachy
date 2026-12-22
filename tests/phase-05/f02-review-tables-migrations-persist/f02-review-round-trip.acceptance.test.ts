@@ -11,7 +11,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-  captureError,
   CONTROL_CHARACTERS,
   createHarnessRegistry,
   EXPECTED_ALL_COLLECTIONS,
@@ -160,26 +159,38 @@ describe('AC-F02-7 — the fourteen collections stay independent', () => {
   });
 });
 
-describe('AC-F02-7 / REQ-F02-8 — FileExport is still F03 work', () => {
-  it('export and import still throw the F01 placeholder, for review collections too', async () => {
-    const { adapter } = registry.create();
-    await adapter.write('runReviews', makeReviewRecord('runReviews', 'REV-1'));
+describe('AC-F02-7 / REQ-F03-8 — FileExport serves the review collections too (F03)', () => {
+  // F02 pinned the F01 placeholder here; F03 delivers FileExport (REQ-F03-8), so
+  // the same two intents are kept as positive pins: the review tables are part of
+  // the exported blob and round-trip through import, and export still mutates and
+  // emits nothing.
+  it('exports the review tables and round-trips them through import', async () => {
+    const source = registry.create();
+    await source.adapter.write('runReviews', makeReviewRecord('runReviews', 'REV-1'));
 
-    const exportError = await captureError(() => adapter.export());
-    const importError = await captureError(() => adapter.import({} as never));
+    const blob = await source.adapter.export();
 
-    for (const error of [exportError, importError]) {
-      expect(error).toBeInstanceOf(Error);
-      expect((error as Error).message).toBe('FileExport is delivered in Phase 5 F03');
-    }
+    expect(Object.keys(blob.collections)).toHaveLength(14);
+    expect(blob.collections.runReviews).toHaveLength(1);
+
+    const target = registry.create();
+    await expect(target.adapter.import(blob)).resolves.toEqual({
+      added: 1,
+      updated: 0,
+      deleted: 0,
+      skipped: 0,
+    });
+    await expect(target.adapter.read('runReviews', 'REV-1')).resolves.toEqual(
+      blob.collections.runReviews[0],
+    );
   });
 
-  it('a rejected export writes nothing and emits no event', async () => {
+  it('export writes nothing and emits no event', async () => {
     const harness = registry.create();
     const recorder = harness.recordEvents();
 
     await harness.adapter.write('runReviews', makeReviewRecord('runReviews', 'REV-1'));
-    await captureError(() => harness.adapter.export());
+    await harness.adapter.export();
 
     expect(recorder.events).toEqual([{ collection: 'runReviews', id: 'REV-1', type: 'write' }]);
     await expect(harness.adapter.read('runReviews')).resolves.toHaveLength(1);

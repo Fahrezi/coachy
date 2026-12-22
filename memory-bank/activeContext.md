@@ -1,6 +1,47 @@
 # Active Context
 
-- **Current (2026-12-21 — Phase 05 F02 gate, `DR-71`): Phase 05 `in_progress`, F01 and F02 ACCEPT at
+- **Current (2026-12-21 — Phase 05 F03 gate, `DR-72`): Phase 05 `in_progress` — ALL THREE features
+  ACCEPT (F01, F02, F03, each at rework loop 0); ALL F03 criteria PASS; no feature left in the phase.**
+  Branch `phase-05-local-database`. Gate:
+  `docs/reports/phase-05/features/F03-file-export-import-gate.md`; state
+  `docs/reports/phase-05/state.md` (current feature **none**, rework loop 0, not blocked);
+  decision `DR-72` in `docs/reports/decisions.md`. QA verdict **PASS WITH NOTES**, **0 blocker /
+  0 major / 2 minor** (both QA-owned, pre-existing), **AC-F03-1 … AC-F03-12 all PASS**; nothing
+  waived or lowered; no rework round consumed. Accepted: `file-export.ts` (`ImportValidationError`,
+  `canonicalExportJson`, `checksumOf`, `exportAll`, `importAll`) + `LocalAdapter.export`/`import`
+  delegation with the F01 placeholder removed; export covers all fourteen collections with
+  `schemaVersion` 2 + `sha256:` checksum over a recursively key-sorted canonical form
+  (cross-checked against an independent node `createHash`); 52-arm fail-closed validation
+  (field paths only, no payload leak, byte-identical data after every rejection); dry-run returns
+  identical counters and writes nothing; one transaction, injected failure rolls back with the
+  original error re-thrown by identity; round-trip `export → deleteDatabase → import → export`
+  checksum-identical over 14 collections (tombstones, nested review payloads, hostile text);
+  7 000-record volume boundary. `packages/storage/src` **16** files, runtime surface **16** names
+  (measured). Measured (QA, reproduced): phase-05 runner **29 files / 553** ×2 (f03-only 10 / 152),
+  phase-05 `node --test` surface **148/148** ×2 zero `not ok` (`f01-source-scan` **36**,
+  `f02-source-scan` **49** — re-pinned), `packages/storage` **8 / 169**, root `pnpm test`
+  **69 files / 2094 tests** (`NODE_ENV` unset + `production`; four-value matrix mandatory at the
+  regression), `tests/f01` **78/78**, `tests/f03` 76/76, `tests/f04` **whole 122/122**, `tests/f06`
+  56/56, `tests/f07` 56/56, phase-02 node **269/269** + isolated vitest **47 / 2372**, typecheck
+  **8** `Done`, lint/format 0, e2e 0, build **348.71 kB** │ gzip **108.40 kB** = `DR-71` baseline
+  (unchanged). Rulings: **`D-05-F03-01` → `B-05-06`** (F06 root-commands aggregate load flake,
+  QA-owned, not a rework, not a commit blocker; binding terms — report as measured, a red that
+  reproduces standalone or twice in a row is a real defect; any harness fix QA-only with
+  before → after); **`D-05-F03-02` CLOSED** (five stale Phase-05 scan arms fixed QA-only under
+  `DR-69 E`, every retired expectation replaced by an equal or stricter pin — nothing deleted or
+  loosened); **`B-05-01` CLOSED** (independent bite proof: `write` restored → `TS2578`);
+  **`REQ-F03-10`** read as one bullet per README block (AC-mandated); `crypto` `FORBIDDEN` entry
+  replaced by a **stricter** dedicated arm (`DR-70` item 3 honoured); `B-05-03`/`B-05-04`/`B-05-05`
+  stay open non-blocking (`B-05-04` now also exercised on the export path, watch item only);
+  escalation **E-05-01**/`DR-68` recorded default (B) stands. **`B-05-07` — F03 uncommitted at gate
+  time; commit AUTHORIZED** (`phase-05: file export and validated import [F03]`, **explicit paths
+  only, never `git add -A`**; `pnpm-lock.yaml`, `packages/storage/package.json`/`tsconfig.json` stay
+  out, `.vite/`/`.openidea/`/taste file stay out). **Next action: orchestrator commits F03, then QA
+  runs the full Phase 05 regression + the single phase-end fresh `git clone` (`B-05-07` carries the
+  expected numbers); PM then writes `phase-report.md` + `phase-gate.md` and the phase moves to
+  `awaiting_owner`.** Owner gate still required — no `OWNER_APPROVED.md`, nothing merged, no
+  milestone tag. No code, test or git write by PM; not blocked.
+- *(Superseded by the F03 gate above — kept as history:)* **Current (2026-12-21 — Phase 05 F02 gate, `DR-71`): Phase 05 `in_progress`, F01 and F02 ACCEPT at
   rework loop 0 — ALL F02 criteria PASS; current feature now F03.** Branch `phase-05-local-database`.
   Gate: `docs/reports/phase-05/features/F02-review-tables-migrations-persist-gate.md`; state
   `docs/reports/phase-05/state.md` (**F03**, rework loop 0, not blocked); decision `DR-71` in

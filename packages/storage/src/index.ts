@@ -1,4 +1,5 @@
 export * from './adapter';
+export * from './file-export';
 export * from './local-adapter';
 export * from './merge';
 export * from './migrations';

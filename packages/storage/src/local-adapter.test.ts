@@ -1,12 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  createLocalAdapter,
-  LocalAdapter,
-  STORAGE_FILE_EXPORT_PENDING,
-  type LocalAdapterOptions,
-} from './local-adapter';
+import { createLocalAdapter, LocalAdapter, type LocalAdapterOptions } from './local-adapter';
 import {
   COLLECTION_NAMES,
   type CollectionName,
@@ -486,28 +481,83 @@ describe('onChange', () => {
   });
 });
 
-describe('export / import placeholders', () => {
-  it('throws the pending message and changes nothing', async () => {
+describe('export / import delegation (F03)', () => {
+  it('export() covers every collection with schemaVersion, exportedAt and a checksum', async () => {
+    const { adapter, advance } = harness();
+    await adapter.write('plans', makeRecord({ id: 'p2' }));
+    await adapter.write('plans', makeRecord({ id: 'p1' }));
+    const review: SyncableRecord & { payload: string } = {
+      ...makeRecord({ id: 'r1' }),
+      payload: '<b>x</b>',
+    };
+    await adapter.write('runReviews', review);
+    advance(1_000);
+    await adapter.delete('plans', 'p2');
+
+    const blob = await adapter.export();
+
+    expect(blob.schemaVersion).toBe(2);
+    expect(blob.exportedAt).toBe('2026-03-01T08:00:01.000Z');
+    expect(blob.checksum).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(Object.keys(blob.collections)).toEqual([...COLLECTION_NAMES]);
+    expect(blob.collections.plans.map((row) => row.id)).toEqual(['p1', 'p2']);
+    expect(blob.collections.plans[1]?.deletedAt).toBe('2026-03-01T08:00:01.000Z');
+    expect(blob.collections.runReviews[0]).toMatchObject({ payload: '<b>x</b>' });
+    expect(blob.collections.activities).toEqual([]);
+  });
+
+  it('import() applies the blob and reports the counters', async () => {
+    const first = harness();
+    await first.adapter.write('plans', makeRecord({ id: 'p1' }));
+    const blob = await first.adapter.export();
+
+    const second = harness({ name: 'f03-import-target' });
+    const changes: StorageChange[] = [];
+    second.adapter.onChange((change) => changes.push(change));
+
+    await expect(second.adapter.import(blob)).resolves.toEqual({
+      added: 1,
+      updated: 0,
+      deleted: 0,
+      skipped: 0,
+    });
+    expect(await second.adapter.read('plans', 'p1')).toEqual(
+      await first.adapter.read('plans', 'p1'),
+    );
+    expect(changes).toEqual([]);
+  });
+
+  it('export -> deleteDatabase -> import -> export reproduces the same checksum', async () => {
     const { adapter } = harness();
     await adapter.write('plans', makeRecord({ id: 'p1' }));
-    const changes: StorageChange[] = [];
-    adapter.onChange((change) => changes.push(change));
+    const review: SyncableRecord & { notes: string; nested: { list: number[] } } = {
+      ...makeRecord({ id: 'r1' }),
+      notes: '<script>alert(1)</script>',
+      nested: { list: [1, 2, 3] },
+    };
+    await adapter.write('runReviews', review);
+    await adapter.delete('plans', 'p1');
 
-    const exportError: unknown = await adapter.export().catch((caught: unknown) => caught);
-    const importError: unknown = await adapter
-      .import({
-        schemaVersion: 1,
-        exportedAt: START_ISO,
-        checksum: 'a'.repeat(64),
-        collections: {} as Record<CollectionName, SyncableRecord[]>,
-      })
-      .catch((caught: unknown) => caught);
+    const before = await adapter.export();
+    await adapter.deleteDatabase();
+    const imported = await adapter.import(before);
+    const after = await adapter.export();
 
-    expect((exportError as Error).message).toBe(STORAGE_FILE_EXPORT_PENDING);
-    expect((importError as Error).message).toBe(STORAGE_FILE_EXPORT_PENDING);
-    expect(STORAGE_FILE_EXPORT_PENDING).toBe('FileExport is delivered in Phase 5 F03');
-    expect(changes).toEqual([]);
-    expect(await adapter.read('plans')).toHaveLength(1);
+    expect(imported).toEqual({ added: 2, updated: 0, deleted: 0, skipped: 0 });
+    expect(after.checksum).toBe(before.checksum);
+    expect(after.collections).toEqual(before.collections);
+  });
+
+  it('rejects a checksum-mismatched blob and changes no data', async () => {
+    const { adapter } = harness();
+    await adapter.write('plans', makeRecord({ id: 'p1' }));
+    const blob = await adapter.export();
+    const tampered = { ...blob, checksum: `sha256:${'0'.repeat(64)}` };
+
+    const error: unknown = await adapter.import(tampered).catch((caught: unknown) => caught);
+
+    expect((error as Error).name).toBe('ImportValidationError');
+    expect(await adapter.export()).toEqual(blob);
   });
 });
 

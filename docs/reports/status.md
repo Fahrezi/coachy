@@ -4,10 +4,11 @@
 - Current phase: **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — **`in_progress`**,
   branch `phase-05-local-database` (created from `integration` after the Phase 04 owner approval,
   `docs/reports/phase-04/OWNER_APPROVED.md`, 2026-12-21, "Authorized next phase: 05", 4-hour active-time
-  target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md` (current feature
-  **F03**; F01 and F02 accepted at rework loop 0), three feature cards `features/F01-dexie-local-adapter.md`,
+  target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md` (**all three
+  features ACCEPT** — F01, F02, F03, each at rework loop 0; next action: F03 commit + QA phase
+  regression), three feature cards `features/F01-dexie-local-adapter.md`,
   `features/F02-review-tables-migrations-persist.md`, `features/F03-file-export-import.md`; decisions
-  **DR-65 … DR-71**; time log `docs/reports/phase-05/time-log.md`. Scope: `LocalAdapter` on Dexie over
+  **DR-65 … DR-72**; time log `docs/reports/phase-05/time-log.md`. Scope: `LocalAdapter` on Dexie over
   the nine base collections (CRUD/filters/soft-delete/`onChange`, fake-indexeddb) → five review tables +
   v1→v2 migration registry + `navigator.storage.persist()` helper and the minimal Settings banner →
   FileExport (`schemaVersion` + checksum export, validated import with dry-run summary, corrupt/
@@ -77,6 +78,38 @@
   never `git add -A`; `pnpm-lock.yaml`/`packages/storage/package.json`/`tsconfig.json` stay out;
   QA fresh-clone re-check folded into the single phase-end clone. **Next: F03** (FileExport).
   No production code, test, config or git write by PM; no escalation open; not blocked.
+- **F03 — FileExport: export all fourteen collections with `sha256:` checksum, validated import with
+  dry-run summary, corrupt/mismatched reject with no data change — ACCEPT at rework loop 0**
+  (gate `docs/reports/phase-05/features/F03-file-export-import-gate.md`; **DR-72**). QA verdict
+  **PASS WITH NOTES**, **0 blocker / 0 major / 2 minor** (both QA-owned, pre-existing: `D-05-F03-01`
+  → **`B-05-06`**; `D-05-F03-02` → **fixed QA-only this round, CLOSED**); **AC-F03-1 … AC-F03-12 all
+  PASS**. Delivered `file-export.ts` (`ImportValidationError`, `canonicalExportJson`, `checksumOf`,
+  `exportAll`, `importAll`) + `LocalAdapter.export`/`import` delegation with
+  `STORAGE_FILE_EXPORT_PENDING` removed; `packages/storage/src` **14 → 16** files, runtime surface
+  **12 → 16** names (measured). Checksum cross-checked against an independent node `createHash`
+  implementation; 52-arm validation matrix (field paths only, no payload leak, byte-identical data
+  after every rejection); injected write failure rolls back with the original error re-thrown by
+  identity; round-trip `export → deleteDatabase → import → export` checksum-identical over 14
+  collections incl. tombstones, nested review payloads and hostile text; 7 000-record volume
+  boundary. Measured (QA, reproduced): phase-05 runner **29 files / 553** ×2 (f03-only 10 / 152),
+  phase-05 `node --test` surface **148/148** ×2 zero `not ok` (`f01-source-scan` **36**,
+  `f02-source-scan` **49** — re-pinned numbers), `packages/storage` **8 / 169**, root `pnpm test`
+  **69 files / 2094 tests** (`NODE_ENV` unset + `production`; the four-value matrix is mandatory in
+  the phase regression), `tests/f01` **78/78**, `tests/f03` **76/76**, `tests/f04` **whole
+  122/122**, `tests/f06` **56/56**, `tests/f07` **56/56**, phase-02 node **269/269** + isolated
+  vitest **47 / 2372**, typecheck **8** `Done`, lint/format 0, e2e 0, build **348.71 kB** │ gzip
+  **108.40 kB** = `DR-71` baseline (unchanged). **`B-05-01` CLOSED** (independent bite proof);
+  `REQ-F03-10` ruled as one bullet per README block (AC-mandated, `f03-readme` 10/10 + `f11` 19/19 +
+  `f07` 56/56); `crypto` `FORBIDDEN` entry replaced by a **stricter** dedicated arm (`DR-70` item 3
+  honoured). QA-owned repairs under `DR-69 E` confirmed (2 F03 fixture bugs, 5 stale Phase-05 scan
+  arms — nothing deleted or lowered). Opened **`B-05-06`** (F06 root-commands aggregate flake, QA-owned,
+  watch item at the regression) and **`B-05-07`** (F03 uncommitted → commit authorized:
+  `phase-05: file export and validated import [F03]`, explicit paths only, never `git add -A`;
+  `pnpm-lock.yaml`/`packages/storage/package.json`/`tsconfig.json` stay out). **All three Phase 05
+  features are ACCEPT.** **Next: commit F03, then QA's full Phase 05 regression + the single phase-end
+  fresh `git clone`, then PM `phase-report.md` + `phase-gate.md` → `awaiting_owner`** (owner gate
+  required; no `OWNER_APPROVED.md`, nothing merged, no milestone tag). No production code, test,
+  config or git write by PM; no escalation open; not blocked.
 - Phase 04 (historical record, **approved by the owner 2026-12-21**): **04 — planner (template engine and plan generator)** — **`awaiting_owner`** (phase
   complete, **stopped for owner review**): **all seven features ACCEPT** (F01, F02, F05, F06, F07 at
   rework loop 0; **F03 and F04 at rework loop 1**, both rounds closed); **QA Phase 04 full regression

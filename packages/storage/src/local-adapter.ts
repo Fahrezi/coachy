@@ -1,6 +1,7 @@
 import Dexie, { type DexieOptions, type Table } from 'dexie';
 
 import type { StorageAdapter } from './adapter';
+import { exportAll, importAll } from './file-export';
 import { applySchema, STORAGE_DB_NAME } from './schema';
 import {
   COLLECTION_NAMES,
@@ -11,12 +12,6 @@ import {
   type StorageChange,
   type SyncableRecord,
 } from './types';
-
-/**
- * Message thrown by the placeholder `export`/`import` members. F03 replaces
- * both with the real `FileExport` implementation and updates this pin.
- */
-export const STORAGE_FILE_EXPORT_PENDING = 'FileExport is delivered in Phase 5 F03';
 
 /** Upper bound of `ListQuery.limit` (`DR-66`). */
 const MAX_LIST_LIMIT = 10_000;
@@ -320,14 +315,20 @@ export class LocalAdapter implements StorageAdapter {
     });
   }
 
+  /**
+   * Export every collection into one blob (`REQ-F03-8`): the whole local
+   * database as JSON with `schemaVersion` and a `sha256:` checksum.
+   */
   async export(): Promise<ExportBlob> {
-    throw new Error(STORAGE_FILE_EXPORT_PENDING);
+    return exportAll(this.#db, this.#now());
   }
 
+  /**
+   * Import a blob written by `export`. Never a dry run here: the adapter contract
+   * has no options, so the default summary is applied all-or-nothing.
+   */
   async import(blob: ExportBlob): Promise<ImportResult> {
-    // F01 placeholder: the blob is never inspected or written until F03.
-    void blob;
-    throw new Error(STORAGE_FILE_EXPORT_PENDING);
+    return importAll(this.#db, blob);
   }
 
   onChange(cb: (change: StorageChange) => void): () => void {

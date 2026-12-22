@@ -6,14 +6,18 @@
  * `./merge` and gains `./schema`, `./migrations`, `./local-adapter`. The `src`
  * file set (exactly **14** files) is pinned by `f01-source-scan.test.mjs`.
  *
- * F02 (DR-69 B, pre-authorized, exact) widens this pin to the measured **12**
+ * F02 (DR-69 B, pre-authorized, exact) widened this pin to the measured **12**
  * runtime names — `REVIEW_COLLECTION_NAMES` is the only addition, and
  * `requestPersistentStorage` lives in `apps/web` so it is not part of this
- * surface. F03 replaces the placeholder and owns its own update of this list.
+ * surface. F03 replaces the placeholder and owns its own update of this list:
+ * `STORAGE_FILE_EXPORT_PENDING` retires and the five FileExport names join, so
+ * the surface is **16** (F03 card §Interface Contract).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
 import * as barrel from '../../../packages/storage/src/index';
+import * as fileExport from '../../../packages/storage/src/file-export';
+import * as localAdapterModule from '../../../packages/storage/src/local-adapter';
 import { createHarnessRegistry } from './f01-fixtures';
 
 const registry = createHarnessRegistry();
@@ -22,18 +26,22 @@ afterEach(async () => {
   await registry.disposeAll();
 });
 
-/** The contracted runtime surface: Phase 02's three + F01's eight + F02's one. */
+/** The contracted runtime surface: Phase 02's three + F01's eight + F02's one + F03's five. */
 const CONTRACTED_RUNTIME_SURFACE = [
   'COLLECTION_NAMES',
+  'ImportValidationError',
   'LocalAdapter',
   'REVIEW_COLLECTION_NAMES',
   'STORAGE_DB_NAME',
-  'STORAGE_FILE_EXPORT_PENDING',
   'STORAGE_MIGRATIONS',
   'STORAGE_SCHEMA_VERSION',
   'STORAGE_STORES_BY_VERSION',
   'applySchema',
+  'canonicalExportJson',
+  'checksumOf',
   'createLocalAdapter',
+  'exportAll',
+  'importAll',
   'isTombstone',
   'mergeRecords',
 ];
@@ -63,9 +71,9 @@ function methodNames(instance: object): string[] {
 }
 
 describe('exact barrel surface', () => {
-  it('exposes exactly the 12 contracted runtime names', () => {
+  it('exposes exactly the 16 contracted runtime names', () => {
     expect(Object.keys(barrel).sort()).toEqual([...CONTRACTED_RUNTIME_SURFACE].sort());
-    expect(Object.keys(barrel)).toHaveLength(12);
+    expect(Object.keys(barrel)).toHaveLength(16);
   });
 
   it('has no default export and no PACKAGE_NAME placeholder', () => {
@@ -95,7 +103,16 @@ describe('exact barrel surface', () => {
     expect(typeof barrel.applySchema).toBe('function');
     expect(typeof barrel.LocalAdapter).toBe('function');
     expect(typeof barrel.createLocalAdapter).toBe('function');
-    expect(barrel.STORAGE_FILE_EXPORT_PENDING).toBe('FileExport is delivered in Phase 5 F03');
+  });
+
+  it('F03 replaced the retired placeholder with the FileExport surface, by identity', () => {
+    expect('STORAGE_FILE_EXPORT_PENDING' in barrel).toBe(false);
+    expect('STORAGE_FILE_EXPORT_PENDING' in localAdapterModule).toBe(false);
+    expect(barrel.ImportValidationError).toBe(fileExport.ImportValidationError);
+    expect(barrel.canonicalExportJson).toBe(fileExport.canonicalExportJson);
+    expect(barrel.checksumOf).toBe(fileExport.checksumOf);
+    expect(barrel.exportAll).toBe(fileExport.exportAll);
+    expect(barrel.importAll).toBe(fileExport.importAll);
   });
 });
 

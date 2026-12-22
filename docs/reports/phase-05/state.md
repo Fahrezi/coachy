@@ -3,12 +3,14 @@
 - Phase: 05
 - Title: local-database
 - Status: in_progress
-- Current feature: F03
+- Current feature: none — **all three features ACCEPT** (F01, F02, F03, each at rework loop 0)
 - Feature order: F01, F02, F03
 - Rework loop: 0
 - Blocked: no
-- Next: developer builds F03 (`features/F03-file-export-import.md`); QA authors
-  `tests/phase-05/f03-file-export-import/**` in parallel
+- Next: orchestrator commits F03 (`phase-05: file export and validated import [F03]`, explicit paths
+  only — `B-05-07`), then **QA runs the full Phase 05 regression** + the single phase-end fresh
+  `git clone`; then PM writes `phase-report.md` + `phase-gate.md` and the status moves to
+  `awaiting_owner` (owner gate still required; no `OWNER_APPROVED.md`)
 
 ## F01 gate record (ACCEPT, rework loop 0 — `DR-70`)
 - Gate: `features/F01-dexie-local-adapter-gate.md`. QA **PASS WITH NOTES**, **0 blocker / 0 major /
@@ -55,6 +57,31 @@
   and `tsconfig.json` stay out (no new dependency); QA fresh-clone re-check stays in the single
   phase-end clone.
 
+
+## F03 gate record (ACCEPT, rework loop 0 — `DR-72`) — all features accepted
+- Gate: `features/F03-file-export-import-gate.md`. QA **PASS WITH NOTES**, **0 blocker / 0 major /
+  2 minor** (both QA-owned, pre-existing); **AC-F03-1 … AC-F03-12 all PASS**; phase-05 runner
+  **29 files / 553** ×2 (f03-only 10 / 152), phase-05 `node --test` surface **148/148** ×2 zero
+  `not ok` (`f01-source-scan` **36**, `f02-source-scan` **49**), `packages/storage` **8 / 169**,
+  root `pnpm test` **69 / 2094**, `tests/f01` 78/78, `tests/f03` 76/76, `tests/f04` whole **122/122**,
+  `tests/f06` 56/56, `tests/f07` 56/56, phase-02 node **269/269** + isolated vitest **47 / 2372**,
+  typecheck **8 × Done**, lint/format 0, build = `DR-71` baseline (348.71 kB │ gzip 108.40 kB,
+  precache 7 / 348.36 KiB), e2e 0.
+- Delivered: `file-export.ts` (`ImportValidationError`, `canonicalExportJson`, `checksumOf`,
+  `exportAll`, `importAll`) + `LocalAdapter.export`/`import` delegation with
+  `STORAGE_FILE_EXPORT_PENDING` removed; `packages/storage/src` **16** files, runtime surface **16**
+  names (measured).
+- `D-05-F03-01` (minor, QA-owned Phase-04 `tests/f06/root-commands.test.mjs` aggregate load flake)
+  → **`B-05-06`**; **`D-05-F03-02`** (five stale Phase-05 scan arms) → **fixed QA-only this round,
+  CLOSED**, no backlog item. **`B-05-01` CLOSED** (bite-proven); `B-05-03`/`B-05-04`/`B-05-05` stay
+  open non-blocking. `REQ-F03-10` ruled: one bullet per README block (AC-mandated).
+- Gate directive: **whole** `tests/f04` (122/122) run — satisfied at F03 QA.
+- Commit authorized (`DR-69 D`): `phase-05: file export and validated import [F03]` — explicit paths
+  only, never `git add -A`; `pnpm-lock.yaml`/`packages/storage/package.json`/`tsconfig.json` stay out.
+  Expected post-commit numbers: `B-05-07`.
+- Next: **QA Phase 05 full regression** (current + earlier phases, `DR-69 C` four-`NODE_ENV` matrix,
+  phase-02/phase-04 runners isolated, build-bearing earlier suites sequential, **one** fresh clone),
+  then PM `phase-report.md` + `phase-gate.md` → `awaiting_owner`. **No owner approval implied.**
 
 ## Notes
 - Scope: Dexie `LocalAdapter` over the nine base collections (F01) → five review tables + v1→v2

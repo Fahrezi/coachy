@@ -30,7 +30,6 @@ const CONTRACTED_RUNTIME_SURFACE = [
   'LocalAdapter',
   'REVIEW_COLLECTION_NAMES',
   'STORAGE_DB_NAME',
-  'STORAGE_FILE_EXPORT_PENDING',
   'STORAGE_MIGRATIONS',
   'STORAGE_SCHEMA_VERSION',
   'STORAGE_STORES_BY_VERSION',
@@ -38,6 +37,13 @@ const CONTRACTED_RUNTIME_SURFACE = [
   'createLocalAdapter',
   'isTombstone',
   'mergeRecords',
+  // F03 (DR-69 B, pre-authorized, exact): `STORAGE_FILE_EXPORT_PENDING` retires
+  // and the five FileExport names join, so the surface is 11 → 12 → 16.
+  'ImportValidationError',
+  'canonicalExportJson',
+  'checksumOf',
+  'exportAll',
+  'importAll',
 ];
 
 describe('AC-F02-1 — COLLECTION_NAMES is exactly the fourteen collections', () => {
@@ -89,9 +95,13 @@ describe('AC-F02-1 — REVIEW_COLLECTION_NAMES is exactly the five review tables
 });
 
 describe('AC-F02-1 / DR-69 B — the barrel surface grows by exactly one name', () => {
-  it('exposes exactly the twelve contracted runtime names', () => {
+  it('exposes exactly the sixteen contracted runtime names', () => {
     expect(Object.keys(barrel).sort()).toEqual([...CONTRACTED_RUNTIME_SURFACE].sort());
-    expect(Object.keys(barrel)).toHaveLength(12);
+    expect(Object.keys(barrel)).toHaveLength(16);
+  });
+
+  it('no longer exports the retired F01 placeholder', () => {
+    expect('STORAGE_FILE_EXPORT_PENDING' in barrel).toBe(false);
   });
 
   it('re-exports REVIEW_COLLECTION_NAMES by identity (never re-implemented)', () => {

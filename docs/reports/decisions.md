@@ -4487,6 +4487,64 @@ vitest **47 / 2372**; typecheck **8** `Done`; lint/format 0; e2e 0).
    equality; escalation **E-05-01** / `DR-68` recorded default (B) stands). Phase 05 stays
    `in_progress`, rework loop 0, not blocked; no owner approval implied.
 
+## DR-72: F03 gate — ACCEPT at rework loop 0 (all Phase 05 features accepted); `D-05-F03-01` backlogged, `D-05-F03-02` closed QA-only
+
+Raised at **Phase 05 F03 gate** (`docs/reports/phase-05/features/F03-file-export-import-gate.md`).
+QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 2 minor** (both QA-owned, pre-existing);
+**AC-F03-1 … AC-F03-12 all PASS** (phase-05 runner **29 files / 553** ×2, phase-05 `node --test` surface
+**148/148** ×2 zero `not ok`, `packages/storage` **8 / 169**, root `pnpm test` **69 files / 2094 tests**,
+`tests/f01` 78/78, `tests/f04` whole **122/122**, `tests/f03`/`f06`/`f07` green, phase-02 node
+**269/269** + isolated vitest **47 / 2372**, typecheck **8** `Done`, lint/format 0, build = `DR-71`
+baseline, e2e 0). `packages/storage/src` exact flat set **16** files, runtime surface **16** names
+(measured, identical to the `DR-69 B` prediction).
+
+1. **ACCEPT at rework loop 0** — nothing waived, nothing lowered, no rework round consumed. The
+   irreversible risk (a corrupt/checksum-mismatched file must not mutate data) is proven from both
+   sides: 52 validation arms and 12 corrupt variants leave `export()` byte-identical, and the injected
+   write failure rolls back with the original error re-thrown by identity; `B-05-01` is closed with an
+   independent bite proof.
+2. **`D-05-F03-01` (minor) → BACKLOG `B-05-06`**, not a rework, not a commit blocker: `tests/f06/
+   root-commands.test.mjs` (Phase-04 QA harness, unchanged this phase) failed its `pnpm typecheck` arm
+   in **1 of 3** aggregate runs (truncated pnpm log) while standalone it is exit 0 with 8 `Done` in 8 s
+   and 2 of 3 aggregate runs were `56/56, # fail 0` — a load flake in a `spawnSync` harness, not F03
+   behaviour, `DR-69 E` no-loop class. Binding terms in `B-05-06`.
+3. **`D-05-F03-02` (minor) → CLOSED at this gate, no backlog item.** Five stale Phase-05 scan arms
+   (four `f01-source-scan`, one `f02-source-scan`) were fixed **QA-only** under `DR-69 E` with
+   per-assertion before → after diffs; every retired expectation is replaced by an equal or **stricter**
+   pin (exact literal schema version, "exactly one `globalThis.crypto` outside string literals" +
+   no other `globalThis.*`, review names owner-split to `types.ts`, exact six-file colocated allowlist,
+   exact seven-specifier barrel list, positive `COLLECTION_NAMES` pin + retained bite control);
+   measured **36/36** and **49/49** ×2. No production or AC impact.
+4. **QA-owned repairs and `DR-69 B` re-pins confirmed in writing** as scoping-only, additive and
+   stricter (two F03-suite fixture bugs — the atomicity arm now asserts full-row identity, the
+   "no whitespace" arm now tests structural whitespace only plus a `JSON.stringify(JSON.parse(x)) === x`
+   round-trip; `tests/f01`/`tests/phase-02/f10`/`tests/phase-05/f01`/`f02` surface 12 → 16 and
+   `src` 14 → 16 pins; `tests/phase-02/f11` forbidden-claim inversion with the injected false claim
+   unchanged; `tests/f07` byte-identical). **`DR-70` item 3 honoured:** the blanket `[/\bcrypto\b/]`
+   `FORBIDDEN` entry is replaced by a **stricter** dedicated arm (single sanctioned `crypto.subtle` in
+   `file-export.ts` positively pinned, every other crypto access and every other module forbidden,
+   `node:crypto`/`createHash` still banned); all other entries byte-identical.
+5. **`REQ-F03-10` ruled: "at most one bullet in the what-exists section" = one bullet per block.**
+   Two README claims were false (one in "Exists now", one in "Does not exist yet"); AC-F03-12 cannot be
+   satisfied without both edits, so the two-bullet edit is **AC-mandated, not scope creep**: no third
+   change, `f03-readme` 10/10, `f11` 19/19, `f07` 56/56.
+6. **Measured numbers re-pinned** (`DR-69 C` "as measured"): `f01-source-scan` **36**, `f02-source-scan`
+   **49**, phase-05 `node --test` surface **148/148**, phase-05 vitest runner **29 / 553**, root
+   `pnpm test` **69 / 2094**, `packages/storage` **169**. Build stays at the `DR-71` baseline
+   (348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB) — F03 adds no bundle weight (storage package is
+   not bundled by `apps/web`).
+7. **Closed / unchanged:** **`B-05-01` CLOSED** (owner F03); **`B-05-02`** stays closed; **`B-05-03`**
+   (isolated phase-02 runner), **`B-05-04`** (`backendDB()`/`getAll()` seam, now exercised on the export
+   path over all fourteen collections — no owner action left in Phase 05), **`B-05-05`** (Phase 09) stay
+   open non-blocking. **E-05-01** (`DR-68`) recorded default (B) stands; owner may override at the phase
+   review.
+8. **All three Phase 05 features are now ACCEPT** (F01, F02, F03 — each at rework loop 0). Commit
+   authorized (`DR-69 D`): `phase-05: file export and validated import [F03]`, **explicit paths only,
+   never `git add -A`**; then QA's full Phase 05 regression + the **single** phase-end fresh `git clone`
+   (`B-05-07` carries the expected numbers), then PM writes `phase-report.md` + `phase-gate.md` and the
+   orchestrator sets `state.md` to `awaiting_owner`. Phase 05 stays `in_progress`; **no owner approval
+   implied**.
+
 
 
 

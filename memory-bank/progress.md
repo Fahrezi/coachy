@@ -863,8 +863,20 @@
   names; commit authorized `phase-05: review tables, v1→v2 migration registry, persist helper [F02]`,
   explicit paths only). `D-05-F02-01` → **`B-05-05`** (owner Phase 09 Settings UI, not a rework);
   **`B-05-02` CLOSED** (four-`NODE_ENV` matrix measured); `B-05-03`/`B-05-04` unchanged.
-  Current feature **F03**, rework loop 0, not blocked; `DR-65` … `DR-71`; escalation **E-05-01**
-  (`DR-68`, import-validation mechanism, recorded default, non-blocking)
+  **F03 ACCEPT at rework loop 0** (`DR-72`; QA **PASS WITH NOTES**, 0 blocker / 0 major / 2 minor,
+  **AC-F03-1 … AC-F03-12 PASS**; phase-05 runner **29 / 553** ×2, phase-05 `node --test`
+  **148/148** ×2, `packages/storage` **8 / 169**, root `pnpm test` **69 / 2094**, `tests/f01` 78/78,
+  `tests/f04` whole **122/122**, `tests/f03`/`f06`/`f07` green, phase-02 node **269/269** + isolated
+  vitest **47 / 2372**, build = `DR-71` baseline unchanged; FileExport over all 14 collections with
+  `sha256:` checksum, fail-closed validated import, dry-run, all-or-nothing apply, round-trip
+  equality; `src` **16** files, barrel **16** names). `D-05-F03-01` → **`B-05-06`** (F06 root-commands
+  aggregate flake, QA-owned watch item); `D-05-F03-02` **CLOSED QA-only**; **`B-05-01` CLOSED**;
+  `B-05-07` = F03 commit authorized + single phase-end clone.
+  **All three Phase 05 features ACCEPT (F01, F02, F03 — each at rework loop 0)**; current feature
+  **none**, rework loop 0, not blocked; `DR-65` … `DR-72`; escalation **E-05-01** (`DR-68`,
+  import-validation mechanism, recorded default, non-blocking). **Next: commit F03 → QA full Phase 05
+  regression + single fresh clone → PM `phase-report.md`/`phase-gate.md` → `awaiting_owner`.**
+  No owner approval implied.
 - [ ] 6 Activity import + backfill
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules

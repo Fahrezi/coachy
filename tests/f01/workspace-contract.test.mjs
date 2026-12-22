@@ -912,9 +912,17 @@ describe('REQ-F01-7 placeholder packages', () => {
         );
       }
 
-      // Positive pin: every module is re-exported by the barrel (F10's three
-      // plus the three F01 additions, F01 card §"Interface Contract").
-      for (const module of ['types', 'adapter', 'merge', 'schema', 'migrations', 'local-adapter']) {
+      // Positive pin: every module is re-exported by the barrel (F10's three,
+      // the three F01 additions and F03's `file-export`).
+      for (const module of [
+        'types',
+        'adapter',
+        'merge',
+        'schema',
+        'migrations',
+        'local-adapter',
+        'file-export',
+      ]) {
         assert.ok(
           new RegExp(`['"]\\./${module}['"]`).test(source),
           `the storage barrel must re-export ./${module}`,
@@ -937,8 +945,8 @@ describe('REQ-F01-7 placeholder packages', () => {
     // exact-set only, nothing removed or lowered): the exact `src` set gains
     // `schema{,.test}.ts`, `migrations{,.test}.ts` and
     // `local-adapter{,.test}.ts` — 8 -> 14 files, still exact
-    // `deepStrictEqual`. F02 widens it to 14 and F03 to 16.
-    it('src contains only the F01 .ts layout: seven modules + colocated tests, flat (14 files)', () => {
+    // `deepStrictEqual`. F02 keeps it at 14; F03 (file-export) extends it to 16.
+    it('src contains only the F03 .ts layout: eight modules + colocated tests, flat (16 files)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
@@ -948,6 +956,8 @@ describe('REQ-F01-7 placeholder packages', () => {
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'adapter.test.ts',
         'adapter.ts',
+        'file-export.test.ts',
+        'file-export.ts',
         'index.test.ts',
         'index.ts',
         'local-adapter.test.ts',
@@ -975,6 +985,10 @@ describe('REQ-F01-7 placeholder packages', () => {
       'index.ts': [],
       'merge.ts': [],
       'types.ts': [],
+      // F03 (DR-69 B, QA-only, pre-authorized, exact): the FileExport module takes
+      // a `Dexie` handle (`exportAll(db: Dexie, …)`, card §Interface Contract), so
+      // it imports the Dexie type and nothing else.
+      'file-export.ts': ['dexie'],
       'local-adapter.ts': ['dexie'],
       'migrations.ts': ['dexie'],
       'schema.ts': ['dexie'],
@@ -983,6 +997,10 @@ describe('REQ-F01-7 placeholder packages', () => {
       'types.test.ts': ['vitest'],
       'index.test.ts': ['fake-indexeddb', 'vitest'],
       'local-adapter.test.ts': ['fake-indexeddb', 'vitest'],
+      // F03 (DR-69 B, QA-only, pre-authorized, exact): the FileExport tests build a
+      // real Dexie handle over a fresh `IDBFactory`. Still an exact set — any
+      // further import still fails.
+      'file-export.test.ts': ['dexie', 'fake-indexeddb', 'vitest'],
       // F02 (DR-69 B, QA-only, pre-authorized, exact): the v1→v2 upgrade test
       // opens a genuine version-1 database, which needs `fake-indexeddb` here too.
       // Still an exact set — any further import still fails.
@@ -1043,9 +1061,9 @@ describe('REQ-F01-7 placeholder packages', () => {
       }
 
       // Positive pins (DR-55 bite control): the allowance cannot decay into an
-      // unused hole — Dexie is imported by exactly the three F01 production
-      // modules (plus their colocated tests), and `fake-indexeddb` only by
-      // colocated tests (DR-65 item 2).
+      // unused hole — Dexie is imported by exactly the four production modules
+      // (F03 adds `file-export.ts`) plus their colocated tests, and
+      // `fake-indexeddb` only by colocated tests (DR-65 item 2).
       const importersOf = (specifier) =>
         files
           .filter((file) =>
@@ -1055,9 +1073,11 @@ describe('REQ-F01-7 placeholder packages', () => {
       const dexieImporters = importersOf('dexie');
       assert.deepStrictEqual(
         dexieImporters.filter((file) => !file.endsWith('.test.ts')),
-        ['local-adapter.ts', 'migrations.ts', 'schema.ts'],
+        ['file-export.ts', 'local-adapter.ts', 'migrations.ts', 'schema.ts'],
       );
       assert.deepStrictEqual(dexieImporters, [
+        'file-export.test.ts',
+        'file-export.ts',
         'local-adapter.ts',
         'migrations.test.ts',
         'migrations.ts',
@@ -1065,10 +1085,10 @@ describe('REQ-F01-7 placeholder packages', () => {
         'schema.ts',
       ]);
       const fakeIndexedDbImporters = importersOf('fake-indexeddb');
-      // F02 (DR-69 B, QA-only, pre-authorized, exact): the v1→v2 upgrade suite
-      // builds a genuine version-1 database with raw `Dexie`, so it becomes the
-      // fourth colocated `fake-indexeddb` importer. Exact list, still test-only.
+      // F03 (DR-69 B, QA-only, pre-authorized, exact): the FileExport suite builds a
+      // real Dexie handle over a fresh `IDBFactory`, so it joins the test-only list.
       assert.deepStrictEqual(fakeIndexedDbImporters, [
+        'file-export.test.ts',
         'index.test.ts',
         'local-adapter.test.ts',
         'migrations.test.ts',

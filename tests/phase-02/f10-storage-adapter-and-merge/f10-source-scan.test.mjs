@@ -42,6 +42,8 @@ const MODULES = [
   'schema.ts',
   'migrations.ts',
   'local-adapter.ts',
+  // Phase 05 F03 (same DR-69 B authorization): the FileExport module joins the pin.
+  'file-export.ts',
 ];
 const COLOCATED_TESTS = [
   'index.test.ts',
@@ -51,6 +53,7 @@ const COLOCATED_TESTS = [
   'schema.test.ts',
   'migrations.test.ts',
   'local-adapter.test.ts',
+  'file-export.test.ts',
 ];
 
 /**
@@ -65,7 +68,7 @@ const APPROVED_MANIFEST = {
   dependencies: ['dexie'],
   devDependencies: ['fake-indexeddb'],
 };
-const DEXIE_MODULES = ['local-adapter.ts', 'migrations.ts', 'schema.ts'];
+const DEXIE_MODULES = ['file-export.ts', 'local-adapter.ts', 'migrations.ts', 'schema.ts'];
 
 /**
  * The contracted collection order. `DR-03` splits the Phase 4 and Phase 5 names:
@@ -669,10 +672,43 @@ describe('REQ-F10-8 — purity and privacy of the package', () => {
     ],
     'migrations.ts': [[/\bdexie\b/i, 'Dexie']],
     'schema.ts': [[/\bdexie\b/i, 'Dexie']],
+    // F03 (DR-68): the FileExport module hashes through `crypto.subtle`. The
+    // exemption is one named module for one named pattern, and the positive pin
+    // below keeps it from decaying into an unused hole.
+    'file-export.ts': [
+      [/\bdexie\b/i, 'Dexie'],
+      [/\bcrypto\b/, 'crypto'],
+    ],
   };
 
   const isExempt = (module, label) =>
     (PURITY_EXEMPTIONS[module] ?? []).some(([, exemptLabel]) => exemptLabel === label);
+
+  it('the sanctioned crypto access is the subtle digest API in file-export.ts (F03)', () => {
+    const code = readSource(join(STORAGE_SRC, 'file-export.ts'));
+
+    assert.equal(
+      (code.match(/\bcrypto\b/g) ?? []).length >= 1,
+      true,
+      'file-export.ts must reach the crypto API (DR-68)',
+    );
+    assert.equal(
+      /crypto\s*\.\s*(?!subtle)/.test(code),
+      false,
+      'file-export.ts must not use any crypto API other than subtle',
+    );
+    assert.equal(/\bnode:crypto\b|\bcreateHash\b/.test(code), false, 'no node hashing import');
+    for (const module of sourceModules()) {
+      if (module === 'file-export.ts') {
+        continue;
+      }
+      assert.equal(
+        /\bcrypto\b/.test(readSource(join(STORAGE_SRC, module))),
+        false,
+        `${module} must not touch crypto`,
+      );
+    }
+  });
 
   it('no module uses I/O, network, a clock, randomness, logging or code execution', () => {
     for (const module of sourceModules()) {
@@ -836,8 +872,8 @@ describe('REQ-F10-7 — index.ts is the barrel', () => {
     );
   });
 
-  it('re-exports the three F01 modules too (DR-69 B: the barrel array grows)', () => {
-    for (const module of ['schema', 'migrations', 'local-adapter']) {
+  it('re-exports the three F01 modules and F03 file-export too (DR-69 B: the barrel array grows)', () => {
+    for (const module of ['schema', 'migrations', 'local-adapter', 'file-export']) {
       assert.match(
         barrelSource,
         new RegExp(`export\\s+\\*\\s+from\\s+['"]\\./${module}['"]`),
@@ -848,7 +884,7 @@ describe('REQ-F10-7 — index.ts is the barrel', () => {
 });
 
 describe('layout — src/ holds only the contracted .ts files', () => {
-  it('contains the four F10 modules, the three F01 modules and their colocated tests', () => {
+  it('contains the four F10 modules, the three F01 modules, F03 file-export and their colocated tests', () => {
     const entries = srcEntries();
 
     assert.deepStrictEqual(

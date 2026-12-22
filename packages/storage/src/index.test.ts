@@ -58,25 +58,40 @@ describe('@coach/storage public barrel', () => {
     expect(barrel.STORAGE_MIGRATIONS).toBe(storageMigrationsModule);
     expect(Object.isFrozen(barrel.STORAGE_MIGRATIONS)).toBe(true);
     expect(typeof barrel.applySchema).toBe('function');
-    expect(barrel.STORAGE_FILE_EXPORT_PENDING).toBe('FileExport is delivered in Phase 5 F03');
+    // The retired placeholder is absent by construction: the exact key list below
+    // already pins every runtime name (`REQ-F03-8`).
+  });
+
+  it('re-exports the Phase 5 F03 FileExport surface', () => {
+    expect(typeof barrel.ImportValidationError).toBe('function');
+    expect(typeof barrel.canonicalExportJson).toBe('function');
+    expect(typeof barrel.checksumOf).toBe('function');
+    expect(typeof barrel.exportAll).toBe('function');
+    expect(typeof barrel.importAll).toBe('function');
+    expect(new barrel.ImportValidationError(['blob'])).toBeInstanceOf(Error);
+    expect(new barrel.ImportValidationError(['blob']).name).toBe('ImportValidationError');
   });
 
   it('exposes only the runtime contracts and no placeholder PACKAGE_NAME', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'COLLECTION_NAMES',
+      'ImportValidationError',
       'LocalAdapter',
       'REVIEW_COLLECTION_NAMES',
       'STORAGE_DB_NAME',
-      'STORAGE_FILE_EXPORT_PENDING',
       'STORAGE_MIGRATIONS',
       'STORAGE_SCHEMA_VERSION',
       'STORAGE_STORES_BY_VERSION',
       'applySchema',
+      'canonicalExportJson',
+      'checksumOf',
       'createLocalAdapter',
+      'exportAll',
+      'importAll',
       'isTombstone',
       'mergeRecords',
     ]);
-    expect(Object.keys(barrel)).toHaveLength(12);
+    expect(Object.keys(barrel)).toHaveLength(16);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
 });
@@ -100,12 +115,20 @@ describe('LocalAdapter type contract', () => {
   });
 
   it('rejects an implementation missing a required member at the type level', () => {
+    // `read` is the one overloaded member, so it is typed through the interface
+    // itself; every other member is a plain function. This keeps the guarded
+    // literal below non-assignable **only** because `write` is missing (`B-05-01`).
+    // A single arrow cannot express the two `read` overloads, hence the cast.
+    const read = (async (): Promise<
+      barrel.SyncableRecord[]
+    > => []) as unknown as StorageAdapter['read'];
+
     const complete = {
-      read: async (): Promise<barrel.SyncableRecord[]> => [],
+      read,
       list: async (): Promise<barrel.SyncableRecord[]> => [],
       delete: async (): Promise<void> => undefined,
       export: async (): Promise<barrel.ExportBlob> => {
-        throw new Error(barrel.STORAGE_FILE_EXPORT_PENDING);
+        throw new Error('not used by this type pin');
       },
       import: async (): Promise<barrel.ImportResult> => ({
         added: 0,

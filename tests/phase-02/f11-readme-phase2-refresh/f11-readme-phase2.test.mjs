@@ -668,13 +668,19 @@ function checkWhatExists(markdown, baseline) {
       ['fitness model', /fitness model/i],
       ['plan generator', /plan generator/i],
       ['template engine', /template engine/i],
+      // DR-69 B (Phase 05 F03, QA-only, pre-authorized, stricter): Phase 5 delivers
+      // the local database and FileExport, so a README that lists either as
+      // missing is a false claim. This replaces the Phase-2 "must contain
+      // `local database`" arm with its inverse — the guard still bites, on the
+      // Phase 5 truth instead of the Phase 2 state.
+      ['local database', /local database/i],
+      ['export/import', /export\/import/i],
     ]) {
       if (pattern.test(trainingBullet)) {
         problems.push(`training bullet still claims the ${label} is missing`);
       }
     }
     for (const [label, pattern] of [
-      ['local database', /local database/i],
       ['activity import', /activity import/i],
       ['check-ins', /check-ins/i],
       ['rule engine', /rule engine/i],
@@ -1063,11 +1069,23 @@ describe('F11 negative controls — a violating README must fail the guard', () 
   });
 
   it('a does-not-exist list that still claims schemas/units/storage contracts fail', () => {
+    // DR-69 B (Phase 05 F03, QA-only, pre-authorized): the mutation anchor is the
+    // *current* training bullet (Phase 5 removed `local database and
+    // export/import` from it, REQ-F03-10). The false claim the arm injects is
+    // unchanged, so the bite control still proves the guard rejects a README that
+    // re-declares delivered work as missing.
     const mutated = mutate(
-      '- Training features: local database and export/import, activity import, check-ins and the\n  review screens, the rule engine and its adjustments, onboarding, dashboard and future-paces\n  screens, the demo-data generator (Phases 5–11).',
-      '- Training features: schemas, units, storage contracts, fitness model, plan generator, local\n  database, activity import, check-ins, rule engine, onboarding and dashboard UI, demo-data\n  generator (Phases 2–11).',
+      '- Training features: activity import, check-ins and the review screens, the rule engine and its\n  adjustments, onboarding, dashboard and future-paces screens, the demo-data generator\n  (Phases 5–11).',
+      '- Training features: schemas, units, storage contracts, fitness model, plan generator, local\n  database and export/import, activity import, check-ins, rule engine, onboarding and dashboard\n  UI, demo-data generator (Phases 2–11).',
     );
-    assert.ok(checkWhatExists(mutated, BASELINE).length > 0);
+    const problems = checkWhatExists(mutated, BASELINE);
+
+    assert.ok(problems.length > 0);
+    // The injected false claims are named, so the arm cannot pass on an
+    // unrelated complaint.
+    assert.ok(problems.some((problem) => /schemas|units|storage contracts/.test(problem)));
+    assert.ok(problems.some((problem) => /local database/.test(problem)));
+    assert.ok(problems.some((problem) => /export\/import/.test(problem)));
   });
 
   it('a drop of a Phase 1 exists-now bullet is rejected', () => {

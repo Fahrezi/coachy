@@ -3,7 +3,8 @@
  * helper and the Settings banner (AC-F02-11, REQ-F02-8, DR-67, DR-69 B).
  *
  * Read-only structural pins the behavioural suites cannot express:
- *   - `packages/storage/src` stays the exact 14-file flat set (F02 adds no file);
+ *   - `packages/storage/src` is the exact 16-file flat set (F02 added no file;
+ *     F03 adds `file-export{,.test}.ts`);
  *   - the review names live in `types.ts` in the contracted order, and the barrel
  *     still re-exports the same six modules;
  *   - the import allowlist is unchanged: relative modules plus `dexie` only in the
@@ -54,6 +55,7 @@ const ALL_COLLECTIONS = [...BASE_COLLECTIONS, ...REVIEW_COLLECTIONS];
 
 const PRODUCTION_MODULES = [
   'adapter.ts',
+  'file-export.ts',
   'index.ts',
   'local-adapter.ts',
   'merge.ts',
@@ -64,6 +66,7 @@ const PRODUCTION_MODULES = [
 
 const COLOCATED_TESTS = [
   'adapter.test.ts',
+  'file-export.test.ts',
   'index.test.ts',
   'local-adapter.test.ts',
   'merge.test.ts',
@@ -72,14 +75,22 @@ const COLOCATED_TESTS = [
   'types.test.ts',
 ];
 
-/** The exact flat `src` set: 14 files at F02 (DR-69 B). */
+/** The exact flat `src` set: 16 files at F03 (DR-69 B: 14 -> 16). */
 const EXACT_SRC_SET = [...PRODUCTION_MODULES, ...COLOCATED_TESTS].sort();
 
-/** `dexie` is allowed in exactly these three modules (DR-69 B). */
-const DEXIE_MODULES = ['local-adapter.ts', 'migrations.ts', 'schema.ts'];
+/** `dexie` is allowed in exactly these four modules (DR-69 B). */
+const DEXIE_MODULES = ['file-export.ts', 'local-adapter.ts', 'migrations.ts', 'schema.ts'];
 
-/** The six modules the barrel must re-export. */
-const BARREL_MODULES = ['types', 'adapter', 'merge', 'schema', 'migrations', 'local-adapter'];
+/** The seven modules the barrel must re-export (F03 adds ./file-export). */
+const BARREL_MODULES = [
+  'types',
+  'adapter',
+  'merge',
+  'schema',
+  'migrations',
+  'local-adapter',
+  'file-export',
+];
 
 const STORE_INDEX_STRING = 'id, updatedAt, deletedAt';
 
@@ -173,8 +184,8 @@ function webSourceFiles() {
     .map((file) => file.replace('apps/web/src/', ''));
 }
 
-describe('layout — `packages/storage/src` is unchanged by F02 (DR-69 B)', () => {
-  it('is flat and holds exactly the contracted 14 files', () => {
+describe('layout — `packages/storage/src` holds the exact 16-file set at F03 (DR-69 B)', () => {
+  it('is flat and holds exactly the contracted files', () => {
     const entries = srcEntries();
 
     assert.deepStrictEqual(
@@ -188,10 +199,11 @@ describe('layout — `packages/storage/src` is unchanged by F02 (DR-69 B)', () =
     );
   });
 
-  it('adds no file-export module and no persist helper inside packages/storage', () => {
+  it('F03 adds its file-export pair and no persist helper inside packages/storage', () => {
     const names = srcEntries().map((entry) => entry.name);
 
-    assert.equal(names.includes('file-export.ts'), false, 'file-export.ts belongs to F03');
+    assert.equal(names.includes('file-export.ts'), true, 'F03 delivers file-export.ts here');
+    assert.equal(names.includes('file-export.test.ts'), true, 'F03 delivers its colocated test');
     assert.equal(
       names.some((name) => /persist/i.test(name)),
       false,
@@ -328,9 +340,12 @@ describe('REQ-F02-1 — the barrel still re-exports the same six modules', () =>
     }
   });
 
-  it('re-exports exactly ./types, ./adapter, ./merge and the three F01 modules', () => {
+  it('re-exports exactly ./types, ./adapter, ./merge, the three F01 modules and F03 ./file-export', () => {
     assert.deepStrictEqual(importSpecifiers(modulePath('index.ts')).sort(), [
       './adapter',
+      // F03 (DR-69 B, QA-only, pre-authorized, exact): the FileExport module joins
+      // the barrel; still an exact list, so a missing or extra module fails.
+      './file-export',
       './local-adapter',
       './merge',
       './migrations',
@@ -460,7 +475,6 @@ describe('REQ-F02-8 — purity and privacy of `packages/storage`', () => {
     [/\bperformance\.now\b/, 'performance.now'],
     [/\bgetRandomValues\b/, 'getRandomValues'],
     [/\brandomUUID\b/, 'randomUUID'],
-    [/\bcrypto\b/, 'crypto'],
     [/\bsetTimeout\b|\bsetInterval\b/, 'a timer'],
     [/\beval\s*\(/, 'eval('],
     [/\bnew\s+Function\s*\(/, 'new Function('],
@@ -482,6 +496,16 @@ describe('REQ-F02-8 — purity and privacy of `packages/storage`', () => {
     'local-adapter.ts': /options\.now\s*\?\?\s*\(\(\)\s*=>\s*new Date\(\)\.toISOString\(\)\)/,
   };
 
+  /**
+   * F03 (DR-68): the FileExport module hashes the canonical JSON through
+   * `crypto.subtle`. The single access is pinned as one exact snippet in
+   * `file-export.ts` and neutralised before the `FORBIDDEN` sweep, so any second
+   * `crypto` mention — or any other crypto API — still fails.
+   */
+  const SANCTIONED_SUBTLE = {
+    'file-export.ts': /crypto\s*\.\s*subtle/,
+  };
+
   const withoutSanctionedClockDefault = (name) => {
     const code = readSource(modulePath(name));
     const sanctioned = SANCTIONED_CLOCK_DEFAULT[name];
@@ -496,10 +520,41 @@ describe('REQ-F02-8 — purity and privacy of `packages/storage`', () => {
     return code.replace(sanctioned, 'options.now');
   };
 
+  const withoutSanctioned = (name) => {
+    const code = withoutSanctionedClockDefault(name);
+    const subtle = SANCTIONED_SUBTLE[name];
+    if (subtle === undefined) {
+      return code;
+    }
+    assert.equal(
+      (code.match(new RegExp(subtle.source, 'g')) ?? []).length >= 1,
+      true,
+      `${name} must reach crypto.subtle at least once (DR-68)`,
+    );
+    return code.replace(new RegExp(subtle.source, 'g'), 'subtle');
+  };
+
+  it('reaches crypto.subtle only in file-export.ts', () => {
+    for (const name of PRODUCTION_MODULES) {
+      const code = readSource(modulePath(name));
+
+      if (name === 'file-export.ts') {
+        assert.match(code, /crypto\s*\.\s*subtle/);
+        assert.equal(
+          /crypto\s*\.\s*(?!subtle)/.test(code),
+          false,
+          'file-export.ts must not use any other crypto API',
+        );
+        continue;
+      }
+      assert.equal(/\bcrypto\b/.test(code), false, `${name} must not touch crypto (F03)`);
+    }
+  });
+
   it('reads the host clock only as the single contracted injected-now default', () => {
     for (const name of PRODUCTION_MODULES) {
       assert.equal(
-        /\bnew\s+Date\s*\(\s*\)/.test(withoutSanctionedClockDefault(name)),
+        /\bnew\s+Date\s*\(\s*\)/.test(withoutSanctioned(name)),
         false,
         `${name} must not read the host clock with a bare new Date()`,
       );
@@ -508,7 +563,7 @@ describe('REQ-F02-8 — purity and privacy of `packages/storage`', () => {
 
   it('no production module logs, uses the network, randomness or code execution', () => {
     for (const name of PRODUCTION_MODULES) {
-      const code = withoutSanctionedClockDefault(name);
+      const code = withoutSanctioned(name);
       for (const [pattern, label] of FORBIDDEN) {
         assert.equal(pattern.test(code), false, `${name} must not use ${label}`);
       }
@@ -549,18 +604,27 @@ describe('REQ-F02-8 — purity and privacy of `packages/storage`', () => {
   });
 });
 
-describe('REQ-F02-8 — no FileExport yet (F03 owns it)', () => {
-  it('no production module references file-export, exportAll, importAll or a checksum', () => {
+describe('REQ-F03-8 — FileExport is delivered (the F02 absence pin, inverted positively)', () => {
+  it('the file-export module owns the export/import surface and the checksum', () => {
+    const code = readSource(modulePath('file-export.ts'));
+
+    for (const token of ['canonicalExportJson', 'checksumOf', 'exportAll', 'importAll']) {
+      assert.equal(code.includes(token), true, `file-export.ts must declare ${token}`);
+    }
+    assert.match(code, /ImportValidationError/);
+    assert.match(code, /\bsha256\b|subtle\.digest/i, 'file-export.ts must hash the canonical form');
+  });
+
+  it('no other production module computes a checksum or hashes anything', () => {
     for (const name of PRODUCTION_MODULES) {
+      if (name === 'file-export.ts') {
+        continue;
+      }
       const code = readSource(modulePath(name));
 
-      for (const token of ['file-export', 'exportAll', 'importAll', 'ImportValidationError']) {
-        assert.equal(code.includes(token), false, `${name} must not reference ${token} (F03)`);
-      }
-      // `ExportBlob.checksum: string` is the untouched Phase-02 shape REQ-F02-1
-      // keeps for F03 to fill: only that bare declaration survives, and only in
-      // types.ts. Any computation, default, argument, return or any `checksum`
-      // mention in another module still fails.
+      // `ExportBlob.checksum: string` is the untouched Phase-02 shape: only that
+      // bare declaration survives, and only in types.ts. Any computation, default,
+      // argument, return or any `checksum` mention in another module still fails.
       if (name === 'types.ts') {
         assert.deepStrictEqual(
           code.match(/\bchecksum\b[^;\n]*/g) ?? [],
@@ -568,24 +632,27 @@ describe('REQ-F02-8 — no FileExport yet (F03 owns it)', () => {
           'types.ts may only declare the ExportBlob.checksum field',
         );
       } else {
-        assert.equal(/\bchecksum\b/.test(code), false, `${name} must not compute a checksum (F03)`);
+        assert.equal(/\bchecksum\b/.test(code), false, `${name} must not compute a checksum`);
       }
       assert.equal(
         /\bsha256\b|\bcreateHash\b|subtle\.digest/i.test(code),
         false,
-        `${name} must not hash anything (F03)`,
+        `${name} must not hash anything`,
       );
     }
   });
 
-  it('the F01 placeholder is still the only export/import path, with the exact message', () => {
-    const localAdapter = readRaw(modulePath('local-adapter.ts'));
+  it('local-adapter delegates both members to the FileExport module (F03, REQ-F03-8)', () => {
+    const localAdapter = readSource(modulePath('local-adapter.ts'));
 
-    assert.match(
-      localAdapter,
-      /STORAGE_FILE_EXPORT_PENDING\s*=\s*'FileExport is delivered in Phase 5 F03'/,
-      'the placeholder constant must stay byte-identical for F03 to replace',
+    assert.equal(
+      /STORAGE_FILE_EXPORT_PENDING/.test(localAdapter),
+      false,
+      'the F01 placeholder constant must be gone',
     );
+    assert.match(localAdapter, /from\s+['"]\.\/file-export['"]/);
+    assert.match(localAdapter, /\bexportAll\s*\(/);
+    assert.match(localAdapter, /\bimportAll\s*\(/);
   });
 });
 
