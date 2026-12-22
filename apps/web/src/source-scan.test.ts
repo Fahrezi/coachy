@@ -53,6 +53,12 @@ describe('web source invariants', () => {
     expect(paths).toContain('./routes/SettingsPage.tsx');
     expect(paths).toContain('./routes/NotFoundPage.tsx');
     expect(paths).toContain('./dev/LoadDemoProfileStub.tsx');
+    // Phase 06 F01 (DR-76 item 2, pre-authorized, additive): the written modules are scanned.
+    expect(paths).toContain('./import/types.ts');
+    expect(paths).toContain('./import/activity.ts');
+    expect(paths).toContain('./import/duplicates.ts');
+    expect(paths).toContain('./import/activityStore.ts');
+    expect(paths).toContain('./storage/localDb.ts');
   });
 
   it('contains no network access outside the health client', () => {
@@ -163,6 +169,21 @@ describe('web source invariants', () => {
         /Storage permission was denied\. Your data stays on this device, but the browser may clear it\./,
       ),
     ).toStrictEqual(['./routes/SettingsPage.tsx']);
+  });
+
+  // DR-74 §C / AC-F01-10 (Phase 06 F01, pre-authorized, additive): WebCrypto is the single digest
+  // path for the import write path, and it lives in exactly one module. Positive pins only.
+  const DUPLICATES_MODULE = './import/duplicates.ts';
+
+  it('F01: crypto.subtle has exactly one call site, in the duplicate helper', () => {
+    expect(filesMatching(/crypto\s*\.\s*subtle/)).toStrictEqual([DUPLICATES_MODULE]);
+  });
+
+  it('F01: the duplicate and digest helpers never touch the network', () => {
+    const duplicates = entries.find(([path]) => path === DUPLICATES_MODULE)?.[1] ?? '';
+
+    expect(duplicates).toMatch(/subtle\.digest/);
+    expect(duplicates).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\//);
   });
 
   it('contains no HTML injection surface', () => {

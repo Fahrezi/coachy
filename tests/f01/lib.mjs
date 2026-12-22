@@ -103,6 +103,25 @@ export const DR69_PACKAGE_IMPORTER_SHAPE = {
   },
 };
 
+/**
+ * DR-74 §A (Phase 06 F01, QA-only re-pin, pre-authorized by DR-76 item 2, exact
+ * and additive): the four names `apps/web` may declare in Phase 6 — the two
+ * internal workspace links (`workspace:*`, not external dependencies) and the
+ * two MIT parser libraries DR-74 approves for the FIT/GPX/TCX import.
+ *
+ * The map above stays a per-importer membership check: nothing was deleted, no
+ * name outside DR-06 + DR-09 + DR-74 is permitted, and the `packages/*` arms are
+ * untouched. `dexie` is still forbidden as a *declared* `apps/web` dependency
+ * (`tests/f04/dependency-contract.test.mjs`); the sanctioned path is the
+ * `@coach/storage` link and its transitive copy.
+ */
+export const DR74_APP_DEPS_WEB = [
+  '@coach/shared',
+  '@coach/storage',
+  'fit-file-parser',
+  'fast-xml-parser',
+];
+
 /** DR-06 per-app dependency allowlist (runtime + dev combined), amended by DR-09. */
 export const DR06_APP_DEPS = {
   api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
@@ -121,6 +140,12 @@ export const DR06_APP_DEPS = {
     'jsdom',
     'vitest',
     ...DR09_APP_DEPS.web,
+    // Phase 06 F01 QA-only re-pin (DR-74 §D / DR-76 item 2, pre-authorized,
+    // additive and exact): `apps/web` gains the two internal workspace links and
+    // the two approved parser libraries (DR-74 §A items 1-3). The membership
+    // check is unchanged — no name outside this list is permitted, no assertion
+    // was removed, and the lockfile/resolved-copy pins stay in place.
+    ...DR74_APP_DEPS_WEB,
   ],
 };
 

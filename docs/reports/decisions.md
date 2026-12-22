@@ -4602,6 +4602,185 @@ Raised at **Phase 05 phase gate** (`docs/reports/phase-05/phase-gate.md`; report
    is only eligible after the Phase 11 owner approval), no deploy or secret command was run, and PM made
    no code, test, config or git change. No escalation open; not blocked.
 
+## DR-74: Phase 6 dependencies — `fit-file-parser` + `fast-xml-parser` in `apps/web`, the two workspace links, and the worker/test setup
+
+Raised at **Phase 06 planning** (AGENTS.md: "no new dependency without PM record in
+`docs/reports/decisions.md`"). The build-plan Phase 7 prompt names `fit-file-parser` for FIT and "a small
+XML parser" for GPX/TCX; the import must be client-side and off the main thread.
+
+**A. Dependencies (approved, MIT/free, no account, no paid service, no new tool).**
+1. **`fit-file-parser`** — a **runtime** dependency of `apps/web`, FIT only, 3.x line (specifier and
+   resolved version stated in the F01 dev report; **one** resolved copy in `pnpm-lock.yaml`). Imported by
+   `apps/web/src/import/parse/fit.ts` only.
+2. **`fast-xml-parser`** — a **runtime** dependency of `apps/web`, GPX/TCX only, current major line
+   (specifier/resolved version in the F01 dev report; one copy). Imported by
+   `apps/web/src/import/parse/{gpx,tcx}.ts` only. Chosen over a hand-written reader because it is small,
+   dependency-free, worker-safe and auditable, and over a DOM parser because `DOMParser` does not exist
+   in a Web Worker. Entity safety is enforced by the phase, not the library: any `<!DOCTYPE`/`<!ENTITY`
+   is refused before parse and `htmlEntities` is off, so no external or custom entity is ever expanded.
+3. **`@coach/shared` and `@coach/storage` are added to `apps/web` as `workspace:*` links** (internal, not
+   external dependencies). The app needs the shared `Activity`/`ActivityLap`/`Plan` types and schema and
+   the Phase 5 `LocalAdapter`; duplicating either would fork the contract. No other package manifest
+   changes: `packages/shared`, `packages/fitness` and `packages/planner` are untouched.
+4. **`packages/storage/package.json` gains one additive key only** — `"exports": { ".": "./src/index.ts" }`
+   — because it has no entry-point field today and `apps/web` cannot resolve it under
+   `moduleResolution: Bundler` (the DR-49 B precedent). Nothing else in that manifest changes; its `dexie`
+   / `fake-indexeddb` set and its `src` file set stay exactly as Phase 5 left them.
+5. **No other dependency**: no `zod` addition (apps/web already declares `zod ^4.6.7`), no
+   `fake-indexeddb` in `apps/web` (DR-74 §C), no date/hash/crypto library, no `dexie-react-hooks`, no
+   TanStack Query, no Playwright, no XML/CSV helper beyond the two libraries above, nothing added to the
+   root manifest or scripts.
+6. `pnpm install` runs **once in F01** and `pnpm-lock.yaml` is committed **with the F01 commit only**
+   (DR-69 D). Stop-and-report: if either library fails to install, typecheck or build for a browser/worker
+   target (Node-only API, unusable bundle), the developer **stops and reports**; PM then records a
+   fallback (hand-written FIT decoder and/or strict-subset XML reader) rather than adding a second
+   library.
+
+**B. Worker boundary.** The parse entry points are **pure modules** (`apps/web/src/import/parse/**`, no
+DOM, no worker globals, no I/O) so they run unchanged in `node`, in `jsdom` and in a worker.
+`apps/web/src/import/parse.worker.ts` is a **thin adapter** (message in → `parseActivityFile` → message
+out, every throw converted to a failure reply, no logging, no other logic);
+`apps/web/src/import/workerClient.ts` is the **only** `new Worker(` call site and is a **one-shot** client
+(terminate in every outcome, 10 s timeout → `ImportError`). This keeps the responsive-UI requirement real
+while making every behaviour testable without a real worker.
+
+**C. Test setup — no new test dependency, no Worker/IndexedDB in unit tests.** `apps/web` is a `jsdom`
+Vitest project with neither a `Worker` constructor nor IndexedDB. Components therefore receive
+`ImportServices` (`store`, `parseFile`, `now`, `timeZone`) through a context, so acceptance tests inject
+an in-memory `ActivityStore` fake (implementing `StorageAdapter`, no Dexie) and a fake `ParseFile`; the
+worker client is covered with an injected `createWorker` double. The real store
+(`createBrowserActivityStore`, `createLocalAdapter`) and the real worker are exercised by the browser
+build plus source pins (single `new Worker(` site, single `crypto.subtle` site). Nothing is added to the
+root `vitest.config.ts` or to the 11-script root inventory.
+
+**D. Guard impact (pre-authorized QA-only, `DR-76` item 2, exact values in the cards).**
+`tests/f01/lib.mjs` `DR06_APP_DEPS.web`, `tests/f01/workspace-contract.test.mjs` (apps/web arm +
+`packages/storage` manifest `exports`), `tests/f04/dependency-contract.test.mjs`
+(`ALLOWED_RUNTIME`/`REQUIRED_RUNTIME`), `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` (only if
+it pins the storage manifest key set) and the two dev-owned files
+`apps/web/src/source-scan.test.ts` / `apps/web/src/routes/pages.test.tsx`. Nothing is deleted, skipped or
+loosened; every addition is exact and positive-pinned; bite controls stay; per-assertion before → after is
+reported. `FORBIDDEN` lists stay byte-identical — `dexie` remains forbidden as a **declared** `apps/web`
+dependency; the sanctioned path is the `@coach/storage` link, whose transitive `dexie` is expected.
+
+## DR-75: Phase 6 contract defaults where the build plan is silent
+
+The build plan fixes the fields, the formats, the 10 MB cap, the 70 %/30 % match bands, the missed rule
+and the backfill allowance; it does not fix the following. Each is a **PM default**, behaviour-changing
+only where the spec is silent, and each is pinned by a QA acceptance test as the recorded contract (never
+as a permanent guarantee):
+
+1. **Storage target.** Activities are stored through the Phase 5 `LocalAdapter` in the `activities`
+   collection. Laps stay **embedded** in the activity document (REQ-F04-7); the `laps` collection is not
+   written in Phase 6. No schema, collection or schema-version change.
+2. **Duplicate similarity.** A duplicate is (a) an equal non-null `fileSha256`, or (b) a start time within
+   `±300 s` **and** a distance within `5 %` of the larger distance. Ties resolve to the earliest
+   `startTime`, then the lowest `id`. A detected duplicate is **refused with no write** and no override
+   exists in Phase 6 (recorded as a backlog observation).
+3. **Match bands.** `ratio = sum(matched distanceM) / plannedDistanceM` over integers;
+   `>= 0.7` → `done`, `0.3 <= ratio < 0.7` → `partial`, `< 0.3` → **not** `done`/`partial`, so the date
+   decides (`missed` in the past, `pending` today/future). Multiple same-day matched activities **sum**.
+   Strength sessions are always `pending` (Phase 7 owns strength matching). A `plannedDistanceM === 0`
+   run session is `pending` unless an activity is explicitly linked to it, then `done`.
+4. **Session status is derived, never stored.** `matchActivities` runs on every read; app open recomputes
+   with `today = deriveLocalDate(now(), timeZone)`. No `plans` record is mutated to carry a status.
+5. **Backfill.** Any past date is accepted — including dates before the plan's first week and before the
+   app existed; there is no lower bound beyond the shared instant grammar. A start time more than **5
+   minutes** in the future is rejected with a field error. A backfilled activity matches as soon as a plan
+   covers its date, with no migration step.
+6. **Timezone.** `localDate` and the form's `datetime-local` field use `settings.timezone` when a settings
+   record exists, else the runtime `Intl.DateTimeFormat().resolvedOptions().timeZone`; the conversion is
+   the shared `toLocalDate` (explicit IANA zone, process `TZ` irrelevant). An unknown zone is a
+   fail-closed `RangeError`.
+7. **Split fallback.** Device laps win when present (`1..500` positive-distance laps); otherwise 1 km
+   auto-splits are built from cumulative-distance points, including a final partial split `> 0 m`, capped
+   at 500 laps; otherwise `laps: []`. `splitSource` records which path produced them.
+8. **Cadence unit.** Steps per minute, from `avg_running_cadence` (FIT) or the known `Cadence`/
+   `gpxtpx:cad` elements (GPX/TCX); a bike cadence is **never** doubled into a step cadence — absent means
+   `null`.
+9. **Rounding.** Distance to the nearest integer meter, durations to the nearest integer second, averages
+   rounded half-up; FIT `movingTimeS` falls back `total_moving_time → total_timer_time → elapsed`.
+10. **Page placement.** The import and manual-entry UI live on the existing `/plan` route: no new route, no
+    new nav entry, no new `<a>`, `h1` stays `Plan`. The dev-owned `pages.test.tsx` page pin is re-pinned
+    **exactly** (F03 and F04) with before → after in the dev report; other pages stay byte-identical.
+11. **Error surface.** Only `ImportError` escapes the parsers, `code` one of
+    `too-large | unsupported-format | corrupt | no-records`, message ≤ 200 characters with no file
+    content, file name, URL or record value. The same rule holds for field errors and duplicate messages.
+
+No acceptance criterion, tolerance, threshold or guardrail from the build plan is changed by DR-74/DR-75.
+
+## DR-76: Phase 6 test layout, execution caps, and the pre-authorized QA guard re-pin pass
+
+Raised at **Phase 06 planning**, under `docs/reports/phase-06/execution-rules.md` and the owner's
+2026-12-22 approval note ("apply faster execution rules to Phase 6").
+
+1. **Layout.** QA suites live under `tests/phase-06/fNN-<slug>/**` with a QA-owned
+   `tests/phase-06/vitest.config.ts` (`root: tests/phase-06`, `include: ['f*/**/*.test.ts']`,
+   `environment: 'node'`, `env: { NODE_ENV: 'test' }`, `testTimeout: 20_000` per the `B-02-22`/`B-05-08`
+   headroom precedent), run **isolated**. Component suites may use `jsdom` per project via an explicit
+   `environmentMatchGlobs`-style declaration inside that QA config; the root `vitest.config.ts`, the root
+   scripts and the 11-script inventory stay untouched. Synthetic fixtures live under
+   `tests/fixtures/phase-06/**` with a deterministic committed generator; no real health data (AGENTS).
+2. **Pre-authorized QA-only re-pins (exact, additive, nothing lowered).** Named files and expected values
+   are in each card; the families are: `tests/f01/lib.mjs` (`DR06_APP_DEPS.web` + four names),
+   `tests/f01/workspace-contract.test.mjs` (apps/web arm; `packages/storage` manifest gains `exports`),
+   `tests/f04/dependency-contract.test.mjs` (`ALLOWED_RUNTIME`/`REQUIRED_RUNTIME` + the four names,
+   `FORBIDDEN` byte-identical), `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` (only if it pins
+   the storage manifest key set), and the two dev-owned `apps/web` files
+   (`source-scan.test.ts` additive pins, `routes/pages.test.tsx` exact `PlanPage` re-pin in F03 and F04).
+   Every item is subject to the DR-55 (1)-(5) conditions (exact sets/arrays, nothing deleted/skipped/
+   loosened, new symbols positively pinned, bite controls kept, per-assertion before → after reported and
+   reviewed at the gate). QA never waits for a PM round trip inside this list.
+3. **One guard re-pin pass per phase.** Feature QA updates only the pins its own feature breaks. All
+   remaining cross-phase re-pins happen in **one** QA pass after F04, before the phase regression; a stale
+   pin is listed in the feature report instead of being re-pinned repeatedly.
+4. **Caps.** Per feature: ≤ **50** Vitest acceptance tests and ≤ **15** `node --test` guards (allocated:
+   F01 28/6, F02 40/6, F03 34/8, F04 40/10). **No mutation testing**, **no cross-timezone matrix**
+   (an explicit IANA zone is injected instead), **no full root gauntlet per feature** (feature suite plus
+   directly affected tests), **one QA verify pass plus at most one rework** per feature inside the cap.
+5. **Phase end only.** One fresh `git clone` at the final Phase 6 commit, one full regression
+   (Phases 01-06, build-bearing suites sequential `--test-concurrency=1`, phase-02/04/05/06 runners
+   isolated, zero `not ok` lines in every `node --test` claim), one PM phase report/gate, then stop for
+   owner review. The four `NODE_ENV` values (unset, `development`, `test`, `production`) stay mandatory for
+   the root `pnpm test` at the regression; `pnpm typecheck` must print **8** `Done` lines; `pnpm build`
+   becomes the measured baseline (DR-71-style re-pin) including the parser libraries.
+6. **No `OWNER_APPROVED.md`** is created by PM, nothing is merged, no tag, no deploy, no secret command.
+
+## DR-77: Phase 06 F01 gate — ACCEPT, three contract ratifications, two rulings
+
+Gate `docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`; QA verdict
+**PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, AC-F01-1 … AC-F01-10 PASS; **rework loop 0**
+(the two QA-found items were QA-owned assets, fixed in-pass: `B-06-01`, `B-06-02`).
+
+**A. Ratified as card clarifications/defaults** (card §Interface Contract and the gate record updated;
+no acceptance criterion, tolerance or guardrail changed):
+1. **`parseActivityDraft(input): ActivityDraft`** is part of the F01 contract. The card named the
+   draft schema and `ActivityDraftError` but no validation entry point, which would leave the error
+   class unreachable for F03/F04. It delegates to `activityDraftSchema.parse` — one validation
+   contract, no package public symbol added.
+2. **`deriveLocalDate` rejects a bare UTC offset (`'+07:00'`) with `RangeError`** before delegating to
+   the shared `toLocalDate`. This is DR-75 item 6 read strictly: `localDate` uses an **explicit IANA
+   zone**, and an offset is neither an IANA name a settings record may carry nor one that can describe
+   a DST rule. Fail-closed; unknown name-shaped zones, empty zones and malformed instants still come
+   from the shared helper. Pinned as the recorded contract, not a permanent guarantee.
+3. **Draft `elapsedTimeS: null` → absent `elapsedTimeS` on the record.** The shared `activitySchema`
+   makes the field `.optional()`, not nullable, so "no elapsed time recorded" can only be represented
+   by omission. **Standing for Phase 6:** F03/F04 must not introduce an `elapsedTimeS: null` record
+   spelling; the QA conditional assertion stays conditional.
+
+**B. Rulings on QA questions.** (1) The DR-76 item 4 `node --test` cap counts **guard files**, not
+`it()` blocks — F01 is 2 files ≤ 6, 11 assertions reported as measured, nothing deleted or merged.
+(2) The stale `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs` pin
+(`appAllow.web`) is correctly left stale under DR-76 item 3 and is re-pinned in the one phase-end pass
+(`B-06-03`); it pins no `packages/storage` manifest key set, so card re-pin item 4 does not apply. It
+must be green with zero `not ok` before the Phase 06 gate.
+(3) The measured CSS `7.40 kB` is the Phase 6 baseline; the parser libraries' bundle cost and that
+baseline are re-pinned once at the phase end (DR-76 item 5), never waived.
+
+**C. Commit.** F01 commit **AUTHORIZED** (`B-06-04`) — explicit paths only, never `git add -A`; the
+single phase-end clone + regression carries the clone half (DR-76 item 5). No code, test, config or git
+write by PM; no `OWNER_APPROVED.md`, nothing merged, no tag.
+
 
 
 

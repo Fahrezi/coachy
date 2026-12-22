@@ -847,7 +847,17 @@ describe('REQ-F01-7 placeholder packages', () => {
     // `dexie` (runtime, 4.x) and `fake-indexeddb` (dev-only, 6.x) — with no
     // peer/optional dependency and no other manifest key. Every other package
     // keeps the dependency-free guards above and in `DR14_PACKAGE_DEPS`.
-    it('package.json keeps the interface contract and declares exactly dexie + fake-indexeddb (DR-65)', () => {
+    //
+    // Phase 06 F01 QA-only re-pin (DR-74 §A item 4 / DR-74 §D / DR-76 item 2,
+    // pre-authorized, additive and exact, nothing lowered): the manifest key set
+    // gains the one additive `exports` key — before → after
+    // `[dependencies, devDependencies, name, private, scripts, type, version]`
+    // → `[dependencies, devDependencies, exports, name, private, scripts, type,
+    // version]` — plus a positive pin of its exact value, because `apps/web`
+    // cannot resolve `@coach/storage` under `moduleResolution: Bundler` without
+    // it (DR-49 B precedent). The dependency allowlist stays exactly
+    // `dexie` + `fake-indexeddb`.
+    it('package.json keeps the interface contract, the two DR-65 deps and the F01 exports key', () => {
       assert.equal(pkg.name, '@coach/storage');
       assert.equal(pkg.version, '0.0.0');
       assert.equal(pkg.private, true);
@@ -857,12 +867,14 @@ describe('REQ-F01-7 placeholder packages', () => {
       assert.deepStrictEqual(Object.keys(pkg).sort(), [
         'dependencies',
         'devDependencies',
+        'exports',
         'name',
         'private',
         'scripts',
         'type',
         'version',
       ]);
+      assert.deepStrictEqual(pkg.exports, { '.': './src/index.ts' });
       assert.deepStrictEqual(Object.keys(pkg.dependencies ?? {}), ['dexie']);
       assert.match(
         String(pkg.dependencies.dexie),

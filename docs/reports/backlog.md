@@ -759,6 +759,30 @@ gate, both **non-blocking and QA-owned**:
   instrumented). **No `OWNER_APPROVED.md`, nothing merged, no milestone tag, no deploy or secret
   command; no code, test, config or git write by PM.**
 
+## Phase 06 F01 gate — ACCEPT at rework loop 0 (2026-12-22)
+
+Gate `docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`. QA **PASS WITH
+NOTES**, **0 blocker / 0 major / 0 minor** product defects; the two items QA found and fixed were its
+own assets (`B-06-01`, `B-06-02`). No acceptance criterion, tolerance or guardrail lowered.
+
+| Id | Date | Phase | Item | Source | Status |
+|---|---|---|---|---|---|
+| B-06-01 | 2026-12-22 | 06 | **`D-06-F01-1` (QA-owned fixture, fixed in-pass).** `tests/phase-06/f01-activity-write-path/f01-fixtures.ts` defined `OTHER_SHA256 = '0'.repeat(64)` and the "uppercase digest" negative used `OTHER_SHA256.toUpperCase()`, which for an all-digit digest is the **same valid lowercase string** — the case was accepted by the shared schema and the old assertion could never pass. Fixed: the fixture is now `'0123456789abcdef'.repeat(4)` and the test first proves the fixture really carries case (`not.toBe`, `/^[0-9A-F]{64}$/`) before expecting rejection. Nothing weakened — the negative case is now real and regression-guarded. No product code touched. | F01 test report §QA Test Fixes; F01 gate | closed — QA fix landed, F01 suite 28/28 |
+| B-06-02 | 2026-12-22 | 06 | **`D-06-F01-2` (QA-owned guard, fixed in-pass).** `f01-source-scan.test.mjs` detected WebCrypto by `source.includes('crypto.subtle')`, so it matched the **string inside an error message** rather than a call site while the positive pin `/crypto\.subtle\.digest/` missed the real implementation form (`const subtle = globalThis.crypto?.subtle; subtle.digest('SHA-256', …)`). Fixed with a wider detector (`crypto.subtle`, `crypto?.subtle`, `globalThis.crypto`, aliased `subtle.digest`), an algorithm pin (`digest('SHA-256')` + `toString(16)`) and detector bite controls. Strictly wider than before; REQ-F01-5 holds (one WebCrypto site, digests match `node:crypto`). No product defect, no production code touched. | F01 test report §QA Test Fixes; F01 gate | closed — QA fix landed, guards 11/11 with zero `not ok` |
+| B-06-03 | 2026-12-22 | 06 | **Stale phase-02 pin left on purpose (DR-76 item 3).** `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs` (`appAllow.web`) still lists the pre-F01 `apps/web` dependency names → `# tests 11 # pass 10 # fail 1` (single `not ok`: `apps/web/package.json: @coach/shared is outside the allowlist`). It pins **no** `packages/storage` manifest key set, so card re-pin item 4 does not apply. Action: the **one** phase-end guard re-pin pass after F04 adds the four DR-74 names (exact, additive); **closure requirement: that file green with zero `not ok` before the Phase 06 phase gate** (a QA suite cannot be red at the phase gate — `B-01-06` precedent). Owner: QA at the phase-end pass. | F01 test report §Guard Re-Pin Diffs; F01 gate; DR-76 item 3 | open — must close before the Phase 06 gate |
+| B-06-04 | 2026-12-22 | 06 | **Phase 06 F01 is uncommitted at gate time** (QA Environment: "clean clone: no", working tree on `phase-06-activity-import`; every F01 number is working-tree evidence; `B-03-02`… class). **Commit is now AUTHORIZED** — F01 **ACCEPT at rework loop 0**. Action: orchestrator commits F01 (`phase-06: activity write path, duplicates and dependency foundation [F01]`) with **explicit paths only, never `git add -A`**, so `apps/web/.vite/`, `.openidea/` and the pre-existing `.commandcode/taste/taste.md` modification stay out: `apps/web/package.json`, `packages/storage/package.json` (the `exports` key only), `pnpm-lock.yaml`, `apps/web/src/import/{types,activity,duplicates,activityStore}{,.test}.ts`, `apps/web/src/storage/localDb{,.test}.ts`, `apps/web/src/source-scan.test.ts` (DR-10 scoping), `tests/f01/lib.mjs`, `tests/f01/workspace-contract.test.mjs`, `tests/f04/dependency-contract.test.mjs`, `tests/phase-06/vitest.config.ts`, `tests/phase-06/f01-activity-write-path/**`, the F01 reports and the PM doc updates. No per-feature clone (DR-76 item 5): the **single** phase-end `git clone` + full regression closes this item together with `B-06-03` and the phase gate; the F01-state expectations to match are in the gate §Commit authorization (`pnpm test` **74 / 2134** ×4 `NODE_ENV`, typecheck **8** `Done`, F01 suite 28/28, guards 11/11, `tests/f01/workspace-contract` 58/58, `tests/f04/dependency-contract` 9/9, CSS 7.40 kB = new baseline). | F01 test report §Environment; F01 gate §Commit authorization | open — commit AUTHORIZED; clone half rides on the phase-end clone |
+
+- **Ratified as card clarifications/defaults** (no rework, no AC change): `parseActivityDraft` extra
+  export; `deriveLocalDate` rejecting a bare UTC offset (`'+07:00'`) with `RangeError` (DR-75 item 6
+  read strictly); draft `elapsedTimeS: null` → absent record field (shared schema `.optional()`).
+- **Rulings:** the DR-76 item 4 cap counts guard **files** (2 ≤ 6, 11 assertions reported as measured);
+  the parser libraries' bundle cost and the CSS `7.40 kB` baseline are re-pinned once at the phase end.
+- **Open, non-blocking, unchanged:** `B-05-03`, `B-05-04`, `B-05-05` (owner — Phase 09 Settings UI),
+  `B-05-06`, `B-05-08`, `B-05-09`, and the earlier `B-02-05`/`B-02-08` (Phase 8 half)/`B-02-10`
+  (decided)/`B-02-12`/`B-02-18`/`B-03-03`/`B-03-05`/`B-03-06`/`B-03-11` items.
+- **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; no code, test, config
+  or git write by PM.**
+
 
 
 

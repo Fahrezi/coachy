@@ -1,6 +1,59 @@
 # Active Context
 
-- **Current (2026-12-22 — Phase 05 phase gate, `DR-73`): Phase 05 COMPLETE — `awaiting_owner`,
+- **Current (2026-12-22 — Phase 06 F01 gate): Phase 06 `in_progress`, feature F02, rework loop 0,
+  not blocked; F01 ACCEPT at rework loop 0** (`docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`):
+  QA **PASS WITH NOTES**, 0 blocker / 0 major / 0 minor, AC-F01-1 … AC-F01-10 PASS; F01 suite **28/28**
+  (+`TZ=UTC`, `TZ=Pacific/Kiritimati` 28/28), F01 guards **11/11** with zero `not ok`,
+  `tests/f01/workspace-contract` **58/58**, `tests/f04/dependency-contract` **9/9**, lint 0,
+  `pnpm typecheck` **8** `Done`, `pnpm test` **74 files / 2134 tests** ×2 `NODE_ENV`, format 0, build 0
+  (CSS **7.40 kB** new measured baseline; JS 348.71 kB │ gzip 108.40 kB = DR-71 baseline). Deliverable:
+  activity write path (`parseActivityDraft` → `buildActivityRecord` → `StorageAdapter.write('activities')`),
+  duplicate refusal (lowercase SHA-256 digest, else ±300 s **and** 5 % similarity, deterministic tie-break),
+  store/browser-store wiring, and the phase's only dependency/manifest movement (DR-74). **Ratified
+  clarifications/defaults:** extra export `parseActivityDraft`; `deriveLocalDate` rejects a bare UTC
+  offset (`'+07:00'`) with `RangeError` (explicit IANA zone, DR-75 item 6 read strictly); draft
+  `elapsedTimeS: null` → **absent** record field (shared schema `.optional()`, not nullable) — F03/F04
+  must not invent a `null` spelling. **Rulings:** the DR-76 item 4 cap counts guard **files** (2 ≤ 6);
+  the stale `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` pin stays stale to the one phase-end
+  pass (`B-06-03`); parser-library bundle cost lands in the phase-end baseline re-pin. QA-owned fixes
+  `B-06-01`/`B-06-02`; **F01 commit AUTHORIZED** (`B-06-04`, explicit paths only, never `git add -A`).
+  No fresh clone / no full regression per feature (DR-76 item 5). Next: **developer builds F02** (pure
+  FIT/GPX/TCX parsers, 10 MB cap, typed `ImportError`, laps or 1 km splits) with QA authoring
+  `tests/phase-06/f02-*/**` in parallel.
+- *(Superseded — Phase 06 start, `DR-74` / `DR-75` / `DR-76`; kept as history.)* **Phase 06 `in_progress`,
+  feature F01, rework loop 0, not blocked.** Branch `phase-06-activity-import`, created from `integration` after
+  `docs/reports/phase-05/OWNER_APPROVED.md` (2026-12-22: "Approved. Apply faster execution rules to
+  Phase 6: per-agent active-time logging, capped QA suites, one guard re-pin pass per phase, focused
+  tests."; authorized next phase 06). Artifacts: `docs/reports/phase-06/plan.md`,
+  `docs/reports/phase-06/state.md` (**current feature F01**), four cards
+  `features/F01-activity-write-path-and-duplicates.md`, `F02-fit-gpx-tcx-parsers.md`,
+  `F03-worker-upload-preview-save.md`, `F04-manual-entry-matching-and-backfill.md`; records **DR-74**
+  (deps: `fit-file-parser` + `fast-xml-parser` runtime in `apps/web`, `@coach/shared` +
+  `@coach/storage` `workspace:*` links, `packages/storage` one additive `exports` key, lockfile once in
+  F01, pure parse modules + thin worker adapter + injected `ImportServices` so no Worker/IndexedDB in
+  unit tests, no `fake-indexeddb` in `apps/web`; stop-and-report if a library fails in a worker build),
+  **DR-75** (defaults: duplicate `±300 s` **and** `5 %`; `< 30 %` → not done/partial; same-day matched
+  activities sum; strength sessions always `pending`; session status derived on read, never stored;
+  backfill has no lower bound and rejects start times > 5 min in the future; `localDate` uses
+  `settings.timezone` else the runtime zone; device laps else 1 km auto-splits else `[]`; cadence in spm
+  with no bike doubling; rounding + `movingTimeS` fallback; UI on the existing `/plan` route with no new
+  nav entry/`<a>`; bounded `ImportError` surface), **DR-76** (test layout `tests/phase-06/**` with a
+  QA-owned vitest config + `tests/fixtures/phase-06/**` synthetic fixtures; per-feature caps ≤50 Vitest /
+  ≤15 node guards, no mutation, no cross-TZ matrix, no per-feature fresh clone; pre-authorized exact QA
+  re-pins on `tests/f01/lib.mjs`, `tests/f01/workspace-contract.test.mjs`,
+  `tests/f04/dependency-contract.test.mjs`, `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs` and
+  the dev-owned `apps/web/src/source-scan.test.ts` / `apps/web/src/routes/pages.test.tsx`; **one** guard
+  re-pin pass after F04, then one full regression and one fresh clone). Scope: activity write path +
+  duplicate detection + dependency foundation → pure FIT/GPX/TCX parsers (10 MB cap, 1 % distance/time
+  acceptance, typed errors, laps or 1 km splits, DOCTYPE/ENTITY refused, fuzz-safe) → Worker boundary +
+  upload/preview/save UI at 375 px/offline → manual entry + same-local-date matching (done ≥70 %,
+  partial 30–70 %, missed on open) + backfill. Explicitly out: **Strava** (Phase 15), any
+  `packages/shared/**` or `packages/storage/src/**` change, persisted session status, route/nav
+  expansion, network/server data, Activity detail/charts (Phase 9). Open escalations: **none**.
+  Next action: **developer builds F01** while QA authors `tests/phase-06/f01-*/**` in parallel; PM gates
+  on the QA report. No code, test, config or git write by PM.
+- *(Superseded — Phase 05 was owner-approved 2026-12-22; kept as history.)* **Phase 05 gate
+  (2026-12-22 — `DR-73`): Phase 05 COMPLETE — `awaiting_owner`,
   STOPPED FOR OWNER REVIEW.** Branch `phase-05-local-database` at
   **`a959b4c8a0db3145455f4c31a8277da9336538e2`** (`phase-05: file export and validated import [F03]`;
   three commits `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**).

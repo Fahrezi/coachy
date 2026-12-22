@@ -840,10 +840,11 @@
   approval implied; no milestone tag.**
 
 - [x] 4 Planner
-- [ ] 5 Local DB + review tables — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
-  `phase-05-local-database` at **`a959b4c`** (2026-12-21 → 2026-12-22; three commits `3f1a117` F01 ·
-  `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**; **4 h active-time target
-  EXCEEDED** — measured span **15 h 07 min**, recorded not hidden): F01 Dexie schema + `LocalAdapter` over the nine base
+- [x] 5 Local DB + review tables — **approved by the owner 2026-12-22**
+  (`docs/reports/phase-05/OWNER_APPROVED.md`, "Approved. Apply faster execution rules to Phase 6…",
+  authorized phase 06). Branch `phase-05-local-database` at **`a959b4c`** (2026-12-21 → 2026-12-22; three
+  commits `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**; **4 h
+  active-time target EXCEEDED** — measured span **15 h 07 min**, recorded not hidden): F01 Dexie schema + `LocalAdapter` over the nine base
   collections → F02 five review tables + v1→v2 migration registry + `navigator.storage.persist()`
   helper and minimal Settings banner → F03 FileExport (export all 14 collections with
   `schemaVersion` + checksum, validated import with dry-run summary, corrupt/mismatched reject
@@ -896,8 +897,38 @@
   written (**DR-73**); state **`awaiting_owner`**. **Next: STOP — owner review of Phase 05** (owner
   gate **REQUIRED**); only the owner writes `OWNER_APPROVED.md` (`Authorized next phase: 06`), after
   which the orchestrator merges into `integration` (**no milestone tag**; `m1-ready` only after
-  Phase 11). No owner approval implied; nothing merged; no tag.
-- [ ] 6 Activity import + backfill
+  Phase 11). **Owner review is done: approved 2026-12-22** ("Approved. Apply faster execution rules to
+  Phase 6…"), which also answers `OA-08`; the orchestrator merges `phase-05-local-database` into
+  `integration` with no milestone tag. Phase 05 is closed; Phase 06 is the current phase (see below).
+- [ ] 6 Activity import + backfill — **`in_progress` (started 2026-12-22)** — branch
+  `phase-06-activity-import`, created from `integration` after the Phase 05 owner approval. Artifacts:
+  `docs/reports/phase-06/plan.md`, `state.md` (**current feature F01**, rework loop 0, not blocked),
+  four cards `features/F01-activity-write-path-and-duplicates.md`, `F02-fit-gpx-tcx-parsers.md`,
+  `F03-worker-upload-preview-save.md`, `F04-manual-entry-matching-and-backfill.md`; records **DR-74**
+  (dependencies `fit-file-parser` + `fast-xml-parser` runtime in `apps/web`, `@coach/shared` +
+  `@coach/storage` `workspace:*` links, `packages/storage` one additive `exports` key, lockfile once in
+  F01; pure parse modules + thin worker adapter + injected services so no Worker/IndexedDB in unit
+  tests), **DR-75** (contract defaults: duplicate `±300 s` + `5 %`; `< 30 %` → missed; same-day
+  summation; status derived on read; backfill no lower bound, > 5 min future rejected; timezone;
+  device laps → 1 km splits → `[]`; cadence spm; rounding; UI on `/plan`), **DR-76** (test layout +
+  caps ≤50 Vitest / ≤15 node guards per feature, no mutation, no per-feature clone, one guard re-pin
+  pass, one regression, one clone). Execution rules `docs/reports/phase-06/execution-rules.md`.
+  Feature order F01 write path/duplicates → F02 parsers → F03 worker + upload/preview/save UI → F04
+  manual entry + matching/backfill. Out of scope: Strava (Phase 15), `packages/shared/**` and
+  `packages/storage/src/**` changes, persisted session status, route/nav expansion, network/server data.
+  **F01 ACCEPT at rework loop 0** (`features/F01-activity-write-path-and-duplicates-gate.md`,
+  2026-12-22): QA **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor**, AC-F01-1 … AC-F01-10 PASS;
+  QA suite **28/28** ×2 + `TZ=UTC`/`TZ=Pacific/Kiritimati` 28/28, F01 guards **11/11** ×2,
+  `tests/f01/workspace-contract` **58/58**, `tests/f04/dependency-contract` **9/9**; lint 0,
+  `pnpm typecheck` **8** `Done`, `pnpm test` **74 files / 2134 tests** ×2 `NODE_ENV`, format 0,
+  build 0 (CSS **7.40 kB** new measured baseline, JS 348.71 kB │ gzip 108.40 kB = DR-71 baseline).
+  Both QA-found items were **QA-owned** (`D-06-F01-1` case-less digest fixture, `D-06-F01-2` source-scan
+  call-site detector), found and fixed in the verify pass → `B-06-01`/`B-06-02`; no rework consumed.
+  Ratified as card clarifications/defaults: `parseActivityDraft` extra export, `deriveLocalDate`
+  rejecting a bare UTC offset (`RangeError`), `elapsedTimeS: null` draft → absent record field. Rulings:
+  DR-76 cap counts guard **files** (2 ≤ 6), the stale phase-02 F01 manifest pin stays stale to the
+  phase-end pass (`B-06-03`). Commit AUTHORIZED (explicit paths only) → `B-06-04`; no per-feature clone
+  (DR-76 item 5). Current feature **F02** (FIT/GPX/TCX parsers).
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E

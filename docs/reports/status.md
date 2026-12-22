@@ -1,10 +1,48 @@
 # Status
 
 - Workflow setup: complete.
-- Current phase: **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — **`awaiting_owner`**
-  (phase **complete**, **STOPPED FOR OWNER REVIEW**; owner gate **REQUIRED**; **no `OWNER_APPROVED.md`
-  exists**, nothing merged into `integration`, **no milestone tag** — `m1-ready` is only eligible after
-  the Phase 11 owner approval; branch `phase-05-local-database` at **`a959b4c`**, created from
+- **Current phase: 06 — activity import (manual + FIT/GPX/TCX + backfill, no Strava) — `in_progress`,
+  feature F02 of four; not blocked; no escalation open.** F01 **ACCEPT at rework loop 0** (2026-12-22,
+  `docs/reports/phase-06/features/F01-activity-write-path-and-duplicates-gate.md`): QA **PASS WITH
+  NOTES**, 0 blocker / 0 major / 0 minor, AC-F01-1 … AC-F01-10 PASS; F01 suite **28/28** (+`TZ=UTC`,
+  `TZ=Pacific/Kiritimati` 28/28), F01 guards **11/11** with zero `not ok`,
+  `tests/f01/workspace-contract` **58/58**, `tests/f04/dependency-contract` **9/9**, lint 0,
+  `pnpm typecheck` **8** `Done`, `pnpm test` **74 files / 2134 tests** ×2 `NODE_ENV`, format 0, build 0
+  (CSS **7.40 kB** new measured baseline; JS 348.71 kB │ gzip 108.40 kB = DR-71 baseline). Ratified as
+  card clarifications/defaults: extra export `parseActivityDraft`, `deriveLocalDate` rejecting a bare
+  UTC offset (`RangeError`), `elapsedTimeS: null` draft → absent record field. Rulings: DR-76 cap counts
+  guard **files**; the stale phase-02 F01 manifest pin stays stale to the phase-end pass (`B-06-03`).
+  Both QA-found items were QA-owned and fixed in-pass (`B-06-01`/`B-06-02`). **F01 commit AUTHORIZED**
+  (`B-06-04`, explicit paths only). Branch `phase-06-activity-import`, created
+  from `integration` after `docs/reports/phase-05/OWNER_APPROVED.md` (2026-12-22, "Authorized next
+  phase: 06"; owner notes: apply the faster Phase 6 execution rules). Artifacts: `plan.md`, `state.md`
+  (current feature **F02**), four cards `features/F01-activity-write-path-and-duplicates.md`,
+  `F02-fit-gpx-tcx-parsers.md`, `F03-worker-upload-preview-save.md`,
+  `F04-manual-entry-matching-and-backfill.md`; records **DR-74** (dependencies `fit-file-parser` +
+  `fast-xml-parser` in `apps/web`, `@coach/shared` + `@coach/storage` workspace links,
+  `packages/storage` additive `exports` key, worker/test setup with injected services),
+  **DR-75** (contract defaults: duplicate `±300 s`/`5 %`, `< 30 %` → missed, same-day summation,
+  derived-not-stored status, backfill with a 5-minute future limit, timezone, splits, cadence,
+  rounding, `/plan` placement), **DR-76** (test layout `tests/phase-06/**` + `tests/fixtures/phase-06/**`,
+  per-feature caps ≤50 Vitest / ≤15 node guards with no mutation testing, one guard re-pin pass, one
+  clone, one regression). Execution rules in force: `docs/reports/phase-06/execution-rules.md`
+  (per-agent active-time log, capped suites, parallel QA authoring, max 4 cards). Scope: activity write
+  path + duplicate detection + dependency foundation → pure FIT/GPX/TCX parsers (10 MB cap, typed
+  errors, laps or 1 km splits) → Worker boundary + upload/preview/save UI on the existing `/plan`
+  route → manual entry form + same-local-date matching (done ≥70 %, partial 30–70 %, missed on open) +
+  backfill. Out of scope: Strava (Phase 15), any `packages/shared`/`packages/storage/src` change,
+  persisted session status, route/nav expansion, network, server data. Next: **developer builds F02**
+  (FIT/GPX/TCX pure parsers) with QA authoring `tests/phase-06/f02-*/**` in parallel, plus the
+  orchestrator's F01 commit; PM gates on the QA report.
+- **Phase 05 — local database (Dexie `LocalAdapter` + FileExport + persist) — COMPLETE and
+  owner-approved 2026-12-22** (`docs/reports/phase-05/OWNER_APPROVED.md`, "Approved. Apply faster
+  execution rules to Phase 6…"; authorized next phase 06). Branch `phase-05-local-database` at
+  `a959b4c`; three features ACCEPT at rework loop 0 (`DR-70`/`DR-71`/`DR-72`); QA regression
+  **PASS WITH NOTES, 0 product defects**, fresh clone at `a959b4c`; `DR-73` = the phase gate; `OA-08`
+  answered by the approval. Historical detail below.
+- Phase 05 record (pre-approval snapshot, kept as history — the phase is now approved):
+  **05 — local database (Dexie `LocalAdapter` + FileExport + persist)** — was **`awaiting_owner`**
+  (phase complete, stopped for owner review; branch `phase-05-local-database` at **`a959b4c`**, created from
   `integration` after the Phase 04 owner approval,
   `docs/reports/phase-04/OWNER_APPROVED.md`, 2026-12-21, "Authorized next phase: 05", 4-hour active-time
   target). Artifacts: `docs/reports/phase-05/plan.md`, `docs/reports/phase-05/state.md`
