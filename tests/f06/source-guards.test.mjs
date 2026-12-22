@@ -222,6 +222,11 @@ describe('DR-10: localStorage exemption scoped to the dev stub only', () => {
       /\bsessionStorage\b/,
       /\bindexedDB\b/,
       /document\.cookie/,
+      // F02 (DR-69 B, QA-only, pre-authorized, exact): the persistence banner may
+      // only go through `storage/persist.ts`, which is the single
+      // `navigator.storage` consumer in `apps/web` — the page itself must not
+      // reach for the API (comments are stripped before this arm runs).
+      /\bnavigator\b/,
       /(^|[^.\w])fetch\s*\(/,
       /\bXMLHttpRequest\b/,
       /console\./,

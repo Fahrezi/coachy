@@ -13,9 +13,17 @@ export type CollectionName =
   | 'advice'
   | 'adjustments'
   | 'settings'
-  | 'syncQueue';
+  | 'syncQueue'
+  | 'runReviews'
+  | 'strengthReviews'
+  | 'followUps'
+  | 'weeklyReviews'
+  | 'drafts';
 
-/** The nine Phase 4 collections, in the contracted order. */
+/**
+ * The nine Phase 4 collections, in the contracted order, followed by the five
+ * review tables of Review §7A in their contracted order (DR-03, DR-67).
+ */
 export const COLLECTION_NAMES: readonly CollectionName[] = Object.freeze([
   'profile',
   'plans',
@@ -26,6 +34,20 @@ export const COLLECTION_NAMES: readonly CollectionName[] = Object.freeze([
   'adjustments',
   'settings',
   'syncQueue',
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
+]);
+
+/** The five review collections this phase adds, in the contracted order. */
+export const REVIEW_COLLECTION_NAMES: readonly CollectionName[] = Object.freeze([
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
 ]);
 
 /** Minimal record envelope every adapter stores. */

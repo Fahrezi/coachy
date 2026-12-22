@@ -4239,6 +4239,369 @@ the workflow stops here.** No `OWNER_APPROVED.md` exists (PM never creates it), 
 deploy or secret command was run, and no code, test, config or git action was taken by PM. No
 escalation open; not blocked.
 
+## DR-65: Phase 5 dependencies — `dexie` (runtime) and `fake-indexeddb` (dev) in `packages/storage`; no `@coach/shared` link, no `zod`
+
+Raised at **Phase 05 planning**. `packages/storage` has been dependency-free since `DR-16`; the build
+plan's Phase 4 prompt names Dexie explicitly and the tests it requires need `fake-indexeddb`.
+
+1. **`dexie` is approved as a runtime dependency** of `packages/storage` — the 4.x line only
+   (specifier and resolved version stated in the F01 dev report; one resolved copy in
+   `pnpm-lock.yaml`). No `dexie-react-hooks`, no other `dexie-*` sub-package, no direct
+   `indexedDB` wrapper library.
+2. **`fake-indexeddb` is approved as a dev dependency** of `packages/storage` — 6.x line, `devDependencies`
+   only, imported by `src/**/*.test.ts` and never by a production module (QA source scan).
+3. **No `@coach/shared` workspace link.** The review tables and FileExport only need the envelope
+   (`SyncableRecord`) and the collection names, both already local; `DR-16`'s structural typing continues
+   to hold, so review records are typed by callers (which own the zod schemas) and stored
+   envelope-generically. This avoids pulling `zod` into `packages/storage` transitively and a second
+   round of dependency-guard churn.
+4. **No `zod` in `packages/storage`** (see `DR-68` / **E-05-01** for the external-file-validation
+   tension). No other dependency, no root/`apps/web` manifest change in this phase.
+5. **`packages/storage/tsconfig.json` gains exactly `"lib": ["ES2022", "DOM"]`** (needed for
+   `IDBFactory`/Dexie types); every other line byte-identical.
+6. **Guard impact (pre-authorized QA-only, scoping-only, `DR-69`):** `tests/f01/workspace-contract.test.mjs`
+   (exact flat `src` set, positive import allowlist, manifest dependency arm, barrel modules, tsconfig
+   arm), `tests/f01/lib.mjs` (only if the DR-06 helper needs the entries),
+   `tests/f04/dependency-contract.test.mjs` (`packages/storage` importer becomes exactly
+   `{ dexie, fake-indexeddb }`; the other four `packages/*` importers stay `{}`) and
+   `tests/phase-02/f10-storage-adapter-and-merge/**` (dependency-free arms retired by positive
+   pinning). Nothing is deleted, skipped or loosened; bite controls stay.
+
+## DR-66: F01 contract defaults where the build plan is silent (`LocalAdapter`, nine base collections)
+
+The build plan names the collections, Dexie, CRUD, a date-range query and changes, but not the
+semantics. Recorded as PM defaults for F01 (and reused unchanged by F02/F03):
+
+- **Identity/schema.** Database name `'coach-app'` (`STORAGE_DB_NAME`), `STORAGE_SCHEMA_VERSION = 1`,
+  one store per collection with index string exactly `'id, updatedAt, deletedAt'` (`id` primary key —
+  the other two are indexes for the range/visibility filters, not new fields). No compound index, no
+  extra table (no `meta`/`kv` table is invented).
+- **`read`.** Returns the record **including a tombstone** (tombstones are sync data); `null` only when
+  the id is absent; the no-id overload returns every row of the collection (tombstones included)
+  `id`-sorted. An unknown collection name is a programming error → fail-closed `RangeError` naming
+  `collection`, never an empty result.
+- **`write`.** Upsert by `id`; envelope validation (`id` non-empty, `schemaVersion` integer ≥ 1,
+  `createdAt`/`updatedAt` calendar-valid instants, `deletedAt` `null`|instant) before the write with
+  `RangeError` naming the field path and **never** the value (the `B-03-06` style). Extra own fields are
+  preserved verbatim so review payloads round-trip.
+- **`delete`.** Soft delete only: `deletedAt` **and** `updatedAt` set to the same injected `now()`
+  instant (a tombstone must win last-write-wins in `mergeRecords`). Missing id and repeat delete are
+  no-ops with no event; no hard delete is exposed.
+- **`list`.** Filters `ids` (set), `updatedSince` (**inclusive**, compared as instants), `includeDeleted`
+  (default **false**), `limit` (integer `0..10_000`) and `offset` (integer ≥ 0); order `id` code-unit
+  ascending, then `offset`, then `limit` (deterministic, matches `mergeRecords`' sort). Invalid field or
+  unknown key → `RangeError` naming `query.<field>`/`query.<key>`.
+- **`onChange`.** One event `{ collection, id, type }` per committed write (`'write'`) or applied soft
+  delete (`'delete'`), after the commit, in commit order; unsubscribe idempotent and terminal; a
+  throwing listener cannot fail the operation, suppress other listeners, or print record data (no
+  `console` anywhere in `packages/storage/src`).
+- **`export`/`import` in F01.** Explicitly unsupported: both throw `STORAGE_FILE_EXPORT_PENDING` rather
+  than returning a partial blob; F03 replaces them and updates those pins in the same feature.
+- **Time.** `now` is injected (`LocalAdapterOptions.now`), so timestamps are exact in tests and no
+  `Date.now()` appears in `src`; QA pins the source scan.
+- **`close()` / `deleteDatabase()`.** Not part of `StorageAdapter`; delivered as lifecycle helpers so
+  tests and the F03 empty-database round-trip can tear down and recreate cleanly.
+
+## DR-67: F02 defaults — five review tables, v1→v2 registry, persist helper and banner
+
+- **Collections.** The five review names are appended **after** the nine existing entries in this order:
+  `runReviews`, `strengthReviews`, `followUps`, `weeklyReviews`, `drafts`; `DR-16`'s nine-entry order is
+  untouched, and a new frozen `REVIEW_COLLECTION_NAMES` names the five. `ExportBlob.collections`
+  therefore widens to fourteen keys with no shape change.
+- **Schema/registry.** `STORAGE_SCHEMA_VERSION` **1 → 2**; `STORAGE_STORES_BY_VERSION[2]` = all fourteen
+  stores with the same index string; the `2` migration function is a **data no-op** (the tables are
+  created by the version declaration) but is registered and exercised through
+  `applySchema`'s `.upgrade(...)` chain so a real future data migration has a tested seam. A registered
+  version above `STORAGE_SCHEMA_VERSION`, or a version in range without a store map, throws `RangeError`
+  naming the version. The v1→v2 test must open a genuine version-1 database with rows in all nine
+  collections (tombstones included) and prove byte-identical preservation and empty new tables.
+- **Persist helper.** `requestPersistentStorage(manager?)` maps `persist()` `true` → `'granted'`,
+  `false`/`undefined` → `'denied'`, and any absence/throw/rejection → `'unavailable'`; it never throws,
+  never logs, reads no data, and the app requests persistence **at most once per mount**.
+- **Banner.** Exactly one `role="status"` region, only when the result is `'denied'`, with the fixed
+  text `Storage permission was denied. Your data stays on this device, but the browser may clear it.`;
+  nothing for `'granted'`/`'unavailable'`. No new route, nav entry, button, form field, network call or
+  console output; every existing Settings element, label, test id and tap target stays byte-identical,
+  and the region is invisible under jsdom (no `navigator.storage`) so the Phase-01 page guards stay
+  green. `navigator.storage` lives **only** in `apps/web/src/storage/persist.ts`.
+
+## DR-68: F03 FileExport format and import semantics; escalation **E-05-01** (validation mechanism)
+
+- **Blob.** `schemaVersion = STORAGE_SCHEMA_VERSION` (2), `exportedAt = now()`, `checksum`, and
+  `collections` with **all fourteen** keys (empty arrays included), records verbatim (tombstones and
+  extra fields kept) sorted by `id`.
+- **Checksum.** `'sha256:' + 64 lowercase hex` over the UTF-8 SHA-256 of
+  `JSON.stringify({ schemaVersion, collections })` with **object keys sorted recursively**, arrays in
+  stored order, no whitespace; `exportedAt` and `checksum` excluded. Permutation-invariant, platform-
+  independent, and changed by any data change — this is what makes round-trip equality meaningful.
+- **Import counters.** no row → `added`; existing row + later incoming `updatedAt` → `deleted` when the
+  incoming record is a tombstone, else `updated`; earlier/equal → `skipped`; the four counters sum to
+  the record count. Dry-run returns the same counters with no write and no event.
+- **Validation (fail-closed, before any write).** Non-object input; `schemaVersion` missing/non-integer
+  `< 1`/`> STORAGE_SCHEMA_VERSION` (no forward migration); `checksum` missing, malformed or mismatched;
+  `exportedAt` not an instant; `collections` missing/extra key, non-array value; non-object record;
+  envelope violation; duplicate `id` in one collection. `ImportValidationError` carries
+  `issues` = **field paths only**, never values or record data.
+- **Atomicity.** One Dexie transaction; a write-phase failure rolls the whole import back, re-throws, and
+  leaves existing data byte-identical (export equality) with no events. A corrupt or mismatched file
+  therefore never mutates data; the only intentional corruption is a fixture copy outside the repo/DB.
+- **Rounding-out.** `export` → `deleteDatabase()` → `import` → `export` gives the same checksum and
+  deep-equal collections (fourteen collections, tombstones, review payloads).
+- **Escalation E-05-01 (recorded default, owner may override at the phase review).**
+  `AGENTS.md` requires zod for external file input; `DR-65` keeps `packages/storage` free of `zod` and
+  of the `@coach/shared` link. Options: **(A)** add `zod ^4.6.7` to `packages/storage` and express the
+  import schema with it; **(B)** hand-written fail-closed structural guards inside
+  `packages/storage/src/file-export.ts`, with per-record payload validation delegated to the caller
+  (which owns the shared zod schemas — the `DR-16` `mergeRecords` precedent). **Recommended and
+  recorded default: (B)**, because it keeps the phase's dependency decision as instructed, keeps the
+  data layer testable without a schema dependency, and provably satisfies every F03 acceptance criterion
+  (which are mechanism-neutral). Behavioural contract is identical under (A): validate → dry-run →
+  all-or-nothing → reject corrupt/mismatched files with **no** data change. An override to (A) changes
+  internals only and no acceptance criterion, tolerance or test.
+
+## DR-69: Phase 5 test layout, pre-authorized QA-only pin extensions, and standing gate rules
+
+- **A. Layout.** Phase 5 QA suites live under `tests/phase-05/fNN-<slug>/**` with a QA-owned
+  `tests/phase-05/vitest.config.ts` (`root: tests/phase-05`, `include: ['f*/**/*.test.ts']`,
+  `env: { NODE_ENV: 'test' }`), run **isolated** (`DR-35 C`); QA imports `packages/storage/src/**` by
+  relative path and may import `packages/shared/src/**` for synthetic review payload shapes. The root
+  `vitest.config.ts`, the root scripts and the 11-script inventory stay untouched; no `@coach/*`
+  dependency is added to the root. `node --test` guards are allowed for structural scans (zero `not ok`
+  lines reported, `DR-33 C`).
+- **B. Pre-authorized QA-only pin extensions (additive, exact, stricter; QA never waits for PM).**
+  Every item is subject to the `DR-55` (1)-(5) conditions — exact sets/arrays (never `>=`, never
+  filesystem-derived), nothing deleted/skipped/loosened, new symbols positively pinned, bite controls
+  kept, per-assertion before → after diffs reported in the QA test report and reviewed at the gate.
+  `packages/storage/src` exact flat set **8 → 14** (F01) → **14** (F02) → **16** (F03); runtime
+  surface **3 → 11 → 12 → 16** (predicted, reported as measured; the per-card enumerations govern the
+  names). Named files: `tests/f01/workspace-contract.test.mjs`, `tests/f01/lib.mjs` (only if needed),
+  `tests/f04/dependency-contract.test.mjs`, `tests/phase-02/f10-storage-adapter-and-merge/**`
+  (`COLLECTION_ORDER` 9 → 14 at F02), `tests/f03/**` + `tests/f06/**` (Settings-page pins only,
+  F02), `apps/web/src/source-scan.test.ts` (`DR-10` form for `navigator.storage`, F02),
+  `tests/phase-02/f11-readme-phase2-refresh/**` + `tests/f07/**` (only if F03 edits `README.md`).
+- **C. Standing gate rules carried forward.** `pnpm lint` 0; `pnpm format:check` 0; `pnpm typecheck`
+  **8** `Done`; `pnpm test` under `NODE_ENV` unset, `development`, `test` **and** `production`;
+  `pnpm build` = pinned baseline; `pnpm test:e2e` 0; every `node --test` claim reports **zero `not ok`**
+  lines; the Phase-02 and Phase-04 vitest runners run isolated; build-bearing earlier suites run
+  sequentially (`--test-concurrency=1`); numbers recorded **as measured**, never predicted; no `any`
+  unless commented; fail-closed `RangeError` naming the argument/field; no clamp invented.
+- **D. Commit / clone procedure.** Features commit only after an ACCEPT gate, **explicit paths only,
+  never `git add -A`** (`apps/web/.vite/`, `.openidea/` and any pre-existing
+  `.commandcode/taste/taste.md` modification stay out); one **fresh `git clone`** re-check at the phase
+  end closes every outstanding commit item in one pass, and `pnpm-lock.yaml` joins the F01 commit only.
+- **E. Rework policy.** Max 3 loops per feature (`WORKFLOW` §2d); a QA defect against **pre-existing**
+  QA-owned infrastructure is fixed QA-only under the `DR-54`/`DR-55` precedent rather than consuming a
+  loop, and no QA suite may be red at the phase gate (`B-01-06` precedent).
+
+## DR-70: F01 gate — ACCEPT at rework loop 0; `D-05-F01-01` backlogged to F03; commit authorized
+
+Raised at **Phase 05 F01 gate** (`docs/reports/phase-05/features/F01-dexie-local-adapter-gate.md`).
+QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor**; **AC-F01-1 … AC-F01-15 all PASS**
+(QA suite **9 files / 169 tests**, source scan **35/35**, `tests/f01` **78/78**, `tests/f04`
+**122/122**, phase-02 node **35/35** + isolated vitest **47 / 2372 ×3**, `packages/storage`
+**113/113**, root `pnpm test` **67 / 2013**, typecheck **8 × Done**, lint/format 0, build = pinned
+baseline, e2e 0, clean-copy guard **13/13**).
+
+1. **ACCEPT at rework loop 0** — nothing waived, nothing lowered, no rework round consumed.
+2. **`D-05-F01-01` (minor, dev-owned vacuous `@ts-expect-error` at
+   `packages/storage/src/index.test.ts:95`) is BACKLOGGED as `B-05-01`, not fixed now and not a
+   rework.** Rationale: (a) production behaviour is correct and the AC-F01-1 contract is proven
+   independently (complete `implements StorageAdapter` class → 0 diagnostics; same class minus
+   `write` → `TS2420`/`TS2741`); (b) `WORKFLOW` §2d sends minors to the backlog; (c) fixing it needs
+   a QA round to re-pin the `DR-69 B` "exactly one directive, at that statement" scan arm — poor
+   value inside the 4 h phase budget; (d) **F03 already owns that file** (REQ-F01-8 removes the two
+   placeholder members and updates the F01 pins), so the fix rides an authorized edit. Binding
+   closure: the guarded literal must be non-assignable **only** because `write` is missing (bite
+   proof: restoring `write` → `tsc` exit 0), and the scan pin is updated with a before → after diff.
+3. **The five `DR-69 B` / `DR-69 E` QA-only guard adaptations are confirmed in writing** as
+   pre-authorized, additive and stricter (flat `src` set **8 → 14**, positive `dexie`/
+   `fake-indexeddb` allowlist, manifest/barrel/tsconfig/lockfile arms, `tests/f04` importer =
+   `{dexie, fake-indexeddb}`, the phase-02 `f10` dependency-free arms retired by positive pinning,
+   the dynamic-import arm narrowed to real `import(`, runtime surface **3 → 11** by identity, and
+   QA's own five over-broad scan arms tightened) — per-assertion diffs reported, `FORBIDDEN` lists
+   byte-identical, bite controls kept, nothing deleted or skipped.
+4. **Commit authorized** (`DR-69 D`): `phase-05: Dexie schema and local adapter over the nine base
+   collections [F01]`, **explicit paths only, never `git add -A`**, `pnpm-lock.yaml` in this commit
+   only; the QA fresh-clone re-check is folded into the single phase-end clone.
+5. **Opened non-blocking:** **`B-05-02`** root `pnpm test` measured in only 2 of the 4 `DR-69 C`
+   `NODE_ENV` values at F01 (`development`/`test` **unmeasured, not waived** — due at F02 QA and
+   mandatory at the phase regression); **`B-05-03`** phase-02 runner 5 s default timeout under heavy
+   parallel load (isolated 2372/2372 ×3, reds reported in both forms, `DR-35 C` isolated rule
+   stays); **`B-05-04`** the `db.backendDB()` + raw `getAll()` read path (Dexie `IDBKeyRange`
+   limitation — accepted, watch item for F02/F03).
+6. **Next: F02** (five review tables + v1→v2 registry + persist helper + Settings banner). Phase 05
+   stays `in_progress`, rework loop 0, not blocked; no owner approval implied.
+
+## DR-71: F02 gate — ACCEPT at rework loop 0; `D-05-F02-01` backlogged to Phase 09; build baseline re-pinned
+
+Raised at **Phase 05 F02 gate** (`docs/reports/phase-05/features/F02-review-tables-migrations-persist-gate.md`).
+QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 1 minor**; **AC-F02-1 … AC-F02-12 all PASS**
+(QA phase-05 runner **19 files / 399** tests, f02-only **10 / 230**; `f02-source-scan` **47/47** ×2;
+`f02-persist-banner` **24/24**, zero `not ok`; `packages/storage` **138/138**; root `pnpm test`
+**68 files / 2063 tests** ×4 `NODE_ENV`; `tests/f01` **58/58**; phase-02 node **268/268** + isolated
+vitest **47 / 2372**; typecheck **8** `Done`; lint/format 0; e2e 0).
+
+1. **ACCEPT at rework loop 0** — nothing waived, nothing lowered, no rework round consumed. The one
+   irreversible risk (v1→v2 data preservation) is proven against a **genuine** raw-Dexie version-1
+   database with rows and tombstones in all nine collections, byte-identical after reopen, upgrade
+   exactly once, second open a no-op, fresh DB directly at v2.
+2. **`D-05-F02-01` (minor: dev-StrictMode double `persist()` call) is BACKLOGGED as `B-05-05`,
+   owner the Phase 09 Settings UI card** — not fixed now, not a rework, not a commit blocker.
+   Rationale: `WORKFLOW` §2d (minors to the backlog); production runs the effect once and the banner
+   renders once in both builds; `navigator.storage.persist()` is advisory and idempotent, so there is
+   no data/privacy/UX impact; no test pins the call count as a permanent guarantee (so nothing is
+   weakened); and F03's Allowed Files exclude `apps/web/src/routes/SettingsPage.tsx` while the Phase 09
+   Settings UI card rewrites it. **Closure:** a `useRef` mount guard → exactly one `persist()` call
+   under a dev-StrictMode double effect (production one), banner still once with the byte-exact
+   `DR-67` text, no new dependency, the `tests/f03`/`tests/f06`/`apps/web` Settings pins unchanged,
+   bite proof = dev-StrictMode probe (1 after, 2 before).
+3. **`G-05-02-01` (PM card guard-scope omission) — CLOSED on the spot, no backlog item, no rework.**
+   QA edited `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs`, which the
+   F02 card's QA-owned line did not name (QA flagged it rather than hiding it). The edit is
+   **scoping-only and stricter** under PM file review: `DEPENDENCY_FREE_PACKAGES` = exactly
+   `['agent','coach-engine','fitness']`, `packageAllow.storage` = exactly `['dexie','fake-indexeddb']`,
+   the empty-importer arm retained for the other three, and a new **exact** `packages/storage`
+   lockfile-importer pin (`dexie` ^4.4.7 / `fake-indexeddb` ^6.2.9, `groups` equal). The file joins
+   the F02 commit and is now named in the F03 card's QA-owned line. No assertion deleted, skipped or
+   loosened; no developer defect (`DR-54`/`DR-55`/`DR-69 E` precedent).
+4. **`DR-69 C` build baseline RE-PINNED to the measured F02 value**: `dist/assets/index-ByYKfX4s.js`
+   **348.71 kB** │ gzip **108.40 kB**, precache 7 entries / 348.36 KiB (+0.57 kB / +0.22 kB gzip over
+   the F01 348.14 / 108.18, all of it the persist helper + banner). No test pins a number; the newest
+   measured value becomes the reference for the next feature and the phase regression, and each re-pin
+   is recorded in writing here. **Standing rule:** a delivered feature's legitimate size delta is
+   reported as measured and re-pinned, never waived by silence.
+5. **`B-05-02` CLOSED** (four-`NODE_ENV` matrix measured at F02 QA: 68 files / 2063 tests each).
+   **`B-05-01`** (owner F03), **`B-05-03`** (isolated-runner policy), **`B-05-04`** (owner F03; F02
+   exercised the seam over all fourteen collections with deep-equal round-trips) unchanged.
+6. **QA-owned coverage directive:** F03 QA and the Phase 05 regression run the **whole** `tests/f04`
+   suite (expected **122/122**), not only `dependency-contract.test.mjs` (**9**) — a coverage
+   completeness correction, not a defect against the developer or QA.
+7. **Commit authorized** (`DR-69 D`): `phase-05: review tables, v1→v2 migration registry, persist
+   helper [F02]`, **explicit paths only, never `git add -A`**; `pnpm-lock.yaml`,
+   `packages/storage/package.json` and `packages/storage/tsconfig.json` stay **out** (F02 declares no
+   new dependency); `apps/web/.vite/`, `.openidea/` and the pre-existing
+   `.commandcode/taste/taste.md` modification stay out; QA fresh-clone re-check stays folded into the
+   single phase-end clone.
+8. **Next: F03** (FileExport — export all fourteen collections with `sha256:` checksum, validated
+   import with dry-run summary, corrupt/mismatched reject with no data change, export→empty→import
+   equality; escalation **E-05-01** / `DR-68` recorded default (B) stands). Phase 05 stays
+   `in_progress`, rework loop 0, not blocked; no owner approval implied.
+
+## DR-72: F03 gate — ACCEPT at rework loop 0 (all Phase 05 features accepted); `D-05-F03-01` backlogged, `D-05-F03-02` closed QA-only
+
+Raised at **Phase 05 F03 gate** (`docs/reports/phase-05/features/F03-file-export-import-gate.md`).
+QA verdict **PASS WITH NOTES**, **0 blocker / 0 major / 2 minor** (both QA-owned, pre-existing);
+**AC-F03-1 … AC-F03-12 all PASS** (phase-05 runner **29 files / 553** ×2, phase-05 `node --test` surface
+**148/148** ×2 zero `not ok`, `packages/storage` **8 / 169**, root `pnpm test` **69 files / 2094 tests**,
+`tests/f01` 78/78, `tests/f04` whole **122/122**, `tests/f03`/`f06`/`f07` green, phase-02 node
+**269/269** + isolated vitest **47 / 2372**, typecheck **8** `Done`, lint/format 0, build = `DR-71`
+baseline, e2e 0). `packages/storage/src` exact flat set **16** files, runtime surface **16** names
+(measured, identical to the `DR-69 B` prediction).
+
+1. **ACCEPT at rework loop 0** — nothing waived, nothing lowered, no rework round consumed. The
+   irreversible risk (a corrupt/checksum-mismatched file must not mutate data) is proven from both
+   sides: 52 validation arms and 12 corrupt variants leave `export()` byte-identical, and the injected
+   write failure rolls back with the original error re-thrown by identity; `B-05-01` is closed with an
+   independent bite proof.
+2. **`D-05-F03-01` (minor) → BACKLOG `B-05-06`**, not a rework, not a commit blocker: `tests/f06/
+   root-commands.test.mjs` (Phase-04 QA harness, unchanged this phase) failed its `pnpm typecheck` arm
+   in **1 of 3** aggregate runs (truncated pnpm log) while standalone it is exit 0 with 8 `Done` in 8 s
+   and 2 of 3 aggregate runs were `56/56, # fail 0` — a load flake in a `spawnSync` harness, not F03
+   behaviour, `DR-69 E` no-loop class. Binding terms in `B-05-06`.
+3. **`D-05-F03-02` (minor) → CLOSED at this gate, no backlog item.** Five stale Phase-05 scan arms
+   (four `f01-source-scan`, one `f02-source-scan`) were fixed **QA-only** under `DR-69 E` with
+   per-assertion before → after diffs; every retired expectation is replaced by an equal or **stricter**
+   pin (exact literal schema version, "exactly one `globalThis.crypto` outside string literals" +
+   no other `globalThis.*`, review names owner-split to `types.ts`, exact six-file colocated allowlist,
+   exact seven-specifier barrel list, positive `COLLECTION_NAMES` pin + retained bite control);
+   measured **36/36** and **49/49** ×2. No production or AC impact.
+4. **QA-owned repairs and `DR-69 B` re-pins confirmed in writing** as scoping-only, additive and
+   stricter (two F03-suite fixture bugs — the atomicity arm now asserts full-row identity, the
+   "no whitespace" arm now tests structural whitespace only plus a `JSON.stringify(JSON.parse(x)) === x`
+   round-trip; `tests/f01`/`tests/phase-02/f10`/`tests/phase-05/f01`/`f02` surface 12 → 16 and
+   `src` 14 → 16 pins; `tests/phase-02/f11` forbidden-claim inversion with the injected false claim
+   unchanged; `tests/f07` byte-identical). **`DR-70` item 3 honoured:** the blanket `[/\bcrypto\b/]`
+   `FORBIDDEN` entry is replaced by a **stricter** dedicated arm (single sanctioned `crypto.subtle` in
+   `file-export.ts` positively pinned, every other crypto access and every other module forbidden,
+   `node:crypto`/`createHash` still banned); all other entries byte-identical.
+5. **`REQ-F03-10` ruled: "at most one bullet in the what-exists section" = one bullet per block.**
+   Two README claims were false (one in "Exists now", one in "Does not exist yet"); AC-F03-12 cannot be
+   satisfied without both edits, so the two-bullet edit is **AC-mandated, not scope creep**: no third
+   change, `f03-readme` 10/10, `f11` 19/19, `f07` 56/56.
+6. **Measured numbers re-pinned** (`DR-69 C` "as measured"): `f01-source-scan` **36**, `f02-source-scan`
+   **49**, phase-05 `node --test` surface **148/148**, phase-05 vitest runner **29 / 553**, root
+   `pnpm test` **69 / 2094**, `packages/storage` **169**. Build stays at the `DR-71` baseline
+   (348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB) — F03 adds no bundle weight (storage package is
+   not bundled by `apps/web`).
+7. **Closed / unchanged:** **`B-05-01` CLOSED** (owner F03); **`B-05-02`** stays closed; **`B-05-03`**
+   (isolated phase-02 runner), **`B-05-04`** (`backendDB()`/`getAll()` seam, now exercised on the export
+   path over all fourteen collections — no owner action left in Phase 05), **`B-05-05`** (Phase 09) stay
+   open non-blocking. **E-05-01** (`DR-68`) recorded default (B) stands; owner may override at the phase
+   review.
+8. **All three Phase 05 features are now ACCEPT** (F01, F02, F03 — each at rework loop 0). Commit
+   authorized (`DR-69 D`): `phase-05: file export and validated import [F03]`, **explicit paths only,
+   never `git add -A`**; then QA's full Phase 05 regression + the **single** phase-end fresh `git clone`
+   (`B-05-07` carries the expected numbers), then PM writes `phase-report.md` + `phase-gate.md` and the
+   orchestrator sets `state.md` to `awaiting_owner`. Phase 05 stays `in_progress`; **no owner approval
+   implied**.
+
+## DR-73: Phase 05 phase gate — complete, `awaiting_owner` (time overrun recorded)
+
+Raised at **Phase 05 phase gate** (`docs/reports/phase-05/phase-gate.md`; report
+`docs/reports/phase-05/phase-report.md`; state `docs/reports/phase-05/state.md` → **`awaiting_owner`**).
+
+1. **Feature gates 3/3 ACCEPT** — F01 (`DR-70`), F02 (`DR-71`), F03 (`DR-72`), **every one at rework
+   loop 0/3**; **0 blocker / 0 major**; three minors, none blocking: `B-05-01` (closed at F03 with an
+   independent bite proof), `B-05-05` (**owner Phase 09 Settings UI**), `B-05-06` (QA-owned aggregate
+   flake, not reproduced at this regression); `D-05-F03-02` was fixed QA-only at the F03 gate. Nothing
+   waived, nothing lowered, no acceptance criterion, tolerance, threshold, guardrail or test weakened.
+2. **QA Phase 05 full regression: PASS WITH NOTES, 0 product defects**, fresh clone **outside** the
+   repository at `a959b4c8a0db3145455f4c31a8277da9336538e2` on branch `phase-05-local-database` (three
+   commits `3f1a117` F01 · `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**): clone
+   `git status --porcelain` **0 lines** before and after every command; commit leak check 0; install 0
+   (`Done in 536ms`); lint 0; format 0; `pnpm typecheck` **8** `Done`; `pnpm test` **69 files / 2094
+   tests** in all four `NODE_ENV` values; `pnpm build` = **`DR-71` baseline unchanged** (`index-ByYKfX4s.js`
+   348.71 kB │ gzip 108.40 kB, precache 7 / 348.36 KiB); `pnpm test:e2e` 0; `wrangler deploy --dry-run` 0
+   (**no deploy, no secret command**); `tests/f01`…`f07` **515/515** sequential zero `not ok` (`tests/f04`
+   **whole 122/122**, gate directive honoured); phase-02 `node --test` **269/269** + isolated Vitest
+   **47 / 2372** (3 of 4 runs); phase-03 `node --test` **207/207** + isolated Vitest **44 / 742**;
+   phase-04 isolated runner **48 / 1100** (2 of 3 runs); phase-05 isolated runner **29 / 553** ×3 +
+   `node --test` **148/148** ×2; `packages/storage` **8 / 169**; **independent spec-derived probe
+   15/15 ×3 runs**; every Phase 5 acceptance criterion PASS and **no defect against the phase's
+   production code**.
+3. **The two regression minors are QA-owned runner infrastructure, not product defects, and are
+   backlogged rather than tuned away:** **`D-05-R-01` → `B-05-08`** (`tests/phase-02` isolated runner
+   red in 1 of 4 runs — `2371/2372`; the runner sets no `testTimeout` and its slowest test measures
+   **3 444 ms** against the 5 s default; the `B-05-03` class, QA-only headroom fix in a later card) and
+   **`D-05-R-02` → `B-05-09`** (`tests/phase-04` isolated runner red in 1 of 3 runs — `1098/1100`; the
+   `tsc` arm and the 500-case grid arm both pass standalone 17/17 and 8/8 → load flake). Nothing was
+   retried until green, no timeout raised, no assertion changed, no test skipped; a red that reproduces
+   standalone or twice in a row becomes a real defect (stop and report).
+4. **Backlog:** **`B-05-07` CLOSED** (F03 commit + the single phase-end fresh clone discharged every
+   commit/clone item in one pass, every expected number met); `B-05-01`/`B-05-02` stay closed and were
+   re-verified in the clone. **Open, non-blocking:** `B-05-03` (Phase-02 runner timeout; now has a
+   recorded regression occurrence), `B-05-04` (`backendDB()` + raw `getAll()` seam — exercised on read,
+   list and export over all fourteen collections; **watch item only**), `B-05-05` (**Phase 09**),
+   `B-05-06` (not reproduced), `B-05-08`, `B-05-09` (QA infra). Carried Phase 01-04 items unchanged; no
+   earlier item reopens.
+5. **Owner gate REQUIRED; `OA-08` opened** (`docs/reports/owner-actions.md` §"Phase 05 owner review") —
+   confirm or override **DR-65 … DR-73**, incl. escalation **`E-05-01`/`DR-68`** (hand-written
+   fail-closed import validation instead of adding `zod` to `packages/storage`; recommended and
+   recorded default **B**, mechanism-neutral for every behavioural AC), plus acknowledgement of
+   `B-05-05` (Phase 09) and the **time overrun**. Recommended default: **accept as recorded**.
+6. **Time: the 4 h active-time target was EXCEEDED and is recorded, not hidden.** Against the Phase 04
+   approval's 4-hour target, the measured span is `2026-12-21T19:15:45+07:00` (phase start) →
+   `2026-12-22T10:22:49+07:00` (F03 ACCEPT) = **15 h 07 min wall clock**
+   (`docs/reports/phase-05/time-log.md`). The log carries **no per-checkpoint active minutes**, so a
+   more precise active figure is not available and none is invented; **standing rule for Phase 06
+   onward: the time log records active minutes per checkpoint**, because a timestamp-only log cannot
+   separate active work from idle gaps and makes the cap unenforceable. No acceptance criterion, test,
+   gate step or regression command was skipped or weakened because of the overrun.
+7. **`state.md` is `awaiting_owner` and the workflow stops here.** No `OWNER_APPROVED.md` exists (PM
+   never creates it), nothing is merged into `integration` or `main`, **no milestone tag** (`m1-ready`
+   is only eligible after the Phase 11 owner approval), no deploy or secret command was run, and PM made
+   no code, test, config or git change. No escalation open; not blocked.
+
 
 
 

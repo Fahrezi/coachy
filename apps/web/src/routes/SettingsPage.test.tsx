@@ -3,11 +3,22 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRoutes } from '../App';
+import type { PersistResult } from '../storage/persist';
 import SettingsPage from './SettingsPage';
+
+// The real helper is exercised in `../storage/persist.test.ts`; here it is a
+// controllable double so every outcome of the matrix can be rendered.
+const { persistMock } = vi.hoisted(() => ({
+  persistMock: vi.fn<() => Promise<PersistResult>>(),
+}));
+
+vi.mock('../storage/persist', () => ({ requestPersistentStorage: persistMock }));
 
 const MARKER_KEY = 'coach.dev.demoProfileStub';
 const BUTTON_LABEL = 'Load demo profile';
 const CONFIRMATION = 'Demo profile stub loaded — placeholder only, no training data';
+const DENIED_MESSAGE =
+  'Storage permission was denied. Your data stays on this device, but the browser may clear it.';
 
 function renderSettingsRoute(): void {
   render(
@@ -19,6 +30,9 @@ function renderSettingsRoute(): void {
 
 beforeEach(() => {
   localStorage.clear();
+  persistMock.mockReset();
+  // jsdom has no `navigator.storage`, so this is also the real-helper outcome.
+  persistMock.mockResolvedValue('unavailable');
 });
 
 afterEach(() => {
@@ -117,6 +131,94 @@ describe('SettingsPage dev-only demo stub mount', () => {
 
     renderSettingsRoute();
     fireEvent.click(screen.getByRole('button', { name: BUTTON_LABEL }));
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    for (const spy of consoleSpies) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+  });
+});
+
+describe('SettingsPage persistent-storage banner (F02)', () => {
+  it('AC-F02-9: renders exactly one role=status region with the fixed text when denied', async () => {
+    persistMock.mockResolvedValue('denied');
+
+    renderSettingsRoute();
+
+    const status = await screen.findByRole('status');
+    expect(status.tagName).toBe('P');
+    expect(status.textContent).toBe(DENIED_MESSAGE);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The pre-existing contract is intact next to the banner.
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Settings',
+    ]);
+    expect(screen.getByText(/Settings arrive in a later phase/)).toBeTruthy();
+  });
+
+  it.each<PersistResult>(['granted', 'unavailable'])(
+    'AC-F02-9: renders nothing at all when the result is %s',
+    async (result) => {
+      persistMock.mockResolvedValue(result);
+
+      renderSettingsRoute();
+
+      await persistMock.mock.results[0]?.value;
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(document.body.textContent ?? '').not.toContain(DENIED_MESSAGE);
+      expect(document.body.textContent ?? '').not.toContain('Storage permission');
+    },
+  );
+
+  it('AC-F02-9: an unexpected result value (never produced by the helper) renders nothing', async () => {
+    persistMock.mockResolvedValue('bogus' as PersistResult);
+
+    renderSettingsRoute();
+
+    await persistMock.mock.results[0]?.value;
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('AC-F02-10: with no navigator.storage (jsdom real helper) the page renders nothing extra', async () => {
+    persistMock.mockReset();
+    const { requestPersistentStorage } =
+      await vi.importActual<typeof import('../storage/persist')>('../storage/persist');
+    persistMock.mockImplementation(requestPersistentStorage);
+
+    renderSettingsRoute();
+
+    await persistMock.mock.results[0]?.value;
+    expect(await requestPersistentStorage()).toBe('unavailable');
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.body.textContent ?? '').not.toContain('Storage permission');
+  });
+
+  it('AC-F02-9: requests persistence exactly once per mount, including across re-renders', async () => {
+    vi.stubEnv('DEV', true);
+    persistMock.mockResolvedValue('denied');
+
+    const { rerender } = render(<SettingsPage />);
+    await screen.findByRole('status');
+    // A stub click re-renders the page; a second local state change must not
+    // trigger another request.
+    fireEvent.click(screen.getByRole('button', { name: BUTTON_LABEL }));
+    rerender(<SettingsPage />);
+    rerender(<SettingsPage />);
+
+    expect(persistMock).toHaveBeenCalledTimes(1);
+    expect(persistMock.mock.calls).toStrictEqual([[]]);
+  });
+
+  it('AC-F02-9: the denied path makes no network call and logs nothing', async () => {
+    persistMock.mockResolvedValue('denied');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      vi.spyOn(console, method),
+    );
+
+    renderSettingsRoute();
+    await screen.findByRole('status');
 
     expect(fetchMock).not.toHaveBeenCalled();
     for (const spy of consoleSpies) {

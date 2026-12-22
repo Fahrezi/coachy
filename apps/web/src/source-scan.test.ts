@@ -128,6 +128,43 @@ describe('web source invariants', () => {
     expect(filesMatching(/\bconsole\./)).toStrictEqual([]);
   });
 
+  // DR-69 B (Phase 05 F02, QA-only, pre-authorized, exact): `navigator.storage`
+  // is a browser storage API, so it joins this scan the same way the dev stub's
+  // `localStorage` did — one positively identified call site, everything else
+  // still banned, and the exemption pinned so it cannot grow.
+  const PERSIST_HELPER = './storage/persist.ts';
+  const NAVIGATOR_STORAGE_PATTERN = /navigator\s*\??\.\s*storage/;
+  /** Prose may name the API; only code counts (`f02-source-scan` uses the same rule). */
+  const stripComments = (source: string): string =>
+    source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+
+  it('F02: the persist helper is the only navigator.storage call site', () => {
+    const callSites = entries
+      .filter(([, source]) => NAVIGATOR_STORAGE_PATTERN.test(stripComments(source)))
+      .map(([path]) => path);
+
+    expect(callSites).toStrictEqual([PERSIST_HELPER]);
+  });
+
+  it('F02: the persist helper only ever asks for persistence and reads no data', () => {
+    const persist = stripComments(entries.find(([path]) => path === PERSIST_HELPER)?.[1] ?? '');
+
+    expect(persist).toMatch(/requestPersistentStorage/);
+    expect(persist.match(NAVIGATOR_STORAGE_PATTERN) ?? []).toHaveLength(1);
+    // Only the advisory permission call — no quota/estimate probing, no origin
+    // directory access, and no read of any stored record.
+    expect(persist).not.toMatch(/\.(?:estimate|getDirectory|persisted)\s*\(/);
+    expect(persist).not.toMatch(/\.(?:getItem|setItem|removeItem|clear)\s*\(|\bindexedDB\b/);
+  });
+
+  it('F02: the Settings banner text lives in exactly one file', () => {
+    expect(
+      filesMatching(
+        /Storage permission was denied\. Your data stays on this device, but the browser may clear it\./,
+      ),
+    ).toStrictEqual(['./routes/SettingsPage.tsx']);
+  });
+
   it('contains no HTML injection surface', () => {
     expect(
       filesMatching(/dangerouslySetInnerHTML|\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML/),

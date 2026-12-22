@@ -18,7 +18,10 @@ import { describe, it } from 'node:test';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
-const DEPENDENCY_FREE_PACKAGES = ['agent', 'coach-engine', 'fitness', 'storage'];
+// Phase 05 F02 (DR-65 item 6 / DR-69 B, QA-only, pre-authorized, exact): `packages/storage`
+// leaves the dependency-free list — DR-65 approves exactly `dexie` (runtime) +
+// `fake-indexeddb` (dev) — and is pinned positively below instead of being dropped.
+const DEPENDENCY_FREE_PACKAGES = ['agent', 'coach-engine', 'fitness'];
 
 /**
  * Phase 04 F01 QA-only adaptation (DR-49 §C item 3, pre-authorized,
@@ -147,6 +150,8 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
     const packageAllow = {
       shared: ['zod'],
       planner: PLANNER_DEPS,
+      // DR-65: the only two packages `packages/storage` may declare.
+      storage: ['dexie', 'fake-indexeddb'],
     };
     const appAllow = {
       api: ['hono', 'wrangler', '@cloudflare/workers-types', 'vitest'],
@@ -215,13 +220,30 @@ describe('AC-F01-1 — lockfile importer for packages/shared', () => {
     assert.equal(sharedZod.version, '4.6.7');
   });
 
-  it('the other four packages have empty lockfile importers', () => {
+  it('the other three packages have empty lockfile importers', () => {
     for (const name of DEPENDENCY_FREE_PACKAGES) {
       const importer = importers.get(`packages/${name}`);
       assert.ok(importer, `lockfile must contain a packages/${name} importer`);
       assert.equal(importer.empty, true, `lockfile importer packages/${name} must stay {}`);
       assert.deepStrictEqual(importer.groups, []);
     }
+  });
+
+  it('the packages/storage importer lists exactly dexie (4.x) and fake-indexeddb (6.x)', () => {
+    // Phase 05 F02 (DR-65 item 1/2 + DR-69 B, QA-only, pre-authorized, exact):
+    // the empty-importer arm is retired for `packages/storage` by positive
+    // pinning — exactly the two approved packages, in the approved sections, with
+    // the specifiers the resolved 4.x/6.x line requires and no peer/optional field.
+    const importer = importers.get('packages/storage');
+    assert.ok(importer, 'lockfile must contain a packages/storage importer');
+    assert.equal(importer.empty, false);
+    assert.deepStrictEqual(importer.groups, ['dependencies', 'devDependencies']);
+    assert.deepStrictEqual(Object.keys(importer.dependencies), ['dexie']);
+    assert.deepStrictEqual(Object.keys(importer.devDependencies), ['fake-indexeddb']);
+    assert.equal(importer.dependencies.dexie.specifier, '^4.4.7');
+    assert.match(importer.dependencies.dexie.version, /^4\.\d+\.\d+/);
+    assert.equal(importer.devDependencies['fake-indexeddb'].specifier, '^6.2.9');
+    assert.match(importer.devDependencies['fake-indexeddb'].version, /^6\.\d+\.\d+/);
   });
 
   it('the packages/planner importer lists exactly its two linked workspace packages', () => {

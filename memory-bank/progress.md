@@ -106,8 +106,10 @@
   backlog items closed (`B-03-02`, `B-03-04`, `B-03-07`, `B-03-08`, `B-03-09`, `B-03-10`); five
   non-blocking items carried to later cards (`B-03-01` → Phase 4 F07; `B-03-03` → Phase 9;
   `B-03-05`, `B-03-06`, `B-03-11` → Phase 4 card). No milestone tag (`m1-ready` only after Phase 11).
-- [ ] 4 Planner (template engine and plan generator) — **phase complete, `awaiting_owner`** (stopped
-  for owner review; owner gate **REQUIRED**, no `OWNER_APPROVED.md`, nothing merged, no tag) — branch
+- [x] 4 Planner (template engine and plan generator) — **approved by the owner 2026-12-21**
+  (`docs/reports/phase-04/OWNER_APPROVED.md`, "Approved. Continue to next phase with 4-hour
+  active-time target.", authorized phase 05; the `awaiting_owner` text below is the historical
+  record) — branch
   `phase-04-planner` at **`e0862d4`** (`phase-04: README Phase 4 refresh [F07]`; seven Phase 04 commits
   `c8931d9` F01 · `5ddd74f` F02 · `8fdb9b8` F03 · `88e660d` F04 · `cef4551` F05 · `bbdb127` F06 ·
   `e0862d4` F07; 123 files, `+38 749/−77`). **All seven features ACCEPT** (F01, F02, F05, F06, F07 at
@@ -837,8 +839,64 @@
   `phase-gate.md`, `awaiting_owner`). **All six Phase 03 features ACCEPT; none reopens; no owner
   approval implied; no milestone tag.**
 
-- [ ] 4 Planner
-- [ ] 5 Local DB + review tables
+- [x] 4 Planner
+- [ ] 5 Local DB + review tables — **`awaiting_owner`, phase complete (stopped for owner review)** — branch
+  `phase-05-local-database` at **`a959b4c`** (2026-12-21 → 2026-12-22; three commits `3f1a117` F01 ·
+  `cdef174` F02 · `a959b4c` F03; range **92 files, `+19 300/−148`**; **4 h active-time target
+  EXCEEDED** — measured span **15 h 07 min**, recorded not hidden): F01 Dexie schema + `LocalAdapter` over the nine base
+  collections → F02 five review tables + v1→v2 migration registry + `navigator.storage.persist()`
+  helper and minimal Settings banner → F03 FileExport (export all 14 collections with
+  `schemaVersion` + checksum, validated import with dry-run summary, corrupt/mismatched reject
+  with no data change, export→empty→import equality). **F01 ACCEPT at rework loop 0**
+  (`DR-70`; QA **PASS WITH NOTES**, 0 blocker / 0 major / 1 minor, **AC-F01-1 … AC-F01-15 PASS**;
+  QA suite **9 / 169**, scan **35/35**, `tests/f01` **78/78**, `tests/f04` **122/122**, phase-02
+  node **35/35** + isolated vitest **47 / 2372 ×3**, `packages/storage` **113/113**, root
+  `pnpm test` **67 / 2013**, typecheck **8** `Done`, lint/format 0, build = pinned baseline,
+  clean-copy guard **13/13**; `src` **14** files, barrel **11** names; commit authorized
+  `phase-05: Dexie schema and local adapter over the nine base collections [F01]`, explicit paths
+  only). `D-05-F01-01` → **`B-05-01`** (owner F03, not a rework); `B-05-02`/`B-05-03`/`B-05-04`
+  opened non-blocking. **F02 ACCEPT at rework loop 0** (`DR-71`; QA **PASS WITH NOTES**, 0 blocker /
+  0 major / 1 minor, **AC-F02-1 … AC-F02-12 PASS**; QA runner **19 / 399**, `f02-source-scan`
+  **47/47**, `f02-persist-banner` **24/24**, `packages/storage` **138/138**, root `pnpm test`
+  **68 / 2063** ×4 `NODE_ENV`, `tests/f01` 58/58, `tests/f03` 76/76, `tests/f06` 56/56, phase-02
+  node **268/268** + isolated vitest **47 / 2372**, build **348.71 kB** │ gzip **108.40 kB** =
+  re-pinned baseline; five review tables + `STORAGE_SCHEMA_VERSION` **2** with a genuine v1→v2
+  upgrade proof + persist helper + one `role="status"` banner; `src` **14** files, barrel **12**
+  names; commit authorized `phase-05: review tables, v1→v2 migration registry, persist helper [F02]`,
+  explicit paths only). `D-05-F02-01` → **`B-05-05`** (owner Phase 09 Settings UI, not a rework);
+  **`B-05-02` CLOSED** (four-`NODE_ENV` matrix measured); `B-05-03`/`B-05-04` unchanged.
+  **F03 ACCEPT at rework loop 0** (`DR-72`; QA **PASS WITH NOTES**, 0 blocker / 0 major / 2 minor,
+  **AC-F03-1 … AC-F03-12 PASS**; phase-05 runner **29 / 553** ×2, phase-05 `node --test`
+  **148/148** ×2, `packages/storage` **8 / 169**, root `pnpm test` **69 / 2094**, `tests/f01` 78/78,
+  `tests/f04` whole **122/122**, `tests/f03`/`f06`/`f07` green, phase-02 node **269/269** + isolated
+  vitest **47 / 2372**, build = `DR-71` baseline unchanged; FileExport over all 14 collections with
+  `sha256:` checksum, fail-closed validated import, dry-run, all-or-nothing apply, round-trip
+  equality; `src` **16** files, barrel **16** names). `D-05-F03-01` → **`B-05-06`** (F06 root-commands
+  aggregate flake, QA-owned watch item); `D-05-F03-02` **CLOSED QA-only**; **`B-05-01` CLOSED**;
+  `B-05-07` = F03 commit **landed at `a959b4c`** + single phase-end clone (see the completion record
+  below).
+  **All three Phase 05 features ACCEPT (F01, F02, F03 — each at rework loop 0)**. **Phase 05
+  completion (`DR-73`, 2026-12-22): QA full regression PASS WITH NOTES, 0 product defects**, fresh
+  clone **outside** the repo at **`a959b4c`** — clone clean before/after every command, commit leak
+  check 0, install 0 (`Done in 536ms`), lint 0, format 0, `pnpm typecheck` **8** `Done`, `pnpm test`
+  **69 files / 2094 tests** ×4 `NODE_ENV`, `pnpm build` = `DR-71` baseline unchanged (348.71 kB │ gzip
+  108.40 kB, precache 7 / 348.36 KiB), `test:e2e` 0, wrangler dry-run 0 (no deploy, no secret),
+  `tests/f01` **78/78** (exact flat **16**-file storage `src`, **16**-name surface), f02 38, f03 76,
+  f04 **whole 122/122**, f05 89, f06 56, f07 56 → **515/515** sequential zero `not ok`; phase-02 node
+  **269/269** + isolated **47 / 2372** (3 of 4 runs); phase-03 node **207/207** + isolated **44 / 742**;
+  phase-04 isolated **48 / 1100** (2 of 3 runs); phase-05 isolated **29 / 553** ×3 + `node --test`
+  **148/148** ×2; `packages/storage` **8 / 169**; probe **15/15 ×3**. **2 minor QA-owned runner flakes
+  → backlog, no product defect:** `D-05-R-01` → **`B-05-08`** (phase-02 runner 5 s default timeout,
+  slowest test 3 444 ms), `D-05-R-02` → **`B-05-09`** (phase-04 runner load flake, arms green
+  standalone 17/17 and 8/8) — nothing retried until green, no timeout raised, no assertion changed.
+  **`B-05-07` CLOSED** (single phase-end clone); `B-05-01`/`B-05-02` closed and re-verified; open
+  non-blocking: `B-05-03`, `B-05-04` (watch), `B-05-05` (**Phase 09**), `B-05-06`, `B-05-08`,
+  `B-05-09`. **`OA-08` opened** for **DR-65 … DR-73** incl. escalation **`E-05-01`/`DR-68`**
+  (recommended default **B**), `B-05-05` and the **time overrun**. `phase-report.md` + `phase-gate.md`
+  written (**DR-73**); state **`awaiting_owner`**. **Next: STOP — owner review of Phase 05** (owner
+  gate **REQUIRED**); only the owner writes `OWNER_APPROVED.md` (`Authorized next phase: 06`), after
+  which the orchestrator merges into `integration` (**no milestone tag**; `m1-ready` only after
+  Phase 11). No owner approval implied; nothing merged; no tag.
 - [ ] 6 Activity import + backfill
 - [ ] 7 Run review UI + strength UI
 - [ ] 8 Rule engine + pipeline + 7D rules

@@ -3,9 +3,13 @@
  * AC-F10-8, AC-F10-9).
  *
  * Read-only static checks the runtime suites cannot express:
- *   - the manifest stays dependency-free (REQ-F10-1, DR-16);
- *   - `types.ts` declares `CollectionName` (nine names, in order),
- *     `COLLECTION_NAMES` and the five contracted record/query/blob/result shapes;
+ *   - the manifest posture: DR-16's "dependency-free" requirement is retired by
+ *     DR-65 and *positively pinned* to exactly `dexie` (runtime, 4.x) +
+ *     `fake-indexeddb` (dev-only, 6.x), with no peer/optional dependency;
+ *   - `types.ts` declares `CollectionName` (fourteen names: the nine Phase 4
+ *     collections then the five review tables, in order), `COLLECTION_NAMES`,
+ *     `REVIEW_COLLECTION_NAMES` and the five contracted record/query/blob/result
+ *     shapes;
  *   - `adapter.ts` declares `StorageAdapter` with exactly the seven contracted
  *     operations (both `read` overloads) and no other member;
  *   - `merge.ts` declares `isTombstone` and `mergeRecords` with the contracted
@@ -27,9 +31,51 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 const STORAGE_DIR = join(REPO_ROOT, 'packages', 'storage');
 const STORAGE_SRC = join(STORAGE_DIR, 'src');
 
-const MODULES = ['index.ts', 'types.ts', 'adapter.ts', 'merge.ts'];
-const COLOCATED_TESTS = ['index.test.ts', 'types.test.ts', 'adapter.test.ts', 'merge.test.ts'];
+const MODULES = [
+  'index.ts',
+  'types.ts',
+  'adapter.ts',
+  'merge.ts',
+  // Phase 05 F01 QA-only extension (DR-69 B: "the barrel/exported-value arrays
+  // grow by exactly the new names this phase adds"): the three F01 modules join
+  // the positive layout pin. Nothing is removed from the F10 set.
+  'schema.ts',
+  'migrations.ts',
+  'local-adapter.ts',
+  // Phase 05 F03 (same DR-69 B authorization): the FileExport module joins the pin.
+  'file-export.ts',
+];
+const COLOCATED_TESTS = [
+  'index.test.ts',
+  'types.test.ts',
+  'adapter.test.ts',
+  'merge.test.ts',
+  'schema.test.ts',
+  'migrations.test.ts',
+  'local-adapter.test.ts',
+  'file-export.test.ts',
+];
 
+/**
+ * DR-65 item 1/2 + DR-69 B (Phase 05 F01, QA-only, pre-authorised, exact): the
+ * DR-16 dependency-free posture is retired by *positively pinning* the two
+ * approved packages instead of deleting the guard —
+ * `{ dependencies: [dexie], devDependencies: [fake-indexeddb] }`, 4.x/6.x, no
+ * peer/optional dependency and no other manifest key. `dexie` is additionally
+ * allowed in exactly the three modules that need it, and nowhere else.
+ */
+const APPROVED_MANIFEST = {
+  dependencies: ['dexie'],
+  devDependencies: ['fake-indexeddb'],
+};
+const DEXIE_MODULES = ['file-export.ts', 'local-adapter.ts', 'migrations.ts', 'schema.ts'];
+
+/**
+ * The contracted collection order. `DR-03` splits the Phase 4 and Phase 5 names:
+ * Phase 05 F02 (DR-69 B, QA-only, pre-authorized, exact) re-pins this array from
+ * nine to fourteen by appending the five review tables in their contracted order;
+ * the nine Phase 4 entries are byte-identical to their previous positions.
+ */
 const COLLECTION_ORDER = [
   'profile',
   'plans',
@@ -40,6 +86,20 @@ const COLLECTION_ORDER = [
   'adjustments',
   'settings',
   'syncQueue',
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
+];
+
+/** The five Phase 5 review tables, in the contracted order (`DR-67`). */
+const REVIEW_COLLECTIONS = [
+  'runReviews',
+  'strengthReviews',
+  'followUps',
+  'weeklyReviews',
+  'drafts',
 ];
 
 /** Remove block and line comments so prose can never trip a code guard. */
@@ -233,12 +293,22 @@ const barrelSource = readSource(join(STORAGE_SRC, 'index.ts'));
 /** Interface member names, order-independent (member order is not a contract). */
 const sortedKeys = (members) => [...members.keys()].sort();
 
-describe('REQ-F10-1 — the package stays dependency-free (DR-16)', () => {
+describe('REQ-F10-1 — dependency posture (DR-16 retired by DR-65, pinned positively)', () => {
   const manifest = JSON.parse(readRaw(join(STORAGE_DIR, 'package.json')));
 
-  it('package.json declares no dependency of any kind', () => {
-    assert.equal(manifest.dependencies, undefined, 'no dependencies allowed');
-    assert.equal(manifest.devDependencies, undefined, 'no devDependencies allowed');
+  it('package.json declares exactly dexie + fake-indexeddb and no peer/optional dependency', () => {
+    assert.deepStrictEqual(Object.keys(manifest.dependencies ?? {}), [
+      ...APPROVED_MANIFEST.dependencies,
+    ]);
+    assert.deepStrictEqual(Object.keys(manifest.devDependencies ?? {}), [
+      ...APPROVED_MANIFEST.devDependencies,
+    ]);
+    assert.match(String(manifest.dependencies.dexie), /^\^?4\.\d+\.\d+$/, 'dexie stays 4.x');
+    assert.match(
+      String(manifest.devDependencies['fake-indexeddb']),
+      /^\^?6\.\d+\.\d+$/,
+      'fake-indexeddb stays 6.x',
+    );
     assert.equal(manifest.peerDependencies, undefined, 'no peerDependencies allowed');
     assert.equal(manifest.optionalDependencies, undefined, 'no optionalDependencies allowed');
   });
@@ -247,10 +317,19 @@ describe('REQ-F10-1 — the package stays dependency-free (DR-16)', () => {
     assert.equal(manifest.name, '@coach/storage');
     assert.equal(manifest.private, true);
     assert.equal(manifest.type, 'module');
-    assert.equal(manifest.scripts?.typecheck, 'tsc --noEmit');
+    assert.deepStrictEqual(manifest.scripts, { typecheck: 'tsc --noEmit' });
+    assert.deepStrictEqual(Object.keys(manifest).sort(), [
+      'dependencies',
+      'devDependencies',
+      'name',
+      'private',
+      'scripts',
+      'type',
+      'version',
+    ]);
   });
 
-  it('src imports nothing outside the package (no zod, no @coach/shared, no dexie, no node:)', () => {
+  it('src imports only relative modules plus dexie in the three approved modules', () => {
     for (const module of sourceModules()) {
       const raw = readRaw(join(STORAGE_SRC, module));
       const code = stripComments(raw);
@@ -261,15 +340,23 @@ describe('REQ-F10-1 — the package stays dependency-free (DR-16)', () => {
       ].map((match) => match[1]);
 
       for (const specifier of specifiers) {
+        if (specifier.startsWith('./') || specifier.startsWith('../')) {
+          continue;
+        }
+        assert.equal(specifier, 'dexie', `${module}: import "${specifier}" is not allowed`);
         assert.ok(
-          specifier.startsWith('./') || specifier.startsWith('../'),
-          `${module}: import "${specifier}" must be a relative module`,
+          DEXIE_MODULES.includes(module),
+          `${module} must not import dexie (only ${DEXIE_MODULES.join(', ')})`,
         );
       }
-      assert.equal(/from\s+['"]dexie/.test(raw), false, `${module} must not import dexie`);
+      // Positive pin: the allowance cannot decay into an unused hole.
+      if (DEXIE_MODULES.includes(module)) {
+        assert.ok(specifiers.includes('dexie'), `${module} must import dexie`);
+      }
       assert.equal(/from\s+['"]zod/.test(raw), false, `${module} must not import zod`);
       assert.equal(/from\s+['"]@coach\//.test(raw), false, `${module}: cross-package import`);
       assert.equal(/from\s+['"]node:/.test(raw), false, `${module}: node builtin import`);
+      assert.equal(/from\s+['"]dexie-/.test(raw), false, `${module}: no other dexie-* package`);
       assert.equal(/\brequire\s*\(/.test(code), false, `${module} must not use require()`);
     }
   });
@@ -302,24 +389,35 @@ describe('REQ-F10-2 / AC-F10-8 — types.ts declares the nine collection names',
     );
   });
 
-  it('COLLECTION_NAMES is the only runtime value in types.ts', () => {
-    assert.deepStrictEqual(exportedValues(join(STORAGE_SRC, 'types.ts')), ['COLLECTION_NAMES']);
+  it('COLLECTION_NAMES and REVIEW_COLLECTION_NAMES are the only runtime values in types.ts', () => {
+    // DR-69 B (QA-only, pre-authorized, exact): F02 adds exactly one runtime name.
+    assert.deepStrictEqual(exportedValues(join(STORAGE_SRC, 'types.ts')), [
+      'COLLECTION_NAMES',
+      'REVIEW_COLLECTION_NAMES',
+    ]);
   });
 
-  it('exports none of the Phase 5 review collection names (DR-03)', () => {
-    for (const reviewName of [
-      'runReviews',
-      'strengthReviews',
-      'followUps',
-      'weeklyReviews',
-      'drafts',
-    ]) {
+  it('declares exactly the five Phase 5 review names, and REVIEW_COLLECTION_NAMES holds them (DR-03, DR-67)', () => {
+    // Inverted at F02: DR-03 assigns the five review names to this phase, so the
+    // nine-name arm becomes a positive pin on exactly those five and on the
+    // frozen constant that names them.
+    for (const reviewName of REVIEW_COLLECTIONS) {
       assert.equal(
         new RegExp(`['"]${reviewName}['"]`).test(typesSource),
-        false,
-        `types.ts must not declare the Phase 5 collection ${reviewName}`,
+        true,
+        `types.ts must declare the Phase 5 collection ${reviewName}`,
       );
     }
+    assert.match(
+      typesSource,
+      /export\s+const\s+REVIEW_COLLECTION_NAMES\s*:\s*readonly\s+CollectionName\[\]\s*=\s*Object\.freeze\(/,
+      'REVIEW_COLLECTION_NAMES must be a frozen readonly CollectionName[]',
+    );
+    assert.deepStrictEqual(
+      [...COLLECTION_ORDER.slice(-REVIEW_COLLECTIONS.length)].sort(),
+      [...REVIEW_COLLECTIONS].sort(),
+      'the review tail of COLLECTION_ORDER must be exactly the five review names',
+    );
   });
 });
 
@@ -559,29 +657,129 @@ describe('REQ-F10-8 — purity and privacy of the package', () => {
     [/<\s*script/i, 'inline script tag'],
   ];
 
+  /**
+   * DR-65 item 1/2 / DR-69 B (Phase 05 F01, QA-only, pre-authorised, exact): the
+   * three arms below used to be absolute. They are retired by *positive
+   * pinning* — the exempted pattern is allowed in exactly the modules listed and
+   * every other pattern in `FORBIDDEN` still runs unchanged, so a new
+   * `console`/`fetch`/`eval`/`Math.random`/timer in those modules still fails.
+   */
+  const PURITY_EXEMPTIONS = {
+    'local-adapter.ts': [
+      [/\bdexie\b/i, 'Dexie'],
+      [/\bindexedDB\b/, 'indexedDB'],
+      [/\bnew\s+Date\s*\(\s*\)/, 'new Date() with no argument (clock read)'],
+    ],
+    'migrations.ts': [[/\bdexie\b/i, 'Dexie']],
+    'schema.ts': [[/\bdexie\b/i, 'Dexie']],
+    // F03 (DR-68): the FileExport module hashes through `crypto.subtle`. The
+    // exemption is one named module for one named pattern, and the positive pin
+    // below keeps it from decaying into an unused hole.
+    'file-export.ts': [
+      [/\bdexie\b/i, 'Dexie'],
+      [/\bcrypto\b/, 'crypto'],
+    ],
+  };
+
+  const isExempt = (module, label) =>
+    (PURITY_EXEMPTIONS[module] ?? []).some(([, exemptLabel]) => exemptLabel === label);
+
+  it('the sanctioned crypto access is the subtle digest API in file-export.ts (F03)', () => {
+    const code = readSource(join(STORAGE_SRC, 'file-export.ts'));
+
+    assert.equal(
+      (code.match(/\bcrypto\b/g) ?? []).length >= 1,
+      true,
+      'file-export.ts must reach the crypto API (DR-68)',
+    );
+    assert.equal(
+      /crypto\s*\.\s*(?!subtle)/.test(code),
+      false,
+      'file-export.ts must not use any crypto API other than subtle',
+    );
+    assert.equal(/\bnode:crypto\b|\bcreateHash\b/.test(code), false, 'no node hashing import');
+    for (const module of sourceModules()) {
+      if (module === 'file-export.ts') {
+        continue;
+      }
+      assert.equal(
+        /\bcrypto\b/.test(readSource(join(STORAGE_SRC, module))),
+        false,
+        `${module} must not touch crypto`,
+      );
+    }
+  });
+
   it('no module uses I/O, network, a clock, randomness, logging or code execution', () => {
     for (const module of sourceModules()) {
       const code = readSource(join(STORAGE_SRC, module));
       for (const [pattern, label] of FORBIDDEN) {
+        if (isExempt(module, label)) {
+          continue;
+        }
         assert.equal(pattern.test(code), false, `${module} must not use ${label}`);
       }
     }
   });
 
+  it('Dexie and indexedDB are used only by the modules positively pinned to them', () => {
+    for (const module of sourceModules()) {
+      const code = readSource(join(STORAGE_SRC, module));
+      const usesDexie = /\bdexie\b/i.test(code);
+      const usesIndexedDb = /\bindexedDB\b/.test(code);
+
+      // Exact: the allowlist cannot decay into an unused hole…
+      assert.equal(
+        usesDexie,
+        DEXIE_MODULES.includes(module),
+        `${module}: dexie usage must match the DR-65 allowlist`,
+      );
+      // …and the injected factory default stays the single IndexedDB touchpoint.
+      assert.equal(
+        usesIndexedDb,
+        module === 'local-adapter.ts',
+        `${module}: indexedDB is confined to local-adapter.ts (REQ-F01-1 default)`,
+      );
+    }
+
+    // The one sanctioned clock read is the card's `now` default, exactly once.
+    const localAdapter = readSource(join(STORAGE_SRC, 'local-adapter.ts'));
+    assert.equal(
+      (localAdapter.match(/\bnew\s+Date\s*\(\s*\)/g) ?? []).length,
+      1,
+      'local-adapter.ts must declare the injected-now default exactly once',
+    );
+    assert.match(
+      localAdapter,
+      /options\.now\s*\?\?\s*\(\(\)\s*=>\s*new Date\(\)\.toISOString\(\)\)/,
+      'the single bare new Date() must be the injected-now default (REQ-F01-1)',
+    );
+  });
+
   it('no module uses a dynamic import', () => {
     for (const module of sourceModules()) {
-      for (const line of readSource(join(STORAGE_SRC, module)).split('\n')) {
-        const trimmed = line.trim();
-        // `import(blob: ExportBlob): Promise<ImportResult>;` is the adapter's
-        // contracted `import` operation, not a dynamic import expression.
-        if (/^import\(\s*[\w$]+\s*\??\s*:/.test(trimmed)) {
-          continue;
-        }
-        assert.equal(
-          /\bimport\s*\(/.test(trimmed),
-          false,
-          `${module} must not use a dynamic import: ${trimmed}`,
-        );
+      const code = readSource(join(STORAGE_SRC, module));
+      // `import(blob: ExportBlob): Promise<ImportResult>;` is the adapter's
+      // contracted `import` operation — a typed member declaration, which an
+      // import expression can never be — not a dynamic import.
+      const withoutImportMembers = code.replace(
+        /\bimport\s*\(\s*[\w$]+\s*\??\s*:[^)]*\)/g,
+        'import-member',
+      );
+
+      assert.equal(
+        /\bimport\s*\(/.test(withoutImportMembers),
+        false,
+        `${module} must not use a dynamic import`,
+      );
+      // Bite controls for the shapes a real dynamic import takes.
+      for (const pattern of [
+        /\bawait\s+import\s*\(/,
+        /=\s*(?:await\s+)?import\s*\(/,
+        /\breturn\s+import\s*\(/,
+        /\bimport\s*\(\s*['"`]/,
+      ]) {
+        assert.equal(pattern.test(code), false, `${module} must not use a dynamic import`);
       }
     }
   });
@@ -673,10 +871,20 @@ describe('REQ-F10-7 — index.ts is the barrel', () => {
       'the barrel must re-export isTombstone and mergeRecords',
     );
   });
+
+  it('re-exports the three F01 modules and F03 file-export too (DR-69 B: the barrel array grows)', () => {
+    for (const module of ['schema', 'migrations', 'local-adapter', 'file-export']) {
+      assert.match(
+        barrelSource,
+        new RegExp(`export\\s+\\*\\s+from\\s+['"]\\./${module}['"]`),
+        `the barrel must re-export ./${module}`,
+      );
+    }
+  });
 });
 
 describe('layout — src/ holds only the contracted .ts files', () => {
-  it('contains the four modules plus colocated tests and no subdirectories', () => {
+  it('contains the four F10 modules, the three F01 modules, F03 file-export and their colocated tests', () => {
     const entries = srcEntries();
 
     assert.deepStrictEqual(

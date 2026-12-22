@@ -66,6 +66,11 @@ export const stubAdapter: StorageAdapter = {
         adjustments: [],
         settings: [],
         syncQueue: [],
+        runReviews: [],
+        strengthReviews: [],
+        followUps: [],
+        weeklyReviews: [],
+        drafts: [],
       },
     }),
   import: (blob: ExportBlob): Promise<ImportResult> => {

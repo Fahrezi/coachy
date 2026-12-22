@@ -176,8 +176,11 @@ Root tooling files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`,
   helpers, and the versioned review enums with their English translation file (pure,
   unit-tested, no I/O or clock).
 - Storage contract: `packages/storage` — the `StorageAdapter` interface with its collection
-  names, and the pure `mergeRecords` last-writer-wins merge with tombstones. No database
-  adapter implementation yet.
+  names, the pure `mergeRecords` last-writer-wins merge with tombstones, and a Dexie/IndexedDB
+  `LocalAdapter` over the fourteen collections (CRUD, list filters, soft delete, change events,
+  the v1→v2 migration registry) with `FileExport` (`exportAll`/`importAll`: `schemaVersion` plus
+  a `sha256:` checksum, validated import with a dry-run summary and all-or-nothing apply),
+  unit-tested against fake-indexeddb, not yet wired into the app.
 - Fitness model: `packages/fitness` — the Daniels-Gilbert VDOT from a race result, baseline
   selection and smoothing with a measured/stale confidence, equivalent race times, the six
   training paces, the goal-feasibility classification with its B-goal table, and volume and
@@ -203,9 +206,9 @@ Root tooling files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`,
 
 **Does not exist yet (later phases):**
 
-- Training features: local database and export/import, activity import, check-ins and the
-  review screens, the rule engine and its adjustments, onboarding, dashboard and future-paces
-  screens, the demo-data generator (Phases 5–11).
+- Training features: activity import, check-ins and the review screens, the rule engine and its
+  adjustments, onboarding, dashboard and future-paces screens, the demo-data generator
+  (Phases 5–11).
 - Accounts and cloud: Google login, D1 tables and migrations, Drive sync, Calendar sync,
   Strava import, security and privacy hardening, deployment and CI (Phases 12–17).
 - AI coach: no AI code, settings, or gateway URL (Phases 18–23).
