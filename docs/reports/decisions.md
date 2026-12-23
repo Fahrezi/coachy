@@ -5432,3 +5432,64 @@ not a gate-passing state). No F03/F04 code, REQ, AC or threshold moves.
   Phase 01–07 regression** (F01–F04 suites, all affected guards zero `not ok`, full `pnpm test` ×2
   `NODE_ENV`), **one fresh clone** (F01–F04 clone re-checks ride on it) — then the PM phase-end report and
   the owner gate. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges or tags anything.
+
+## DR-94: Phase 07 gate — phase COMPLETE, `awaiting_owner`; regression PASS WITH NOTES, guard re-pin committed, no approval implied
+
+Gate `docs/reports/phase-07/phase-gate.md` + `phase-report.md`; QA regression
+`docs/reports/phase-07/phase-regression-report.md`. Branch `phase-07-reviews` at **`aa7a82e`**
+(`phase-07: cross-phase guard re-pins [gate]` = the QA re-pin diff, 5 `tests/**` files, `+30 / −6`, plus
+the regression report); features `c8beae6` F01 · `c88d96f` F02 · `2ed6803` F03 · `d3cc381` F04 = range
+`689cb74..d3cc381`, **121 files, +31 057 / −23**. State **`awaiting_owner`**; workflow stops for owner
+review (WORKFLOW §3-4).
+
+**A. Feature gates: 4/4 ACCEPT, 0 blocker / 0 major, 0 rework loops consumed** (the phase's single
+budgeted rework is unspent). The one minor `D-07-F03-1` (stale `/reviews` intro copy) was fixed at F04
+under `DR-92` A (`B-07-10`) and re-verified closed; `B-07-11` closed with it. **No acceptance criterion,
+threshold, tolerance, guardrail or test was weakened, skipped or deleted anywhere in the phase**; no
+timeout raised, no test retried to green. QA caps held (49 / 48 / 49 / 38 Vitest; 5 guard files).
+
+**B. Regression: PASS WITH NOTES — 0 product defects, 1 minor QA-owned guard-debt defect closed in the
+pass.** The single permitted re-pin pass (5 files, exact/additive/stricter) covered `B-07-14`
+(`zodAllowlist` 3 → 4 paths, `deepStrictEqual` kept; **23/23**, zero `not ok`) plus **4 files / 7 subtests
+the F04 QA record had missed** (`D-07-R-01`: `tests/f06/node-env-invariance.test.mjs` `EXPECTED_CASES`
+10 → 15; the `tests/phase-05/f01|f02|f03` source scans' adapter-name allowlist and `@coach/storage`
+importer set 3 → 6 paths). Pristine `d3cc381` was red in **5 files / 8 subtests** (1250/1258) — all stale
+QA pins caused by Phase 07's own additions, **no AC implicated**; after: **1258 `node --test` assertions,
+zero `not ok`** (`tests/f01…f07` **515** 78/38/76/122/89/56/56 + `tests/phase-02…07` **743**
+269/207/148/57/62). Root, working tree and **one fresh clone** outside the repo (`git status
+--porcelain` 0 lines): install/lint/format/`test:e2e` 0, `pnpm typecheck` **8** `Done`, `pnpm test`
+**112 files / 2607 tests in all four `NODE_ENV` values**, `pnpm build` 0 — worker 362.21 kB, CSS 9.14 kB
+│ gzip 2.71, main **624.70 kB** │ gzip 194.20 (Vite >500 kB advisory), precache 8 / **973.39 KiB**,
+identical content hashes in working tree and clone (no test pins a byte count → record, not a re-pin).
+Isolated runners phase-02 **47 / 2372**, phase-03 **44 / 742**, phase-04 **48 / 1100**, phase-05
+**29 / 553**, phase-06 **27 / 142**, phase-07 **31 / 184**. **All 16 Phase 7 acceptance rows PASS**: 7B
+and 7C verified; **no 7D** (Phase 8) and **no 7E** (Phase 9); no AI, no network, no new dependency, no
+route/nav change, no `packages/**` change (measured 0); 375 px / 44 px / keyboard / no colour-only held.
+One combined `tests/phase-03` node-guard invocation hit the shell timeout and was re-run clean (207/207)
+— environment, not a defect. No mutation testing. As in Phase 06, the committed HEAD **alone** before the
+gate commit was red; `aa7a82e` is now that state, so the branch HEAD is the state measured green.
+
+**C. Backlog.** **Closed: 8** — `B-07-15` (the QA re-pin diff + regression report, committed at
+`aa7a82e`; the one gate blocker), `B-07-14`, `B-07-09`, and `B-07-04` / `B-07-08` / `B-07-12` / `B-07-13`
+(commits + clone halves, one clone discharged the group); `B-07-10` / `B-07-11` re-verified closed.
+**Open, non-blocking: 6** — `B-07-01` (noon anchor — Phase 9/10), `B-07-02` (**Phase 9** real-browser
+e2e, joins `B-06-11`), `B-07-03` (strength weights start empty — Phase 11 / owner), `B-07-05` (`late`
+label vs stored 2-dp `lateByHours`, < 18 ms window), `B-07-06` (two-pass `Intl` at a local-midnight DST
+switch — Phase 9/10), `B-07-07` (**Phase 9** — `HomePage.tsx:78` render-body services, `DR-93` A; **not**
+part of the phase-end pass). New **`B-07-16`** (process, non-blocking): the Phase 07 time log carries no
+active minutes on any row, no end stamps on the PM rows, two overlapping F03 rows and five `~` starts —
+owner of the fix is the **Phase 08 execution rules**. Carried Phase 01–06 items stay open; no earlier
+item reopens.
+
+**D. Owner gate REQUIRED; no approval implied.** `OA-10` opened (`docs/reports/owner-actions.md`
+§"Phase 07 owner review") — accept or override **DR-83 … DR-93** (recommended default: accept as
+recorded), with three defaults called out for a conscious decision: **the noon anchor** (`DR-87` /
+`B-07-01`), **jsdom instead of Playwright** for §7B/§7C (`DR-85` / `B-07-02`), and **`B-07-07` → Phase 9**
+(`DR-93` A); acknowledge the six open items and the time-log result. **Time: the 4 h active target is not
+certifiable.** Measured wall span `2026-12-22 17:42:45` → `2026-12-23 12:06:32` (+07:00) = **18 h 23 min
+47 s**, which includes an unattended **overnight gap**; the logged span is **17 h 37 min 14 s**
+(`11:19:59`); the phase-end tail (re-pin pass, regression, clone, closeout) is uninstrumented and
+measured only by file/commit timestamps (`12:05:20` report, `12:05:51` commit). **0 of 13 pre-closeout rows
+carry active minutes**; no smaller active figure is claimed. **No `OWNER_APPROVED.md` is written by PM;
+nothing is merged into `integration` or `main`; no milestone tag** (`m1-ready` only after the Phase 11
+owner approval); no deploy or secret command; PM made no code, test, config or git write.

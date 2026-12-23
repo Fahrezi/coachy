@@ -2,18 +2,45 @@
 
 - Phase: 07
 - Title: reviews (7B run review UI, 7C strength logging and review UI)
-- Status: in_progress
+- Status: **awaiting_owner** (phase complete, stopped for owner review, `DR-94`)
+- Branch / HEAD: `phase-07-reviews` / **`aa7a82e`** (`phase-07: cross-phase guard re-pins [gate]`);
+  features `c8beae6` F01, `c88d96f` F02, `2ed6803` F03, `d3cc381` F04
 - Current feature: **none — all four features ACCEPT at rework loop 0** (F01, F02, F03, F04)
   (`features/F0{1,2,3,4}-*-gate.md`)
 - Feature order: F01, F02, F03, F04 — **complete**
 - Rework loop: 0 (phase budget: one rework, unspent)
+- Regression: **PASS WITH NOTES** — 0 product defects, 1 minor QA-owned guard-debt defect (`D-07-R-01`)
+  closed in the pass, one fresh clone outside the repository (`phase-regression-report.md`)
 - Blocked: no; escalations open: none
-- Next: **phase end** — commit F04 (authorized, `B-07-13`, explicit paths only, never `git add -A`; F01
-  `c8beae6`, F02 `c88d96f` and F03 `2ed6803` have landed, closing the commit half of
-  `B-07-04`/`B-07-08`/`B-07-12`); then the **single DR-88 phase-end pass**: one guard re-pin pass (now
-  also `B-07-14` — the stale `tests/f03/source-guards.test.mjs:370` zod path — and `B-07-09`'s bundle
-  baseline), one full Phase 01–07 regression, one fresh clone; then the PM phase-end report + owner gate.
-  `B-07-07` (`HomePage.tsx:78`) moved to the backlog with owner **Phase 9** (DR-93 A).
+- Next: **STOP — owner review of Phase 07** (owner gate **REQUIRED**; **`OA-10`** in
+  `docs/reports/owner-actions.md` §"Phase 07 owner review"). Only the owner writes
+  `docs/reports/phase-07/OWNER_APPROVED.md` (`Authorized next phase: 08`); no merge, no tag. Report
+  `phase-report.md`, gate `phase-gate.md`, decisions **DR-83 … DR-94**.
+
+## Phase end record (2026-12-23 — `awaiting_owner`, `DR-94`)
+
+**4/4 features ACCEPT at rework loop 0** (F01 `c8beae6`, F02 `c88d96f`, F03 `2ed6803`, F04 `d3cc381`).
+QA full Phase 01–07 regression **PASS WITH NOTES**: **0 blocker / 0 major / 1 minor QA-owned guard-debt
+defect `D-07-R-01` (closed in the pass) / 0 production defects**; **one** guard re-pin pass (5 `tests/**`
+files, `+30 / −6`, exact/additive/stricter — `tests/f03/source-guards.test.mjs` zod allowlist 3 → 4 paths
+(`B-07-14`), `tests/f06/node-env-invariance.test.mjs` `EXPECTED_CASES` 10 → 15, `tests/phase-05/f01|f02|f03`
+source scans add the three review paths); pristine `d3cc381` was red in 5 files / 8 subtests (all stale QA
+pins, 4 of the 5 files unrecorded → `D-07-R-01`), **after: 1258 `node --test` assertions, zero `not ok`**.
+Root, in all four `NODE_ENV` values and in the fresh clone: **112 files / 2607 tests**, typecheck **8**
+`Done`, lint/format/install/e2e 0, build 0 (worker 362.21 kB, CSS 9.14 kB, main 624.70 kB │ gzip 194.20,
+precache 8 / **973.39 KiB** → `B-07-09`); guards f01–f07 **515** (78/38/76/122/89/56/56) and
+phase-02…07 **743** (269/207/148/57/62); isolated runners **2372 / 742 / 1100 / 553 / 142 / 184**. All
+**16** Phase 7 acceptance rows PASS (7B + 7C verified; **no 7D/7E**, no AI, no network, no new
+dependency, no route/nav change; 375 px / 44 px / keyboard / no colour-only). **`aa7a82e`** commits the
+re-pin diff and the regression report, so the branch HEAD is the state the regression measured green
+(**`B-07-15` CLOSED**). Also **CLOSED**: `B-07-04` / `B-07-08` / `B-07-12` / `B-07-13` (clone halves),
+`B-07-14`, `B-07-09`; `B-07-10` / `B-07-11` re-verified CLOSED. **Open, non-blocking, unchanged:**
+`B-07-01`, `B-07-02` (Phase 9), `B-07-03` (Phase 11), `B-07-05`, `B-07-06` (Phase 9/10), `B-07-07`
+(Phase 9). Time: measured wall span `2026-12-22 17:42:45` → `2026-12-23 12:06:32` (+07:00) =
+**18 h 23 min 47 s** incl. an unattended overnight gap; logged span **17 h 37 min 14 s**; phase-end tail
+uninstrumented; **0 of 13 pre-closeout rows carry active minutes** → the 4 h active target is **not certifiable**, no
+smaller figure claimed (`phase-report.md` §Time). **No `OWNER_APPROVED.md`, nothing merged, no tag; PM
+made no code, test, config or git write.**
 
 ## F04 gate record (2026-12-23 — ACCEPT, rework loop 0)
 

@@ -1007,7 +1007,45 @@
   bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
   regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
   `OWNER_APPROVED.md`, nothing merged, no tag.**
-- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **all four features ACCEPT at rework loop
+- [ ] 7 Run review UI + strength UI — **COMPLETE, `awaiting_owner` (2026-12-23), owner gate REQUIRED
+  (`DR-94`, `OA-10`); branch `phase-07-reviews` at HEAD `aa7a82e` (`phase-07: cross-phase guard re-pins
+  [gate]`); 4/4 features ACCEPT at rework loop 0** (F01 `c8beae6`, F02 `c88d96f`, F03 `2ed6803`, F04
+  `d3cc381`; range `689cb74..d3cc381` = 121 files, +31 057/−23), rework budget unspent, not blocked, no
+  escalation open.** Delivered in `apps/web` only — `src/reviews/**` (data seam, draft, pending, single
+  chrome translation file, run review flow, strength templates A/B/C + session + effort, after-session
+  review, next-morning follow-up, history + inline-SVG progress chart, shared components) plus
+  `routes/{HomePage.tsx,ReviewsPage.tsx}`; **no `packages/**`, `apps/api`, `db/`, `templates/`, `scripts/`,
+  `apps/web/package.json`, root manifest or lockfile change** (measured 0); **7B + 7C only** (7A was
+  already delivered by DR-03; **no 7D** — Phase 8 — and **no 7E** — Phase 9). **QA full Phase 01–07
+  regression PASS WITH NOTES** (`docs/reports/phase-07/phase-regression-report.md`): **0 blocker / 0 major
+  / 0 production defects**, **1 minor QA-owned guard-debt defect `D-07-R-01` closed in the pass**; the
+  **one** permitted guard re-pin pass (5 `tests/**` files, `+30/−6`, exact/additive/stricter — `B-07-14`
+  zod allowlist 3 → 4 paths, `tests/f06/node-env-invariance` `EXPECTED_CASES` 10 → 15,
+  `tests/phase-05/f01|f02|f03` source scans) is **committed at `aa7a82e`** (`B-07-15` CLOSED), so branch
+  HEAD is the state measured green. Measured (working tree + **one fresh clone** outside the repo,
+  `git status --porcelain` 0 lines): install/lint/format/`test:e2e` 0, `typecheck` **8** `Done`, `pnpm
+  test` **112 files / 2607 tests in all four `NODE_ENV` values** (unset/development/test/production),
+  `build` 0 (worker 362.21 kB, CSS 9.14 kB │ gzip 2.71, main 624.70 kB │ gzip 194.20, precache 8 /
+  **973.39 KiB** → `B-07-09`), guards `tests/f01…f07` **515** (78/38/76/122/89/56/56) + `tests/phase-02…07`
+  **743** (269/207/148/57/62) = **1258 `node --test` assertions, zero `not ok`**, isolated runners
+  phase-02 **2372** / phase-03 **742** / phase-04 **1100** / phase-05 **553** / phase-06 **142** /
+  phase-07 **184**. **All 16 Phase 7 acceptance rows PASS**: 7B run review (≤ 6 taps, details, pain block,
+  skipped), drafts/restore/edit, pending derivation + Home card/badge/late label/7-day window, 7C strength
+  (templates, sets, prefill, skip, effort bounds, interaction count 27 ≤ 40), after-session review,
+  follow-up matrix (0 h / next local day / 72 h), history + inline-SVG chart, **375 px / 44 px / keyboard /
+  no colour-only**, one translation source, **no network, no AI, no new dependency, no route/nav change**.
+  **CLOSED:** `B-07-15`, `B-07-14`, `B-07-09`, clone halves of `B-07-04`/`B-07-08`/`B-07-12`/`B-07-13`;
+  `B-07-10`/`B-07-11` re-verified CLOSED; `D-07-F03-1` and `D-07-R-01` closed. **Open, non-blocking:**
+  `B-07-01` (noon anchor — Phase 9/10), `B-07-02` (**Phase 9** real-browser e2e), `B-07-03` (Phase 11),
+  `B-07-05`, `B-07-06` (Phase 9/10), `B-07-07` (**Phase 9** — `HomePage.tsx:78` render-body services,
+  `DR-93` A). Time: measured wall span `2026-12-22 17:42:45` → `2026-12-23 12:06:32` (+07:00) = **18 h
+  23 min 47 s** incl. an unattended overnight gap (logged span 17 h 37 min 14 s); phase-end tail
+  uninstrumented; **0 of 13 pre-closeout rows carry active minutes** → the 4 h active target is **not certifiable**, no
+  smaller figure claimed. **Next: STOP — owner review of Phase 07** (`awaiting_owner`; `OA-10`); only the
+  owner writes `docs/reports/phase-07/OWNER_APPROVED.md` (`Authorized next phase: 08`). **No
+  `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM made no code, test, config
+  or git write.**
+- *(Superseded — Phase 07 F04 gate, DR-93; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **all four features ACCEPT at rework loop
   0** (F01, F02, F03, F04), no feature in progress, rework loop 0 (phase budget unspent), not blocked, no
   escalation open.** F04 gate (`docs/reports/phase-07/features/F04-strength-review-followup-gate.md`,
   **DR-93**): QA **PASS WITH NOTES**, **0 production defects**, **0 blocker / 0 major / 0 minor**,
