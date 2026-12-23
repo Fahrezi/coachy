@@ -239,10 +239,15 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
     // `zod` in exactly two import modules. The pre-Phase-06 "api/** only"
     // membership check becomes an exact importer set — stricter, because any
     // new zod site now fails and needs a reviewed re-pin.
+    // QA re-pin (DR-89 A, exact/additive): Phase 07 F01 requires a web-local zod
+    // schema for the untrusted `drafts` rows (REQ-F01-3, DR-86), so
+    // `apps/web/src/reviews/draft.ts` joins the set. The comparison below stays an
+    // exact `deepEqual` on the sorted set, so the pin is stricter, not wider.
     const zodAllowlist = [
       'apps/web/src/api/health.ts',
       'apps/web/src/import/parse/schema.ts',
       'apps/web/src/import/types.ts',
+      'apps/web/src/reviews/draft.ts',
     ];
     const zodImporters = production
       .filter((source) => /from\s+['"]zod['"]/.test(source.text))

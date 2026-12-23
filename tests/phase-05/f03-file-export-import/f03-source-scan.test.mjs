@@ -569,6 +569,9 @@ describe('AC-F03-10 — no new dependency and no UI wiring', () => {
     // `@coach/storage` workspace link. The blanket ban becomes an exact file
     // set; the file-export tokens stay forbidden everywhere in the web app, so
     // F03's "no UI wiring" property is preserved and tightened.
+    // Phase 07 QA-only re-pin (B-07-14 class, exact additive): F01's review seam
+    // (`apps/web/src/reviews/services.tsx`, `store.ts`, colocated `store.test.ts`)
+    // consumes the same link; every earlier entry stays and any other importer fails.
     const storageImporters = [];
     for (const file of listFiles(WEB_SRC)) {
       const source = readFileSync(join(REPO_ROOT, file), 'utf8');
@@ -591,6 +594,9 @@ describe('AC-F03-10 — no new dependency and no UI wiring', () => {
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/reviews/services.tsx',
+      'apps/web/src/reviews/store.test.ts',
+      'apps/web/src/reviews/store.ts',
       'apps/web/src/storage/localDb.ts',
     ]);
   });

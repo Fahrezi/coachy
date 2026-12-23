@@ -5005,7 +5005,491 @@ to fix in Phase 07. No smaller active figure is claimed. **No `OWNER_APPROVED.md
 nothing is merged into `integration` or `main`; no milestone tag** (`m1-ready` only after the Phase 11
 owner approval); no deploy or secret command; PM made no code, test, config or git write.
 
+## DR-83: Phase 07 scope and card split — review UI only (7B + 7C), four cards
+
+- Phase 07 is the **review UI phase only**: Roadmap Phase 7 is replaced by Review spec §7's group, and
+  **7A is already delivered** (DR-03: enums/schemas/`derivePainLevel`/`computeLateByHours` in Phase 2 F07/F09,
+  the five Dexie tables + v1→v2 registry in Phase 5 F02). Phase 07 builds **7B** (run review UI) and **7C**
+  (strength logging + review UI). **Out:** 7D derived signals/rules R15-R22 (DR-02 → **Phase 8**), 7E dashboard
+  and advice display (**Phase 9**), demo reviews (**Phase 11**), AI, Strava, network/server work.
+- **Nothing in `packages/shared/**` or `packages/storage/**` changes** in this phase: every enum, range,
+  translation string, schema, `REVIEW_CONFIG` threshold, `derivePainLevel` and `isLateReview` is consumed
+  read-only from `@coach/shared` / `@coach/storage`. If a card discovers a genuine gap it **stops and reports**
+  instead of editing a package.
+- **No new dependency** (no chart library, no `@testing-library/user-event`, no i18n library). The per-exercise
+  progress chart is hand-written inline SVG.
+- **Four cards** (execution rules cap 4, target was 3): the phase ships **two independent screens**, and one
+  card per screen would have exceeded the small-card rule. Split is by screen half, not by layer:
+  **F01** data seam + pending derivation + Home pending card → **F02** 7B run review flow →
+  **F03** 7C strength session logging → **F04** 7C session review + next-morning follow-up + per-exercise
+  history/chart.
+
+## DR-84: Mounting — no new route, no new nav entry; `/reviews` + Home cards
+
+- **Route tree and nav stay byte-identical**: `['/', '/plan', '/reviews', '/settings', '*']` and
+  `['/', '/plan', '/reviews', '/settings']` (pinned by `tests/phase-06/f03,f04` source pins). The run review
+  flow and the strength session flow render **inside `/reviews`**, selected by the query string
+  `?review=<plannedSessionId>` (run) or `?strength=<plannedSessionId>` (strength); with no query the page
+  lists pending reviews with links. In-page state only — no nested route, no `<a href>` to a non-shell path.
+- **Home** hosts the two Review spec §4 cards: `Review: <session title>` + the pending badge (F01) and the
+  next-morning follow-up card (F04). Home's existing health probe and its one `h1` stay.
+- **Strength lives on `/reviews`, not `/plan`**: `/plan` is the Phase 6 import/status surface (DR-75 item 10)
+  and the build plan gives the strength screen its own entry in Phase 9. Phase 7 exposes it from the Home
+  pending card and the `/reviews` list; nothing in `PlanPage.tsx` changes this phase.
+- None of the page's text is color-only; every new control carries a visible text label from the translation
+  file, `aria-pressed`/`aria-current` where the state must be announced, and ≥ 44 px tap targets.
+
+## DR-85: Review UI verification is Vitest + jsdom, not Playwright (real e2e stays Phase 9)
+
+- Review spec §7B/§7C name Playwright. The repository has **no browser e2e harness by decision**: DR-13 C and
+  `B-06-11` place real-browser e2e in **Phase 9**, and `pnpm test:e2e` is an honest placeholder. Phase 07
+  therefore implements **every behaviour the spec lists** as jsdom acceptance tests
+  (`@testing-library/react` + `fireEvent`, already installed) and pins the same assertions a browser test
+  would make: tap counts, disabled Save, pain-blocking, script-tag rendering, draft restore, follow-up window.
+- **No new test dependency**: no `@testing-library/user-event`, no Playwright install. "Scripted seconds"
+  (15 s quick review / 60 s strength session) is measured as **interaction count + input event count**, with
+  the count pinned in the test name, because wall-clock timing in jsdom is not evidence.
+- Owner-overridable: accepting this keeps Phase 07 inside the existing toolchain; a real browser pass for
+  these two screens is exactly the Phase 9 e2e card (`B-06-11`), which this phase **extends** rather than
+  duplicates.
+
+## DR-86: Review data seam, draft records, and save semantics
+
+- **`ReviewServices` seam** (`apps/web/src/reviews/services.tsx`) mirrors `ImportServices` (DR-74 §C):
+  `{ store: ReviewStore; now: () => string; timeZone: string }`, supplied by a provider; the browser wiring is
+  built lazily (`createBrowserReviewServices()` / singleton `getBrowserReviewServices()`) so importing a page
+  never opens IndexedDB. Components never construct an adapter; a missing provider **throws** (no silent
+  fallback), which is what makes the screens testable with a fake store.
+- **`ReviewStore`** is a thin injectable wrapper over the Phase 5 `StorageAdapter`, exactly like
+  `ActivityStore`: `listRunReviews()`, `saveRunReview()`, `listStrengthReviews()`, `saveStrengthReview()`,
+  `listFollowUps()`, `saveFollowUp()`, `listDrafts()`, `saveDraft()`, `deleteDraft()`, `listPlans()`,
+  `listActivities()`. Adapter rejections propagate unchanged (no swallow, no retry, no log).
+- **Drafts** live in the existing `drafts` collection as `SyncableRecord`s validated by a **web-local** strict
+  zod schema: envelope (`id` ULID, `schemaVersion: 1`, `createdAt`, `updatedAt`, `deletedAt: null`) plus
+  `targetKey` (`run:<plannedSessionId|adhoc>` / `strength:<plannedSessionId|adhoc>`), `kind`, and a
+  **sanitized partial form** (enum ids/numeric ranges only; `note` truncated to 200 chars with control
+  characters stripped). One row per `targetKey` (resolved by scan; a new ULID when none exists). Saving a
+  review **deletes its draft**; a draft is restored on mount and an existing record is editable with its
+  `updatedAt` advanced.
+- **Autosave on every change**, coalesced by one in-flight write; no debounce timers (deterministic in jsdom)
+  and no `Date.now()` inside components — `now` comes from the seam.
+- **Save** writes the record through the shared `runReviewSchema` / `strengthReviewSchema` (which already
+  enforce the cross-field rules of §2.1/§2.2/§5), so an invalid form is refused by the schema *and* by the
+  form gate, never silently repaired.
+- **No logging of review content** anywhere (`console.` stays 0 in `apps/web/src`); notes render as React text.
+
+## DR-87: Pending-window anchor, template library, and where UI text comes from
+
+- **Session anchor (spec-silent; PM default).** `PlannedSession` carries a local `date` but **no time of day**.
+  Phase 07 anchors every review window on the session's **local noon**: `dueInstant = zonedInstant(date,
+  "12:00", timeZone)` (two-pass `Intl` conversion, injected zone, `RangeError` on an invalid date/zone).
+  Consequences, all from `REVIEW_CONFIG` (never a local literal):
+  - the card is **pending** when `zonedInstant(date, "00:00", zone) <= now < that + lateReviewMaxDays (7) days`
+    and no run/strength review exists for that `plannedSessionId`;
+  - the **`late` label** shows when `now - dueInstant > lateAfterHours (12)` — i.e. from the next local day,
+    which is the same instant, so the label and the stored `lateByHours` can never disagree;
+  - `lateByHours` is stored as `computeLateByHours(dueInstant, reviewedAt)` (shared, ≥ 0, 2 dp).
+  This is a **default, not a spec reading**: an owner override changes one function. When Phase 9/10 add real
+  session times from `settings`/template, that real instant replaces the noon anchor — carried as a backlog
+  note, not silently decided here.
+- **Strength templates (Appendix D) live in `apps/web/src/reviews/strength/templates.ts`** as a frozen
+  `STRENGTH_TEMPLATES: Record<'A'|'B'|'C', StrengthTemplateSpec>`: stable exercise slug ids, English names,
+  planned sets/reps from Appendix D, and **`plannedWeightKg: null`** (the plan carries no weight per exercise
+  and no owner weight exists yet). Prefill order per exercise: **last strength review of the same
+  `exerciseId`** → template sets/reps with an empty weight input. No weight is invented; an unconfirmed set
+  is `done: false` and a set cannot be confirmed while its weight field is empty.
+- **Text.** Option labels, descriptors and tips come **only** from `REVIEW_TRANSLATION_EN` (DR-19, shared):
+  no second copy of any enum label. Screen chrome (headings, buttons, card copy, "Add details", "Save",
+  empty/offline hints) lives in one web-local file `apps/web/src/reviews/translation.ts`
+  (`REVIEW_UI_EN`), so §4's "one translation file" holds for the shipped UI and an Indonesian file can be
+  added later without touching a component.
+
+## DR-88: Phase 07 test layout, caps, and pre-authorized QA pins
+
+- **Layout**: acceptance tests `tests/phase-07/<fNN>-<slug>/**` (Vitest + jsdom project `apps/web`), synthetic
+  fixtures `tests/fixtures/phase-07/**`, durable `node --test` guards only where a source pin is genuinely
+  needed. Caps: **≤ 50 Vitest acceptance tests** and **≤ 15 `node --test` guard files per feature**; no
+  mutation testing, no timezone matrix, no per-feature clone or full gauntlet (execution rules §"QA Caps").
+- **Pre-authorized pins (one re-pin pass at the phase end; PM authorizes them here so no feature needs a
+  round trip).** A feature's QA may update **only** the assertions its own feature breaks, and only where the
+  assertion names Home/Reviews placeholder copy or a page-contract count that this phase legitimately changes:
+  - `tests/f03/routes.test.mjs` — REQ-F03-7 "arrives in a later phase" copy for `/` and `/reviews` only
+    (`/plan`, `/settings`, not-found stay byte-identical, and the pinned `h1` per route is unchanged);
+  - `tests/f06/component.test.mjs` — the Home/Reviews placeholder-copy arms only (nav array, stub arms and the
+    Settings pins stay byte-identical);
+  - `tests/f04/probe/home-scenarios.tsx` and `tests/f06/probe/scenarios.tsx` — only if a route/copy table there
+    asserts the changed placeholder text;
+  - dev-owned colocated pins: `apps/web/src/routes/pages.test.tsx`, `apps/web/src/routes/HomePage.test.tsx`,
+    `apps/web/src/source-scan.test.ts` (additive entries for `apps/web/src/reviews/**`).
+  Every edit must stay **exact and additive/stricter**: no `skip`/`todo`/`only`, no retry-to-green, no
+  deleted assertion, no widened allowlist, no lowered threshold or timeout; before → after reported in the
+  QA test report. Anything outside this list → QA **stops and reports**; PM rules.
+- Byte-identical and must stay green without a re-pin: the route-path and nav-entry pins
+  (`tests/phase-06/f03,f04` source pins), every `tests/phase-02/**`/`tests/f0N` pin outside the list above,
+  `tests/f01`/`f02`/`f05`/`f07`, and all `packages/**` tests (no package is edited this phase).
+- **Build-bearing suites run sequentially** (`B-03-05`); the phase-02 Vitest runner stays isolated
+  (`B-05-03`) and the phase-04 runner isolated (`B-04-08`/`B-06-16`) at the single phase-end regression.
+
+## DR-89: F01 developer flags — QA-only additive zod re-pin, QA lint/format fix, `translation.ts` shared additively by F02-F04
+
+Raised by the F01 developer report (`features/F01-review-data-seam-dev-report.md`, Known Gaps 1-3) before
+the F01 QA round. Three rulings; **no requirement, acceptance criterion, threshold or tolerance is changed**,
+and **no rework loop is opened** (F01's delivery met its card; these are a card omission, a QA-owned asset
+defect and a PM-owned card split, the `D-01-F06-1` class). F01 rework loop stays **0**.
+
+### A. `tests/f04/source-guards.test.mjs` — QA-only **exact additive** re-pin (DR-88 extension)
+
+Fact: REQ-F01-3 / DR-86 require a web-local zod schema, so `apps/web/src/reviews/draft.ts` imports `zod`.
+`tests/f04/source-guards.test.mjs:236-268` pins the zod **importer set exactly**
+(`apps/web/src/api/health.ts`, `apps/web/src/import/parse/schema.ts`, `apps/web/src/import/types.ts`) with
+`deepStrictEqual`, and DR-88's pre-authorized pin list did not name this file. The developer correctly did
+**not** touch `tests/**` (DR-10 rule 1) and reported it as a blocker for PM.
+
+**Authorized (QA only, additive/stricter, one pass):**
+
+1. Add exactly `apps/web/src/reviews/draft.ts` to `zodAllowlist`; the set becomes **4** paths, sorted.
+2. Keep `assert.deepEqual(zodImporters, [...zodAllowlist].sort())` as an **exact set** comparison — this is
+   what makes the change additive rather than a widening. Do **not** turn it into a membership check, a
+   `>=` floor, a prefix/regex match, or a set derived from the filesystem.
+3. Keep the existing three paths and the "the health client must keep importing zod" assertion
+   byte-identical; no other test in the file changes; before → after diff reported in the QA test report.
+4. **Pre-authorized class for F02-F04:** the same additive exact re-pin is authorized for any further
+   `apps/web/src/reviews/**` module whose own REQ requires zod validation (expected: the strength
+   `sessionForm`/`followUp` validation seam). Add **only** the exact path the card's Interface Contract
+   names, keep the exact-set comparison, and report the before → after diff in that feature's QA report. A
+   re-pin for any other file, or any change to the comparison form, still needs a PM ruling.
+5. No developer action; no production, config, manifest or lockfile change; nothing removed, skipped,
+   focused or lowered.
+
+### B. `pnpm lint` / `pnpm format:check` red — QA-owned files, fixed by QA in the next pass
+
+All reported failures are inside QA-owned `tests/phase-07/f01-review-data-seam/**`: one
+`no-control-regex` error (`f01-draft-schema.acceptance.test.ts:66`) and 9 Prettier-unformatted files. Nothing
+under `apps/web/**`, `packages/**` or `docs/**` is involved (dev-run `eslint apps/web/src` is clean). They
+also make the `pnpm lint` / `format:check` subtests of `tests/f01/clean-clone`,
+`tests/f05/root-commands` and `tests/f07/root-commands` report failures — those three suites are **not** to
+be edited; they go green by themselves once QA's files are clean.
+
+**Authorized (QA only):** fix its own F01 test assets so `pnpm lint` and `pnpm format:check` exit 0.
+
+- The control-character coverage **must stay**: the assertion that control characters are rejected/stripped
+  keeps the same character set and the same inputs. Satisfy `no-control-regex` by changing **how** the check
+  is written (e.g. a Unicode property escape in `u` mode, or an explicit code-point loop), never by deleting
+  the case, narrowing it to one character, or replacing it with a `skip`/`todo`.
+- Prettier: format only QA-owned files; `pnpm exec prettier --write` on `tests/phase-07/**` is acceptable.
+- No production, config, `.prettierignore`/`eslint.config.js`, root script, `tests/f01`/`f05`/`f07` or
+  `tests/f04/source-guards.test.mjs` edit for this item.
+- **Gate consequence:** `pnpm lint` and `pnpm format:check` must be 0 in the F01 QA report and at the phase
+  gate; a red here is a real defect, not an environment quirk.
+
+### C. `apps/web/src/reviews/translation.ts` — F02-F04 may add keys **additively**
+
+DR-87 puts all screen chrome in `apps/web/src/reviews/translation.ts` (`REVIEW_UI_EN`), but the plan's
+per-feature file lists gave that file to **F01 only** — a PM card defect, since F02 needs "Add details",
+"Save", the details headings, F03 the strength/sets/skip strings and F04 the after-session and follow-up
+copy. Ruling: the file stays F01's (created there, F01 owns its shape) and **F02, F03 and F04 each add keys
+additively**; the three cards' Allowed Files are amended accordingly.
+
+Binding terms (all three features):
+
+1. **Additive only** — new keys, or new values under existing groups. No existing key renamed, removed,
+   re-typed or re-valued; no `Object.freeze` added or removed without a card line; no second chrome file, no
+   per-screen copy object.
+2. **No enum label duplicated.** Every option label still comes from the shared `REVIEW_TRANSLATION_EN`
+   (DR-19/DR-87); `REVIEW_UI_EN` carries chrome only. F01's "`'No reviews pending'` lives in one file" pin
+   and the `translation.test.ts` "no enum label duplicated" pin stay in force; a new key that repeats a
+   `REVIEW_TRANSLATION_EN` string is a defect.
+3. **Untrusted text never enters the file** — keys and values are literals; user data is interpolated through
+   `formatReviewUi`/`safeTextSchema`-sanitized values, rendered as text.
+4. **Placeholders stay formatted by `formatReviewUi`** for values (titles, counts, exercise names); no
+   string concatenation of translated fragments.
+5. QA pins that this file is the single chrome source (F01's existing pins) continue to apply; F02-F04 QA
+   may extend them additively (`DR-88` form), never loosen them.
+
+### D. Forward notes
+
+- F02-F04 also keep the DR-88 pre-authorized pins; `apps/web/src/source-scan.test.ts` and
+  `apps/web/src/routes/pages.test.tsx` remain the dev-owned files those cards already name.
+- The F01 card's QA-owned line now names `tests/f04/source-guards.test.mjs` for A (the `D-01-F06-1`
+  prevention), and the F02-F04 cards name it plus `apps/web/src/reviews/translation.ts` in A/C.
+- Nothing here authorizes F01 to be gated ACCEPT; the gate still requires the QA report.
+
+## DR-90: Phase 07 F01 gate — ACCEPT at rework loop 0; three note rulings and the commit authorization
+
+Gate: `docs/reports/phase-07/features/F01-review-data-seam-gate.md`. QA verdict **PASS**, **0 blocker /
+0 major / 0 minor**, **AC-F01-1 … AC-F01-8 all PASS**, 7 notes. **No requirement, AC, threshold, tolerance or
+guardrail changed; no test weakened; no rework loop consumed** (F01 stays 0; the phase budget is unspent).
+DR-89 was executed exactly as authorized (zod importer set **3 → 4** exact paths with `deepStrictEqual` kept;
+QA's own lint red fixed with the control-character coverage preserved; `pnpm format:check` **0**;
+`tests/f01`/`f05`/`f07` green unedited).
+
+### A. N-1 / N-2 — ACCEPT AS-IS (recorded defaults, not defects)
+
+1. **N-1 (`B-07-05`)** — DR-87's "the label and the stored `lateByHours` can never disagree" holds at the
+   stored **2-dp resolution**, not at millisecond resolution: at `anchor + 12 h + 1 ms` the card says `late`
+   (exact `isLate`, which is what REQ-F01-5 / AC-F01-5 require) while the shared `computeLateByHours` stores
+   `12`; the mismatch window is **< 18 ms** and the value comes from the read-only shared helper (DR-83 forbids
+   a package edit). Accepting weakens nothing; the wording is amended here rather than in the DR-87 text.
+   Revisit only if the owner wants the label derived from the stored number (card + `packages/shared` change).
+2. **N-2 (`B-07-06`)** — the card-mandated two-pass `Intl` conversion opens the window **1 h early** in a zone
+   whose DST switch happens at local midnight (`America/Santiago`, `2026-09-06`). No test zone is affected and
+   DR-87's noon anchor is the recorded default; owner is **Phase 9/10**, when real session times replace the
+   anchor (`B-07-01`). No code change in Phase 07.
+
+### B. N-3 — composition root: ACCEPT with a bound follow-up, owned by F02
+
+`HomePage.tsx:78` calls `getBrowserReviewServices()` in the render body. It is a lazy singleton, Dexie defers a
+missing IndexedDB to the first async `open()`, and the card's honest "unavailable" line covers the path — so no
+AC fails; but the page impurely creates a DB wrapper during render. Ruling: **F02 owns moving the wiring into
+the provider/effect when `/reviews` shares the composition root** (`B-07-07`), with `HomePage`'s one `h1`, the
+health probe, the F01 card mount and the `pages.test.tsx` pins unchanged. N-4 (test-harness shape heuristic),
+N-5 (`.commandcode/taste/taste.md` + `.openidea/` stay out of the commit), N-6 (PM logs the QA round) and N-7
+(no stale pins) are accepted as-is.
+
+### C. Card amendment and commit authorization
+
+- F02 card: `apps/web/src/routes/HomePage.tsx` + `HomePage.test.tsx` join Allowed Files **for that one scoped
+  edit only** (Amendment Log entry DR-90 C); the `ReviewsPage` composition root may satisfy it alone.
+- **F01 commit AUTHORIZED (`B-07-04`)**: `phase-07: review data seam, drafts, pending derivation, Home card
+  [F01]`, **explicit paths only, never `git add -A`**. F01's fresh-clone re-check rides on the **one**
+  phase-end clone, with the single re-pin pass and the one full Phase 01–07 regression (DR-88) — **not**
+  claimed at this gate.
+- Nothing here closes the phase, writes `OWNER_APPROVED.md`, merges or tags anything.
 
 
+## DR-91: Phase 07 F02 gate — ACCEPT at rework loop 0; `B-07-07` re-bound to F04; commit authorization
 
+Gate: `docs/reports/phase-07/features/F02-run-review-gate.md`. QA verdict **PASS**, **0 blocker / 0 major
+/ 0 minor**, **AC-F02-1 … AC-F02-12 all PASS**; F02 Vitest **48/48 ×2** (cap 50), guards **12/12 ×2** (1 file),
+phase-07 runner **48/48**; root `pnpm lint` **0**, `typecheck` **8** `Done`, `pnpm test` **103 files / 2532
+tests** ×2 `NODE_ENV`, `format:check` **0**, `build` 0. The 2 failures the developer handed over were
+QA-owned test/fixture defects (AC-F02-5 compared stored `ChallengeId` ids to translated labels;
+`createFakeReviewStore.saveDraft` appended instead of upserting by `id`/`targetKey`) and were fixed by QA
+in `tests/phase-07/f02-run-review/**` and `tests/phase-07/f01-review-data-seam/f01-fixtures.ts` — no
+assertion deleted, narrowed or skipped, no production change needed. **No requirement, AC, threshold,
+tolerance or guardrail changed; no rework loop consumed** (F02 stays 0; the phase budget is unspent).
 
+### A. Recorded defaults accepted (not defects)
+
+1. **Felt-strength accessible name is the shared `REVIEW_TRANSLATION_EN` label only** (numeric prefix
+   removed so `exactName` QA controls match; dev-owned colocated expectations realigned) — REQ-F02-1 +
+   DR-19/DR-87.
+2. **Closed-window route guard** — `/reviews?review=<id>` opens an unreviewed session only while
+   `derivePendingReviews` still lists it; an existing live run review stays editable regardless of window
+   (REQ-F02-7, DR-87).
+3. **QA notes N-1/N-2/N-3 accepted as-is** — shared F01 fixture upsert fix (F01 49/49 green), DR-89 A pin
+   untouched at 21/21 (F02 added no zod importer), no stale pins (the one phase-end re-pin pass stands).
+
+### B. `B-07-07` — ACCEPT AS-IS, follow-up **re-bound to F04**
+
+`HomePage.tsx:78` still calls `getBrowserReviewServices()` in the render body: the developer skipped the
+`HomePage` touch under DR-90 C's "the `ReviewsPage` composition root may satisfy it alone"
+(`ReviewsPage.tsx:56-66` now resolves the browser services in an effect). Ruling: **no AC fails and
+behaviour is unchanged** (lazy singleton, deferred `open()`, honest unavailable line), so F02 is ACCEPT;
+the impurity is real and stays open, **owner F04**, which already opens `HomePage.tsx` for the
+next-morning follow-up card mount — move the wiring into the provider/effect (or memoise it), keeping the
+one `h1`, the health probe and the `pages.test.tsx` pins. `B-07-07` **not closed** at this gate.
+
+### C. Commit authorization
+
+- **F02 commit AUTHORIZED (`B-07-08`)**: `phase-07: run review flow on /reviews [F02]`, **explicit paths
+  only, never `git add -A`** (`.commandcode/taste/taste.md`, `.openidea/`, `apps/web/.vite/` stay out; no
+  package/config/lockfile change belongs to it).
+- DR-88's phase-end items — one guard re-pin pass, one full Phase 01–07 regression, one fresh clone —
+  are **still owed** and not claimed here. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges
+  or tags anything.
+
+## DR-92: Phase 07 F03 gate — ACCEPT at rework loop 0; `D-07-F03-1` fixed at F04 (bound); commit authorization
+
+Gate: `docs/reports/phase-07/features/F03-strength-logging-gate.md`. QA verdict **PASS WITH NOTES**,
+**0 blocker / 0 major / 1 minor `D-07-F03-1`**, **AC-F03-1 … AC-F03-11 all PASS**; F03 Vitest **49/49
+×2** (11 files, cap 50/50), F03 `node --test` guards **16/16 ×2** (1 file, cap 15); affected: F01
+**49/49**, F01+F02 **97/97**, `vitest --project apps/web src/reviews src/routes` **21 files / 278
+tests**, DR-89 A guard **21/21 unedited** (`sessionForm.ts` adds no second zod importer), F02 guards
+**12/12 ×2** after QA's one pre-authorized additive pin (`f02-source-pins.test.mjs` + `'strength'`,
+`assert.deepEqual` kept), `tests/f03/routes` 22/22, phase-06 F03/F04 guards 27/27, `tests/f06/component`
+21/21; root `pnpm lint` **0**, `pnpm typecheck` **8** `Done`, `pnpm test` **107 files / 2580 tests** ×2
+`NODE_ENV`, `pnpm format:check` **0**, `pnpm build` 0 (precache 8 / **956.11 KiB** — folded into
+`B-07-09` for the single phase-end re-pin pass). **No requirement, AC, threshold, tolerance or
+guardrail changed; no test weakened; no rework loop consumed** (F03 stays 0; the phase budget is
+unspent). F01/F02 commits have landed (`c8beae6`, `c88d96f`), closing the commit half of `B-07-04` and
+`B-07-08`; their clone re-checks ride on the one phase-end clone.
+
+### A. `D-07-F03-1` (minor) — stale `/reviews` intro copy: **FIX AT F04, BOUND** (`B-07-10`), not backlog-only and not phase-end-only
+
+Fact (QA N-1): `REVIEW_UI_EN.reviewsPage.strengthPending` = "Strength reviews arrive in a later phase."
+(`apps/web/src/reviews/translation.ts:188`) is still rendered at `apps/web/src/routes/ReviewsPage.tsx:52`
+while strength rows link to `/reviews?strength=<id>` and the session screen is live. Pinned by
+`apps/web/src/routes/pages.test.tsx:214` and that file's shared `/later phase/` paragraph arm (the
+`ReviewsPage` row has `paragraphs: 2`), which in turn keeps `tests/f03/routes.test.mjs:165-176` green.
+F03 correctly did not touch it (DR-89 C: no existing key re-valued; card forbade it). No AC fails.
+
+**Ruling: F04** — it already owns `ReviewsPage.tsx`, `translation.ts` and the Home follow-up card, and it
+is the last feature of the 7C flow. Binding scope (card amended): (1) F04 dev removes the
+`reviewsPage.strengthPending` `<p>` and the key — the **single named exception** to DR-89 C's "no
+existing key removed", limited to that key and that `<p>` — and, if a replacement intro line is wanted,
+adds it as a **new accurate additive key** in the same chrome file (no second chrome file, no
+`REVIEW_TRANSLATION_EN` label duplicated, `formatReviewUi` for interpolation); the one `h1`,
+`reviewsPage.intro`/`pendingHeading`/`unknownReview`, the pending list and the `?review=`/`?strength=`
+routing stay unchanged; (2) F04 dev re-pins `pages.test.tsx` inside the same edit (`ReviewsPage`
+`paragraphs` 2 → 1, the shared `/later phase/` arm scoped so `/` still asserts `HomePage.tsx:108`'s own
+overview line and `/plan`/`/settings`/not-found stay byte-identical, `/reviews` asserting the accurate
+copy); (3) F04 QA may re-pin **only** the `/reviews` arm of `tests/f03/routes.test.mjs:165-176` (DR-88
+pre-authorisation), exact/additive/stricter, before → after diff reported; (4) F04 QA adds an
+assertion that `/reviews` carries no `later phase` claim and keeps one `h1` + `reviewsPage.intro` + the
+pending list; (5) F03's REQs/ACs/thresholds do not move and its 49/49 suite stays green unedited — no
+F01/F02/F03 pin references `strengthPending` (verified in the gate); if one turns out to, F04 QA stops
+and reports. If F04 cannot land it, the phase-end re-pin pass takes it by PM ruling; F03 does not
+reopen.
+
+### B. Other rulings
+
+1. **QA N-2 — weak F02 route pin** (`pages.test.tsx:215` asserts `not.toContain('strength=<id>')` on
+   `textContent` while the strength link lives in `href`): **ACCEPT; owner F04** (`B-07-11`) — the same
+   `pages.test.tsx` edit tightens it to a positive `href` assertion (`/reviews?strength=<id>` and
+   `/reviews?review=<id>` present), before → after reported; if F04 does not land it, the phase-end
+   re-pin pass owns it.
+2. **QA N-3** (F03 stages a new session; F04 owns the new-record write): **ACCEPT** — card §Risks /
+   REQ-F03-7, shared schema untouched.
+3. **QA N-4** (DR-89 A guard 21/21, no re-pin due) and **N-5** (real browser stays Phase 9 / `B-07-02`):
+   **ACCEPT**.
+4. **Dev Known Gap 4** (per-exercise repeated `Confirm set 1` names; the exercise name is the card `h3`):
+   **ACCEPT AS-IS** — no colour-only or keyboard defect, no AC fails.
+5. **Dev recorded defaults** (Appendix D lower bounds of a range; template C 3×10 loading-phase base;
+   prefill order and `weightKg: 0` = empty input; unanswered `null` → `0`/`plannedReps` with
+   `done:false`; out-of-range numbers passed to the shared schema, never clamped; `addSet` copies the
+   last confirmed set and refuses at 20; effort omitted while no set is done; skip-reason chrome labels
+   not shared enum strings; draft restore order review → draft → prefill): **ACCEPTED as recorded**.
+6. Dev Known Gap 1 (stale QA pin) is **CLOSED** by QA's one authorized additive re-pin; App. D template
+   content is PM-owned data and stands as delivered.
+
+### C. Card amendment and commit authorization
+
+- **F04 card amended** (`features/F04-strength-review-followup.md`): Allowed Files gain the scoped
+  `D-07-F03-1` edit (the `reviewsPage.strengthPending` removal/re-word exception to DR-89 C,
+  `pages.test.tsx` re-pin incl. the `B-07-11` tightening) and the QA-owned line names the `/reviews` arm
+  of `tests/f03/routes.test.mjs`; Amendment Log entry **DR-92**. No REQ or AC changed.
+- **F03 commit AUTHORIZED (`B-07-12`)**: `phase-07: strength session logging [F03]`, **explicit paths
+  only, never `git add -A`** (`.commandcode/taste/taste.md`, `.openidea/`, `apps/web/.vite/` stay out; no
+  package/config/lockfile change belongs to it). Path list in the gate doc.
+- DR-88's phase-end items — one guard re-pin pass, one full Phase 01–07 regression, one fresh clone —
+  are **still owed** and not claimed here. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges
+  or tags anything.
+
+## DR-93: Phase 07 F04 gate — ACCEPT at rework loop 0; all four features accepted; `B-07-07` to Phase 9; stale `tests/f03` zod pin to the phase-end re-pin pass; commit authorization
+
+Gate: `docs/reports/phase-07/features/F04-strength-review-followup-gate.md`. QA verdict **PASS WITH
+NOTES**, **0 blocker / 0 major / 0 minor**, **0 production defects**, **AC-F04-1 … AC-F04-9 all PASS**;
+F04 Vitest **38/38 ×2** (7 files, cap 50/50), F04 `node --test` guards **18/18 ×2**, phase-07 runner
+**31 files / 184 tests** (F01+F02 97, F03 49, F04 38), F03 guards **16/16 ×2**, `tests/f03/routes`
+**22/22 ×2**, DR-89 A guard **21/21 ×2 unedited** (`followUp.ts` imports `nextDayFollowUpSchema` from
+`@coach/shared`, not `zod`); root `pnpm install --frozen-lockfile` 0, `pnpm lint` **0**, `pnpm typecheck`
+**8** `Done`, `pnpm test` **112 files / 2607 tests** ×2 `NODE_ENV`, `pnpm format:check` **0**, `pnpm build`
+0 (precache 8 / **973.39 KiB** → `B-07-09`). QA's one harness defect (`f04-dom.tsx` missing `expect`
+import, 3 `f04-save` tests) was fixed by QA without weakening an assertion; QA executed only the two
+DR-88/DR-92 pre-authorized pins (F03 module list 4 → 9 additive with `deepEqual` kept; the `/reviews` arm
+only of `tests/f03/routes.test.mjs:165-176`). **Nothing weakened; no threshold, tolerance, schema or
+guardrail moved; no rework loop consumed** (F04 stays 0; the phase budget is unspent). Bound items
+**`B-07-10`** (DR-92 A: `reviewsPage.strengthPending` + its `<p>` removed as the single named DR-89 C
+exception, AC-F04-9 added) and **`B-07-11`** (`pages.test.tsx:215` tightened to a positive `href`
+assertion for both routes) are **CLOSED**. Dev recorded defaults 1-7 accepted as recorded. F01 `c8beae6`,
+F02 `c88d96f` and F03 `2ed6803` have landed; **all four Phase 07 features are ACCEPT at rework loop 0**.
+
+### A. `B-07-07` — `HomePage.tsx:78` browser services in the render body: **ACCEPT AS-IS → backlog, owner Phase 9**
+
+Skipped for the third time (F02 under DR-90 C; F04 correctly, because the F04 card's Allowed Files never
+named `apps/web/src/routes/HomePage.tsx`). **The recurring fault is the PM card, not the code** — a bound
+backlog item must name its file in the owning card's Allowed Files or it is not bound (process rule from
+this gate on). **Ruling: not authorized for the phase-end pass, not a blocker; owner moves to Phase 9**
+(`B-07-02` / `B-06-11` reopen `HomePage` for the real-browser and Trends work, and the move — into a
+provider/effect or memoised — lands there with a card that names the file). Grounds: no AC fails and no
+user-visible defect (lazy singleton, Dexie defers `open()`, `HomeReviewCards`' honest unavailable line
+still covers a missing IndexedDB; `ReviewsPage` already resolves its services in an effect); the phase-end
+pass is pins + regression + clone, and a production edit there would need its own QA round after every
+feature was already gated. If impure render-time construction ever becomes an observable defect, the item
+leaves the backlog.
+
+### B. Stale `tests/f03/source-guards.test.mjs:370` zod allowlist: **the phase-end re-pin pass owns it (`B-07-14`)**
+
+Fact (F04 QA note): that Phase 06 guard's `zodAllowlist` is still the three-path set and fails on
+`apps/web/src/reviews/draft.ts`, added by F01 and authorized only in `tests/f04/source-guards.test.mjs`
+(DR-89 A.1/A.4). Not a production defect; no F04 code involved; affected guard run 219 / 218 / 1 fail.
+QA correctly left it (outside the pre-authorization). **PM-owned omission** (DR-89 named one guard, not
+both). **Ruling: the single DR-88 phase-end re-pin pass re-pins it in the exact additive form** —
+`apps/web/src/reviews/draft.ts` appended to `zodAllowlist`, the `deepStrictEqual` exact-set comparison and
+the existing three paths byte-identical, before → after diff reported, no other pin in the file touched.
+The guard must be **green before the Phase 07 gate** (DR-81 precedent: a full run with a `not ok` line is
+not a gate-passing state). No F03/F04 code, REQ, AC or threshold moves.
+
+### C. Commit authorization and phase-end items
+
+- **F04 commit AUTHORIZED (`B-07-13`)**: `phase-07: strength review, follow-up, history and chart [F04]`,
+  **explicit paths only, never `git add -A`** (`.commandcode/taste/taste.md`, `.openidea/`,
+  `apps/web/.vite/` stay out; no package/config/lockfile change belongs to it). Path list in the gate doc.
+- **F04 card unchanged** (no new REQ/AC; the DR-89 C + DR-92 amendments stand as delivered).
+- **Next action: phase end.** DR-88's three items — **one guard re-pin pass** (now carrying `B-07-14`'s
+  stale `tests/f03` zod path, `B-07-09`'s bundle baseline and the phase-06/07 baseline pins), **one full
+  Phase 01–07 regression** (F01–F04 suites, all affected guards zero `not ok`, full `pnpm test` ×2
+  `NODE_ENV`), **one fresh clone** (F01–F04 clone re-checks ride on it) — then the PM phase-end report and
+  the owner gate. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges or tags anything.
+
+## DR-94: Phase 07 gate — phase COMPLETE, `awaiting_owner`; regression PASS WITH NOTES, guard re-pin committed, no approval implied
+
+Gate `docs/reports/phase-07/phase-gate.md` + `phase-report.md`; QA regression
+`docs/reports/phase-07/phase-regression-report.md`. Branch `phase-07-reviews` at **`aa7a82e`**
+(`phase-07: cross-phase guard re-pins [gate]` = the QA re-pin diff, 5 `tests/**` files, `+30 / −6`, plus
+the regression report); features `c8beae6` F01 · `c88d96f` F02 · `2ed6803` F03 · `d3cc381` F04 = range
+`689cb74..d3cc381`, **121 files, +31 057 / −23**. State **`awaiting_owner`**; workflow stops for owner
+review (WORKFLOW §3-4).
+
+**A. Feature gates: 4/4 ACCEPT, 0 blocker / 0 major, 0 rework loops consumed** (the phase's single
+budgeted rework is unspent). The one minor `D-07-F03-1` (stale `/reviews` intro copy) was fixed at F04
+under `DR-92` A (`B-07-10`) and re-verified closed; `B-07-11` closed with it. **No acceptance criterion,
+threshold, tolerance, guardrail or test was weakened, skipped or deleted anywhere in the phase**; no
+timeout raised, no test retried to green. QA caps held (49 / 48 / 49 / 38 Vitest; 5 guard files).
+
+**B. Regression: PASS WITH NOTES — 0 product defects, 1 minor QA-owned guard-debt defect closed in the
+pass.** The single permitted re-pin pass (5 files, exact/additive/stricter) covered `B-07-14`
+(`zodAllowlist` 3 → 4 paths, `deepStrictEqual` kept; **23/23**, zero `not ok`) plus **4 files / 7 subtests
+the F04 QA record had missed** (`D-07-R-01`: `tests/f06/node-env-invariance.test.mjs` `EXPECTED_CASES`
+10 → 15; the `tests/phase-05/f01|f02|f03` source scans' adapter-name allowlist and `@coach/storage`
+importer set 3 → 6 paths). Pristine `d3cc381` was red in **5 files / 8 subtests** (1250/1258) — all stale
+QA pins caused by Phase 07's own additions, **no AC implicated**; after: **1258 `node --test` assertions,
+zero `not ok`** (`tests/f01…f07` **515** 78/38/76/122/89/56/56 + `tests/phase-02…07` **743**
+269/207/148/57/62). Root, working tree and **one fresh clone** outside the repo (`git status
+--porcelain` 0 lines): install/lint/format/`test:e2e` 0, `pnpm typecheck` **8** `Done`, `pnpm test`
+**112 files / 2607 tests in all four `NODE_ENV` values**, `pnpm build` 0 — worker 362.21 kB, CSS 9.14 kB
+│ gzip 2.71, main **624.70 kB** │ gzip 194.20 (Vite >500 kB advisory), precache 8 / **973.39 KiB**,
+identical content hashes in working tree and clone (no test pins a byte count → record, not a re-pin).
+Isolated runners phase-02 **47 / 2372**, phase-03 **44 / 742**, phase-04 **48 / 1100**, phase-05
+**29 / 553**, phase-06 **27 / 142**, phase-07 **31 / 184**. **All 16 Phase 7 acceptance rows PASS**: 7B
+and 7C verified; **no 7D** (Phase 8) and **no 7E** (Phase 9); no AI, no network, no new dependency, no
+route/nav change, no `packages/**` change (measured 0); 375 px / 44 px / keyboard / no colour-only held.
+One combined `tests/phase-03` node-guard invocation hit the shell timeout and was re-run clean (207/207)
+— environment, not a defect. No mutation testing. As in Phase 06, the committed HEAD **alone** before the
+gate commit was red; `aa7a82e` is now that state, so the branch HEAD is the state measured green.
+
+**C. Backlog.** **Closed: 8** — `B-07-15` (the QA re-pin diff + regression report, committed at
+`aa7a82e`; the one gate blocker), `B-07-14`, `B-07-09`, and `B-07-04` / `B-07-08` / `B-07-12` / `B-07-13`
+(commits + clone halves, one clone discharged the group); `B-07-10` / `B-07-11` re-verified closed.
+**Open, non-blocking: 6** — `B-07-01` (noon anchor — Phase 9/10), `B-07-02` (**Phase 9** real-browser
+e2e, joins `B-06-11`), `B-07-03` (strength weights start empty — Phase 11 / owner), `B-07-05` (`late`
+label vs stored 2-dp `lateByHours`, < 18 ms window), `B-07-06` (two-pass `Intl` at a local-midnight DST
+switch — Phase 9/10), `B-07-07` (**Phase 9** — `HomePage.tsx:78` render-body services, `DR-93` A; **not**
+part of the phase-end pass). New **`B-07-16`** (process, non-blocking): the Phase 07 time log carries no
+active minutes on any row, no end stamps on the PM rows, two overlapping F03 rows and five `~` starts —
+owner of the fix is the **Phase 08 execution rules**. Carried Phase 01–06 items stay open; no earlier
+item reopens.
+
+**D. Owner gate REQUIRED; no approval implied.** `OA-10` opened (`docs/reports/owner-actions.md`
+§"Phase 07 owner review") — accept or override **DR-83 … DR-93** (recommended default: accept as
+recorded), with three defaults called out for a conscious decision: **the noon anchor** (`DR-87` /
+`B-07-01`), **jsdom instead of Playwright** for §7B/§7C (`DR-85` / `B-07-02`), and **`B-07-07` → Phase 9**
+(`DR-93` A); acknowledge the six open items and the time-log result. **Time: the 4 h active target is not
+certifiable.** Measured wall span `2026-12-22 17:42:45` → `2026-12-23 12:06:32` (+07:00) = **18 h 23 min
+47 s**, which includes an unattended **overnight gap**; the logged span is **17 h 37 min 14 s**
+(`11:19:59`); the phase-end tail (re-pin pass, regression, clone, closeout) is uninstrumented and
+measured only by file/commit timestamps (`12:05:20` report, `12:05:51` commit). **0 of 13 pre-closeout rows
+carry active minutes**; no smaller active figure is claimed. **No `OWNER_APPROVED.md` is written by PM;
+nothing is merged into `integration` or `main`; no milestone tag** (`m1-ready` only after the Phase 11
+owner approval); no deploy or secret command; PM made no code, test, config or git write.

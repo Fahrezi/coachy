@@ -382,6 +382,7 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
       'apps/web/src/api/health.ts',
       'apps/web/src/import/parse/schema.ts',
       'apps/web/src/import/types.ts',
+      'apps/web/src/reviews/draft.ts',
     ];
     for (const source of sources) {
       if (source.relative.startsWith('apps/web/src/api/')) continue;

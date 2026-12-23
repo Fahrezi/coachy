@@ -162,8 +162,8 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
     }
   });
 
-  it('REQ-F03-7: pages state that the feature arrives in a later phase', () => {
-    for (const route of ROUTES) {
+  it('REQ-F03-7 / AC-F04-9: placeholder pages say "later phase" and /reviews states its live copy', () => {
+    for (const route of ROUTES.filter((entry) => entry.path !== '/reviews')) {
       const facts = scenario(`route:${route.path}`);
       const mainText = facts.mainText.join(' ');
       assert.ok(
@@ -176,6 +176,27 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
         `${route.path} placeholder copy must say the feature arrives in a later phase, got "${mainText}"`,
       );
     }
+    const reviewsFacts = scenario('route:/reviews');
+    const reviewsMainText = reviewsFacts.mainText.join(' ');
+    assert.ok(
+      reviewsMainText.length > 'Reviews'.length + 10,
+      `/reviews must render copy beyond the title, got "${reviewsMainText}"`,
+    );
+    assert.match(
+      reviewsMainText,
+      /Your run reviews stay on this device\. Nothing is uploaded\./,
+      `/reviews must render the accurate intro copy, got "${reviewsMainText}"`,
+    );
+    assert.doesNotMatch(
+      reviewsMainText,
+      /later phase/i,
+      `AC-F04-9: /reviews must not claim the feature arrives in a later phase, got "${reviewsMainText}"`,
+    );
+    assert.doesNotMatch(
+      reviewsMainText,
+      /strength reviews? (?:arrive|are coming)/i,
+      `DR-92 A: /reviews must not keep the stale strength placeholder sentence, got "${reviewsMainText}"`,
+    );
     const notFoundText = scenario(`route:${NOT_FOUND.path}`).mainText.join(' ');
     assert.ok(
       notFoundText.length > 'Not found'.length + 10,

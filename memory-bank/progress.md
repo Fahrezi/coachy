@@ -901,8 +901,10 @@
   Phase 6…"), which also answers `OA-08`; the orchestrator merges `phase-05-local-database` into
   `integration` with no milestone tag. Phase 05 is closed; Phase 06 is complete and `awaiting_owner`
   (see below).
-- [ ] 6 Activity import + backfill — **phase COMPLETE, `awaiting_owner` (stopped for owner review,
-  2026-12-22)** — branch `phase-06-activity-import` at **`baecac0`** (features at `91ad39b`; commits
+- [x] 6 Activity import + backfill — **approved by the owner 2026-12-22**
+  (`docs/reports/phase-06/OWNER_APPROVED.md`, "Approved. Continue to next phase. Keep the faster execution
+  rules.", `Authorized next phase: 07`; merged into `integration` by the orchestrator, **no milestone tag**).
+  Phase record — branch `phase-06-activity-import` at **`baecac0`** (features at `91ad39b`; commits
   `f9db360` F01 · `d34a271` F02 · `2d829d1` F03 · `91ad39b` F04 = **125 files, `+26 895/−29`**, plus the QA
   re-pin commit, 12 `tests/**` files, `+348/−48`). **4/4 feature gates ACCEPT** (F01, F03, F04 at rework
   loop 0; **F02 at rework loop 1 round 2**, the phase's single budgeted rework, spent and closed),
@@ -1005,7 +1007,151 @@
   bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
   regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
   `OWNER_APPROVED.md`, nothing merged, no tag.**
-- [ ] 7 Run review UI + strength UI
+- [ ] 7 Run review UI + strength UI — **COMPLETE, `awaiting_owner` (2026-12-23), owner gate REQUIRED
+  (`DR-94`, `OA-10`); branch `phase-07-reviews` at HEAD `aa7a82e` (`phase-07: cross-phase guard re-pins
+  [gate]`); 4/4 features ACCEPT at rework loop 0** (F01 `c8beae6`, F02 `c88d96f`, F03 `2ed6803`, F04
+  `d3cc381`; range `689cb74..d3cc381` = 121 files, +31 057/−23), rework budget unspent, not blocked, no
+  escalation open.** Delivered in `apps/web` only — `src/reviews/**` (data seam, draft, pending, single
+  chrome translation file, run review flow, strength templates A/B/C + session + effort, after-session
+  review, next-morning follow-up, history + inline-SVG progress chart, shared components) plus
+  `routes/{HomePage.tsx,ReviewsPage.tsx}`; **no `packages/**`, `apps/api`, `db/`, `templates/`, `scripts/`,
+  `apps/web/package.json`, root manifest or lockfile change** (measured 0); **7B + 7C only** (7A was
+  already delivered by DR-03; **no 7D** — Phase 8 — and **no 7E** — Phase 9). **QA full Phase 01–07
+  regression PASS WITH NOTES** (`docs/reports/phase-07/phase-regression-report.md`): **0 blocker / 0 major
+  / 0 production defects**, **1 minor QA-owned guard-debt defect `D-07-R-01` closed in the pass**; the
+  **one** permitted guard re-pin pass (5 `tests/**` files, `+30/−6`, exact/additive/stricter — `B-07-14`
+  zod allowlist 3 → 4 paths, `tests/f06/node-env-invariance` `EXPECTED_CASES` 10 → 15,
+  `tests/phase-05/f01|f02|f03` source scans) is **committed at `aa7a82e`** (`B-07-15` CLOSED), so branch
+  HEAD is the state measured green. Measured (working tree + **one fresh clone** outside the repo,
+  `git status --porcelain` 0 lines): install/lint/format/`test:e2e` 0, `typecheck` **8** `Done`, `pnpm
+  test` **112 files / 2607 tests in all four `NODE_ENV` values** (unset/development/test/production),
+  `build` 0 (worker 362.21 kB, CSS 9.14 kB │ gzip 2.71, main 624.70 kB │ gzip 194.20, precache 8 /
+  **973.39 KiB** → `B-07-09`), guards `tests/f01…f07` **515** (78/38/76/122/89/56/56) + `tests/phase-02…07`
+  **743** (269/207/148/57/62) = **1258 `node --test` assertions, zero `not ok`**, isolated runners
+  phase-02 **2372** / phase-03 **742** / phase-04 **1100** / phase-05 **553** / phase-06 **142** /
+  phase-07 **184**. **All 16 Phase 7 acceptance rows PASS**: 7B run review (≤ 6 taps, details, pain block,
+  skipped), drafts/restore/edit, pending derivation + Home card/badge/late label/7-day window, 7C strength
+  (templates, sets, prefill, skip, effort bounds, interaction count 27 ≤ 40), after-session review,
+  follow-up matrix (0 h / next local day / 72 h), history + inline-SVG chart, **375 px / 44 px / keyboard /
+  no colour-only**, one translation source, **no network, no AI, no new dependency, no route/nav change**.
+  **CLOSED:** `B-07-15`, `B-07-14`, `B-07-09`, clone halves of `B-07-04`/`B-07-08`/`B-07-12`/`B-07-13`;
+  `B-07-10`/`B-07-11` re-verified CLOSED; `D-07-F03-1` and `D-07-R-01` closed. **Open, non-blocking:**
+  `B-07-01` (noon anchor — Phase 9/10), `B-07-02` (**Phase 9** real-browser e2e), `B-07-03` (Phase 11),
+  `B-07-05`, `B-07-06` (Phase 9/10), `B-07-07` (**Phase 9** — `HomePage.tsx:78` render-body services,
+  `DR-93` A). Time: measured wall span `2026-12-22 17:42:45` → `2026-12-23 12:06:32` (+07:00) = **18 h
+  23 min 47 s** incl. an unattended overnight gap (logged span 17 h 37 min 14 s); phase-end tail
+  uninstrumented; **0 of 13 pre-closeout rows carry active minutes** → the 4 h active target is **not certifiable**, no
+  smaller figure claimed. **Next: STOP — owner review of Phase 07** (`awaiting_owner`; `OA-10`); only the
+  owner writes `docs/reports/phase-07/OWNER_APPROVED.md` (`Authorized next phase: 08`). **No
+  `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM made no code, test, config
+  or git write.**
+- *(Superseded — Phase 07 F04 gate, DR-93; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **all four features ACCEPT at rework loop
+  0** (F01, F02, F03, F04), no feature in progress, rework loop 0 (phase budget unspent), not blocked, no
+  escalation open.** F04 gate (`docs/reports/phase-07/features/F04-strength-review-followup-gate.md`,
+  **DR-93**): QA **PASS WITH NOTES**, **0 production defects**, **0 blocker / 0 major / 0 minor**,
+  **AC-F04-1 … AC-F04-9 all PASS**; F04 Vitest **38/38 ×2** (7 files, cap 50), F04 guards **18/18 ×2**,
+  phase-07 runner **31 files / 184 tests** (F01+F02 97, F03 49, F04 38), F03 guards 16/16 ×2,
+  `tests/f03/routes` 22/22 ×2, DR-89 A guard **21/21 ×2 unedited**; root `pnpm lint` **0**, `typecheck`
+  **8** `Done`, `pnpm test` **112 files / 2607 tests** ×2 `NODE_ENV`, `format:check` **0**, `build` 0
+  (precache 8 / **973.39 KiB** → `B-07-09`). QA fixed one harness defect of its own (`f04-dom.tsx` missing
+  `expect` import) without weakening an assertion; only the two pre-authorized pins were executed (F03
+  module list 4 → 9 additive, `deepEqual` kept; the `/reviews` arm only of `tests/f03/routes.test.mjs`).
+  `B-07-10` (`D-07-F03-1`, DR-92 A) and `B-07-11` **CLOSED**. **`B-07-07`** (`HomePage.tsx:78` services in the
+  render body) **→ backlog, owner Phase 9** (third skip; the fault is the PM card — a bound item must name
+  its file in Allowed Files; no AC fails, phase-end pass stays pins + regression + clone). Pre-existing
+  **`tests/f03/source-guards.test.mjs:370`** zod-allowlist failure on F01's `draft.ts` → the single
+  phase-end re-pin pass (`B-07-14`, exact additive path, `deepStrictEqual` kept, green before the Phase 07
+  gate; PM-owned omission). Dev recorded defaults 1-7 accepted as recorded. **F04 commit AUTHORIZED →
+  `B-07-13`** (explicit paths only, never `git add -A`); F01 `c8beae6`, F02 `c88d96f`, F03 `2ed6803`
+  landed. **Next: commit F04, then the single DR-88 phase-end pass** — one guard re-pin pass (incl.
+  `B-07-14`, `B-07-09`), one full Phase 01–07 regression, one fresh clone (F01–F04 clone re-checks ride on
+  it), then the PM phase-end report and the owner gate; **no `OWNER_APPROVED.md`, nothing merged, no tag.**
+- *(Superseded — Phase 07 F03 gate, DR-92; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01, F02 and F03 ACCEPT at rework loop
+  0**, current feature **F04**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F03
+  gate (`docs/reports/phase-07/features/F03-strength-logging-gate.md`, **DR-92**): QA **PASS WITH NOTES**,
+  **0 blocker / 0 major / 1 minor `D-07-F03-1`**, **AC-F03-1 … AC-F03-11 all PASS**; F03 Vitest **49/49 ×2**
+  (11 files, cap 50), F03 guards **16/16 ×2** (1 file), F01 suite 49/49, F01+F02 97/97, `apps/web`
+  reviews+routes **21 files / 278 tests**, DR-89 A guard **21/21 unedited** (`sessionForm.ts` adds no second
+  zod importer), F02 guards **12/12 ×2** after QA's one DR-88 pre-authorized additive pin
+  (`f02-source-pins.test.mjs` + `'strength'`, `assert.deepEqual` kept); root `pnpm lint` **0**, `typecheck`
+  **8** `Done`, `pnpm test` **107 files / 2580 tests** ×2 `NODE_ENV`, `format:check` **0**, `build` 0
+  (precache 8 / 956.11 KiB — `B-07-09`). QA edited only its own tests (one pin) and its report; dev's one
+  reported stale pin closed by it. **`D-07-F03-1` (minor) — stale `/reviews` intro copy**
+  (`REVIEW_UI_EN.reviewsPage.strengthPending` "Strength reviews arrive in a later phase.",
+  `translation.ts:188`, rendered at `ReviewsPage.tsx:52`, pinned at `pages.test.tsx:214` + its shared
+  `/later phase/` arm, indirectly keeping `tests/f03/routes.test.mjs:165-176` green): **ruled FIX AT F04,
+  BOUND — not backlog-only, not phase-end-only** → **`B-07-10`** (DR-92 A): F04 removes the `<p>` and the key
+  (single named exception to DR-89 C; any replacement is a new accurate additive key), re-pins
+  `pages.test.tsx` (`ReviewsPage` `paragraphs` 2 → 1 + the `/later phase/` arm scoped so `/` keeps
+  `HomePage.tsx:108`) and tightens its `:215` `textContent` arm to a positive `href` assertion →
+  **`B-07-11`**; F04 QA re-pins only the `/reviews` arm of `tests/f03/routes.test.mjs` (DR-88
+  pre-authorization, before → after diff); **AC-F04-9** added to the F04 card; no F03 REQ/AC moves and
+  F03's 49/49 suite stays green unedited. QA notes N-3 (save split — F03 stages, F04 owns the new-record
+  write), N-4, N-5 accepted; dev Known Gap 4 and all dev recorded defaults accepted as recorded.
+  **`B-07-12` — F03 commit AUTHORIZED** (`phase-07: strength session logging [F03]`, explicit paths only,
+  never `git add -A`); **F01 `c8beae6` / F02 `c88d96f` commits landed** (commit half of `B-07-04`/`B-07-08`
+  discharged). **Next: commit F03, then F04 (7C after-session review, next-morning follow-up, previous
+  values + progress chart) while QA authors `tests/phase-07/f04-strength-review-followup/**`.** F04 carries
+  three bound items: `B-07-10` (DR-92 A / AC-F04-9), `B-07-11`, `B-07-07` (DR-91 B). DR-88 phase-end items
+  still owed (one re-pin pass, one full Phase 01–07 regression, one fresh clone). No code, test, config or
+  git write by PM; nothing merged, no tag.
+- *(Superseded — Phase 07 F02 gate, DR-91; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01 and F02 ACCEPT at rework loop 0**,
+  current feature **F03**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F02 gate
+  (`docs/reports/phase-07/features/F02-run-review-gate.md`, **DR-91**): QA **PASS**, **0 blocker / 0 major / 0
+  minor**, **AC-F02-1 … AC-F02-12 all PASS**; F02 Vitest **48/48 ×2** (cap 50), F02 guards **12/12 ×2** (1
+  file), F01 suite 49/49, combined guards 28/28, DR-89 A guard 21/21 unedited; root `pnpm lint` **0**,
+  `typecheck` **8** `Done`, `pnpm test` **103 files / 2532 tests** ×2 `NODE_ENV`, `format:check` **0**, `build`
+  0 (precache 8 / 937.39 KiB). The 2 dev-reported failures were QA-owned (AC-F02-5 stored ids vs labels;
+  `createFakeReviewStore.saveDraft` upsert) and fixed by QA — no assertion weakened, no production change.
+  Recorded defaults: felt-strength accessible name = the shared `REVIEW_TRANSLATION_EN` label only;
+  closed-window `?review=` guard. **`B-07-07` NOT closed — re-bound to F04** (`HomePage.tsx:78` render-body
+  `getBrowserReviewServices()`; F02 skipped it under DR-90 C). **`B-07-08` — F02 commit AUTHORIZED**
+  (`phase-07: run review flow on /reviews [F02]`, explicit paths only, never `git add -A`); `B-07-09` bundle
+  baseline move → phase-end re-pin pass. **Next: commit F02, then F03 (7C strength session logging) while QA
+  authors `tests/phase-07/f03-strength-logging/**`.** DR-88 phase-end items still owed (one re-pin pass, one
+  Phase 01–07 regression, one fresh clone). No code, test, config or git write by PM; nothing merged, no tag.
+- *(Superseded — Phase 07 F01 gate, DR-90; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-22), **F01 ACCEPT at rework loop 0**, current
+  feature **F02**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F01 gate
+  (`docs/reports/phase-07/features/F01-review-data-seam-gate.md`, **DR-90**): QA **PASS**, **0 blocker / 0 major
+  / 0 minor**, **AC-F01-1 … AC-F01-8 all PASS**; phase-07 runner **49/49** (cap 50), `node --test` guards
+  **16/16** (2 files), `apps/web` reviews+routes **10 files / 151 tests**, `tests/f03/routes`+`tests/f04/*`+
+  `tests/f06/component` **165/165**, `tests/f04/home-page` 27/27, phase-06 pins 23/23; root `pnpm lint` **0**,
+  `typecheck` **8** `Done`, `pnpm test` **96 files / 2453 tests** under `NODE_ENV` unset **and** `production`,
+  `format:check` **0**, `build` 0 (precache 8 / 910.01 KiB). DR-89 executed as authorized (zod importer set
+  **3 → 4** exact paths with `deepStrictEqual` kept; QA-owned `no-control-regex` red fixed with the
+  control-character coverage preserved; `tests/f01`/`f05`/`f07` green **unedited**). Notes ruled: **N-1**
+  DR-87 label vs stored 2-dp `lateByHours` (< 18 ms window) **ACCEPT AS-IS** → `B-07-05`; **N-2**
+  DST-at-local-midnight two-pass `Intl` **ACCEPT AS-IS** (no test zone affected; owner Phase 9/10 with
+  `B-07-01`) → `B-07-06`; **N-3** `HomePage` render-body composition root **ACCEPT with a bound follow-up —
+  F02 owns it** → `B-07-07` (F02 card amended, DR-90 C); N-4…N-7 as-is. **`B-07-04` — F01 commit AUTHORIZED**
+  (`phase-07: review data seam, drafts, pending derivation, Home card [F01]`), explicit paths only, never
+  `git add -A`. Branch `phase-07-reviews`, from `integration` after `docs/reports/phase-06/OWNER_APPROVED.md`
+  ("Approved. Continue to next phase. Keep the faster execution rules.", `Authorized next phase: 07`). Review
+  spec §7 replaces Roadmap Phase 7 and **7A is already delivered** (DR-03) → this phase is **7B + 7C only**;
+  7D → Phase 8 (DR-02), 7E → Phase 9, demo reviews → Phase 11; **no AI, no Strava, no network**. Artifacts:
+  `docs/reports/phase-07/plan.md`, `state.md` (**F02**), four cards
+  `features/F01-review-data-seam.md` (seam over the Phase 5 adapter, draft/`targetKey` records,
+  `derivePendingReviews`, Home `Review: <title>` card + badge — 7-day window, `late` after 12 h),
+  `F02-run-review.md` (quick `feltStrength` 1-5 + `rpe` 1-10 both empty, "Add details": completion/reason,
+  pain block, leg soreness, challenges max 4, tank, sleep, note; skipped path; draft autosave/edit; ≤ 6 taps),
+  `F03-strength-logging.md` (templates A/B/C from Appendix D, prefilled sets/reps/weight, confirm/edit,
+  add/remove set, skip with reason, per-exercise RIR 0-4 / extraSets 0-3 / form / difficulty / joint
+  discomfort), `F04-strength-review-followup.md` (after-session `strengthFeel`/RPE/energyBefore/challenges/
+  pain/note, next-morning follow-up within 72 h, previous values + inline-SVG progress chart);
+  `execution-rules.md`, `time-log.md`; decisions **DR-83** (scope + 4-card split, **no `packages/**` change**,
+  no new dependency, chart = inline SVG), **DR-84** (no new route/nav — `/reviews` via `?review=`/`?strength=`,
+  Home hosts the cards, strength on Reviews not Plan, `PlanPage.tsx` untouched), **DR-85** (Vitest + jsdom
+  instead of Playwright; interaction counts; real e2e stays Phase 9), **DR-86** (`ReviewServices`/`ReviewStore`
+  seam, `drafts` shape, autosave, save deletes the draft, schema-validated records, no logging), **DR-87**
+  (local-noon pending anchor, `STRENGTH_TEMPLATES` in `apps/web`, option labels only from the shared
+  translation + web-local chrome), **DR-88** (tests `tests/phase-07/**`, caps ≤ 50 Vitest / ≤ 15 node guards,
+  pre-authorized pins, one re-pin pass, one regression, one clone), **DR-89** (F01 flags: QA-only exact additive
+  zod re-pin in `tests/f04/source-guards.test.mjs`; QA fixes its own lint/format reds; `translation.ts` stays
+  F01's and F02-F04 add keys additively), **DR-90** (F01 gate: N-1/N-2 accept-as-is, N-3 accept + F02-bound
+  follow-up, F02 card amendment, F01 commit authorization); backlog **`B-07-01` … `B-07-07`** (`B-06-11`
+  extended with these two screens → Phase 9). **Next: commit F01, then developer builds F02 while QA authors
+  `tests/phase-07/f02-run-review/**`**; DR-88 phase-end items still owed (one re-pin pass, one Phase 01–07
+  regression, one fresh clone). No code, test, config or git write by PM; nothing merged, no tag.
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
 - [ ] 10 Calendar .ics
