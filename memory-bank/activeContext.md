@@ -1,6 +1,48 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01, F02, F03 and F04 of four
+- **Current (2026-12-23 — Phase 08 `phase-08-engine`, COMPLETE, **`awaiting_owner`** (owner gate
+  **REQUIRED**; **`OA-11`**), `DR-106`, not blocked, no escalation open):** branch `phase-08-engine` at
+  HEAD **`e1cc151`** (`phase-08: guard allowlist consolidation and phase regression report [gate]` =
+  the QA re-pin diff + the regression report); features `51dc69d` F01 · `d6c8c29` F02 · `89f9de7` F03 ·
+  `2166311` F04; range `4fdb887..2166311` = **157 files, +30 414 / −108**, plus the gate commit
+  (`3 files, +283 / −17`). **4/4 features ACCEPT** — F01, F03, F04 at rework loop 0, **F02 at rework
+  loop 1** (the single budgeted rework, spent and closed: `D-08-F02-1`/`D-08-F02-2` closed inside
+  `rule-helpers.ts`, all 14 rule modules untouched, 5 red QA tests flipped PASS unedited); **0 blocker /
+  0 major / 0 minor open**. **QA full Phase 01–08 regression PASS WITH NOTES**
+  (`docs/reports/phase-08/phase-regression-report.md`): **0 product defects**; one non-blocking note
+  **`D-08-R-01`** (pre-existing phase-02 `f10-merge-property` 10,000-case test exceeds Vitest's 5000 ms
+  default on a loaded host — 4 of 6 isolated re-runs green 47/2372, **980 ms** alone; no test, config or
+  assertion changed). **One** guard re-pin consolidation (`B-08-02`: 2 test files, `+22 / −17`,
+  exact/stricter — `tests/f01/lib.mjs` `DR14_PACKAGE_DEPS` gains the two-name `coach-engine` entry,
+  local `COACH_ENGINE_DEPS`/`PACKAGE_DEPENDENCY_ALLOWLIST` deleted, allowed sets identical,
+  `tests/f01` **79/79** before and after) is **committed at `e1cc151`** (`B-08-13` opened and closed);
+  one fresh clone outside the repo at `2166311` (`git status --porcelain` 0 lines before the first
+  command; `tests/f01/clean-clone.test.mjs` green); one full regression. Numbers: install / lint /
+  format / `test:e2e` 0, `typecheck` **8** `Done`, `pnpm test` **143 files / 2769 tests in all four
+  `NODE_ENV` values**, `build` 0 (precache 8 / **973.70 KiB**), guards `tests/f01…f07` **516**
+  (79/38/76/122/89/56/56) + `tests/phase-02…08` **805** (271/207/148/57/62/60) = **1321 `node --test`
+  assertions, zero `not ok`**, isolated runners phase-02 **2372** (note above) / phase-03 **742** /
+  phase-04 **1100** / phase-05 **553** / phase-06 **142** / phase-07 **184** / phase-08 **164** (35
+  files: F01 50, F02 48, F03 49, F04 17). **All 8 Phase 8 acceptance rows PASS** (R01–R14; pipeline +
+  guardrails; R15–R22 + readiness §6.1; `evaluate` + 22-entry registry + 9-name barrel; 10,000-case
+  seeded property suite; no strength increase in `peak`/`taper`/red/pain; no AI, no UI, no network, no
+  new dependency — workspace links only; barrel purity + source pins). **CLOSED:** `B-08-13`,
+  `B-08-12`, `B-08-02`, `B-08-01` / `B-08-08` / `B-08-10` / `B-08-11` (commits + clone halves),
+  `B-08-03` / `B-08-04` / `B-08-05` / `B-08-07` re-verified. **Open, non-blocking:** `B-08-06`
+  (`ENGINE_CONFIG` threshold gap), `B-08-09` (`LOWER_BODY_EXERCISE_PATTERN`) — owner a later F01/PM
+  config pass — and **`B-08-14`** (new: `README.md` stale — still says "no UI flow, local database,
+  activity import, rule engine evaluation … ships yet" and "no rules or `evaluate` yet"; owner a later
+  README refresh card). Reports `docs/reports/phase-08/phase-report.md` + `phase-gate.md`, state
+  `docs/reports/phase-08/state.md` (**`awaiting_owner`**), decisions **DR-95 … DR-106**. Time: measured
+  wall span `2026-12-23 12:29:59` → closeout `16:52:35` (+07:00) = **4 h 22 min 36 s**, same day, no
+  overnight gap (11 h combined Phase 08 + Phase 10 cap not exceeded); logged rows `12:29:59` →
+  `16:23:30` = 3 h 53 min 31 s; **active time not certifiable** (PM rows 27 min 36 s from ISO stamps;
+  dev/QA rows wall spans only; 3 rows still carry `~`; QA phase-end tail unlogged). **Next action: STOP
+  — owner review of Phase 08**; only the owner writes `docs/reports/phase-08/OWNER_APPROVED.md`
+  (`Authorized next phase: 09`). **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret
+  command; PM made no code, test, config or git write.**
+
+- *(Superseded — Phase 08 F04 gate, DR-105; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01, F02, F03 and F04 of four
   ACCEPT (all features); next = the DR-98 phase-end pass**, not blocked, no escalation open;
   `DR-95 … DR-105`):** branch `phase-08-engine`. **F04 gate ACCEPT (rework loop 0)** —
   `docs/reports/phase-08/features/F04-evaluate-property-integration-gate.md` (**DR-105**): QA **PASS**,

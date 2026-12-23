@@ -6002,3 +6002,54 @@ moves.
   `B-08-02` (optional `lib.mjs` consolidation); `B-08-04` closed. Nothing merged, no tag, no deploy or
   secret command, no `OWNER_APPROVED.md`. This record touches only the gate, `state.md`, `status.md`,
   `backlog.md`, this file, `time-log.md` and `memory-bank/{activeContext,progress}.md`.
+
+## DR-106: Phase 08 gate — regression PASS WITH NOTES, owner gate REQUIRED, state `awaiting_owner`
+
+- **A. Gate result (2026-12-23).** Phase 08 (`phase-08-engine`, HEAD `e1cc151` — `phase-08: guard
+  allowlist consolidation and phase regression report [gate]`) is **COMPLETE and stopped for owner
+  review**: **4/4 features ACCEPT** (F01 DR-100, F02 DR-102 at rework loop 1 — spent and closed, F03
+  DR-104, F04 DR-105; rework loops spent 0 on F01/F03/F04), **0 blocker / 0 major / 0 minor open**, not
+  blocked, no escalation open. Records `docs/reports/phase-08/phase-report.md` and `phase-gate.md`;
+  state `docs/reports/phase-08/state.md` → **`awaiting_owner`**; owner action **`OA-11`**.
+- **B. Regression (`docs/reports/phase-08/phase-regression-report.md`) — PASS WITH NOTES, 0 product
+  defects.** The single DR-98 pass (`B-08-12`): one guard re-pin consolidation (`B-08-02` — 2 test
+  files, `+22/−17`, exact/stricter, allowed sets identical, `tests/f01` 79/79 before and after),
+  committed at `e1cc151` (`B-08-13` opened and closed); one fresh clone outside the repository at
+  `2166311` (`git status --porcelain` 0 lines before the first command; `tests/f01/clean-clone.test.mjs`
+  green); one full Phase 01–08 regression. Root: install/lint/format/e2e 0, `typecheck` **8** `Done`,
+  `pnpm test` **143 files / 2769 tests ×4 `NODE_ENV`**, `build` 0 (precache 8 / **973.70 KiB**);
+  guards `tests/f01…f07` **516** + `tests/phase-02…08` **805** = **1321 `node --test` assertions, zero
+  `not ok`**; isolated runners phase-03 **742**, phase-04 **1100**, phase-05 **553**, phase-06 **142**,
+  phase-07 **184**, phase-08 **164**, phase-02 **47 / 2372** green in 4 of 6 isolated re-runs and in
+  the working tree. **`D-08-R-01` is a note, not a defect** (the pre-existing phase-02
+  `f10-merge-property` 10,000-case test exceeds Vitest's 5000 ms default under host load — 980 ms alone
+  and the file 6/6 in 1.01 s; no test/config/assertion changed; recommendation recorded for a later
+  QA/config pass). **No requirement, AC, interface, threshold, tolerance, cap or guardrail was moved or
+  lowered.**
+- **C. Acceptance.** All 8 Phase 8 acceptance rows PASS (`phase-report.md`): R01–R14; the adjustment
+  pipeline + guardrails; R15–R22 + readiness §6.1; `evaluate` + the 22-entry registry + the 9-name
+  barrel; the 10,000-case seeded property suite; no strength increase in `peak`/`taper`/red
+  readiness/pain; no AI, no UI, no network, no new dependency (workspace links only); barrel purity and
+  source pins.
+- **D. Backlog at the gate.** **Closed:** `B-08-13`, `B-08-12`, `B-08-02`, `B-08-01`, `B-08-08`,
+  `B-08-10`, `B-08-11` (commit + clone half each), `B-08-03`, `B-08-04`, `B-08-05`, `B-08-07`.
+  **Open, non-blocking:** `B-08-06` (`ENGINE_CONFIG` threshold gap), `B-08-09`
+  (`LOWER_BODY_EXERCISE_PATTERN`) — owner a later F01/PM config pass — and **`B-08-14`** (new:
+  `README.md` stale — still says "no UI flow, local database, activity import, rule engine evaluation …
+  ships yet" and "no rules or `evaluate` yet"; documentation drift only; owner a later README refresh
+  card, with the usual QA-only exact pin adaptation for the README guards). Carried Phase 01–07 items
+  stay open; no earlier item reopens.
+- **E. Owner gate.** **REQUIRED**; state **`awaiting_owner`**; **`OA-11`** opened (accept or override
+  DR-95 … DR-105 incl. the `ENGINE_CONFIG` thresholds gap, the `repeat_week` exemption and the
+  REQ-F04-3 draft pass-through; acknowledge `B-08-06`, `B-08-09`, `B-08-14`, the `D-08-R-01` note and
+  the time-log result). **No `OWNER_APPROVED.md`, no merge, no tag, no deploy or secret command.**
+- **F. Time.** Measured wall span `2026-12-23 12:29:59` → closeout `2026-12-23 16:52:35` (+07:00) =
+  **4 h 22 min 36 s**, same day, no overnight gap — the 11 h combined Phase 08 + Phase 10 cap is not
+  exceeded; logged rows `12:29:59` → `16:23:30` = 3 h 53 min 31 s. Active time **not certifiable**
+  (PM rows 27 min 36 s from ISO stamps; dev/QA rows wall spans only; 3 rows still carry `~` estimate
+  starts — an `execution-rules.md` deviation of the `B-07-16` class, recorded not hidden; the QA
+  phase-end tail has no row). No smaller active figure is claimed.
+- **G. Position.** Phase 08 **COMPLETE, `awaiting_owner`**; next action is the owner review. PM made
+  no code, test, config or git write. This record touches only the phase report/gate, `state.md`,
+  `status.md`, `backlog.md`, `owner-actions.md`, `time-log.md`, this file and
+  `memory-bank/{activeContext,progress}.md`.

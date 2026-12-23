@@ -9,7 +9,35 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **in_progress** (`phase-08-engine`,
+- [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
+  (2026-12-23), owner gate REQUIRED (`DR-106`, `OA-11`); branch `phase-08-engine` at HEAD `e1cc151`
+  (`phase-08: guard allowlist consolidation and phase regression report [gate]`); 4/4 features ACCEPT**
+  (F01 `51dc69d`, F02 `d6c8c29` at rework loop 1 · spent and closed, F03 `89f9de7`, F04 `2166311`;
+  range `4fdb887..2166311` = 157 files, +30 414/−108; gate commit 3 files, +283/−17), not blocked, no
+  escalation open. **QA full Phase 01–08 regression PASS WITH NOTES** (`docs/reports/phase-08/phase-regression-report.md`):
+  **0 product defects**; one non-blocking note **`D-08-R-01`** (pre-existing phase-02 `f10-merge-property`
+  10,000-case test exceeds Vitest's 5000 ms default on a loaded host — 4 of 6 isolated re-runs green
+  47/2372, 980 ms alone; no test/config/assertion changed). One guard re-pin consolidation (`B-08-02`:
+  2 `tests/f01` files, `+22/−17`, exact/stricter, allowed sets identical, `tests/f01` 79/79 before and
+  after) committed at `e1cc151`; one fresh clone outside the repo at `2166311` clean; root
+  install/lint/format/e2e 0, `typecheck` 8 `Done`, `pnpm test` **143 files / 2769 tests ×4 `NODE_ENV`**,
+  `build` 0 (precache 8 / **973.70 KiB**), guards **1321 `node --test` assertions with zero `not ok`**
+  (`tests/f01…f07` 516 = 79/38/76/122/89/56/56 + `tests/phase-02…08` 805 = 271/207/148/57/62/60),
+  isolated runners 2372 (note) / 742 / 1100 / 553 / 142 / 184 / **164**; all 8 Phase 8 acceptance rows
+  PASS (R01–R14; pipeline + guardrails; R15–R22 + readiness §6.1; `evaluate` + 22-entry registry +
+  9-name barrel; 10,000-case property suite; no strength increase in `peak`/`taper`/red/pain; no AI/UI/
+  network/new dependency; barrel purity + pins). **CLOSED:** `B-08-13`, `B-08-12`, `B-08-02`, `B-08-01` /
+  `B-08-08` / `B-08-10` / `B-08-11`, `B-08-03` / `B-08-04` / `B-08-05` / `B-08-07`. **Open, non-blocking:**
+  `B-08-06` (`ENGINE_CONFIG` threshold gap), `B-08-09` (`LOWER_BODY_EXERCISE_PATTERN`) — later F01/PM
+  config pass — **`B-08-14`** (README stale note, later README refresh card). Reports
+  `docs/reports/phase-08/phase-report.md` + `phase-gate.md`, state `awaiting_owner`, decisions
+  **DR-95 … DR-106**. Time: wall span `2026-12-23 12:29:59` → `16:52:35` (+07:00) = **4 h 22 min 36 s**,
+  same day, no overnight gap (11 h combined Phase 08 + Phase 10 cap not exceeded); active time not
+  certifiable (logged rows 3 h 53 min 31 s; PM rows 27 min 36 s from ISO stamps; 3 rows still `~`; QA
+  phase-end tail unlogged). **Next action: STOP — owner review of Phase 08**; only the owner writes
+  `docs/reports/phase-08/OWNER_APPROVED.md` (`Authorized next phase: 09`). **No `OWNER_APPROVED.md`,
+  nothing merged, no tag, no deploy or secret command; PM made no code, test, config or git write.**
+- *(Superseded — Phase 08 in-progress record, F04 gate DR-105; kept as history.)* - [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **in_progress** (`phase-08-engine`,
   **F01, F02, F03 and F04 of four ACCEPT (all features); next = the DR-98 phase-end pass**, not blocked):
   plan + state + four cards (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`),
   **DR-95 … DR-105** recorded (**DR-105 F04 gate ACCEPT at rework loop 0** — QA **PASS**, 0 blocker / 0

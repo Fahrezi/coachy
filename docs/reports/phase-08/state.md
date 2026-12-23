@@ -2,23 +2,57 @@
 
 - Phase: 08
 - Title: rule engine, adjustment pipeline, 7D review rules
-- Status: in_progress
-- Current feature: **all four features ACCEPT — F01, F02, F03, F04** (**F04 ACCEPT** at rework loop 0,
-  **DR-105**; F03 ACCEPT at rework loop 0, **DR-104**; F02 ACCEPT at rework loop 1 round 2, DR-102; F01
-  ACCEPT, rework loop 0, DR-100). No feature remains.
-- Feature order: F01, F02, F03, F04 (complete)
+- Status: **awaiting_owner** (phase complete, stopped for owner review, **`DR-106`**)
+- Branch / HEAD: `phase-08-engine` / **`e1cc151`** (`phase-08: guard allowlist consolidation and phase
+  regression report [gate]`); features `51dc69d` F01, `d6c8c29` F02, `89f9de7` F03, `2166311` F04
+- Current feature: **none — all four features ACCEPT** (F01, F03, F04 at rework loop 0; **F02 at rework
+  loop 1**, spent and closed) (`features/F0{1,2,3,4}-*-gate.md`)
+- Feature order: F01, F02, F03, F04 — **complete**
 - Rework loop: 1 on F02 — spent and closed (`R-01`, `R-02` both closed `D-08-F02-1`/`D-08-F02-2`);
   **0 on F01, 0 on F03, 0 on F04**
-- Blocked: no
-- Next: **the single DR-98 phase-end pass (`B-08-12`)** — one cross-phase guard re-pin pass, one fresh
-  `git clone` outside the repo at the F01–F04 HEAD, one full Phase 01–08 regression (root
-  `install --frozen-lockfile`, `lint`, `format:check`, `typecheck` 8 `Done`, `test` in all four `NODE_ENV`
-  values, `build`, affected guard suites, phase-08 runner), then one PM `phase-report.md` + `phase-gate.md`
-  and **stop for owner review**; no milestone tag. **`B-08-11` (F04 commit) must land first**
-  (`phase-08: evaluate, rule registry, final barrel [F04]`, explicit paths only, never `git add -A`).
-  F01/F02/F03 commits have landed (`51dc69d`, `d6c8c29`, `89f9de7`) under `B-08-01`/`B-08-08`/`B-08-10`.
-  Open non-blocking: `B-08-06`, `B-08-09` (later F01/PM config pass), `B-08-02` (optional `lib.mjs`
-  consolidation in the phase-end re-pin pass); `B-08-04` **closed** at the F04 gate.
+- Regression: **PASS WITH NOTES** — **0 product defects**; one non-blocking note `D-08-R-01` (pre-existing
+  phase-02 10,000-case test vs Vitest's 5000 ms default on a loaded host; 980 ms alone; no test tuned);
+  one fresh clone outside the repository (`phase-regression-report.md`)
+- Blocked: no; escalations open: none
+- Next: **STOP — owner review of Phase 08** (owner gate **REQUIRED**; **`OA-11`** in
+  `docs/reports/owner-actions.md` §"Phase 08 owner review"). Only the owner writes
+  `docs/reports/phase-08/OWNER_APPROVED.md` (`Authorized next phase: 09`); **no merge, no tag**. Report
+  `phase-report.md`, gate `phase-gate.md`, decisions **DR-95 … DR-106**. Open non-blocking: `B-08-06`,
+  `B-08-09` (later F01/PM config pass), **`B-08-14`** (README stale note, owner a later README refresh
+  card).
+
+## Phase end record (2026-12-23 — `awaiting_owner`, `DR-106`)
+
+**4/4 features ACCEPT**: F01 `51dc69d`, F02 `d6c8c29` (rework loop 1 closed both majors; 5 red QA tests
+flipped PASS unedited), F03 `89f9de7`, F04 `2166311`; range `4fdb887..2166311` = **157 files,
++30 414 / −108**. QA full Phase 01–08 regression **PASS WITH NOTES**, **0 blocker / 0 major / 0 minor /
+0 product defects**; the single DR-98 pass: **one** guard re-pin consolidation (2 test files, `+22 / −17`
+— `tests/f01/lib.mjs` `DR14_PACKAGE_DEPS` gains the two-name `coach-engine` entry, local
+`COACH_ENGINE_DEPS`/`PACKAGE_DEPENDENCY_ALLOWLIST` deleted, allowed sets identical, `tests/f01` **79/79**
+before and after; **`B-08-02` closed**), **one** fresh clone outside the repo at `2166311`
+(`git status --porcelain` 0 lines before the first command; `tests/f01/clean-clone.test.mjs` green),
+**one** full regression. Root in all four `NODE_ENV` values (clone and working tree): **143 files /
+2769 tests**, typecheck **8** `Done`, install/lint/format/e2e 0, build 0 (precache 8 / **973.70 KiB**);
+guards `tests/f01…f07` **516** (79/38/76/122/89/56/56) + `tests/phase-02…08` **805**
+(271/207/148/57/62/60) = **1321 `node --test` assertions, zero `not ok`**; isolated runners phase-03
+**742**, phase-04 **1100**, phase-05 **553**, phase-06 **142**, phase-07 **184**, phase-08 **164** (35
+files: F01 50, F02 48, F03 49, F04 17); phase-02 **47 / 2372** green in 4 of 6 isolated re-runs and in
+the working tree → **`D-08-R-01`** note (the pre-existing `f10-merge-property` 10,000-case test exceeds
+Vitest's 5000 ms default under host load; **980 ms** alone; no test/config/assertion changed). All **8**
+Phase 8 acceptance rows PASS (R01–R14; pipeline + guardrails; R15–R22 + readiness §6.1; `evaluate` +
+22-entry registry + 9-name barrel; 10,000-case property suite; no strength increase in
+`peak`/`taper`/red/pain; no AI/UI/network/new dependency; barrel purity + pins). **`e1cc151`** commits the
+re-pin diff and the regression report, so the branch HEAD is the state the regression measured green
+(**`B-08-13` opened and closed**; **`B-08-12` closed**). Also **CLOSED**: `B-08-01` / `B-08-08` /
+`B-08-10` / `B-08-11` (commits landed, clone halves discharged), `B-08-03` / `B-08-04` / `B-08-05` /
+`B-08-07` re-verified. **Open, non-blocking, unchanged:** `B-08-06` (`ENGINE_CONFIG` threshold gap),
+`B-08-09` (`LOWER_BODY_EXERCISE_PATTERN`), **`B-08-14`** (new — README stale note, owner a later README
+refresh card). Time: measured wall span `2026-12-23 12:29:59` → closeout `2026-12-23 16:52:35` (+07:00) =
+**4 h 22 min 36 s**, same day, no overnight gap (11 h combined Phase 08 + Phase 10 cap not exceeded);
+logged rows `12:29:59` → `16:23:30` = 3 h 53 min 31 s; active time **not certifiable** (PM rows 27 min
+36 s from ISO stamps; dev/QA rows wall spans only; 3 rows still `~`; QA phase-end tail unlogged).
+**No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or secret command; PM made no code, test,
+config or git write.**
 
 ## Gate record
 
