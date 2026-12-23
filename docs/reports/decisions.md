@@ -5257,3 +5257,44 @@ N-5 (`.commandcode/taste/taste.md` + `.openidea/` stay out of the commit), N-6 (
 - Nothing here closes the phase, writes `OWNER_APPROVED.md`, merges or tags anything.
 
 
+## DR-91: Phase 07 F02 gate — ACCEPT at rework loop 0; `B-07-07` re-bound to F04; commit authorization
+
+Gate: `docs/reports/phase-07/features/F02-run-review-gate.md`. QA verdict **PASS**, **0 blocker / 0 major
+/ 0 minor**, **AC-F02-1 … AC-F02-12 all PASS**; F02 Vitest **48/48 ×2** (cap 50), guards **12/12 ×2** (1 file),
+phase-07 runner **48/48**; root `pnpm lint` **0**, `typecheck` **8** `Done`, `pnpm test` **103 files / 2532
+tests** ×2 `NODE_ENV`, `format:check` **0**, `build` 0. The 2 failures the developer handed over were
+QA-owned test/fixture defects (AC-F02-5 compared stored `ChallengeId` ids to translated labels;
+`createFakeReviewStore.saveDraft` appended instead of upserting by `id`/`targetKey`) and were fixed by QA
+in `tests/phase-07/f02-run-review/**` and `tests/phase-07/f01-review-data-seam/f01-fixtures.ts` — no
+assertion deleted, narrowed or skipped, no production change needed. **No requirement, AC, threshold,
+tolerance or guardrail changed; no rework loop consumed** (F02 stays 0; the phase budget is unspent).
+
+### A. Recorded defaults accepted (not defects)
+
+1. **Felt-strength accessible name is the shared `REVIEW_TRANSLATION_EN` label only** (numeric prefix
+   removed so `exactName` QA controls match; dev-owned colocated expectations realigned) — REQ-F02-1 +
+   DR-19/DR-87.
+2. **Closed-window route guard** — `/reviews?review=<id>` opens an unreviewed session only while
+   `derivePendingReviews` still lists it; an existing live run review stays editable regardless of window
+   (REQ-F02-7, DR-87).
+3. **QA notes N-1/N-2/N-3 accepted as-is** — shared F01 fixture upsert fix (F01 49/49 green), DR-89 A pin
+   untouched at 21/21 (F02 added no zod importer), no stale pins (the one phase-end re-pin pass stands).
+
+### B. `B-07-07` — ACCEPT AS-IS, follow-up **re-bound to F04**
+
+`HomePage.tsx:78` still calls `getBrowserReviewServices()` in the render body: the developer skipped the
+`HomePage` touch under DR-90 C's "the `ReviewsPage` composition root may satisfy it alone"
+(`ReviewsPage.tsx:56-66` now resolves the browser services in an effect). Ruling: **no AC fails and
+behaviour is unchanged** (lazy singleton, deferred `open()`, honest unavailable line), so F02 is ACCEPT;
+the impurity is real and stays open, **owner F04**, which already opens `HomePage.tsx` for the
+next-morning follow-up card mount — move the wiring into the provider/effect (or memoise it), keeping the
+one `h1`, the health probe and the `pages.test.tsx` pins. `B-07-07` **not closed** at this gate.
+
+### C. Commit authorization
+
+- **F02 commit AUTHORIZED (`B-07-08`)**: `phase-07: run review flow on /reviews [F02]`, **explicit paths
+  only, never `git add -A`** (`.commandcode/taste/taste.md`, `.openidea/`, `apps/web/.vite/` stay out; no
+  package/config/lockfile change belongs to it).
+- DR-88's phase-end items — one guard re-pin pass, one full Phase 01–07 regression, one fresh clone —
+  are **still owed** and not claimed here. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges
+  or tags anything.

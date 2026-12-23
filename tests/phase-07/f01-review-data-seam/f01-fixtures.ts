@@ -670,7 +670,17 @@ export function createFakeReviewStore(seed: FakeReviewStoreSeed = {}): FakeRevie
     },
     async saveDraft(draft: ReviewDraft): Promise<void> {
       begin('saveDraft');
-      rows.drafts.push({ ...draft });
+      // The real adapter upserts by id, and DR-86 keeps one draft row per `targetKey`:
+      // replace the existing row for this id/target instead of appending a duplicate.
+      const index = rows.drafts.findIndex(
+        (row) => row.id === draft.id || row.targetKey === draft.targetKey,
+      );
+
+      if (index === -1) {
+        rows.drafts.push({ ...draft });
+      } else {
+        rows.drafts[index] = { ...draft };
+      }
     },
     async deleteDraft(id: string): Promise<void> {
       begin('deleteDraft');

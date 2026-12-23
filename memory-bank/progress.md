@@ -1007,7 +1007,22 @@
   bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
   regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
   `OWNER_APPROVED.md`, nothing merged, no tag.**
-- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-22), **F01 ACCEPT at rework loop 0**, current
+- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01 and F02 ACCEPT at rework loop 0**,
+  current feature **F03**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F02 gate
+  (`docs/reports/phase-07/features/F02-run-review-gate.md`, **DR-91**): QA **PASS**, **0 blocker / 0 major / 0
+  minor**, **AC-F02-1 … AC-F02-12 all PASS**; F02 Vitest **48/48 ×2** (cap 50), F02 guards **12/12 ×2** (1
+  file), F01 suite 49/49, combined guards 28/28, DR-89 A guard 21/21 unedited; root `pnpm lint` **0**,
+  `typecheck` **8** `Done`, `pnpm test` **103 files / 2532 tests** ×2 `NODE_ENV`, `format:check` **0**, `build`
+  0 (precache 8 / 937.39 KiB). The 2 dev-reported failures were QA-owned (AC-F02-5 stored ids vs labels;
+  `createFakeReviewStore.saveDraft` upsert) and fixed by QA — no assertion weakened, no production change.
+  Recorded defaults: felt-strength accessible name = the shared `REVIEW_TRANSLATION_EN` label only;
+  closed-window `?review=` guard. **`B-07-07` NOT closed — re-bound to F04** (`HomePage.tsx:78` render-body
+  `getBrowserReviewServices()`; F02 skipped it under DR-90 C). **`B-07-08` — F02 commit AUTHORIZED**
+  (`phase-07: run review flow on /reviews [F02]`, explicit paths only, never `git add -A`); `B-07-09` bundle
+  baseline move → phase-end re-pin pass. **Next: commit F02, then F03 (7C strength session logging) while QA
+  authors `tests/phase-07/f03-strength-logging/**`.** DR-88 phase-end items still owed (one re-pin pass, one
+  Phase 01–07 regression, one fresh clone). No code, test, config or git write by PM; nothing merged, no tag.
+- *(Superseded — Phase 07 F01 gate, DR-90; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-22), **F01 ACCEPT at rework loop 0**, current
   feature **F02**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F01 gate
   (`docs/reports/phase-07/features/F01-review-data-seam-gate.md`, **DR-90**): QA **PASS**, **0 blocker / 0 major
   / 0 minor**, **AC-F01-1 … AC-F01-8 all PASS**; phase-07 runner **49/49** (cap 50), `node --test` guards

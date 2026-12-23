@@ -3,13 +3,33 @@
 - Phase: 07
 - Title: reviews (7B run review UI, 7C strength logging and review UI)
 - Status: in_progress
-- Current feature: **F02** — F01 **ACCEPT** at rework loop 0 (`features/F01-review-data-seam-gate.md`)
+- Current feature: **F03** — F01 **ACCEPT** (rework loop 0); F02 **ACCEPT** (rework loop 0)
+  (`features/F01-review-data-seam-gate.md`, `features/F02-run-review-gate.md`)
 - Feature order: F01, F02, F03, F04
 - Rework loop: 0 (phase budget: one rework, unspent)
 - Blocked: no; escalations open: none
-- Next: orchestrator commits F01 (authorized, `B-07-04`, explicit paths only, never `git add -A`); then
-  developer builds **F02** (7B run review flow) while QA authors `tests/phase-07/f02-run-review/**` in
-  parallel; PM gates F02 on the QA test report.
+- Next: orchestrator commits F02 (authorized, `B-07-08`, explicit paths only, never `git add -A`; F01
+  commit `B-07-04` if still pending); then developer builds **F03** (7C strength session logging) while QA
+  authors `tests/phase-07/f03-strength-logging/**` in parallel; PM gates F03 on the QA test report.
+
+## F02 gate record (2026-12-23 — ACCEPT, rework loop 0)
+
+QA verdict **PASS**, **0 blocker / 0 major / 0 minor**, **AC-F02-1 … AC-F02-12 all PASS**; 48 F02 Vitest
+acceptance tests (cap 50, ×2) and 1 `node --test` guard file / 12 guard tests (×2); affected F01 suite
+49/49, combined guards 28/28, DR-89 A guard 21/21 unedited (F02 added no zod importer). Root evidence:
+`pnpm lint` 0, `typecheck` **8** `Done`, `pnpm test` **103 files / 2532 tests** ×2 `NODE_ENV`,
+`format:check` 0, `build` 0 (precache 8 / 937.39 KiB). The 2 failures the developer handed over were
+QA-owned (AC-F02-5 compared stored `ChallengeId` ids to labels; `createFakeReviewStore.saveDraft`
+appended instead of upserting) and were fixed by QA — no assertion weakened, no production change; QA
+notes N-1/N-2/N-3 accepted as-is. Recorded defaults accepted: felt-strength accessible name is the shared
+`REVIEW_TRANSLATION_EN` label only; the closed-window route guard (an existing live review stays
+editable). **`B-07-07` not closed — re-bound to F04**: `HomePage.tsx:78` still calls
+`getBrowserReviewServices()` in the render body (F02 skipped the `HomePage` touch under DR-90 C; the
+`ReviewsPage` composition root resolves services in an effect); no AC fails, F04 already opens
+`HomePage.tsx` for the follow-up card and owns the move into the provider/effect. **F02 commit
+AUTHORIZED → `B-07-08`** (`phase-07: run review flow on /reviews [F02]`, explicit paths only, never
+`git add -A`). DR-88 phase-end items still owed and not claimed: one guard re-pin pass, one full
+Phase 01–07 regression, one fresh clone.
 
 ## F01 gate record (2026-12-22 — ACCEPT, rework loop 0)
 
@@ -98,8 +118,8 @@ Read the F01 card and ACs first, then the dev report. In this round QA:
 | Feature | Title | Status |
 |---|---|---|
 | F01 | Review data seam, drafts, pending derivation, Home pending card | **ACCEPT** (rework loop 0) — commit authorized (`B-07-04`) |
-| F02 | 7B run review flow on `/reviews` | **current** — dev + QA authoring next |
-| F03 | 7C strength session logging (templates, sets, skip, per-exercise answers) | pending |
+| F02 | 7B run review flow on `/reviews` | **ACCEPT** (rework loop 0) — commit authorized (`B-07-08`, `DR-91`) |
+| F03 | 7C strength session logging (templates, sets, skip, per-exercise answers) | **current** — dev + QA authoring next |
 | F04 | 7C after-session review, follow-up card, history + progress chart | pending |
 
 ## Gate rules in force
