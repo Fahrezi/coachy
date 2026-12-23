@@ -43,19 +43,13 @@ function listSharedSrcFiles(pkgDir) {
   return walk(srcDir, '').sort();
 }
 
-/**
- * Phase 08 F01 QA-only re-pin (DR-96 / DR-98, pre-authorized, exact and
- * additive): `packages/coach-engine` becomes a real package and lists exactly
- * its two internal workspace links — no external package, no zod, no dev/peer/
- * optional dependency. `tests/f01/lib.mjs` stays byte-identical (not in the
- * pre-authorized file list); this local map extends the DR-14 allowlist for the
- * one importer, and every other importer arm is unchanged.
- */
-const COACH_ENGINE_DEPS = ['@coach/shared', '@coach/fitness'];
-const PACKAGE_DEPENDENCY_ALLOWLIST = {
-  ...DR14_PACKAGE_DEPS,
-  'coach-engine': COACH_ENGINE_DEPS,
-};
+// Phase 08 QA-only re-pin (DR-96 / DR-98, exact and additive, the one
+// cross-phase pass under B-08-02): `packages/coach-engine` becomes a real
+// package and lists exactly its two internal workspace links — no external
+// package, no zod, no dev/peer/optional dependency. Its two-name entry now
+// lives in `DR14_PACKAGE_DEPS` (`tests/f01/lib.mjs`) beside the other package
+// allowlists; every importer arm still resolves through that exact map and no
+// other arm changed.
 
 describe('REQ-F01-1 workspace declaration', () => {
   it('declares apps/* and packages/* in pnpm-workspace.yaml', () => {
@@ -662,7 +656,10 @@ describe('REQ-F01-7 placeholder packages', () => {
         '@coach/shared': 'workspace:*',
         '@coach/fitness': 'workspace:*',
       });
-      assert.deepStrictEqual(Object.keys(pkg.dependencies).sort(), [...COACH_ENGINE_DEPS].sort());
+      assert.deepStrictEqual(
+        Object.keys(pkg.dependencies).sort(),
+        [...DR14_PACKAGE_DEPS['coach-engine']].sort(),
+      );
       assert.equal(pkg.devDependencies, undefined, 'no devDependencies allowed (DR-96)');
       assert.equal(pkg.peerDependencies, undefined, 'no peerDependencies allowed (DR-96)');
       assert.equal(pkg.optionalDependencies, undefined, 'no optionalDependencies allowed (DR-96)');
@@ -1512,7 +1509,7 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
         }
       } else {
         const dir = manifest.split('/')[1];
-        const allowed = PACKAGE_DEPENDENCY_ALLOWLIST[dir] ?? [];
+        const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
         for (const name of declared) {
           assert.ok(
             allowed.includes(name),
@@ -1564,7 +1561,7 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
     for (const [importer, block] of blocks.entries()) {
       if (importer.startsWith('packages/')) {
         const dir = importer.split('/')[1];
-        const allowed = PACKAGE_DEPENDENCY_ALLOWLIST[dir] ?? [];
+        const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
 
         if (allowed.length === 0) {
           assert.equal(
@@ -1672,7 +1669,7 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
     }
 
     for (const [dir] of PACKAGES) {
-      const allowed = PACKAGE_DEPENDENCY_ALLOWLIST[dir] ?? [];
+      const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
       if (allowed.length === 0) {
         assert.match(
           importersSection,
