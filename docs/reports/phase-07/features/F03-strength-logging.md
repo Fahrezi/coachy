@@ -125,3 +125,7 @@ after-session review, follow-up card and chart are F04.
   **additive keys only** (F01 owns the file and its shape; its single-chrome-file and no-duplicate-enum-label
   pins stay in force). **DR-89 A.4**: `tests/f04/source-guards.test.mjs` named in the QA-owned line for an
   exact-additive zod-importer re-pin if `sessionForm.ts` adds a zod site. No REQ or AC changed.
+- **DR-92** (PM, F03 gate — `D-07-F03-1`, QA note N-1): the stale `/reviews` intro line
+  (`REVIEW_UI_EN.reviewsPage.strengthPending`, `ReviewsPage.tsx:52`) is **not** an F03 change; it is fixed
+  in **F04** (bound, `B-07-10`) with its pins re-pinned there. No REQ or AC changed; F03 stays ACCEPT at
+  rework loop 0.

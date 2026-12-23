@@ -12,15 +12,18 @@ import {
 import { derivePendingReviews, type PendingReview } from '../reviews/pending';
 import { RunReviewScreen } from '../reviews/run/RunReviewScreen';
 import { getBrowserReviewServices, type ReviewServices } from '../reviews/services';
+import { StrengthSessionScreen } from '../reviews/strength/StrengthSessionScreen';
 import { REVIEW_UI_EN, formatReviewUi } from '../reviews/translation';
 
 /**
- * The `/reviews` route: the pending list and the 7B run review flow (REQ-F02-10, DR-84).
+ * The `/reviews` route: the pending list, the 7B run review flow and the 7C strength session
+ * (REQ-F02-10, REQ-F03-10, DR-84).
  *
  * The route tree and the nav stay byte-identical: the run review opens **here**, selected by
- * `?review=<plannedSessionId>`. With no query the page lists the pending reviews (title, date and
- * the `late` word) with links; an unknown or strength id in `?review=` renders one honest line and
- * no form, so a stale link never shows an empty review.
+ * `?review=<plannedSessionId>`, and the strength session by `?strength=<plannedSessionId>`. With
+ * no query the page lists the pending reviews (title, date and the `late` word) with links; an
+ * unknown, wrong-kind or closed-window id renders one honest line and no form, so a stale link
+ * never shows an empty review.
  *
  * The page is the composition root (DR-86, DR-90 C): it resolves the review services — the prop in
  * tests, the lazily built browser wiring otherwise — **in an effect**, never in the render body, so
@@ -34,6 +37,9 @@ export interface ReviewsPageProps {
 
 /** The `?review=` parameter of the run flow (DR-84). */
 const RUN_QUERY_PARAMETER = 'review';
+
+/** The `?strength=` parameter of the strength session flow (REQ-F03-10). */
+const STRENGTH_QUERY_PARAMETER = 'strength';
 
 /** Longest rendered session title (the plan's own bound, applied again for display). */
 const MAX_TITLE_LENGTH = 200;
@@ -79,16 +85,21 @@ function ReviewsContent({ provided }: { provided?: ReviewServices }): ReactEleme
   return <ReviewsFlow services={services} />;
 }
 
-/** The flow switch: a review id opens the run review, no query lists what is pending. */
+/** The flow switch: a review id opens the run review, a strength id the session, none the list. */
 function ReviewsFlow({ services }: { services: ReviewServices }): ReactElement {
   const [searchParams] = useSearchParams();
   const reviewId = searchParams.get(RUN_QUERY_PARAMETER);
+  const strengthId = searchParams.get(STRENGTH_QUERY_PARAMETER);
 
-  if (reviewId === null) {
-    return <PendingReviewList services={services} />;
+  if (reviewId !== null) {
+    return <RunReviewRoute services={services} plannedSessionId={reviewId} />;
   }
 
-  return <RunReviewRoute services={services} plannedSessionId={reviewId} />;
+  if (strengthId !== null) {
+    return <StrengthSessionRoute services={services} plannedSessionId={strengthId} />;
+  }
+
+  return <PendingReviewList services={services} />;
 }
 
 type PendingState =
@@ -160,24 +171,15 @@ function PendingReviewList({ services }: { services: ReviewServices }): ReactEle
   );
 }
 
-/** One pending session: a link into the run flow, or an honest line for a strength session. */
+/** One pending session: a link into the run review or the strength session (REQ-F03-10). */
 function renderPendingEntry(entry: PendingReview): ReactElement {
   const title = formatReviewUi(REVIEW_UI_EN.homeCard.title, { title: displayTitle(entry.title) });
-
-  if (entry.kind === 'strength') {
-    return (
-      <div className="flex min-h-11 flex-col gap-1 rounded border border-slate-200 bg-white p-3 text-slate-900">
-        <span className="text-base font-semibold">{title}</span>{' '}
-        <span className="text-sm text-slate-700">{entry.sessionDate}</span>{' '}
-        <span className="text-sm text-slate-700">{REVIEW_UI_EN.reviewsPage.strengthPending}</span>
-      </div>
-    );
-  }
+  const parameter = entry.kind === 'strength' ? STRENGTH_QUERY_PARAMETER : RUN_QUERY_PARAMETER;
 
   return (
     <Link
       className="flex min-h-11 flex-col gap-1 rounded border border-slate-200 bg-white p-3 text-slate-900"
-      to={`/reviews?${RUN_QUERY_PARAMETER}=${encodeURIComponent(entry.plannedSessionId)}`}
+      to={`/reviews?${parameter}=${encodeURIComponent(entry.plannedSessionId)}`}
     >
       <span className="text-base font-semibold">{title}</span>{' '}
       <span className="text-sm text-slate-700">{entry.sessionDate}</span>{' '}
@@ -201,6 +203,54 @@ function RunReviewRoute({
   readonly services: ReviewServices;
   readonly plannedSessionId: string;
 }): ReactElement | null {
+  return (
+    <ReviewRoute
+      services={services}
+      plannedSessionId={plannedSessionId}
+      kind="run"
+      render={(session) => <RunReviewScreen session={session} services={services} />}
+    />
+  );
+}
+
+/**
+ * The strength session of one planned session (REQ-F03-10): `/reviews?strength=<id>` opens it,
+ * and the pending list links strength sessions here.
+ */
+function StrengthSessionRoute({
+  services,
+  plannedSessionId,
+}: {
+  readonly services: ReviewServices;
+  readonly plannedSessionId: string;
+}): ReactElement | null {
+  return (
+    <ReviewRoute
+      services={services}
+      plannedSessionId={plannedSessionId}
+      kind="strength"
+      render={(session) => <StrengthSessionScreen session={session} services={services} />}
+    />
+  );
+}
+
+/**
+ * One session of the plan, opened as its review kind: the run review or the strength session.
+ *
+ * A strength id in `?review=`, a run id in `?strength=`, an unknown id and a closed-window
+ * unreviewed session all render the one honest error line and no form, never an empty review.
+ */
+function ReviewRoute({
+  services,
+  plannedSessionId,
+  kind,
+  render,
+}: {
+  readonly services: ReviewServices;
+  readonly plannedSessionId: string;
+  readonly kind: PendingReview['kind'];
+  readonly render: (session: PlannedSession) => ReactElement;
+}): ReactElement | null {
   const { store, now, timeZone } = services;
   const [lookup, setLookup] = useState<SessionLookup>({ status: 'reading' });
 
@@ -220,14 +270,15 @@ function RunReviewRoute({
           sessions.find(
             (candidate) =>
               candidate.id === plannedSessionId &&
-              // The strength flow is a later card: a strength id is not a run review.
-              candidate.slot !== 'strength',
+              // A strength id is not a run review and a run id is not a strength session.
+              (kind === 'strength') === (candidate.slot === 'strength'),
           ) ?? null;
         const visible =
           session !== null &&
           isOpenToReview({
             session,
             sessions,
+            kind,
             runReviews,
             strengthReviews,
             now: now(),
@@ -249,7 +300,7 @@ function RunReviewRoute({
     return () => {
       cancelled = true;
     };
-  }, [store, plannedSessionId, now, timeZone]);
+  }, [store, plannedSessionId, kind, now, timeZone]);
 
   if (lookup.status === 'reading') {
     return null;
@@ -267,17 +318,19 @@ function RunReviewRoute({
     );
   }
 
-  return <RunReviewScreen session={lookup.session} services={services} />;
+  return render(lookup.session);
 }
 
 /**
- * Whether a run session may be opened here: an existing review stays editable (REQ-F02-7), and an
- * unreviewed session is open only while its DR-87 review window is still active (REQ-F02-10,
- * AC-F02-12). Anything else is rendered as the one honest error line, never as an empty form.
+ * Whether a session may be opened here: an existing review of this kind stays editable
+ * (REQ-F02-7, REQ-F03-7), and an unreviewed session is open only while its DR-87 review window is
+ * still active (REQ-F02-10, AC-F02-12). Anything else is rendered as the one honest error line,
+ * never as an empty form.
  */
 function isOpenToReview({
   session,
   sessions,
+  kind,
   runReviews,
   strengthReviews,
   now,
@@ -285,16 +338,21 @@ function isOpenToReview({
 }: {
   readonly session: PlannedSession;
   readonly sessions: readonly PlannedSession[];
+  readonly kind: PendingReview['kind'];
   readonly runReviews: readonly RunReview[];
   readonly strengthReviews: readonly StrengthReview[];
   readonly now: string;
   readonly timeZone: string;
 }): boolean {
-  const hasRunReview = runReviews.some(
+  const reviews: readonly {
+    readonly deletedAt: string | null;
+    readonly plannedSessionId: string | null;
+  }[] = kind === 'strength' ? strengthReviews : runReviews;
+  const hasReview = reviews.some(
     (review) => review.deletedAt === null && review.plannedSessionId === session.id,
   );
 
-  if (hasRunReview) {
+  if (hasReview) {
     return true;
   }
 
@@ -304,7 +362,7 @@ function isOpenToReview({
     strengthReviews,
     now,
     timeZone,
-  }).some((entry) => entry.plannedSessionId === session.id && entry.kind === 'run');
+  }).some((entry) => entry.plannedSessionId === session.id && entry.kind === kind);
 }
 
 /** The sessions of every plan, one per id (a plan stored twice must not double-count). */

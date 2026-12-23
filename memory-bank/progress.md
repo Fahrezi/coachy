@@ -1007,7 +1007,36 @@
   bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
   regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
   `OWNER_APPROVED.md`, nothing merged, no tag.**
-- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01 and F02 ACCEPT at rework loop 0**,
+- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01, F02 and F03 ACCEPT at rework loop
+  0**, current feature **F04**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F03
+  gate (`docs/reports/phase-07/features/F03-strength-logging-gate.md`, **DR-92**): QA **PASS WITH NOTES**,
+  **0 blocker / 0 major / 1 minor `D-07-F03-1`**, **AC-F03-1 … AC-F03-11 all PASS**; F03 Vitest **49/49 ×2**
+  (11 files, cap 50), F03 guards **16/16 ×2** (1 file), F01 suite 49/49, F01+F02 97/97, `apps/web`
+  reviews+routes **21 files / 278 tests**, DR-89 A guard **21/21 unedited** (`sessionForm.ts` adds no second
+  zod importer), F02 guards **12/12 ×2** after QA's one DR-88 pre-authorized additive pin
+  (`f02-source-pins.test.mjs` + `'strength'`, `assert.deepEqual` kept); root `pnpm lint` **0**, `typecheck`
+  **8** `Done`, `pnpm test` **107 files / 2580 tests** ×2 `NODE_ENV`, `format:check` **0**, `build` 0
+  (precache 8 / 956.11 KiB — `B-07-09`). QA edited only its own tests (one pin) and its report; dev's one
+  reported stale pin closed by it. **`D-07-F03-1` (minor) — stale `/reviews` intro copy**
+  (`REVIEW_UI_EN.reviewsPage.strengthPending` "Strength reviews arrive in a later phase.",
+  `translation.ts:188`, rendered at `ReviewsPage.tsx:52`, pinned at `pages.test.tsx:214` + its shared
+  `/later phase/` arm, indirectly keeping `tests/f03/routes.test.mjs:165-176` green): **ruled FIX AT F04,
+  BOUND — not backlog-only, not phase-end-only** → **`B-07-10`** (DR-92 A): F04 removes the `<p>` and the key
+  (single named exception to DR-89 C; any replacement is a new accurate additive key), re-pins
+  `pages.test.tsx` (`ReviewsPage` `paragraphs` 2 → 1 + the `/later phase/` arm scoped so `/` keeps
+  `HomePage.tsx:108`) and tightens its `:215` `textContent` arm to a positive `href` assertion →
+  **`B-07-11`**; F04 QA re-pins only the `/reviews` arm of `tests/f03/routes.test.mjs` (DR-88
+  pre-authorization, before → after diff); **AC-F04-9** added to the F04 card; no F03 REQ/AC moves and
+  F03's 49/49 suite stays green unedited. QA notes N-3 (save split — F03 stages, F04 owns the new-record
+  write), N-4, N-5 accepted; dev Known Gap 4 and all dev recorded defaults accepted as recorded.
+  **`B-07-12` — F03 commit AUTHORIZED** (`phase-07: strength session logging [F03]`, explicit paths only,
+  never `git add -A`); **F01 `c8beae6` / F02 `c88d96f` commits landed** (commit half of `B-07-04`/`B-07-08`
+  discharged). **Next: commit F03, then F04 (7C after-session review, next-morning follow-up, previous
+  values + progress chart) while QA authors `tests/phase-07/f04-strength-review-followup/**`.** F04 carries
+  three bound items: `B-07-10` (DR-92 A / AC-F04-9), `B-07-11`, `B-07-07` (DR-91 B). DR-88 phase-end items
+  still owed (one re-pin pass, one full Phase 01–07 regression, one fresh clone). No code, test, config or
+  git write by PM; nothing merged, no tag.
+- *(Superseded — Phase 07 F02 gate, DR-91; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01 and F02 ACCEPT at rework loop 0**,
   current feature **F03**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F02 gate
   (`docs/reports/phase-07/features/F02-run-review-gate.md`, **DR-91**): QA **PASS**, **0 blocker / 0 major / 0
   minor**, **AC-F02-1 … AC-F02-12 all PASS**; F02 Vitest **48/48 ×2** (cap 50), F02 guards **12/12 ×2** (1

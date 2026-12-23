@@ -180,6 +180,7 @@ describe('DR-84 / AC-F02-12 — no new route, no new nav entry, no path paramete
         'run',
         'services.tsx',
         'store.ts',
+        'strength',
         'translation.ts',
       ],
     );

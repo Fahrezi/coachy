@@ -71,17 +71,23 @@ small weight/reps progress chart.
   `followUp.test.ts`, `FollowUpCard.tsx`, `FollowUpCard.test.tsx`, `ExerciseChart.tsx`,
   `ExerciseChart.test.tsx`, `ExerciseHistory.tsx`, `ExerciseHistory.test.tsx`,
   `StrengthSessionScreen.tsx`, `sessionForm.ts` (compose/save only — F03 behaviour unchanged)
-- `apps/web/src/reviews/HomeReviewCards.tsx` (+ its colocated test), `apps/web/src/routes/ReviewsPage.tsx`
+- `apps/web/src/reviews/HomeReviewCards.tsx` (+ its colocated test), `apps/web/src/routes/ReviewsPage.tsx`,
+  `apps/web/src/routes/pages.test.tsx` (the `ReviewsPage` pins only)
 - `apps/web/src/reviews/translation.ts` — **additive keys only** (DR-89 C: after-session block headings,
   follow-up card copy "How do your legs feel today?", soreness words, chart/history labels and their
-  accessible summary text). No existing key renamed, removed, re-typed or re-valued; no enum label duplicated
-  (`REVIEW_TRANSLATION_EN` stays the only option-label source); no second chrome file; `formatReviewUi` for
-  any interpolated value.
+  accessible summary text). No existing key renamed, removed, re-typed or re-valued **except one**:
+  **`reviewsPage.strengthPending` may be removed** (with its `<p>` at `ReviewsPage.tsx:52`) by the bound
+  **DR-92 A** fix for `D-07-F03-1` — if a replacement intro line is wanted it is a **new, accurate,
+  additive key** in this same file; no enum label duplicated (`REVIEW_TRANSLATION_EN` stays the only
+  option-label source); no second chrome file; `formatReviewUi` for any interpolated value.
 - `docs/reports/phase-07/features/F04-strength-review-followup-dev-report.md`
 - QA-owned: `tests/phase-07/f04-strength-review-followup/**`, `tests/fixtures/phase-07/**`, plus the DR-88
   pre-authorized pins only if this feature breaks them, **plus `tests/f04/source-guards.test.mjs` only if this
   feature adds another `apps/web/src/reviews/**` zod importer (DR-89 A.4: exact additive set,
-  `deepStrictEqual` kept, before → after reported)**.
+  `deepStrictEqual` kept, before → after reported)**, **plus the `/reviews` arm only of
+  `tests/f03/routes.test.mjs:165-176`** (DR-88 pre-authorisation, for the DR-92 A copy fix: `/plan`,
+  `/settings`, not-found, the route paths and the nav entries stay byte-identical; exact/additive/
+  stricter, before → after diff reported).
 
 ## Acceptance Criteria
 
@@ -95,6 +101,7 @@ small weight/reps progress chart.
 | AC-F04-6 | Chart: 0 / 1 / 3 sessions; ascending dates; weight and reps both encoded and named in text; accessible summary present | render |
 | AC-F04-7 | Labels come from the translation files; no color-only encoding; 44 px / 375 px / keyboard | structural assertions |
 | AC-F04-8 | No `console.`, no network, all data through the injected store | source pins |
+| AC-F04-9 | **DR-92 A (`D-07-F03-1`, `B-07-10`)**: `/reviews` renders **no** claim that strength is unshipped (no `later phase` in the page main text), keeps exactly one `h1`, `reviewsPage.intro` and the pending list; `REVIEW_UI_EN.reviewsPage.strengthPending` and its `<p>` are gone (any replacement is a new accurate additive key); `pages.test.tsx` re-pinned (`ReviewsPage` paragraph count, the `/later phase/` arm scoped so `/` still asserts `HomePage.tsx:108` and `/plan`/`/settings`/not-found are byte-identical) and its `:215` arm tightened to a positive `href` assertion (`B-07-11`); `tests/f03/routes.test.mjs` `/reviews` arm re-pinned only | render + pins |
 
 ## Required Test Coverage
 
@@ -122,3 +129,13 @@ small weight/reps progress chart.
   **additive keys only** (F01 owns the file and its shape; its single-chrome-file and no-duplicate-enum-label
   pins stay in force). **DR-89 A.4**: `tests/f04/source-guards.test.mjs` named in the QA-owned line for an
   exact-additive zod-importer re-pin if `followUp.ts` adds a zod site. No REQ or AC changed.
+- **DR-92** (PM, F03 gate — `D-07-F03-1`, QA notes N-1/N-2): the stale `/reviews` intro line is **fixed
+  here, bound** (`B-07-10`), not deferred to the phase end: remove `REVIEW_UI_EN.reviewsPage.strengthPending`
+  + its `<p>` at `ReviewsPage.tsx:52` — the single named exception to DR-89 C's "no existing key removed"
+  — and add any replacement as a **new accurate additive key**; `apps/web/src/routes/pages.test.tsx` joins
+  Allowed Files for the `ReviewsPage` pins (paragraph count, the `/later phase/` arm scoped so `/` keeps
+  Home's own overview line, and the `B-07-11`-bound tightening of `:215` from a `textContent`
+  `not.toContain('strength=<id>')` to a positive `href` assertion); the F04 QA-owned line names the
+  `/reviews` arm only of `tests/f03/routes.test.mjs:165-176` (DR-88 pre-authorisation). **Added:
+  AC-F04-9.** F03's REQs/ACs/thresholds unchanged; its 49/49 suite must stay green unedited — if any F03
+  assertion turns out to pin the sentence, QA stops and reports.

@@ -5298,3 +5298,80 @@ one `h1`, the health probe and the `pages.test.tsx` pins. `B-07-07` **not closed
 - DR-88's phase-end items — one guard re-pin pass, one full Phase 01–07 regression, one fresh clone —
   are **still owed** and not claimed here. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges
   or tags anything.
+
+## DR-92: Phase 07 F03 gate — ACCEPT at rework loop 0; `D-07-F03-1` fixed at F04 (bound); commit authorization
+
+Gate: `docs/reports/phase-07/features/F03-strength-logging-gate.md`. QA verdict **PASS WITH NOTES**,
+**0 blocker / 0 major / 1 minor `D-07-F03-1`**, **AC-F03-1 … AC-F03-11 all PASS**; F03 Vitest **49/49
+×2** (11 files, cap 50/50), F03 `node --test` guards **16/16 ×2** (1 file, cap 15); affected: F01
+**49/49**, F01+F02 **97/97**, `vitest --project apps/web src/reviews src/routes` **21 files / 278
+tests**, DR-89 A guard **21/21 unedited** (`sessionForm.ts` adds no second zod importer), F02 guards
+**12/12 ×2** after QA's one pre-authorized additive pin (`f02-source-pins.test.mjs` + `'strength'`,
+`assert.deepEqual` kept), `tests/f03/routes` 22/22, phase-06 F03/F04 guards 27/27, `tests/f06/component`
+21/21; root `pnpm lint` **0**, `pnpm typecheck` **8** `Done`, `pnpm test` **107 files / 2580 tests** ×2
+`NODE_ENV`, `pnpm format:check` **0**, `pnpm build` 0 (precache 8 / **956.11 KiB** — folded into
+`B-07-09` for the single phase-end re-pin pass). **No requirement, AC, threshold, tolerance or
+guardrail changed; no test weakened; no rework loop consumed** (F03 stays 0; the phase budget is
+unspent). F01/F02 commits have landed (`c8beae6`, `c88d96f`), closing the commit half of `B-07-04` and
+`B-07-08`; their clone re-checks ride on the one phase-end clone.
+
+### A. `D-07-F03-1` (minor) — stale `/reviews` intro copy: **FIX AT F04, BOUND** (`B-07-10`), not backlog-only and not phase-end-only
+
+Fact (QA N-1): `REVIEW_UI_EN.reviewsPage.strengthPending` = "Strength reviews arrive in a later phase."
+(`apps/web/src/reviews/translation.ts:188`) is still rendered at `apps/web/src/routes/ReviewsPage.tsx:52`
+while strength rows link to `/reviews?strength=<id>` and the session screen is live. Pinned by
+`apps/web/src/routes/pages.test.tsx:214` and that file's shared `/later phase/` paragraph arm (the
+`ReviewsPage` row has `paragraphs: 2`), which in turn keeps `tests/f03/routes.test.mjs:165-176` green.
+F03 correctly did not touch it (DR-89 C: no existing key re-valued; card forbade it). No AC fails.
+
+**Ruling: F04** — it already owns `ReviewsPage.tsx`, `translation.ts` and the Home follow-up card, and it
+is the last feature of the 7C flow. Binding scope (card amended): (1) F04 dev removes the
+`reviewsPage.strengthPending` `<p>` and the key — the **single named exception** to DR-89 C's "no
+existing key removed", limited to that key and that `<p>` — and, if a replacement intro line is wanted,
+adds it as a **new accurate additive key** in the same chrome file (no second chrome file, no
+`REVIEW_TRANSLATION_EN` label duplicated, `formatReviewUi` for interpolation); the one `h1`,
+`reviewsPage.intro`/`pendingHeading`/`unknownReview`, the pending list and the `?review=`/`?strength=`
+routing stay unchanged; (2) F04 dev re-pins `pages.test.tsx` inside the same edit (`ReviewsPage`
+`paragraphs` 2 → 1, the shared `/later phase/` arm scoped so `/` still asserts `HomePage.tsx:108`'s own
+overview line and `/plan`/`/settings`/not-found stay byte-identical, `/reviews` asserting the accurate
+copy); (3) F04 QA may re-pin **only** the `/reviews` arm of `tests/f03/routes.test.mjs:165-176` (DR-88
+pre-authorisation), exact/additive/stricter, before → after diff reported; (4) F04 QA adds an
+assertion that `/reviews` carries no `later phase` claim and keeps one `h1` + `reviewsPage.intro` + the
+pending list; (5) F03's REQs/ACs/thresholds do not move and its 49/49 suite stays green unedited — no
+F01/F02/F03 pin references `strengthPending` (verified in the gate); if one turns out to, F04 QA stops
+and reports. If F04 cannot land it, the phase-end re-pin pass takes it by PM ruling; F03 does not
+reopen.
+
+### B. Other rulings
+
+1. **QA N-2 — weak F02 route pin** (`pages.test.tsx:215` asserts `not.toContain('strength=<id>')` on
+   `textContent` while the strength link lives in `href`): **ACCEPT; owner F04** (`B-07-11`) — the same
+   `pages.test.tsx` edit tightens it to a positive `href` assertion (`/reviews?strength=<id>` and
+   `/reviews?review=<id>` present), before → after reported; if F04 does not land it, the phase-end
+   re-pin pass owns it.
+2. **QA N-3** (F03 stages a new session; F04 owns the new-record write): **ACCEPT** — card §Risks /
+   REQ-F03-7, shared schema untouched.
+3. **QA N-4** (DR-89 A guard 21/21, no re-pin due) and **N-5** (real browser stays Phase 9 / `B-07-02`):
+   **ACCEPT**.
+4. **Dev Known Gap 4** (per-exercise repeated `Confirm set 1` names; the exercise name is the card `h3`):
+   **ACCEPT AS-IS** — no colour-only or keyboard defect, no AC fails.
+5. **Dev recorded defaults** (Appendix D lower bounds of a range; template C 3×10 loading-phase base;
+   prefill order and `weightKg: 0` = empty input; unanswered `null` → `0`/`plannedReps` with
+   `done:false`; out-of-range numbers passed to the shared schema, never clamped; `addSet` copies the
+   last confirmed set and refuses at 20; effort omitted while no set is done; skip-reason chrome labels
+   not shared enum strings; draft restore order review → draft → prefill): **ACCEPTED as recorded**.
+6. Dev Known Gap 1 (stale QA pin) is **CLOSED** by QA's one authorized additive re-pin; App. D template
+   content is PM-owned data and stands as delivered.
+
+### C. Card amendment and commit authorization
+
+- **F04 card amended** (`features/F04-strength-review-followup.md`): Allowed Files gain the scoped
+  `D-07-F03-1` edit (the `reviewsPage.strengthPending` removal/re-word exception to DR-89 C,
+  `pages.test.tsx` re-pin incl. the `B-07-11` tightening) and the QA-owned line names the `/reviews` arm
+  of `tests/f03/routes.test.mjs`; Amendment Log entry **DR-92**. No REQ or AC changed.
+- **F03 commit AUTHORIZED (`B-07-12`)**: `phase-07: strength session logging [F03]`, **explicit paths
+  only, never `git add -A`** (`.commandcode/taste/taste.md`, `.openidea/`, `apps/web/.vite/` stay out; no
+  package/config/lockfile change belongs to it). Path list in the gate doc.
+- DR-88's phase-end items — one guard re-pin pass, one full Phase 01–07 regression, one fresh clone —
+  are **still owed** and not claimed here. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges
+  or tags anything.

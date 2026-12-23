@@ -70,6 +70,77 @@ export interface ReviewUiEn {
       readonly '5': string;
     };
   };
+  /** The 7C strength session logging chrome (REQ-F03-1 … REQ-F03-9). */
+  readonly strengthSession: {
+    /** Legend of the A/B/C template picker shown when the session carries no template. */
+    readonly templateLegend: string;
+    /** One template option, `{template}` is `A`, `B` or `C`. */
+    readonly templateOption: string;
+    /** The chosen template of a session that resolved one, `{template}` placeholder. */
+    readonly templateChosen: string;
+    readonly save: string;
+    readonly saving: string;
+    /** Shown after a stored strength review is written (editing a saved review). */
+    readonly saved: string;
+    /** Shown when the session log is staged: the record write is F04's after-session block. */
+    readonly staged: string;
+    readonly errorTemplate: string;
+    readonly errorSchema: string;
+    readonly errorStore: string;
+    /** The planned values of an exercise, `{sets}` and `{reps}` placeholders. */
+    readonly plannedSet: string;
+    /** The planned values when a weight is known, `{sets}`, `{reps}` and `{weight}` placeholders. */
+    readonly plannedSetWithWeight: string;
+    /** One set row's visible label, `{set}` is the 1-based set number. */
+    readonly setLabel: string;
+    /** Accessible name of one set's reps input, `{set}` placeholder. */
+    readonly repsLabel: string;
+    /** Accessible name of one set's weight input, `{set}` placeholder. */
+    readonly weightLabel: string;
+    /** Accessible name of one set's confirm toggle, `{set}` placeholder. */
+    readonly confirmSet: string;
+    /** Visible text of a confirm toggle that is not pressed yet. */
+    readonly confirm: string;
+    /** Visible text of a confirm toggle that is pressed (the set is `done`). */
+    readonly confirmed: string;
+    /** Accessible name of one set's remove button, `{set}` placeholder. */
+    readonly removeSet: string;
+    /** Visible text of a remove button. */
+    readonly remove: string;
+    readonly addSet: string;
+    /** Visible reason a set cannot be confirmed yet (empty weight or reps). */
+    readonly setBlockedHint: string;
+    /** The control that marks an exercise skipped. */
+    readonly skipExercise: string;
+    /** Legend of the skip-reason chooser. */
+    readonly skipReasonsLegend: string;
+    /** Announced while an exercise is skipped and no reason has been picked yet. */
+    readonly skippedNoReason: string;
+    /** The five Review §3.1 skip reasons, keyed by their shared ids. */
+    readonly skipReasons: {
+      readonly pain: string;
+      readonly no_equipment: string;
+      readonly time: string;
+      readonly tired: string;
+      readonly other: string;
+    };
+    readonly unskip: string;
+    /** Notice of a skipped exercise, `{reason}` placeholder. */
+    readonly skippedNotice: string;
+    readonly effortLegend: string;
+    readonly repsInReserveLegend: string;
+    readonly repsInReserveHint: string;
+    readonly extraSetsLegend: string;
+    readonly extraSetsHint: string;
+    /** Visible reason the two effort answers are disabled until a set is confirmed. */
+    readonly effortDisabledHint: string;
+    readonly repsInReserveOrMore: string;
+    readonly extraSetsOrMore: string;
+    readonly formLegend: string;
+    readonly difficultyLegend: string;
+    readonly jointLegend: string;
+    readonly jointSeverity: string;
+  };
   /** The shared §2.2 pain block chrome (used by 7B and 7C). */
   readonly painBlock: {
     readonly labelLegend: string;
@@ -148,6 +219,55 @@ export const REVIEW_UI_EN: ReviewUiEn = Object.freeze({
       '4': 'Good',
       '5': 'Very good',
     }),
+  }),
+  strengthSession: Object.freeze({
+    templateLegend: 'Strength template',
+    templateOption: 'Template {template}',
+    templateChosen: 'Template {template}',
+    save: 'Save',
+    saving: 'Saving…',
+    saved: 'Review saved',
+    staged: 'Session log kept on this device.',
+    errorTemplate: 'Pick a template before saving.',
+    errorSchema: 'This session could not be saved. Check the answers and try again.',
+    errorStore: 'The session could not be saved on this device. Your draft is kept.',
+    plannedSet: 'planned {sets} x {reps}',
+    plannedSetWithWeight: 'planned {sets} x {reps} @ {weight} kg',
+    setLabel: 'Set {set}',
+    repsLabel: 'Set {set} reps',
+    weightLabel: 'Set {set} weight (kg)',
+    confirmSet: 'Confirm set {set}',
+    confirm: 'Confirm',
+    confirmed: 'Confirmed',
+    removeSet: 'Remove set {set}',
+    remove: 'Remove',
+    addSet: 'Add a set',
+    setBlockedHint: 'Type reps and a weight (kg) before confirming a set.',
+    skipExercise: 'Skip exercise',
+    skipReasonsLegend: 'Skip reason',
+    skippedNoReason: 'This exercise is skipped. Pick a reason.',
+    skipReasons: Object.freeze({
+      pain: 'Pain or injury',
+      no_equipment: 'No equipment',
+      time: 'Not enough time',
+      tired: 'Too tired',
+      other: 'Other reason',
+    }),
+    unskip: 'Un-skip exercise',
+    skippedNotice: 'Skipped this exercise: {reason}',
+    effortLegend: 'After your last set',
+    repsInReserveLegend: 'Reps in reserve',
+    repsInReserveHint:
+      'After your last set, how many more reps could you have done with good form?',
+    extraSetsLegend: 'Extra sets possible',
+    extraSetsHint: 'How many more sets could you still do at this weight with good form?',
+    effortDisabledHint: 'Confirm at least one set to answer this.',
+    repsInReserveOrMore: '4 or more',
+    extraSetsOrMore: '3 or more',
+    formLegend: 'How was your form?',
+    difficultyLegend: 'Compared with what you expected',
+    jointLegend: 'Joint discomfort (optional)',
+    jointSeverity: 'Joint severity (0-10)',
   }),
   painBlock: Object.freeze({
     labelLegend: 'Any pain?',
