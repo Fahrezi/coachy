@@ -10,10 +10,11 @@
 
 ### M1
 - [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **in_progress** (`phase-08-engine`,
-  **F01 of four ACCEPT at rework loop 0; now F02 of four**, rework loop 0, not blocked): plan + state +
-  four cards (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`), **DR-95 … DR-100**
-  recorded (scope/cards, two workspace links in `packages/coach-engine`, contract defaults, test
-  layout/caps/pre-authorized pins, DR-99 F01 amendments, DR-100 F01 gate rulings). **F01 gate ACCEPT**
+  **F01 and F02 of four ACCEPT; F03 of four next (not opened)**, not blocked): plan + state + four cards
+  (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`), **DR-95 … DR-102** recorded
+  (scope/cards, two workspace links in `packages/coach-engine`, contract defaults, test layout/caps/
+  pre-authorized pins, DR-99 F01 amendments, DR-100 F01 gate rulings, DR-101 F02 gate SEND BACK, DR-102
+  F02 gate ACCEPT). **F01 gate ACCEPT**
   (`features/F01-engine-foundation-adjustment-pipeline-gate.md`): QA **PASS**, **0 blocker / 0 major / 0
   minor**, AC-F01-1…11 all PASS; F01 Vitest **50/50 ×2** (5 files, cap 50/50) + **1** guard file
   (11/11 ×2); coach-engine colocated 5 files / 43 tests; root `pnpm install --frozen-lockfile` / `lint` /
@@ -25,11 +26,28 @@
   **DR-99 B applied by QA** — read as "the pick lists naming now-valid ids" (**4**, not 2; PM omission
   `B-08-03` closed). `repeat_week` pace/intensity exemption **accepted as-is**, bound to the F04 property
   suite (`B-08-04`). **F01 commit AUTHORIZED** → `B-08-01` (explicit paths only, never `git add -A`;
-  fresh-clone re-check rides on DR-98's one phase-end pass). Scope: `packages/coach-engine` pure
-  (`evaluate`, R01–R14 in own files, adjustment pipeline with diff/undo + guardrails, readiness §6.1,
-  R15–R22, strength adjustment types, R10 next-day soreness) + shared `adjustmentTypeSchema` extension +
-  narrow README refresh; no AI, no UI, no network, no new external dependency. **Next: F02 — R01–R14**
-  (developer builds, QA authors `tests/phase-08/f02-rules/**` in parallel, QA verifies, PM gates F02).
+  fresh-clone re-check rides on DR-98's one phase-end pass). **F02 gate ACCEPT at round 2** (rework loop
+  **1** spent and closed, `features/F02-rules-r01-r14-gate.md`, **DR-102**): QA **PASS**, **0 blocker / 0
+  major / 0 minor**, **AC-F02-1…7 all PASS**; both round-1 majors **CLOSED** by rework 1 inside the
+  allowed files (`rule-helpers.ts` + the 8 allowed dev colocated tests, all 14 rule modules untouched, no
+  threshold/barrel/config move) — R-01 kind-first `classifySession` (strength → long → quality → easy,
+  `slot` fallback only for unrecognised kinds; `q-base-strides` easy/strides is **easy**) +
+  `classifyActivity` strength fall-through; R-02 `followUpsForStrengthSession` links by equal non-null
+  `plannedSessionId`, else `null` + same date + template, `session.id` clause removed. **The 5 red QA
+  tests flipped PASS unedited**: F02 acceptance **48/48** (15 files, cap 50) + 1 guard file 22/22;
+  phase-08 runner **20 files / 98 tests ×2** (F01 50/50, F02 48/48); `workspace-contract` **59/59 ×2**;
+  coach-engine colocated **20 files / 101 tests** (was 90); root install/lint/format 0, typecheck 8
+  `Done`, `pnpm test` **131 files / 2707 tests** ×2 `NODE_ENV`, build 0 (precache 8 / 973.70 KiB). QA's
+  applied pre-authorized pins accepted. **F02 commit AUTHORIZED → `B-08-08`** (`phase-08: rules R01-R14
+  [F02]`, explicit paths only, never `git add -A`; fresh-clone re-check rides on DR-98's one phase-end
+  pass). Backlog: `B-08-06` open (`ENGINE_CONFIG` threshold gap, **ACCEPT AS-IS**, PM ruling unchanged),
+  `B-08-08` open (F02 commit); `B-08-05` (rework 1) and `B-08-07` closed. Scope: `packages/coach-engine`
+  pure (`evaluate`, R01–R14 in own files, adjustment pipeline with diff/undo + guardrails, readiness
+  §6.1, R15–R22, strength adjustment types, R10 next-day soreness) + shared `adjustmentTypeSchema`
+  extension + narrow README refresh; no AI, no UI, no network, no new external dependency. **Next: commit
+  F02 (`B-08-08`), then developer builds F03 — readiness §6.1 + R15–R22**
+  (`features/F03-readiness-and-r15-r22.md`) while QA authors `tests/phase-08/f03-*/**` in parallel; QA
+  verifies, PM gates F03. F02's rework budget is spent and closed; F04 not opened.
 - [x] 1 Scaffold + app shell — **approved by owner 2026-12-15**
   (`docs/reports/phase-01/OWNER_APPROVED.md`, authorized phase 02; branch `phase-01-scaffold`
   at `dcc4404`): all seven features ACCEPT (F01–F05 rework loop 0, F06

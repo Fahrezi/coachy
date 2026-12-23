@@ -1,6 +1,58 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 ACCEPT (rework loop 0); now
+- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 and F02 of four ACCEPT; F03 of
+  four next (not opened)**, not blocked, no escalation open; `DR-95 … DR-102`):** branch
+  `phase-08-engine`. **F02 gate ACCEPT (round 2 — rework loop 1 spent and closed)**
+  (`docs/reports/phase-08/features/F02-rules-r01-r14-gate.md`, **DR-102**): QA **PASS**, **0 blocker / 0
+  major / 0 minor**, **AC-F02-1…7 all PASS**; both round-1 majors **CLOSED** inside the allowed files
+  (`rule-helpers.ts` + the 8 allowed dev colocated tests; all 14 rule modules untouched; no threshold /
+  barrel / config move): **R-01** kind-first `classifySession` (strength → long → quality → easy, `slot`
+  fallback only for an unrecognised kind; the built-in `q-base-strides` easy/strides session is **easy**)
+  + `classifyActivity` strength fall-through; **R-02** `followUpsForStrengthSession` links by equal
+  non-null `plannedSessionId`, else `null` + same date + template, `session.id` clause removed. **The 5
+  previously red QA tests flipped PASS unedited** (R04 triggers + edge, R06 triggers, R12 triggers, R10
+  soreness-1). Evidence: F02 acceptance **48/48** (15 files, cap 50) + **1** `node --test` guard file
+  22/22; phase-08 runner **20 files / 98 tests ×2** (F01 50/50, F02 48/48); `workspace-contract` **59/59
+  ×2**; coach-engine colocated **20 files / 101 tests** (was 90); root install/lint/format 0, typecheck
+  **8** `Done`, `pnpm test` **131 files / 2707 tests** ×2 `NODE_ENV`, build 0 (precache 8 / 973.70 KiB).
+  QA's applied pre-authorized pins accepted. **F02 commit AUTHORIZED → `B-08-08`** (`phase-08: rules
+  R01-R14 [F02]`, explicit paths only, never `git add -A`; `.commandcode/taste/taste.md` and `.openidea/`
+  stay out; fresh-clone re-check rides on DR-98's one phase-end pass). Backlog: `B-08-06`
+  (`ENGINE_CONFIG` threshold gap, **ACCEPT AS-IS**, PM ruling unchanged) open, `B-08-08` open (commit);
+  `B-08-05` (rework 1) and `B-08-07` closed. **Next: commit F02 (`B-08-08`), then developer builds F03 —
+  readiness §6.1 + R15–R22** (`features/F03-readiness-and-r15-r22.md`) while QA authors
+  `tests/phase-08/f03-*/**` in parallel; QA verifies, PM gates F03. F01 ACCEPT stands (`DR-100`, commit
+  authorized `B-08-01`). F02's rework budget is spent and closed; F04 not opened. **No code, test, config
+  or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.**
+- *(Superseded — Phase 08 F02 gate SEND BACK, DR-101; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 ACCEPT (rework loop 0); F02 of
+  four SEND BACK (rework loop 1)**, not blocked, no escalation open; `DR-95 … DR-101`):** branch
+  `phase-08-engine`. **F02 gate SEND BACK** (`docs/reports/phase-08/features/F02-rules-r01-r14-gate.md`,
+  **DR-101**): QA **FAIL**, **0 blocker / 2 major / 0 minor** — **`D-08-F02-1`** session/activity
+  classification is slot-first (`isQualitySession` true whenever `slot === 'quality'`; the built-in
+  `q-base-strides` session `{slot:'quality', kind:'easy'}` classifies quality) so R04/R06/R12 stay silent
+  on matched easy runs and R02/R05/R10/R13 share the root; **`D-08-F02-2`** R10's
+  `followUpsForStrengthSession` compares `review.plannedSessionId` with the logged `StrengthSession.id`
+  instead of the planned session id (real reviews store the planned id), so the `legSoreness` preference
+  fails; dev colocated fixture had set `review.plannedSessionId = session.id`. **5 deterministic red QA
+  tests** (F02 suite 48 tests, runner 20 files / 98, 93 passed / 5 failed ×2 `pnpm vitest run --config
+  tests/phase-08/vitest.config.ts`): R04 triggers + edge, R06 triggers, R12 triggers, R10 soreness-1.
+  QA's applied pre-authorized guard pins accepted: `tests/phase-08/f02-r01-r14/f02-source-pins.test.mjs`
+  `stripComments()` (22/22 ×2) and `tests/f01/workspace-contract.test.mjs` additive 30-file
+  `src/rules` arm (59/59 ×2). Root: install/lint/format 0, typecheck 8 `Done`, `pnpm test` 131 files /
+  2696 ×2 `NODE_ENV`, build 0 (precache 8 / 973.70 KiB). **Rework instructions:** **R-01** classify by
+  `kind` first (order strength → long → quality → easy; `slot` fallback only for unrecognised kinds;
+  `{quality,'easy'}` is easy; race/test/time_trial stay quality; `classifyActivity` follows, matched
+  strength falls through to the note-marker path) and **R-02** link the review to the logged session by
+  equal non-null `plannedSessionId`, or `review.plannedSessionId === null` + same date + template — never
+  `review.plannedSessionId === session.id`; fix the R10 dev fixture + add negative row. **Allowed files:**
+  `packages/coach-engine/src/rules/rule-helpers.ts`, `rule-helpers.test.ts`,
+  `r02/r04/r05/r06/r10/r12/r13-*.test.ts`, the F02 dev report — no rule module, no `tests/**`, no
+  config/barrel. **F02 uncommitted — no commit authorized while SEND BACK.** Backlog: `B-08-05` (rework 1)
+  open, `B-08-06` (`ENGINE_CONFIG` threshold gap, accepted as-is) open, `B-08-07` closed. **Next: developer
+  rework loop 1 (R-01/R-02) → QA re-verification (5 red tests flip PASS unedited → F02 48/48) → PM re-gate
+  F02.** F01 ACCEPT stands (`DR-100`, commit authorized `B-08-01`). **No code, test, config or git write
+  by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.**
+- *(Superseded — Phase 08 F01 gate, DR-100; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 ACCEPT (rework loop 0); now
   F02 of four**, rework loop 0, not blocked, no escalation open; `DR-95 … DR-100`):** branch
   `phase-08-engine`, created after `docs/reports/phase-07/OWNER_APPROVED.md`. Phase 8 = build plan Phase
   8 (R01–R14 + `evaluate`) + Addendum 11C non-AI (`proposeAdjustment`/`validateAdjustment`/

@@ -721,26 +721,86 @@ describe('REQ-F01-7 placeholder packages', () => {
       assert.equal(/PACKAGE_NAME/.test(testSource), false, 'PACKAGE_NAME must be retired');
     });
 
-    it('src holds exactly the delivered F01 flat file set (11 files)', () => {
+    // Phase 08 F02 QA pin extension (F02 card §"Pre-authorized QA Pins" / DR-96 /
+    // DR-98, additive and exact, nothing removed or lowered): the coach-engine `src`
+    // tree gains the flat `rules/` directory holding the 14 rule pairs and the optional
+    // `rule-helpers{,.test}.ts` from F02 — the top-level flat file set stays exactly the
+    // 11 F01 files, and the rules directory is pinned as an exact file set. F03/F04 grow
+    // this same arm additively.
+    it('src holds the F01 flat file set (11 files) plus the exact F02 rules directory (30 files)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
-        entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
-        [],
-        'packages/coach-engine/src must stay flat',
+        entries
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => entry.name)
+          .sort(),
+        ['rules'],
+        'packages/coach-engine/src may add only the src/rules directory (F02)',
       );
-      assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
-        'adjustment-apply.test.ts',
-        'adjustment-apply.ts',
-        'adjustment-propose.test.ts',
-        'adjustment-propose.ts',
-        'adjustment-validate.test.ts',
-        'adjustment-validate.ts',
-        'config.test.ts',
-        'config.ts',
-        'index.test.ts',
-        'index.ts',
-        'types.ts',
-      ]);
+      assert.deepStrictEqual(
+        entries
+          .filter((entry) => entry.isFile())
+          .map((entry) => entry.name)
+          .sort(),
+        [
+          'adjustment-apply.test.ts',
+          'adjustment-apply.ts',
+          'adjustment-propose.test.ts',
+          'adjustment-propose.ts',
+          'adjustment-validate.test.ts',
+          'adjustment-validate.ts',
+          'config.test.ts',
+          'config.ts',
+          'index.test.ts',
+          'index.ts',
+          'types.ts',
+        ],
+      );
+
+      const ruleEntries = readdirSync(join(pkgDir, 'src', 'rules'), { withFileTypes: true });
+      assert.deepStrictEqual(
+        ruleEntries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+        [],
+        'packages/coach-engine/src/rules must stay flat',
+      );
+      assert.deepStrictEqual(
+        ruleEntries
+          .filter((entry) => entry.isFile())
+          .map((entry) => entry.name)
+          .sort(),
+        [
+          'r01-volume-jump.test.ts',
+          'r01-volume-jump.ts',
+          'r02-missed-quality.test.ts',
+          'r02-missed-quality.ts',
+          'r03-missed-long.test.ts',
+          'r03-missed-long.ts',
+          'r04-easy-hr-high.test.ts',
+          'r04-easy-hr-high.ts',
+          'r05-quality-too-slow.test.ts',
+          'r05-quality-too-slow.ts',
+          'r06-easy-too-fast.test.ts',
+          'r06-easy-too-fast.ts',
+          'r07-high-rpe.test.ts',
+          'r07-high-rpe.ts',
+          'r08-pain.test.ts',
+          'r08-pain.ts',
+          'r09-fueling-reminder.test.ts',
+          'r09-fueling-reminder.ts',
+          'r10-strength-conflict.test.ts',
+          'r10-strength-conflict.ts',
+          'r11-readiness-check.test.ts',
+          'r11-readiness-check.ts',
+          'r12-easy-trend.test.ts',
+          'r12-easy-trend.ts',
+          'r13-back-to-back.test.ts',
+          'r13-back-to-back.ts',
+          'r14-stale-fitness.test.ts',
+          'r14-stale-fitness.ts',
+          'rule-helpers.test.ts',
+          'rule-helpers.ts',
+        ],
+      );
     });
 
     // Exact per-file import allowlist (DR-96): production modules import only

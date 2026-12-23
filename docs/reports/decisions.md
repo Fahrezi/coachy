@@ -5698,3 +5698,130 @@ Gate `docs/reports/phase-08/features/F01-engine-foundation-adjustment-pipeline-g
   (`.commandcode/taste/taste.md` and `.openidea/` stay out). Fresh-clone re-check rides on DR-98's **one**
   phase-end pass; Phase 08 moves to **F02 of four**, rework loop 0, not blocked. PM made no code, test,
   config or git write.
+
+## DR-101: F02 gate — SEND BACK (rework loop 1), R-01/R-02 rework instructions, scope and records
+
+Gate `docs/reports/phase-08/features/F02-rules-r01-r14-gate.md`. QA verdict **FAIL**, **0 blocker /
+2 major / 0 minor**; 5 deterministic red QA tests (`f02-r04-easy-hr-high` triggers + edge,
+`f02-r06-easy-too-fast` triggers, `f02-r12-easy-trend` triggers, `f02-r10-strength-conflict` soreness-1;
+F02 suite 48 tests, runner 20 files / 98, 93 passed / 5 failed ×2); QA's pre-authorized guard pins
+applied (`f02-source-pins.test.mjs` `stripComments()` 22/22 ×2; `workspace-contract.test.mjs` additive
+30-file `src/rules` arm 59/59 ×2) and accepted; root install/lint/format 0, typecheck 8 `Done`, `pnpm
+test` 131 files / 2696 ×2 `NODE_ENV`, build 0 (precache 8 / 973.70 KiB). Both defects are production
+defects in `packages/coach-engine/src/rules/rule-helpers.ts`; no REQ, AC, interface, cap or threshold
+moves.
+
+- **A. Gate = SEND BACK, rework loop 1 (the one rework permitted for F02).** `D-08-F02-1` (major,
+  REQ-F02-5/6/9, AC-F02-3/4): session/activity classification is slot-first — `isQualitySession` is
+  true whenever `slot === 'quality'` and `classifyActivity` tests it before `kind`, while
+  `plannedSessionSlotSchema` has only `quality | long | strength`; the built-in template's easy/strides
+  session `q-base-strides` (`slot: 'quality', kind: 'easy'`, `templates/marathon-2day-v1.json:30-33`)
+  therefore classifies quality, R04/R06/R12 stay silent on matched easy runs, and R02/R05/R10/R13 share
+  the root. `D-08-F02-2` (major, REQ-F02-8, AC-F02-5, Review §6.2 R10 update):
+  `followUpsForStrengthSession` links a review only when `review.plannedSessionId === session.id` (the
+  logged `StrengthSession` id) or, when the review has no planned id, same date + template; real
+  strength reviews store the **planned** session id (`packages/shared/src/review/schemas.ts:286`,
+  `apps/web/src/reviews/pending.ts:162-172`), so the `legSoreness < 2` suppression never applies; the
+  colocated dev test passed only because its fixture set `review.plannedSessionId = session.id`.
+- **B. Rework instruction R-01 (classification by `kind` first).** In `rule-helpers.ts`, one kind-first
+  classifier over `PlannedSession`: normalise `kind = trim().toLowerCase()`; order **strength** (slot
+  `strength` or kind contains `strength`) → **long** (kind contains `long`) → **quality** (kind matches
+  `/(quality|tempo|threshold|interval|repetition|cruise|strides|race|test|time_trial)/`) → **easy**
+  (kind contains `easy`) → **fallback to `slot`** only for an unrecognised kind label
+  (`long` → long, `quality` → quality, else easy). `isQualitySession` / `isLongSession` read the
+  classifier; `{slot:'quality', kind:'easy'}` is **easy**; `{quality,'quality'}` and
+  `{quality,'race'|'test'|'time_trial'}` stay quality; `{long,'long'}` stays long; `{strength,'strength'}`
+  is strength. `classifyActivity`: matched session → its class; a matched strength session is not a run
+  class → falls through to the note-marker path; unmatched unchanged. Effects that must hold: R04/R06/R12
+  see matched kind-easy as easy; R02 no longer flags a missed kind-easy/strides session; R05 excludes
+  kind-easy runs; R13 does not warn on a Saturday kind-easy/strides run; R10 does not treat a kind-easy
+  planned session as the quality conflict target; R03 unchanged.
+- **C. Rework instruction R-02 (R10 follow-up link by planned session id).** In
+  `followUpsForStrengthSession`, link a live strength review to the logged strength session when
+  `session.plannedSessionId !== null && review.plannedSessionId === session.plannedSessionId`, or fall
+  back (unchanged) when `review.plannedSessionId === null` and the review has the same local `date` and
+  `template`; **remove** the `review.plannedSessionId === session.id` clause (a review carrying the
+  logged record id must not link). Downstream unchanged: linked follow-ups sorted date then id, latest
+  `legSoreness` `>= 2` warns / `< 2` suppresses, no linked follow-up → 48 h assumption warns. The dev
+  colocated `r10-strength-conflict.test.ts` fixture must be rebuilt to the real shape (logged session and
+  review share the same non-null planned session id) plus a negative row for the old wrong-id fixture.
+- **D. Allowed Files (rework loop 1, a subset of the card's list):**
+  `packages/coach-engine/src/rules/rule-helpers.ts`, `rule-helpers.test.ts`,
+  `r02-missed-quality.test.ts`, `r04-easy-hr-high.test.ts`, `r05-quality-too-slow.test.ts`,
+  `r06-easy-too-fast.test.ts`, `r10-strength-conflict.test.ts`, `r12-easy-trend.test.ts`,
+  `r13-back-to-back.test.ts`, and `docs/reports/phase-08/features/F02-rules-r01-r14-dev-report.md`
+  (§"Rework Round 1"). Not allowed: any rule module `r01…r14*.ts`, `config.ts`, `index.ts`,
+  `packages/shared|fitness|planner|storage`, `apps/**`, `db/`, `templates/`, root configs, `tests/**`
+  (QA's applied pins stay QA-owned), cards, QA reports, PM docs. If a rule module appears to need an
+  edit, the developer stops and reports.
+- **E. Rework acceptance:** the 5 red QA tests flip PASS **unedited** → F02 48/48, runner 20 files / 98,
+  F02 guard 22/22, workspace-contract 59/59; colocated coach-engine suite green with added rows; root
+  install/lint/format 0, typecheck 8 `Done`, `pnpm test` 131 files / 2696+ ×2 `NODE_ENV`, build green;
+  purity, determinism, non-mutation, threshold sourcing and the exact 30-file `src/rules` tree and
+  barrel unchanged. QA re-verifies, then PM re-gates F02. If rework 1 does not close both defects, F02
+  escalates (rework budget spent).
+- **F. Rulings on dev-reported items:** `ENGINE_CONFIG` threshold gap — **ACCEPT AS-IS** for F02 (all
+  R01–R14 numbers live once in the frozen `RULE_THRESHOLDS` in `rule-helpers.ts`, overlapping values read
+  from `ENGINE_CONFIG`, no magic thresholds in rule files; `B-08-06`, owner a later config pass); dev's
+  "lint/format blocked outside scope" is not reproducible (QA ran root `pnpm lint` / `format:check` clean)
+  — record only (`B-08-07`, closed). QA's two applied guard-pin updates accepted exact/additive.
+- **G. Commit:** F02 is **uncommitted** and **no commit is authorized** while SEND BACK (`B-08-05`); F01's
+  ACCEPT and `B-08-01` stand. F03/F04 are not opened. Phase 08 stays `in_progress`, current feature F02,
+  **rework loop 1**, not blocked, no escalation open. PM made no code, test, config or git write; this
+  record touches only the gate, `state.md`, `status.md`, `backlog.md`, this file, and
+  `memory-bank/{activeContext,progress}.md`.
+
+## DR-102: F02 gate (round 2) — ACCEPT, rework loop 1 spent and closed, F02 commit authorized, next F03
+
+- **A. Decision.** F02 is **ACCEPT** at round 2. QA re-verification: **PASS**, **0 blocker / 0 major / 0
+  minor**, **AC-F02-1 … AC-F02-7 all PASS**. Rework loop **1** (the one permitted for F02) is spent and
+  **closed**; both round-1 major defects are **CLOSED**, no new defect, **no escalation**. No REQ, AC,
+  interface, cap or threshold moved. PM made no code, test, config or git write and did not re-run QA's
+  suites.
+- **B. `D-08-F02-1` closed (R-01).** `rule-helpers.ts` no longer tests `slot` before `kind`:
+  `classifySession` = strength (`slot === 'strength'` or kind contains `strength`) → long (kind contains
+  `long`) → quality (`/(quality|tempo|threshold|interval|repetition|cruise|strides|race|test|time_trial)/i`)
+  → easy (kind contains `easy`) → slot fallback only for an unrecognised kind label; `isQualitySession` /
+  `isLongSession` derive from it; `classifyActivity` maps a matched session to its run class and lets a
+  matched strength session fall through to the note-marker path. The built-in easy/strides session
+  (`{slot:'quality', kind:'easy'}`, `q-base-strides`) is **easy**; race/test/time_trial stay quality;
+  R04/R06/R12 now act on matched easy runs, R02/R05/R13/R10 no longer mistreat them, R03 unchanged.
+- **C. `D-08-F02-2` closed (R-02).** `followUpsForStrengthSession` links a live strength review by equal
+  non-null `plannedSessionId` (link a), else by `review.plannedSessionId === null` + same local date +
+  template (link b, unchanged); the `review.plannedSessionId === session.id` clause is removed. Downstream
+  unchanged (sorted date then id, latest `legSoreness` `>= 2` warns / `< 2` suppresses, no linked follow-up
+  → 48 h assumption warns). Dev R10 fixture rebuilt to the real shape plus a wrong-id negative row.
+- **D. Scope verified (QA, not re-run by PM).** Production change confined to
+  `packages/coach-engine/src/rules/rule-helpers.ts`; dev colocated tests exactly the 8 allowed files (+11
+  rows, 90 → 101); **all 14 rule modules untouched**; no `src/index.ts`, `config.ts`, `types.ts`, F01
+  pipeline, other package, `apps/**`, `db/`, `templates/`, root config or `pnpm-lock.yaml` change;
+  `tests/**` QA-owned and byte-identical between rounds (hashes in the QA report); `src/rules` still the
+  exact 30-file tree; barrel unchanged (no new symbol).
+- **E. Evidence accepted at this gate (not re-run by PM).** **5 previously red QA tests PASS unedited**
+  (R04 triggers + edge, R06 triggers, R12 triggers, R10 soreness-1); F02 acceptance **15 files / 48 tests**
+  (cap 50) + **1** `node --test` guard file 22/22; phase-08 runner **20 files / 98 tests ×2** (F01 50/50,
+  F02 48/48); F02 source pins **22/22 ×2**; `tests/f01/workspace-contract` **59/59 ×2**; coach-engine
+  colocated **20 files / 101 tests**; F01 source pins 11/11, `tests/f01` scope-boundary + clean-clone
+  20/20, f04 dependency-contract 9/9, phase-02 f06 132/132 + source scan 30/30, phase-02 f01
+  workspace-manifest 13/13; root `pnpm install --frozen-lockfile` / `lint` / `format:check` 0,
+  `pnpm typecheck` **8** `Done`, `pnpm test` **131 files / 2707 tests** ×2 `NODE_ENV`, `pnpm build` 0
+  (precache 8 / 973.70 KiB).
+- **F. Rulings.** QA's applied pre-authorized guard pins **ACCEPTED** (exact/additive; before → after in
+  the QA report; nothing deleted, lowered or skipped; `tests/f01/lib.mjs` untouched). **`B-08-06`
+  (`ENGINE_CONFIG` threshold gap) stays ACCEPT AS-IS** — not reopened by the rework; owner a later F01/PM
+  config pass. **`B-08-07` closed** (root lint/format clean in both QA rounds). QA's by-catch re-runs
+  (phase-02 f06, f04 dependency contract) recorded only.
+- **G. Commit (`B-08-08`).** F02 is uncommitted at gate time; **commit is AUTHORIZED**:
+  `phase-08: rules R01-R14 [F02]` with **explicit paths only, never `git add -A`** —
+  `packages/coach-engine/src/rules/**` (the exact 30 files), `tests/phase-08/f02-r01-r14/**` (19 QA
+  files), `tests/f01/workspace-contract.test.mjs`, the F02 reports, `docs/reports/phase-08/{state.md,
+  time-log.md}`, and the PM doc updates (`docs/reports/{decisions.md,status.md,backlog.md}`,
+  `memory-bank/{activeContext,progress}.md`). `.commandcode/taste/taste.md` and `.openidea/` stay out; if
+  the F01 commit (`B-08-01`) has not landed it runs first under its own authorization and F01 files are
+  not folded into the F02 commit. F02's fresh-clone re-check rides on DR-98's **one** phase-end pass,
+  not claimed here. `B-08-05` (rework) closed.
+- **H. Position.** Phase 08 stays `in_progress`, **F01 and F02 ACCEPT**, current feature **F03**
+  (`features/F03-readiness-and-r15-r22.md`, not opened), F02 rework budget spent and closed, not blocked,
+  no escalation open, F04 not opened. Nothing merged, no tag, no deploy or secret command, no
+  `OWNER_APPROVED.md`. This record touches only the gate, `state.md`, `status.md`, `backlog.md`, this
+  file, and `memory-bank/{activeContext,progress}.md`.

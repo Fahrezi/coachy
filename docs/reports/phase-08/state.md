@@ -3,14 +3,53 @@
 - Phase: 08
 - Title: rule engine, adjustment pipeline, 7D review rules
 - Status: in_progress
-- Current feature: F02 (F01 **ACCEPT**, rework loop 0)
+- Current feature: F03 — not opened yet, next for the developer (**F02 ACCEPT** at rework loop 1
+  round 2; F01 **ACCEPT**, rework loop 0)
 - Feature order: F01, F02, F03, F04
-- Rework loop: 0
+- Rework loop: 1 on F02 — spent and closed (`R-01`, `R-02` both closed `D-08-F02-1`/`D-08-F02-2`)
 - Blocked: no
-- Next: F02 — R01–R14 (`features/F02-rules-r01-r14.md`): developer builds R01–R14 one file each,
-  QA authors `tests/phase-08/f02-rules/**` in parallel, then QA verifies and PM gates F02
+- Next: **developer builds F03 — readiness §6.1 + R15–R22** (`features/F03-readiness-and-r15-r22.md`)
+  while QA authors `tests/phase-08/f03-*/**` in parallel, then QA verifies and PM gates F03. Also:
+  orchestrator **commits F02** under `B-08-08` (explicit paths only, never `git add -A`).
+  **F01 commit authorization `B-08-01` and F02 commit authorization `B-08-08` stand; F02 commit
+  authorized at the F02 gate ACCEPT.**
 
 ## Gate record
+
+- **F02 ACCEPT (round 2 — rework loop 1 spent and closed)** (`features/F02-rules-r01-r14-gate.md`,
+  DR-102): QA **PASS**, **0 blocker / 0 major / 0 minor**, **AC-F02-1…7 all PASS**; both majors
+  **CLOSED** by rework 1 inside the allowed files (`rule-helpers.ts` + the 8 allowed dev colocated
+  test files, **all 14 rule modules untouched**, no threshold/barrel/config move). R-01 = kind-first
+  `classifySession` (strength → long → quality → easy; `slot` fallback only for unrecognised kinds)
+  + `classifyActivity` strength fall-through; R-02 = `followUpsForStrengthSession` links by equal
+  non-null `plannedSessionId`, else `null` + same date + template, `session.id` clause removed.
+  **The 5 red QA tests flipped PASS unedited**: F02 acceptance **48/48** (15 files, cap 50) + 1
+  guard file 22/22; phase-08 runner **20 files / 98 ×2** (F01 50, F02 48); workspace-contract
+  **59/59 ×2**; coach-engine colocated **20 files / 101** (was 90); root install/lint/format 0,
+  typecheck **8** `Done`, `pnpm test` **131 files / 2707** ×2 `NODE_ENV`, build 0 (precache 8 /
+  973.70 KiB). QA's applied pre-authorized pins accepted. **F02 commit AUTHORIZED → `B-08-08`**
+  (explicit paths only; fresh-clone re-check rides on DR-98's one phase-end pass). Open backlog:
+  `B-08-06` (`ENGINE_CONFIG` threshold gap, accepted as-is), `B-08-08` (commit); `B-08-05` (rework)
+  and `B-08-07` closed. F02's rework budget is spent; **next feature F03**.
+
+- *(Superseded — F02 SEND BACK, rework loop 1, DR-101; kept as history.)* **F02 SEND BACK, rework loop 1** (`features/F02-rules-r01-r14-gate.md`, DR-101): QA **FAIL**,
+  **0 blocker / 2 major** (`D-08-F02-1` classification slot-first so matched easy/strides classifies
+  quality — R04/R06/R12 silent, R02/R05/R10/R13 same root; `D-08-F02-2` R10 follow-up link compares
+  `review.plannedSessionId` with the logged session `id` instead of the planned session id — leg
+  soreness < 2 ignored). 5 deterministic red QA tests (48-test F02 suite: R04 triggers + edge, R06
+  triggers, R12 triggers, R10 soreness-1; runner 20 files / 98 tests, 93 passed / 5 failed ×2);
+  F02 guard 22/22 ×2 and workspace-contract 59/59 ×2 after QA's applied pre-authorized pins
+  (`stripComments` in `f02-source-pins.test.mjs`; additive 30-file `src/rules` arm in
+  `workspace-contract.test.mjs`); root install/lint/format 0, typecheck 8 `Done`, `pnpm test` 131
+  files / 2696 ×2 `NODE_ENV`, build 0 (precache 8 / 973.70 KiB). Rework instructions **R-01**
+  (classify by `kind` first: strength/long/quality/easy, `slot` only fallback for unrecognised
+  kinds; `{slot:'quality', kind:'easy'}` is easy) and **R-02** (link review to logged strength
+  session by equal non-null `plannedSessionId`, or `review.plannedSessionId === null` + same
+  date + template; never `review.plannedSessionId === session.id`; dev fixture fixed). Allowed
+  files: `packages/coach-engine/src/rules/rule-helpers.ts`, `rule-helpers.test.ts`,
+  `r02/r04/r05/r06/r10/r12/r13-*.test.ts`, F02 dev report — no rule module, no `tests/**`, no
+  config/barrel change. **No commit** while SEND BACK. Open backlog: `B-08-05` (rework),
+  `B-08-06` (`ENGINE_CONFIG` threshold gap, accepted as-is); `B-08-07` closed.
 
 - **F01 ACCEPT, rework loop 0** (`features/F01-engine-foundation-adjustment-pipeline-gate.md`, DR-100):
   QA **PASS**, 0 blocker / 0 major / 0 minor, AC-F01-1…11 all PASS; F01 Vitest 50/50 ×2 (cap 50/50) +
