@@ -12,6 +12,7 @@ import {
 import { derivePendingReviews, type PendingReview } from '../reviews/pending';
 import { RunReviewScreen } from '../reviews/run/RunReviewScreen';
 import { getBrowserReviewServices, type ReviewServices } from '../reviews/services';
+import { FollowUpCard } from '../reviews/strength/FollowUpCard';
 import { StrengthSessionScreen } from '../reviews/strength/StrengthSessionScreen';
 import { REVIEW_UI_EN, formatReviewUi } from '../reviews/translation';
 
@@ -49,7 +50,6 @@ export default function ReviewsPage({ services }: ReviewsPageProps = {}): ReactE
     <section className="flex flex-col gap-3">
       <h1 className="text-2xl font-semibold">Reviews</h1>
       <p className="text-base text-slate-700">{REVIEW_UI_EN.reviewsPage.intro}</p>
-      <p className="text-base text-slate-700">{REVIEW_UI_EN.reviewsPage.strengthPending}</p>
       <ReviewsContent provided={services} />
     </section>
   );
@@ -82,7 +82,12 @@ function ReviewsContent({ provided }: { provided?: ReviewServices }): ReactEleme
     return null;
   }
 
-  return <ReviewsFlow services={services} />;
+  return (
+    <>
+      <ReviewsFlow services={services} />
+      <FollowUpCard services={services} />
+    </>
+  );
 }
 
 /** The flow switch: a review id opens the run review, a strength id the session, none the list. */

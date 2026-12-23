@@ -231,6 +231,42 @@ describe('HomeReviewCards — pending cards and badge (REQ-F01-6)', () => {
   });
 });
 
+describe('HomeReviewCards — next-morning follow-up mount (REQ-F04-4)', () => {
+  it('AC-F04-4: mounts the follow-up card below the pending card when a review is due', async () => {
+    const followedUp: StrengthReview = {
+      id: '01J000000000000000000000R1',
+      schemaVersion: 1,
+      createdAt: '2026-12-05T05:00:00.000Z',
+      updatedAt: '2026-12-05T05:00:00.000Z',
+      deletedAt: null,
+      plannedSessionId: '01J000000000000000000000S9',
+      date: '2026-12-05',
+      template: 'A',
+      exercises: [],
+      strengthFeel: 3,
+      rpe: 6,
+      challenges: [],
+      painLabel: 'none',
+      pain: [],
+      painLevel: 'none',
+      reviewedAt: '2026-12-05T05:00:00.000Z',
+      lateByHours: 0,
+    };
+    const { container } = render(
+      <HomeReviewCards services={services({ strengthReviews: [followedUp] })} />,
+    );
+
+    expect(await screen.findByText(REVIEW_UI_EN.followUp.question)).toBeTruthy();
+    expect(container.textContent).toContain(cardTitle('Intervals'));
+
+    const text = container.textContent ?? '';
+
+    expect(text.indexOf(REVIEW_UI_EN.followUp.question)).toBeGreaterThan(
+      text.indexOf(cardTitle('Intervals')),
+    );
+  });
+});
+
 describe('HomeReviewCards — security and offline structure', () => {
   it.each([
     ['<script>alert(1)</script>', 'script'],

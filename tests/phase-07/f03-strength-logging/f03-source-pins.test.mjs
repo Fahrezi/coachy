@@ -185,14 +185,19 @@ describe('DR-84 / AC-F03-11 — no new route, no new nav entry, no path paramete
 });
 
 describe('Card §Scope In — the contracted modules and exports', () => {
-  it('ships the four modules the card names and adds no other module under reviews/strength', () => {
+  it('ships the four F03 modules plus the five F04 modules and no other module under reviews/strength', () => {
     for (const module of F03_MODULES) {
       assert.equal(existsSync(path.join(webSrc, module)), true, `missing apps/web/src/${module}`);
     }
 
     assert.deepEqual(moduleNames(strengthRoot), [
       'ExerciseCard.tsx',
+      'ExerciseChart.tsx',
+      'ExerciseHistory.tsx',
+      'FollowUpCard.tsx',
+      'SessionReviewFields.tsx',
       'StrengthSessionScreen.tsx',
+      'followUp.ts',
       'sessionForm.ts',
       'templates.ts',
     ]);

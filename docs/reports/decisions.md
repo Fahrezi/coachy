@@ -5375,3 +5375,60 @@ reopen.
 - DR-88's phase-end items — one guard re-pin pass, one full Phase 01–07 regression, one fresh clone —
   are **still owed** and not claimed here. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges
   or tags anything.
+
+## DR-93: Phase 07 F04 gate — ACCEPT at rework loop 0; all four features accepted; `B-07-07` to Phase 9; stale `tests/f03` zod pin to the phase-end re-pin pass; commit authorization
+
+Gate: `docs/reports/phase-07/features/F04-strength-review-followup-gate.md`. QA verdict **PASS WITH
+NOTES**, **0 blocker / 0 major / 0 minor**, **0 production defects**, **AC-F04-1 … AC-F04-9 all PASS**;
+F04 Vitest **38/38 ×2** (7 files, cap 50/50), F04 `node --test` guards **18/18 ×2**, phase-07 runner
+**31 files / 184 tests** (F01+F02 97, F03 49, F04 38), F03 guards **16/16 ×2**, `tests/f03/routes`
+**22/22 ×2**, DR-89 A guard **21/21 ×2 unedited** (`followUp.ts` imports `nextDayFollowUpSchema` from
+`@coach/shared`, not `zod`); root `pnpm install --frozen-lockfile` 0, `pnpm lint` **0**, `pnpm typecheck`
+**8** `Done`, `pnpm test` **112 files / 2607 tests** ×2 `NODE_ENV`, `pnpm format:check` **0**, `pnpm build`
+0 (precache 8 / **973.39 KiB** → `B-07-09`). QA's one harness defect (`f04-dom.tsx` missing `expect`
+import, 3 `f04-save` tests) was fixed by QA without weakening an assertion; QA executed only the two
+DR-88/DR-92 pre-authorized pins (F03 module list 4 → 9 additive with `deepEqual` kept; the `/reviews` arm
+only of `tests/f03/routes.test.mjs:165-176`). **Nothing weakened; no threshold, tolerance, schema or
+guardrail moved; no rework loop consumed** (F04 stays 0; the phase budget is unspent). Bound items
+**`B-07-10`** (DR-92 A: `reviewsPage.strengthPending` + its `<p>` removed as the single named DR-89 C
+exception, AC-F04-9 added) and **`B-07-11`** (`pages.test.tsx:215` tightened to a positive `href`
+assertion for both routes) are **CLOSED**. Dev recorded defaults 1-7 accepted as recorded. F01 `c8beae6`,
+F02 `c88d96f` and F03 `2ed6803` have landed; **all four Phase 07 features are ACCEPT at rework loop 0**.
+
+### A. `B-07-07` — `HomePage.tsx:78` browser services in the render body: **ACCEPT AS-IS → backlog, owner Phase 9**
+
+Skipped for the third time (F02 under DR-90 C; F04 correctly, because the F04 card's Allowed Files never
+named `apps/web/src/routes/HomePage.tsx`). **The recurring fault is the PM card, not the code** — a bound
+backlog item must name its file in the owning card's Allowed Files or it is not bound (process rule from
+this gate on). **Ruling: not authorized for the phase-end pass, not a blocker; owner moves to Phase 9**
+(`B-07-02` / `B-06-11` reopen `HomePage` for the real-browser and Trends work, and the move — into a
+provider/effect or memoised — lands there with a card that names the file). Grounds: no AC fails and no
+user-visible defect (lazy singleton, Dexie defers `open()`, `HomeReviewCards`' honest unavailable line
+still covers a missing IndexedDB; `ReviewsPage` already resolves its services in an effect); the phase-end
+pass is pins + regression + clone, and a production edit there would need its own QA round after every
+feature was already gated. If impure render-time construction ever becomes an observable defect, the item
+leaves the backlog.
+
+### B. Stale `tests/f03/source-guards.test.mjs:370` zod allowlist: **the phase-end re-pin pass owns it (`B-07-14`)**
+
+Fact (F04 QA note): that Phase 06 guard's `zodAllowlist` is still the three-path set and fails on
+`apps/web/src/reviews/draft.ts`, added by F01 and authorized only in `tests/f04/source-guards.test.mjs`
+(DR-89 A.1/A.4). Not a production defect; no F04 code involved; affected guard run 219 / 218 / 1 fail.
+QA correctly left it (outside the pre-authorization). **PM-owned omission** (DR-89 named one guard, not
+both). **Ruling: the single DR-88 phase-end re-pin pass re-pins it in the exact additive form** —
+`apps/web/src/reviews/draft.ts` appended to `zodAllowlist`, the `deepStrictEqual` exact-set comparison and
+the existing three paths byte-identical, before → after diff reported, no other pin in the file touched.
+The guard must be **green before the Phase 07 gate** (DR-81 precedent: a full run with a `not ok` line is
+not a gate-passing state). No F03/F04 code, REQ, AC or threshold moves.
+
+### C. Commit authorization and phase-end items
+
+- **F04 commit AUTHORIZED (`B-07-13`)**: `phase-07: strength review, follow-up, history and chart [F04]`,
+  **explicit paths only, never `git add -A`** (`.commandcode/taste/taste.md`, `.openidea/`,
+  `apps/web/.vite/` stay out; no package/config/lockfile change belongs to it). Path list in the gate doc.
+- **F04 card unchanged** (no new REQ/AC; the DR-89 C + DR-92 amendments stand as delivered).
+- **Next action: phase end.** DR-88's three items — **one guard re-pin pass** (now carrying `B-07-14`'s
+  stale `tests/f03` zod path, `B-07-09`'s bundle baseline and the phase-06/07 baseline pins), **one full
+  Phase 01–07 regression** (F01–F04 suites, all affected guards zero `not ok`, full `pnpm test` ×2
+  `NODE_ENV`), **one fresh clone** (F01–F04 clone re-checks ride on it) — then the PM phase-end report and
+  the owner gate. Nothing closes the phase, writes `OWNER_APPROVED.md`, merges or tags anything.

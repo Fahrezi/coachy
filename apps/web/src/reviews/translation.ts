@@ -28,8 +28,6 @@ export interface ReviewUiEn {
   readonly reviewsPage: {
     /** One static sentence about where the data lives. */
     readonly intro: string;
-    /** Honest placeholder for the strength flow, which a later card adds. */
-    readonly strengthPending: string;
     /** A `?review=` id that is not a run session of this device (REQ-F02-10). */
     readonly unknownReview: string;
     /** Heading of the pending list. */
@@ -171,6 +169,59 @@ export interface ReviewUiEn {
     /** Over-limit message, `{max}` placeholder; the value is refused, never truncated. */
     readonly overLimit: string;
   };
+  /** The 7C after-session block chrome (REQ-F04-1). */
+  readonly afterSession: {
+    /** Heading of the after-session block on the strength screen. */
+    readonly heading: string;
+    readonly strengthFeelLegend: string;
+    readonly rpeLegend: string;
+    readonly rpeHint: string;
+    readonly energyBeforeLegend: string;
+    readonly challengesLegend: string;
+    /** Announced when a fifth challenge chip is refused (`{max}` placeholder). */
+    readonly challengesLimit: string;
+  };
+  /** The next-morning follow-up card chrome (REQ-F04-3, REQ-F04-4). */
+  readonly followUp: {
+    readonly question: string;
+    readonly sorenessLegend: string;
+    readonly areasLegend: string;
+    /** Announced when the area list is at its cap (`{max}` placeholder). */
+    readonly areasLimit: string;
+    /** `{date}` placeholder: the reviewed session's local date. */
+    readonly sessionDate: string;
+    readonly save: string;
+    readonly saving: string;
+    readonly saved: string;
+    readonly dismiss: string;
+    readonly errorSchema: string;
+    readonly errorStore: string;
+  };
+  /** Previous-values history of one exercise (REQ-F04-5). */
+  readonly strengthHistory: {
+    readonly heading: string;
+    readonly empty: string;
+    /** One set line, `{set}`, `{reps}` and `{weight}` placeholders. */
+    readonly setLine: string;
+    /** Reps in reserve, `{value}` placeholder. */
+    readonly repsInReserveLine: string;
+    /** Extra sets possible, `{value}` placeholder. */
+    readonly extraSetsLine: string;
+    /** Form answer, `{form}` placeholder. */
+    readonly formLine: string;
+  };
+  /** The per-exercise progress chart chrome (REQ-F04-6). */
+  readonly exerciseChart: {
+    /** Chart title, `{exercise}` placeholder. */
+    readonly title: string;
+    readonly weightSeries: string;
+    readonly repsSeries: string;
+    readonly empty: string;
+    /** Accessible summary, `{count}` sessions placeholder. */
+    readonly summary: string;
+    /** Accessible point summary, `{date}`, `{weight}` and `{reps}` placeholders. */
+    readonly pointSummary: string;
+  };
 }
 
 /** The English review chrome. Frozen: a consumer cannot mutate shared copy. */
@@ -185,7 +236,6 @@ export const REVIEW_UI_EN: ReviewUiEn = Object.freeze({
   }),
   reviewsPage: Object.freeze({
     intro: 'Your run reviews stay on this device. Nothing is uploaded.',
-    strengthPending: 'Strength reviews arrive in a later phase.',
     unknownReview: 'That review is not available. Open one from the list.',
     pendingHeading: 'Pending reviews',
   }),
@@ -295,6 +345,44 @@ export const REVIEW_UI_EN: ReviewUiEn = Object.freeze({
     hint: 'Optional, at most {max} characters',
     counter: '{count}/{max}',
     overLimit: 'Use at most {max} characters',
+  }),
+  afterSession: Object.freeze({
+    heading: 'After this session',
+    strengthFeelLegend: 'How strong did you feel during the session?',
+    rpeLegend: 'How hard was the session? (RPE)',
+    rpeHint: 'Tap the number that matches the effort',
+    energyBeforeLegend: 'Energy before the session',
+    challengesLegend: 'What felt difficult?',
+    challengesLimit: 'You can pick up to {max}',
+  }),
+  followUp: Object.freeze({
+    question: 'How do your legs feel today?',
+    sorenessLegend: 'Leg soreness today',
+    areasLegend: 'Where is it sore? (optional)',
+    areasLimit: 'You can pick up to {max}',
+    sessionDate: 'Session of {date}',
+    save: 'Save',
+    saving: 'Saving…',
+    saved: 'Follow-up saved',
+    dismiss: 'Dismiss',
+    errorSchema: 'This follow-up could not be saved. Check the answer and try again.',
+    errorStore: 'The follow-up could not be saved on this device.',
+  }),
+  strengthHistory: Object.freeze({
+    heading: 'Previous sessions',
+    empty: 'No history yet',
+    setLine: 'Set {set}: {reps} x {weight} kg',
+    repsInReserveLine: 'Reps in reserve: {value}',
+    extraSetsLine: 'Extra sets possible: {value}',
+    formLine: 'Form: {form}',
+  }),
+  exerciseChart: Object.freeze({
+    title: 'Progress: {exercise}',
+    weightSeries: 'Weight (kg)',
+    repsSeries: 'Reps',
+    empty: 'No history yet',
+    summary: 'Weight (kg) and reps over {count} sessions.',
+    pointSummary: 'On {date}: weight {weight} kg, reps {reps}.',
   }),
 });
 

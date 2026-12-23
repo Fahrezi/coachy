@@ -4,6 +4,7 @@ import { stripControlChars, type Plan, type PlannedSession } from '@coach/shared
 
 import { countPendingReviews, derivePendingReviews, type PendingReview } from './pending';
 import { useOptionalReviewServices, type ReviewServices } from './services';
+import { FollowUpCard } from './strength/FollowUpCard';
 import { REVIEW_UI_EN, formatReviewUi } from './translation';
 
 /**
@@ -54,7 +55,12 @@ export function HomeReviewCards({ services }: HomeReviewCardsProps = {}): ReactE
     );
   }
 
-  return <PendingReviewCards services={resolved} />;
+  return (
+    <>
+      <PendingReviewCards services={resolved} />
+      <FollowUpCard services={resolved} />
+    </>
+  );
 }
 
 function PendingReviewCards({ services }: { services: ReviewServices }): ReactElement | null {

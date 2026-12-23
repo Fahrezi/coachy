@@ -1007,7 +1007,28 @@
   bundle re-pin, the four commits (`B-06-04`/`B-06-08`/`B-06-09`/`B-06-13`), **one** full Phase 01–06
   regression + **one** fresh clone, then PM closeout and `state.md` → `awaiting_owner`; **no
   `OWNER_APPROVED.md`, nothing merged, no tag.**
-- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01, F02 and F03 ACCEPT at rework loop
+- [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **all four features ACCEPT at rework loop
+  0** (F01, F02, F03, F04), no feature in progress, rework loop 0 (phase budget unspent), not blocked, no
+  escalation open.** F04 gate (`docs/reports/phase-07/features/F04-strength-review-followup-gate.md`,
+  **DR-93**): QA **PASS WITH NOTES**, **0 production defects**, **0 blocker / 0 major / 0 minor**,
+  **AC-F04-1 … AC-F04-9 all PASS**; F04 Vitest **38/38 ×2** (7 files, cap 50), F04 guards **18/18 ×2**,
+  phase-07 runner **31 files / 184 tests** (F01+F02 97, F03 49, F04 38), F03 guards 16/16 ×2,
+  `tests/f03/routes` 22/22 ×2, DR-89 A guard **21/21 ×2 unedited**; root `pnpm lint` **0**, `typecheck`
+  **8** `Done`, `pnpm test` **112 files / 2607 tests** ×2 `NODE_ENV`, `format:check` **0**, `build` 0
+  (precache 8 / **973.39 KiB** → `B-07-09`). QA fixed one harness defect of its own (`f04-dom.tsx` missing
+  `expect` import) without weakening an assertion; only the two pre-authorized pins were executed (F03
+  module list 4 → 9 additive, `deepEqual` kept; the `/reviews` arm only of `tests/f03/routes.test.mjs`).
+  `B-07-10` (`D-07-F03-1`, DR-92 A) and `B-07-11` **CLOSED**. **`B-07-07`** (`HomePage.tsx:78` services in the
+  render body) **→ backlog, owner Phase 9** (third skip; the fault is the PM card — a bound item must name
+  its file in Allowed Files; no AC fails, phase-end pass stays pins + regression + clone). Pre-existing
+  **`tests/f03/source-guards.test.mjs:370`** zod-allowlist failure on F01's `draft.ts` → the single
+  phase-end re-pin pass (`B-07-14`, exact additive path, `deepStrictEqual` kept, green before the Phase 07
+  gate; PM-owned omission). Dev recorded defaults 1-7 accepted as recorded. **F04 commit AUTHORIZED →
+  `B-07-13`** (explicit paths only, never `git add -A`); F01 `c8beae6`, F02 `c88d96f`, F03 `2ed6803`
+  landed. **Next: commit F04, then the single DR-88 phase-end pass** — one guard re-pin pass (incl.
+  `B-07-14`, `B-07-09`), one full Phase 01–07 regression, one fresh clone (F01–F04 clone re-checks ride on
+  it), then the PM phase-end report and the owner gate; **no `OWNER_APPROVED.md`, nothing merged, no tag.**
+- *(Superseded — Phase 07 F03 gate, DR-92; kept as history.)* [ ] 7 Run review UI + strength UI — **`in_progress` (2026-12-23), **F01, F02 and F03 ACCEPT at rework loop
   0**, current feature **F04**, rework loop 0 (phase budget unspent), not blocked, no escalation open.** F03
   gate (`docs/reports/phase-07/features/F03-strength-logging-gate.md`, **DR-92**): QA **PASS WITH NOTES**,
   **0 blocker / 0 major / 1 minor `D-07-F03-1`**, **AC-F03-1 … AC-F03-11 all PASS**; F03 Vitest **49/49 ×2**

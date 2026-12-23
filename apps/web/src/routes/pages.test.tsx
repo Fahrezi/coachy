@@ -18,9 +18,10 @@ import SettingsPage from './SettingsPage';
  * when a feature changes the page (REQ-F03-10, REQ-F04-9): Phase 06 F03 mounted the activity
  * import panel on `/plan` (1 -> 2 paragraphs), Phase 06 F04 added the manual entry path
  * (one reveal control) and the derived match summary on the same route (2 -> 3 paragraphs,
- * 0 -> 1 button), and Phase 07 F02 replaced the `/reviews` placeholder with the pending list
- * entry point (1 -> 2 static paragraphs; the list itself needs a store and stays out of a
- * synchronous render, exactly like the Home card).
+ * 0 -> 1 button), Phase 07 F02 added the `/reviews` pending list entry point (1 -> 2 static
+ * paragraphs; the list itself needs a store and stays out of a synchronous render), and Phase 07
+ * F04 removed the stale "Strength reviews arrive in a later phase." line (`D-07-F03-1`, DR-92 A)
+ * so `/reviews` is back to its one accurate intro paragraph (2 -> 1).
  */
 const PAGES = [
   {
@@ -41,7 +42,7 @@ const PAGES = [
     name: 'ReviewsPage',
     Component: ReviewsPage,
     heading: 'Reviews',
-    paragraphs: 2,
+    paragraphs: 1,
     buttonLabels: [] as readonly string[],
   },
   {
@@ -87,9 +88,21 @@ describe('route pages', () => {
 
       const paragraphs = screen.getAllByRole('paragraph');
       expect(paragraphs).toHaveLength(paragraphCount);
-      // Each page still says what is not there yet (`/reviews` names the strength flow, which a
-      // later card adds); the copy of every other page is unchanged.
-      expect(paragraphs.map((element) => element.textContent).join(' ')).toMatch(/later phase/);
+      const paragraphText = paragraphs.map((element) => element.textContent).join(' ');
+      if (name === 'ReviewsPage') {
+        // DR-92 A / AC-F04-9: no stale "later phase" claim; the accurate intro stays.
+        expect(paragraphText).toBe(REVIEW_UI_EN.reviewsPage.intro);
+        expect(paragraphText).not.toMatch(/later phase/);
+      } else {
+        // Every other page's placeholder copy is unchanged; Home still states its own overview
+        // line (HomePage.tsx:108).
+        expect(paragraphText).toMatch(/later phase/);
+        if (name === 'HomePage') {
+          expect(paragraphText).toContain(
+            'Your training overview arrives in a later phase. Reviews you log stay on this device.',
+          );
+        }
+      }
 
       // No fake data, no charts, no images, no links, no API-driven content.
       expect(screen.queryAllByRole('link')).toHaveLength(0);
@@ -199,20 +212,24 @@ function renderReviews(path: string, services?: ReviewServices) {
 }
 
 describe('ReviewsPage — pending list and run flow (Phase 07 F02, REQ-F02-10)', () => {
-  it('AC-F02-10: lists pending reviews with title, date, the late word and a run link', async () => {
+  it('AC-F02-10: lists pending reviews with title, date, the late word and run + strength links', async () => {
     const { container } = renderReviews('/reviews');
 
     const links = await screen.findAllByRole('link');
+    const hrefs = links.map((link) => link.getAttribute('href'));
 
-    expect(links.map((link) => link.getAttribute('href'))).toContain(
-      `/reviews?review=${RUN_SESSION_ID}`,
-    );
+    expect(hrefs).toContain(`/reviews?review=${RUN_SESSION_ID}`);
+    expect(hrefs).toContain(`/reviews?strength=${STRENGTH_SESSION_ID}`);
     expect(container.textContent).toContain('Intervals');
     expect(container.textContent).toContain('2026-12-06');
     expect(container.textContent).toContain(REVIEW_UI_EN.homeCard.late);
-    // The strength flow is a later card: an honest line, never a dead link.
-    expect(container.textContent).toContain(REVIEW_UI_EN.reviewsPage.strengthPending);
-    expect(container.textContent).not.toContain(`strength=${STRENGTH_SESSION_ID}`);
+    // AC-F04-9 / DR-92 A: the stale "later phase" strength line is gone; the intro and the
+    // page's one h1 stay.
+    expect(container.textContent).toContain(REVIEW_UI_EN.reviewsPage.intro);
+    expect(container.textContent).not.toMatch(/later phase/);
+    expect(screen.getAllByRole('heading', { level: 1 }).map((node) => node.textContent)).toEqual([
+      'Reviews',
+    ]);
   });
 
   it('AC-F02-10: renders the honest empty line when nothing is pending', async () => {

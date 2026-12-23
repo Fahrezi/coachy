@@ -12,16 +12,22 @@ import { draftTargetKey, type ReviewDraft } from '../draft';
 import type { ReviewServices } from '../services';
 import { REVIEW_UI_EN, formatReviewUi } from '../translation';
 import { ExerciseCard } from './ExerciseCard';
+import { ExerciseChart } from './ExerciseChart';
+import { ExerciseHistory, exerciseSessions } from './ExerciseHistory';
+import { SessionReviewFields } from './SessionReviewFields';
 import {
   buildStrengthDraft,
+  buildStrengthReview,
+  emptySessionReviewForm,
   emptyStrengthForm,
   exerciseFormFromReview,
   isAfterSessionOnly,
+  isSessionReviewUntouched,
   prefillExercises,
-  sessionFormToReview,
   strengthDueInstant,
   strengthFormFromDraft,
   strengthFormFromReview,
+  type SessionReviewFormState,
   type StrengthExerciseForm,
   type StrengthSessionFormState,
 } from './sessionForm';
@@ -197,6 +203,10 @@ export function StrengthSessionScreen({
     });
   }
 
+  function changeAfterSession(next: SessionReviewFormState): void {
+    changeForm({ ...form, afterSession: next });
+  }
+
   async function save(): Promise<void> {
     if (saving) {
       return;
@@ -211,19 +221,22 @@ export function StrengthSessionScreen({
     setSaveError(null);
     setStatus(null);
 
-    const result = sessionFormToReview({
+    const afterSession = form.afterSession ?? emptySessionReviewForm();
+    const result = buildStrengthReview({
       form,
       session,
       previous: existing,
       now: now(),
       timeZone,
       dueInstant: dueInstantFor(session, timeZone),
+      afterSession,
     });
 
     if (result.review === null) {
-      // The session log itself may be fine: then only the F04 after-session block is missing and
-      // the log is staged (its draft is already written) instead of inventing values.
-      const staged = isAfterSessionOnly(result.errors);
+      // A completely untouched after-session block leaves an F03-only session log staged (its
+      // draft is already written) instead of inventing values; any answered block that is still
+      // refused is a normal schema error.
+      const staged = isSessionReviewUntouched(afterSession) && isAfterSessionOnly(result.errors);
 
       setStatus(staged ? 'staged' : null);
       setSaveError(staged ? null : 'schema');
@@ -263,6 +276,9 @@ export function StrengthSessionScreen({
   }
 
   const errorText = saveError === null ? null : errorMessage(saveError);
+  const afterSession = form.afterSession ?? emptySessionReviewForm();
+  const historyReviews =
+    existing === null ? lastReviews : lastReviews.filter((review) => review.id !== existing.id);
 
   return (
     <section className="flex flex-col gap-3">
@@ -287,8 +303,17 @@ export function StrengthSessionScreen({
       )}
 
       {form.exercises.map((exercise) => (
-        <ExerciseCard key={exercise.exerciseId} exercise={exercise} onChange={changeExercise} />
+        <div key={exercise.exerciseId} className="flex flex-col gap-2">
+          <ExerciseCard exercise={exercise} onChange={changeExercise} />
+          <ExerciseHistory reviews={historyReviews} exerciseId={exercise.exerciseId} />
+          <ExerciseChart
+            sessions={exerciseSessions(historyReviews, exercise.exerciseId)}
+            exerciseId={exercise.exerciseId}
+          />
+        </div>
       ))}
+
+      <SessionReviewFields value={afterSession} onChange={changeAfterSession} />
 
       <div className="flex flex-wrap gap-2">
         <button

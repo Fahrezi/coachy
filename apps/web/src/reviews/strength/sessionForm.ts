@@ -1,9 +1,14 @@
 import {
   computeLateByHours,
   createUlid,
+  derivePainLevel,
+  strengthChallengeIdSchema,
   strengthReviewSchema,
   type BodyArea,
+  type PainEntry,
+  type PainLabel,
   type PlannedSession,
+  type StrengthChallengeId,
   type StrengthDifficulty,
   type StrengthExerciseReview,
   type StrengthForm,
@@ -20,6 +25,7 @@ import {
   type ReviewDraftForm,
 } from '../draft';
 import { zonedInstantFromLocalDate } from '../pending';
+import type { RunReviewPainEntryForm } from '../run/runForm';
 import { exerciseName, templateExercises } from './templates';
 
 /**
@@ -124,10 +130,61 @@ export interface StrengthExerciseForm {
   readonly jointDiscomfort: JointDiscomfortForm;
 }
 
-/** The whole session form: the chosen template (or none yet) and its exercises. */
+/**
+ * The §3.3 after-session block as the screen holds it (REQ-F04-1).
+ *
+ * Every answer starts unanswered (`null`/empty), so nothing is preselected and no value is
+ * invented. `painLevel` is never stored here: it is derived from the entries when the record is
+ * built, exactly like the run review.
+ */
+export interface SessionReviewFormState {
+  readonly strengthFeel: number | null;
+  readonly rpe: number | null;
+  readonly energyBefore: number | null;
+  readonly challenges: readonly StrengthChallengeId[];
+  readonly painLabel: PainLabel | null;
+  readonly pain: readonly RunReviewPainEntryForm[];
+  readonly note: string;
+}
+
+/** An untouched after-session block: every field unanswered. */
+export function emptySessionReviewForm(): SessionReviewFormState {
+  return Object.freeze({
+    strengthFeel: null,
+    rpe: null,
+    energyBefore: null,
+    challenges: Object.freeze([]) as readonly StrengthChallengeId[],
+    painLabel: null,
+    pain: Object.freeze([]) as readonly RunReviewPainEntryForm[],
+    note: '',
+  });
+}
+
+/** Whether any after-session answer was made (the F03 staging path only applies while untouched). */
+export function isSessionReviewUntouched(
+  value: SessionReviewFormState | null | undefined,
+): boolean {
+  if (value === null || value === undefined) {
+    return true;
+  }
+
+  return (
+    value.strengthFeel === null &&
+    value.rpe === null &&
+    value.energyBefore === null &&
+    value.challenges.length === 0 &&
+    value.painLabel === null &&
+    value.pain.length === 0 &&
+    value.note === ''
+  );
+}
+
+/** The whole session form: the chosen template (or none yet), its exercises and its review block. */
 export interface StrengthSessionFormState {
   readonly template: StrengthTemplate | null;
   readonly exercises: readonly StrengthExerciseForm[];
+  /** The F04 after-session block; absent on an F03-only literal is read as untouched. */
+  readonly afterSession?: SessionReviewFormState;
 }
 
 /** One form issue: the offending path and a readable message (never shown verbatim). */
@@ -148,6 +205,8 @@ export interface StrengthReviewBuildInput {
   readonly timeZone: string;
   /** The session's DR-87 local-noon anchor; an empty string derives it from `date`/`timeZone`. */
   readonly dueInstant: string;
+  /** The after-session block; when omitted the form's own block (else `previous`) is used. */
+  readonly afterSession?: SessionReviewFormState | null;
 }
 
 /** The build result: one validated record, or the issues that refused it (F04 owns the write). */
@@ -156,11 +215,12 @@ export interface StrengthReviewBuildResult {
   readonly errors: readonly StrengthReviewIssue[];
 }
 
-/** A form with nothing chosen yet: no template, no exercises. */
+/** A form with nothing chosen yet: no template, no exercises, an untouched review block. */
 export function emptyStrengthForm(): StrengthSessionFormState {
   return Object.freeze({
     template: null,
     exercises: Object.freeze([]) as readonly StrengthExerciseForm[],
+    afterSession: emptySessionReviewForm(),
   });
 }
 
@@ -475,6 +535,20 @@ export function strengthFormFromReview(review: StrengthReview): StrengthSessionF
   return {
     template: review.template,
     exercises: review.exercises.map(exerciseFormFromReview),
+    afterSession: sessionReviewFromReview(review),
+  };
+}
+
+/** The after-session block of a stored review as form state. */
+export function sessionReviewFromReview(review: StrengthReview): SessionReviewFormState {
+  return {
+    strengthFeel: review.strengthFeel,
+    rpe: review.rpe,
+    energyBefore: review.energyBefore ?? null,
+    challenges: review.challenges.filter(isStrengthChallengeId),
+    painLabel: review.painLabel,
+    pain: review.pain.map(painEntryToForm),
+    note: review.note ?? '',
   };
 }
 
@@ -483,6 +557,20 @@ export function strengthFormFromDraft(draft: ReviewDraftForm): StrengthSessionFo
   return {
     template: draft.template ?? null,
     exercises: (draft.exercises ?? []).map(exerciseFormFromReview),
+    afterSession: sessionReviewFromDraftForm(draft),
+  };
+}
+
+/** The after-session block of a restored draft; a missing field is "not answered". */
+function sessionReviewFromDraftForm(draft: ReviewDraftForm): SessionReviewFormState {
+  return {
+    strengthFeel: draft.strengthFeel ?? null,
+    rpe: draft.rpe ?? null,
+    energyBefore: draft.energyBefore ?? null,
+    challenges: (draft.challenges ?? []).filter(isStrengthChallengeId),
+    painLabel: draft.painLabel ?? null,
+    pain: (draft.pain ?? []).map(painEntryToForm),
+    note: draft.note ?? '',
   };
 }
 
@@ -602,6 +690,18 @@ export function sessionExercisesFromForm(
  * or the local noon of the session date in `timeZone`), `reviewedAt`/`updatedAt` from `now`.
  */
 export function sessionFormToReview(input: StrengthReviewBuildInput): StrengthReviewBuildResult {
+  return composeStrengthReview(input);
+}
+
+/**
+ * The F04 full-record builder (card §Interface Contract): the F03 exercise payload plus the
+ * after-session block, validated by the shared `strengthReviewSchema`.
+ */
+export function buildStrengthReview(input: StrengthReviewBuildInput): StrengthReviewBuildResult {
+  return composeStrengthReview(input);
+}
+
+function composeStrengthReview(input: StrengthReviewBuildInput): StrengthReviewBuildResult {
   try {
     const { form, session, previous = null, now } = input;
 
@@ -615,6 +715,7 @@ export function sessionFormToReview(input: StrengthReviewBuildInput): StrengthRe
     const anchor =
       input.dueInstant === '' ? strengthDueInstant(session.date, input.timeZone) : input.dueInstant;
     const exercises = sessionExercisesFromForm(form);
+    const afterSession = input.afterSession ?? form.afterSession ?? null;
     const candidate = {
       id: previous?.id ?? stableRecordId(`strength-review:${session.id}`, now),
       schemaVersion: 1,
@@ -625,7 +726,9 @@ export function sessionFormToReview(input: StrengthReviewBuildInput): StrengthRe
       date: session.date,
       template: form.template,
       exercises,
-      ...afterSessionFields(previous),
+      ...(afterSession === null
+        ? afterSessionFields(previous)
+        : afterSessionFieldsFromForm(afterSession)),
       reviewedAt: now,
       lateByHours: computeLateByHours(anchor, now),
     };
@@ -639,6 +742,107 @@ export function sessionFormToReview(input: StrengthReviewBuildInput): StrengthRe
   } catch (error) {
     return { review: null, errors: [{ path: 'form', message: messageOf(error) }] };
   }
+}
+
+/**
+ * The §3.3 after-session block of the record, composed from the form (REQ-F04-1, AC-F04-1/2).
+ *
+ * Unanswered required fields are omitted rather than invented, so the shared schema refuses the
+ * record; `painLevel` is derived from the complete entries (never typed). Out-of-range numbers,
+ * duplicate challenges and an over-long note pass through to the schema, which refuses them.
+ */
+function afterSessionFieldsFromForm(afterSession: SessionReviewFormState): Record<string, unknown> {
+  const pain = completeSessionPainEntries(afterSession.pain);
+  const fields: Record<string, unknown> = {
+    challenges: [...afterSession.challenges],
+    pain,
+    painLevel: derivePainLevel(pain),
+  };
+
+  if (afterSession.strengthFeel !== null) {
+    fields.strengthFeel = afterSession.strengthFeel;
+  }
+
+  if (afterSession.rpe !== null) {
+    fields.rpe = afterSession.rpe;
+  }
+
+  if (afterSession.energyBefore !== null) {
+    fields.energyBefore = afterSession.energyBefore;
+  }
+
+  if (afterSession.painLabel !== null) {
+    fields.painLabel = afterSession.painLabel;
+  }
+
+  if (afterSession.note !== '') {
+    fields.note = afterSession.note;
+  }
+
+  return fields;
+}
+
+/** The complete pain entries of the after-session form, in order. */
+function completeSessionPainEntries(
+  entries: readonly RunReviewPainEntryForm[],
+): readonly PainEntry[] {
+  const complete: PainEntry[] = [];
+
+  for (const entry of entries) {
+    const stored = toPainEntry(entry);
+
+    if (stored !== null) {
+      complete.push(stored);
+    }
+  }
+
+  return complete;
+}
+
+/** One form entry as a stored pain entry, or `null` while a required field is missing. */
+function toPainEntry(entry: RunReviewPainEntryForm | null | undefined): PainEntry | null {
+  if (entry === null || entry === undefined) {
+    return null;
+  }
+
+  const { area, side, severity, effect } = entry;
+
+  if (area === null || side === null || severity === null || effect === null) {
+    return null;
+  }
+
+  if (!Number.isInteger(severity) || severity < 0 || severity > 10) {
+    return null;
+  }
+
+  const stored: PainEntry = { area, side, severity, effect };
+
+  if (entry.character !== null) {
+    stored.character = entry.character;
+  }
+
+  if (entry.when !== null) {
+    stored.when = entry.when;
+  }
+
+  return stored;
+}
+
+/** One stored pain entry as form state. */
+function painEntryToForm(entry: PainEntry): RunReviewPainEntryForm {
+  return {
+    area: entry.area,
+    side: entry.side,
+    severity: entry.severity,
+    character: entry.character ?? null,
+    when: entry.when ?? null,
+    effect: entry.effect,
+  };
+}
+
+/** A strength challenge id, so a run challenge id restored from a draft is ignored. */
+function isStrengthChallengeId(value: unknown): value is StrengthChallengeId {
+  return strengthChallengeIdSchema.safeParse(value).success;
 }
 
 /**
@@ -716,13 +920,35 @@ export function buildStrengthDraft(
   }
 }
 
-/** The partial form a strength draft stores: the chosen template and the record-shaped exercises. */
+/** The partial form a strength draft stores: template, exercises and the after-session answers. */
 function draftFormFromState(form: StrengthSessionFormState): ReviewDraftForm {
   const exercises = sessionExercisesFromForm(form);
 
   return {
     ...(form.template === null ? {} : { template: form.template }),
     ...(exercises.length === 0 ? {} : { exercises: [...exercises] }),
+    ...afterSessionDraftFields(form.afterSession),
+  };
+}
+
+/** The after-session answers a draft keeps; unanswered fields are absent. */
+function afterSessionDraftFields(
+  afterSession: SessionReviewFormState | null | undefined,
+): Partial<ReviewDraftForm> {
+  if (afterSession === null || afterSession === undefined) {
+    return {};
+  }
+
+  const pain = completeSessionPainEntries(afterSession.pain);
+
+  return {
+    ...(afterSession.strengthFeel === null ? {} : { strengthFeel: afterSession.strengthFeel }),
+    ...(afterSession.rpe === null ? {} : { rpe: afterSession.rpe }),
+    ...(afterSession.energyBefore === null ? {} : { energyBefore: afterSession.energyBefore }),
+    ...(afterSession.challenges.length === 0 ? {} : { challenges: [...afterSession.challenges] }),
+    ...(afterSession.painLabel === null ? {} : { painLabel: afterSession.painLabel }),
+    ...(pain.length === 0 ? {} : { pain: [...pain] }),
+    ...(afterSession.note === '' ? {} : { note: afterSession.note }),
   };
 }
 
