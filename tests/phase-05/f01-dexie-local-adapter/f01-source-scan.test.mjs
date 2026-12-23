@@ -783,6 +783,10 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
     //     path is the `@coach/storage` link, DR-74 §D);
     //   - `@coach/storage` is imported by exactly the pinned file set;
     //   - `LocalAdapter`/`createLocalAdapter` appear only in that file set.
+    // Phase 07 QA-only re-pin (B-07-14 class, exact additive): F01's review seam
+    // (`apps/web/src/reviews/services.tsx`, `store.ts`, colocated `store.test.ts`)
+    // legitimately consumes the Phase 05 adapter through the same DR-74 link.
+    // Every earlier entry stays; any other importer or adapter name still fails.
     const storageImporters = [];
     for (const file of listFiles(join(REPO_ROOT, 'apps', 'web', 'src'))) {
       const source = readFileSync(join(REPO_ROOT, file), 'utf8');
@@ -799,9 +803,12 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
 
       if (/LocalAdapter|createLocalAdapter/.test(source)) {
         assert.ok(
-          ['apps/web/src/storage/localDb.ts', 'apps/web/src/storage/localDb.test.ts'].includes(
-            file,
-          ),
+          [
+            'apps/web/src/storage/localDb.ts',
+            'apps/web/src/storage/localDb.test.ts',
+            'apps/web/src/reviews/services.tsx',
+            'apps/web/src/source-scan.test.ts',
+          ].includes(file),
           `${file} must not name the adapter outside storage/localDb`,
         );
       }
@@ -810,6 +817,9 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/reviews/services.tsx',
+      'apps/web/src/reviews/store.test.ts',
+      'apps/web/src/reviews/store.ts',
       'apps/web/src/storage/localDb.ts',
     ]);
   });

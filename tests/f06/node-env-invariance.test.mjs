@@ -11,7 +11,8 @@
  * This guard re-runs the page contract in every ambient environment a normal
  * developer or QA shell can have and asserts that:
  *   - the file exits 0 in all four environments,
- *   - all 10 cases run (5 pages x DEV true/false) with nothing skipped,
+ *   - all 15 cases run (the 10 page-contract cases — 5 pages x DEV true/false — plus the 5
+ *     Phase 07 `/reviews` route cases in the same file) with nothing skipped,
  *   - both `SettingsPage` DEV branches are present (so the buttons guard is
  *     still DEV-aware and was not dropped).
  *
@@ -27,7 +28,7 @@ import { describe, it } from 'node:test';
 import { pnpm, repoRoot } from './helpers.mjs';
 
 const PAGE_CONTRACT_FILE = 'apps/web/src/routes/pages.test.tsx';
-const EXPECTED_CASES = 10;
+const EXPECTED_CASES = 15;
 
 const ENV_CASES = [
   { label: 'NODE_ENV unset', nodeEnv: undefined },
@@ -52,7 +53,7 @@ function runPageContract(nodeEnv) {
 
 describe('F06 AC-F06-10 — F03 page contract is NODE_ENV-invariant (D-01-F06-1)', () => {
   for (const { label, nodeEnv } of ENV_CASES) {
-    it(`${label}: page contract passes with 10 DEV-branched cases, none skipped`, () => {
+    it(`${label}: page contract passes with 15 cases, none skipped`, () => {
       const result = runPageContract(nodeEnv);
 
       assert.equal(result.status, 0, `${label}: page contract failed\n${result.output}`);

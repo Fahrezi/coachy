@@ -680,6 +680,9 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
     // item 2): Phase 06 legitimately consumes the Phase 05 adapter through the
     // `@coach/storage` workspace link. `dexie` stays unimportable from the web
     // app, and the importing files are pinned exactly, so nothing may widen.
+    // Phase 07 QA-only re-pin (B-07-14 class, exact additive): F01's review seam
+    // (`apps/web/src/reviews/services.tsx`, `store.ts`, colocated `store.test.ts`)
+    // consumes the same link; every earlier entry stays and any other importer fails.
     const storageImporters = [];
     for (const file of listFiles(WEB_SRC)) {
       const source = readFileSync(join(REPO_ROOT, file), 'utf8');
@@ -694,6 +697,9 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/reviews/services.tsx',
+      'apps/web/src/reviews/store.test.ts',
+      'apps/web/src/reviews/store.ts',
       'apps/web/src/storage/localDb.ts',
     ]);
   });
