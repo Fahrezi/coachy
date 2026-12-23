@@ -3,22 +3,50 @@
 - Phase: 08
 - Title: rule engine, adjustment pipeline, 7D review rules
 - Status: in_progress
-- Current feature: **F04 — evaluate integration, rule registry, seeded property & determinism** (card
-  `features/F04-evaluate-property-integration.md`, **not opened**) (**F03 ACCEPT** at rework loop 0,
-  **DR-104**; F02 **ACCEPT** at rework loop 1 round 2; F01 **ACCEPT**, rework loop 0)
-- Feature order: F01, F02, F03, F04
+- Current feature: **all four features ACCEPT — F01, F02, F03, F04** (**F04 ACCEPT** at rework loop 0,
+  **DR-105**; F03 ACCEPT at rework loop 0, **DR-104**; F02 ACCEPT at rework loop 1 round 2, DR-102; F01
+  ACCEPT, rework loop 0, DR-100). No feature remains.
+- Feature order: F01, F02, F03, F04 (complete)
 - Rework loop: 1 on F02 — spent and closed (`R-01`, `R-02` both closed `D-08-F02-1`/`D-08-F02-2`);
-  **0 on F01, 0 on F03**; 0 on F04
+  **0 on F01, 0 on F03, 0 on F04**
 - Blocked: no
-- Next: **F04 — developer builds `evaluate.ts` + `rules/registry.ts` + final barrel while QA authors
-  `tests/phase-08/f04-evaluate-integration/**` in parallel**; QA verifies, PM gates F04. Also:
-  orchestrator **commits F01/F02/F03** under `B-08-01`/`B-08-08`/`B-08-10` (explicit paths only, never
-  `git add -A`). **F01, F02 and F03 commit authorizations stand (`B-08-01`, `B-08-08`, `B-08-10`; F03
-  authorized at the F03 gate ACCEPT).** F04 carries `B-08-04` (`repeat_week` pace exemption, AC-F04-4),
-  `B-08-06` (config threshold gap, as-is) and the DR-98 phase-end pass (one cross-phase guard re-pin,
-  one fresh clone, one full Phase 01–08 regression).
+- Next: **the single DR-98 phase-end pass (`B-08-12`)** — one cross-phase guard re-pin pass, one fresh
+  `git clone` outside the repo at the F01–F04 HEAD, one full Phase 01–08 regression (root
+  `install --frozen-lockfile`, `lint`, `format:check`, `typecheck` 8 `Done`, `test` in all four `NODE_ENV`
+  values, `build`, affected guard suites, phase-08 runner), then one PM `phase-report.md` + `phase-gate.md`
+  and **stop for owner review**; no milestone tag. **`B-08-11` (F04 commit) must land first**
+  (`phase-08: evaluate, rule registry, final barrel [F04]`, explicit paths only, never `git add -A`).
+  F01/F02/F03 commits have landed (`51dc69d`, `d6c8c29`, `89f9de7`) under `B-08-01`/`B-08-08`/`B-08-10`.
+  Open non-blocking: `B-08-06`, `B-08-09` (later F01/PM config pass), `B-08-02` (optional `lib.mjs`
+  consolidation in the phase-end re-pin pass); `B-08-04` **closed** at the F04 gate.
 
 ## Gate record
+
+- **F04 ACCEPT (rework loop 0)** (`features/F04-evaluate-property-integration-gate.md`, DR-105): QA
+  **PASS**, **0 blocker / 0 major / 0 minor**, **AC-F04-1…9 all PASS**; F04 acceptance **3 files / 17
+  tests ×2** + **1** guard file 10/10 ×2, **10,000-case** seeded property suite (guardrails, strength
+  floor in `peak`/`taper`/red/pain, 12-step sequences with undo, determinism, non-mutation); phase-08
+  runner **35 files / 164 tests** (F01 50, F02 48, F03 49, F04 17); F04 source pins 10/10, F01 pins
+  **11/11 ×2**, F02 pins **22/22 ×2**, F03 pins **17/17 ×2**, `tests/f01/workspace-contract` **59/59 ×2**,
+  `tests/f04/dependency-contract` 9/9, `tests/f01/scope-boundary` 7/7; coach-engine colocated **32 files /
+  163 tests** (was 156); root install/lint/format 0, `typecheck` **8** `Done`, `pnpm test` **143 files /
+  2769 tests** ×2 `NODE_ENV`, `build` 0 (precache 8 / 973.70 KiB). Scope held: `src` **15** flat + **50**
+  `src/rules`; dev wrote only F04 Allowed Files (`evaluate{,.test}.ts`, `rules/registry{,.test}.ts`,
+  `index.ts`/`index.test.ts` additively); QA wrote only `tests/phase-08/f04-evaluate-integration/**`
+  (7 files), the four pre-authorized guard pins (barrel **7 → 9**, flat `src` 13 → 15, `src/rules`
+  48 → 50, `./rules` arm tightened to "exactly `./rules/registry` exporting only `RULES`",
+  `workspace-contract` 57/59 → 59/59 — exact/stricter, before → after per arm) and its report;
+  `tests/f01/lib.mjs` untouched. Rulings: REQ-F04-3 draft pass-through **ACCEPT as documented** (rule
+  drafts unchanged, `validateAdjustment`/`applyAdjustment` stay the caller's step); **`B-08-04` CLOSED**
+  (`repeat_week` copies keep the DR-100 A pace/intensity exemption in the property suite, every other
+  guardrail still asserted, no copied target faster than the allowance shown); `B-08-06`/`B-08-09` unchanged (later config pass);
+  `tests/f01/clean-clone.test.mjs` not run, no mutation testing — fresh clone and full Phase 01–08
+  regression ride on the DR-98 **one** phase-end pass. **F04 commit AUTHORIZED → `B-08-11`** (`phase-08:
+  evaluate, rule registry, final barrel [F04]`, explicit paths only, never `git add -A`); F01/F02/F03
+  commits landed (`51dc69d`, `d6c8c29`, `89f9de7`). **New: `B-08-12`** = the DR-98 phase-end pass (one
+  cross-phase guard re-pin pass + one fresh clone + one full Phase 01–08 regression + PM phase report/gate,
+  then stop for owner review). **All four Phase 08 features ACCEPT; F04's rework budget unspent; next =
+  `B-08-11` commit, then `B-08-12` phase-end pass.**
 
 - **F03 ACCEPT (rework loop 0)** (`features/F03-readiness-and-r15-r22-gate.md`, DR-104): QA **PASS**,
   **0 blocker / 0 major / 0 minor**, **AC-F03-1…9 all PASS**; F03 acceptance **12 files / 49 tests ×2**
@@ -115,7 +143,12 @@
 - Decisions **DR-100 … DR-103** recorded at the gates/amendments: DR-100 F01 ACCEPT, DR-101 F02 SEND BACK
   (rework loop 1), DR-102 F02 ACCEPT at round 2 (commit `B-08-08`), **DR-103** F03 pre-gate amendment
   (the two phase-08 QA source pins QA-owned for exact/stricter F03 updates); **DR-104** F03 ACCEPT
-  (rework loop 0, `B-08-09` as-is config gap, `B-08-10` F03 commit).
+  (rework loop 0, `B-08-09` as-is config gap, `B-08-10` F03 commit); **DR-105** F04 ACCEPT (rework loop
+  0, all four features ACCEPT, `B-08-04` closed, REQ-F04-3 draft pass-through accepted as documented,
+  `B-08-11` F04 commit, `B-08-12` the DR-98 phase-end pass).
+- Phase-end (DR-98, `B-08-12`): one cross-phase guard re-pin pass, one fresh clone, one full Phase 01–08
+  regression, then one PM phase report/gate and stop for owner review. **No phase-end item was claimed at
+  any feature gate; the whole pass sits here.**
 - F01 developer report received: 44 colocated coach-engine tests + 35 shared tests green, lint/typecheck
   (8 `Done`)/format/build green, root `pnpm test` 2646/2649 with only the 3 stale shared `agent.test.ts`
   assertion groups; remaining failures are the pre-authorized QA pins plus the DR-99 B property pin.

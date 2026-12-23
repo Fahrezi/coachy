@@ -1,6 +1,41 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01, F02 and F03 of four ACCEPT;
+- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01, F02, F03 and F04 of four
+  ACCEPT (all features); next = the DR-98 phase-end pass**, not blocked, no escalation open;
+  `DR-95 … DR-105`):** branch `phase-08-engine`. **F04 gate ACCEPT (rework loop 0)** —
+  `docs/reports/phase-08/features/F04-evaluate-property-integration-gate.md` (**DR-105**): QA **PASS**,
+  **0 blocker / 0 major / 0 minor**, **AC-F04-1…9 all PASS**; `RULES` (frozen 22 entries, `R01…R22` order,
+  module-load completeness check), `evaluate` (exactly `{ advice, adjustments }`, id-ordered,
+  deterministic, pure, non-mutating, fail-closed `RangeError`; rule `AdjustmentDraft`s returned unchanged
+  per REQ-F04-3) and the final **9**-name barrel (`ENGINE_CONFIG`, `proposeAdjustment`,
+  `validateAdjustment`, `applyAdjustment`, `undoAdjustment`, `AdjustmentValidationError`,
+  `computeReadiness`, `evaluate`, `RULES`); **10,000-case** seeded property suite (guardrails, strength
+  floor in `peak`/`taper`/red/pain, 12-step sequences with undo, determinism, non-mutation); F04
+  acceptance **3 files / 17 tests ×2** (cap 50) + **1** `node --test` guard file 10/10 ×2; phase-08 runner
+  **35 files / 164 tests** (F01 50, F02 48, F03 49, F04 17); F04 pins 10/10, F01 pins **11/11 ×2**, F02
+  pins **22/22 ×2**, F03 pins **17/17 ×2**, `tests/f01/workspace-contract` **59/59 ×2** (barrel 7 → 9,
+  flat `src` 13 → 15, `src/rules` 48 → 50, `./rules` arm tightened to exactly `./rules/registry` exporting
+  only `RULES`; exact/stricter, nothing weakened, `f04-source-pins` green unedited); coach-engine colocated
+  **32 files / 163 tests** (was 156); root `install --frozen-lockfile` / `lint` / `format:check` 0,
+  `typecheck` **8** `Done`, `pnpm test` **143 files / 2769 tests** ×2 `NODE_ENV`, `build` 0 (precache 8 /
+  973.70 KiB). Scope held: `src` **15** flat + **50** `src/rules`; dev wrote only F04 Allowed Files; QA
+  wrote only `tests/phase-08/f04-evaluate-integration/**` (7 files), the four pre-authorized guard pins
+  and its report; `tests/f01/lib.mjs` untouched. Rulings: REQ-F04-3 draft pass-through **ACCEPT as
+  documented**; **`B-08-04` CLOSED** (`repeat_week` copies keep the DR-100 A exemption in the property
+  suite while every other guardrail stays asserted; no copied target faster than the allowance shown);
+  `B-08-06`/`B-08-09` unchanged (later config pass); `tests/f01/clean-clone.test.mjs` not run, no mutation
+  testing — fresh clone and full Phase 01–08 regression ride on DR-98's **one** phase-end pass. **F04
+  commit AUTHORIZED → `B-08-11`** (`phase-08: evaluate, rule registry, final barrel [F04]`, explicit paths
+  only, never `git add -A`); F01/F02/F03 commits landed (`51dc69d`, `d6c8c29`, `89f9de7`). **New `B-08-12`
+  = the DR-98 phase-end pass:** one cross-phase guard re-pin pass + one fresh `git clone` outside the repo
+  + one full Phase 01–08 regression (root install/lint/format/typecheck 8 `Done`/`test` ×4 `NODE_ENV`/
+  build, `tests/f01…f07`, phase-02/03/04 runners isolated, phase-08 runner, zero `not ok`), then one PM
+  `phase-report.md` + `phase-gate.md` and **stop for owner review**; no milestone tag. F01 ACCEPT (DR-100,
+  `B-08-01`), F02 ACCEPT at rework loop 1 round 2 (DR-102, `B-08-08`) and F03 ACCEPT at rework loop 0
+  (DR-104, `B-08-10`) stand; F02's rework budget spent and closed, F01/F03/F04 unspent. **No code, test,
+  config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.**
+
+- *(Superseded — Phase 08 F03 gate ACCEPT, DR-104; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01, F02 and F03 of four ACCEPT;
   F04 of four next (not opened)**, not blocked, no escalation open; `DR-95 … DR-104`):** branch
   `phase-08-engine`. **F03 gate ACCEPT (rework loop 0)** —
   `docs/reports/phase-08/features/F03-readiness-and-r15-r22-gate.md` (**DR-104**): QA **PASS**, **0

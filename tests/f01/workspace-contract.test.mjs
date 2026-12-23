@@ -728,8 +728,11 @@ describe('REQ-F01-7 placeholder packages', () => {
     // 11 F01 files, and the rules directory is pinned as an exact file set. F03 grows
     // this same arm additively (F03 card §"Pre-authorized QA Pins"): the flat set gains
     // `readiness{,.test}.ts` (13 files) and the rules directory gains the 8 R15-R22
-    // rule pairs plus `strength-helpers{,.test}.ts` (48 files). Nothing removed or lowered.
-    it('src holds the F01 + F03 flat file set (13 files) plus the exact rules directory (48 files)', () => {
+    // rule pairs plus `strength-helpers{,.test}.ts` (48 files). F04 grows the same arm
+    // additively (F04 card §"Pre-authorized QA Pins"): the flat set gains
+    // `evaluate{,.test}.ts` (15 files) and the rules directory gains
+    // `registry{,.test}.ts` (50 files). Nothing removed or lowered.
+    it('src holds the F01 + F03 + F04 flat file set (15 files) plus the exact rules directory (50 files)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries
@@ -753,6 +756,8 @@ describe('REQ-F01-7 placeholder packages', () => {
           'adjustment-validate.ts',
           'config.test.ts',
           'config.ts',
+          'evaluate.test.ts',
+          'evaluate.ts',
           'index.test.ts',
           'index.ts',
           'readiness.test.ts',
@@ -817,6 +822,8 @@ describe('REQ-F01-7 placeholder packages', () => {
           'r21-strength-to-run-conflict.ts',
           'r22-low-feel-streak.test.ts',
           'r22-low-feel-streak.ts',
+          'registry.test.ts',
+          'registry.ts',
           'rule-helpers.test.ts',
           'rule-helpers.ts',
           'strength-helpers.test.ts',
@@ -838,6 +845,8 @@ describe('REQ-F01-7 placeholder packages', () => {
       'adjustment-validate.test.ts': ['@coach/fitness', '@coach/shared', 'vitest'],
       'config.ts': ['@coach/shared'],
       'config.test.ts': ['@coach/shared', 'vitest'],
+      'evaluate.ts': ['@coach/shared'],
+      'evaluate.test.ts': ['@coach/fitness', '@coach/shared', 'vitest'],
       'index.ts': [],
       'index.test.ts': ['vitest'],
       'readiness.ts': ['@coach/shared'],

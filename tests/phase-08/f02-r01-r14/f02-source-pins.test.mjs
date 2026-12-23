@@ -11,7 +11,8 @@
  *   `any`, node builtins, zod or third-party imports;
  * - thresholds come from the shared `ENGINE_CONFIG` (`../config`) — directly or through
  *   `./rule-helpers` — and `REVIEW_CONFIG` is never re-declared;
- * - the coach-engine barrel is unchanged in F02 (no rule export, no `./rules` re-export).
+ * - the coach-engine barrel is unchanged in F02 (no rule export, no `./rules` re-export);
+ *   Phase 08 F04 later adds exactly `RULES` from `./rules/registry` (REQ-F04-4).
  *
  * The existing `tests/f01/workspace-contract.test.mjs` coach-engine `src` file-set arm is
  * pre-authorized for a separate additive extension (F02 card, "Pre-authorized QA Pins");
@@ -48,7 +49,8 @@ const RULE_FILES = [
 ];
 
 // Phase 08 F03 (DR-103 authorization, exact/stricter): the flat src set is F01's 11 files
-// plus the `readiness{,.test}.ts` pair (REQ-F03-1), 13 files total.
+// plus the `readiness{,.test}.ts` pair (REQ-F03-1), 13 files total. Phase 08 F04 (F04 card
+// pre-authorized pin): the flat src set gains `evaluate{,.test}.ts` (REQ-F04-2), 15 files.
 const F01_SRC_FILES = [
   'adjustment-apply.test.ts',
   'adjustment-apply.ts',
@@ -58,6 +60,8 @@ const F01_SRC_FILES = [
   'adjustment-validate.ts',
   'config.test.ts',
   'config.ts',
+  'evaluate.test.ts',
+  'evaluate.ts',
   'index.test.ts',
   'index.ts',
   'readiness.test.ts',
@@ -66,12 +70,15 @@ const F01_SRC_FILES = [
 ];
 
 // Phase 08 F03 (DR-103 authorization, exact/stricter): the barrel gains `computeReadiness`
-// (REQ-F03-11), so the exact runtime surface is seven names.
+// (REQ-F03-11). Phase 08 F04 (F04 card pre-authorized pin): the barrel gains `evaluate` and
+// `RULES` (REQ-F04-4), so the exact runtime surface is nine names.
 const EXPECTED_BARREL_RUNTIME = [
   'AdjustmentValidationError',
   'ENGINE_CONFIG',
+  'RULES',
   'applyAdjustment',
   'computeReadiness',
+  'evaluate',
   'proposeAdjustment',
   'undoAdjustment',
   'validateAdjustment',
@@ -170,7 +177,7 @@ function rulesProductionFiles() {
 }
 
 describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
-  it('holds the exact 48-file rules inventory: 22 rule pairs (F02 14 + F03 8) and the two helper pairs', () => {
+  it('holds the exact 50-file rules inventory: 22 rule pairs (F02 14 + F03 8) plus the two helper pairs and the F04 registry pair', () => {
     assert.ok(existsSync(RULES_DIR), 'packages/coach-engine/src/rules must exist');
 
     const entries = listFiles(RULES_DIR);
@@ -188,6 +195,8 @@ describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
       ...RULE_FILES.flatMap(([, , base]) => [`${base}.ts`, `${base}.test.ts`]),
       ...F03_RULE_FILES.flatMap((base) => [`${base}.ts`, `${base}.test.ts`]),
       ...HELPER_FILES,
+      'registry.ts',
+      'registry.test.ts',
     ];
 
     for (const file of required) {
@@ -196,10 +205,10 @@ describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
 
     const extras = names.filter((name) => !required.includes(name));
     assert.deepStrictEqual(extras, [], `unexpected files in src/rules: ${extras.join(', ')}`);
-    assert.deepStrictEqual(names, [...required].sort(), 'src/rules exact 48-file inventory');
+    assert.deepStrictEqual(names, [...required].sort(), 'src/rules exact 50-file inventory');
   });
 
-  it('leaves the F01 + F03 flat src file set exact and adds only the rules directory', () => {
+  it('leaves the F01 + F03 + F04 flat src file set exact and adds only the rules directory', () => {
     const entries = listFiles(ENGINE_SRC);
     assert.deepStrictEqual(
       entries
@@ -215,7 +224,7 @@ describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
         .map((entry) => entry.name)
         .sort(),
       [...F01_SRC_FILES].sort(),
-      'the flat src file set must stay the exact 13-file F01 + F03 list',
+      'the flat src file set must stay the exact 15-file F01 + F03 + F04 list',
     );
   });
 
@@ -428,7 +437,7 @@ describe('REQ-F02-2 — thresholds come from ENGINE_CONFIG / shared REVIEW_CONFI
 describe('REQ-F02-1 / AC-F02-7 — the coach-engine barrel stays an F01 barrel (no rule export in F02)', () => {
   const barrel = readText(join(ENGINE_SRC, 'index.ts'));
 
-  it('exports exactly the seven F01 + F03 runtime names and never re-exports ./rules', () => {
+  it('exports exactly the nine F01 + F03 + F04 runtime names and only RULES from ./rules/registry', () => {
     const runtime = [...barrel.matchAll(/^export\s+\{([^}]*)\}\s+from/gm)]
       .flatMap((match) => match[1].split(','))
       .map((name) => name.trim())
@@ -436,10 +445,29 @@ describe('REQ-F02-1 / AC-F02-7 — the coach-engine barrel stays an F01 barrel (
       .sort();
 
     assert.deepStrictEqual(runtime, [...EXPECTED_BARREL_RUNTIME].sort());
+    const ruleModules = [
+      ...barrel.matchAll(
+        /^export\s+(?:type\s+)?\{([^}]*)\}\s+from\s+['"](\.\/rules\/[^'"]+)['"]/gm,
+      ),
+    ];
+    assert.equal(ruleModules.length, 1, 'the barrel must re-export exactly one ./rules module');
     assert.equal(
-      /['"]\.\/rules\//.test(barrel),
-      false,
-      'index.ts must not re-export anything from ./rules in F02',
+      ruleModules[0][2],
+      './rules/registry',
+      'the only ./rules re-export must be ./rules/registry',
+    );
+    assert.deepStrictEqual(
+      ruleModules[0][1]
+        .split(',')
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0),
+      ['RULES'],
+      'the ./rules/registry re-export must carry only RULES (no individual rule object)',
+    );
+    assert.deepStrictEqual(
+      [...new Set([...barrel.matchAll(/['"](\.\/rules\/[^'"]+)['"]/g)].map((match) => match[1]))],
+      ['./rules/registry'],
+      'no other ./rules module may be referenced by the barrel',
     );
     assert.equal(/^\s*export\s+default\s/m.test(barrel), false, 'no default export allowed');
     assert.equal(/^\s*import\s/m.test(barrel), false, 'the barrel must not import anything');

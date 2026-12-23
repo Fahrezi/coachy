@@ -5921,3 +5921,84 @@ moves.
   (config pass, non-blocking) and the DR-98 phase-end pass. Nothing merged, no tag, no deploy or secret
   command, no `OWNER_APPROVED.md`. This record touches only the gate, `state.md`, `status.md`,
   `backlog.md`, this file, `time-log.md` and `memory-bank/{activeContext,progress}.md`.
+
+## DR-105: F04 gate — ACCEPT (rework loop 0), all four features ACCEPT, `B-08-04` closed, F04 commit authorized, next the DR-98 phase-end pass
+
+- **A. Decision.** F04 is **ACCEPT at rework loop 0**. QA verdict **PASS**, **0 blocker / 0 major / 0
+  minor**, **AC-F04-1 … AC-F04-9 all PASS**; **17** Vitest acceptance tests (3 files, cap 50) + **1**
+  `node --test` guard file 10/10, and the **10,000-case** seeded property suite. No rework loop consumed
+  for F04 (budget unspent). **All four Phase 08 features are now ACCEPT** (F01 DR-100, F02 DR-102, F03
+  DR-104, F04 here). No REQ, AC, interface, cap or threshold moved. PM made no code, test, config or git
+  write and did not re-run QA's suites. Gate:
+  `docs/reports/phase-08/features/F04-evaluate-property-integration-gate.md`.
+- **B. Evidence accepted (not re-run by PM).** `RULES` = frozen 22-entry registry in exact `R01…R22`
+  order (unique non-empty id/code/why, module-load completeness check); `evaluate` returns exactly
+  `{ advice, adjustments }`, runs every rule in registry order with the same context, id-ordered,
+  deterministic, pure, non-mutating, fail-closed `RangeError` on malformed `now`/required context; final
+  barrel relative-only with the exact **9**-name runtime surface (`ENGINE_CONFIG`, `proposeAdjustment`,
+  `validateAdjustment`, `applyAdjustment`, `undoAdjustment`, `AdjustmentValidationError`,
+  `computeReadiness`, `evaluate`, `RULES`), no individual rule export. Property suite (mulberry32, ≤ 10
+  `it` blocks): every `validateAdjustment`-accepted draft applied via `applyAdjustment` keeps all
+  guardrails (weekly +10 %/template cap +0.11 km, race date immutable, past/horizon sessions
+  byte-identical, mutable-window containment, one per rolling 7 days unless red, no
+  faster-than-allowance target); no `strength_increase_weight`/`strength_add_set` survives
+  `peak`/`taper`, red readiness or a pain alert; 12-step red-readiness sequences keep every guardrail
+  with `undoAdjustment` restoring each step; `computeReadiness` deterministic; repeated `evaluate`
+  deep-equal on deep-frozen inputs. Suites: F04 acceptance **3 files / 17 tests ×2** + guard **10/10
+  ×2**; phase-08 runner **35 files / 164 tests** (F01 50, F02 48, F03 49, F04 17); F04 pins 10/10, F01
+  pins **11/11 ×2**, F02 pins **22/22 ×2**, F03 pins **17/17 ×2**, `tests/f01/workspace-contract`
+  **59/59 ×2**, `tests/f04/dependency-contract` 9/9, `tests/f01/scope-boundary` 7/7; coach-engine
+  colocated **32 files / 163 tests** (was 156); root `install --frozen-lockfile` / `lint` /
+  `format:check` 0, `typecheck` **8** `Done`, `pnpm test` **143 files / 2769 tests** ×2 `NODE_ENV`
+  (unset, `production`), `build` 0 (precache 8 / 973.70 KiB, unchanged).
+- **C. QA's applied pre-authorized pins ACCEPTED.** Barrel runtime **7 → 9** (`+ RULES`, `+ evaluate`) in
+  `f01/f02/f03-source-pins.test.mjs` (11/11, 22/22, 17/17 ×2 after 10/11, 19/22, 15/17); flat `src`
+  **13 → 15** (`evaluate{,.test}.ts`); `src/rules` **48 → 50** exact (`registry{,.test}.ts`); the
+  "no `./rules` re-export" arm in `f02`/`f03` tightened to "exactly one `./rules` module =
+  `./rules/registry`, exporting only `RULES`"; `workspace-contract.test.mjs` coach-engine `src` 15 +
+  `src/rules` 50 + import allowlist (`57/59 → 59/59`). Before → after per arm in the QA report; every
+  `deepStrictEqual` exact set kept; nothing deleted, lowered, skipped or regex-widened; F02/F03-only
+  arms intact; `f04-source-pins.test.mjs` green unedited; `tests/f01/lib.mjs` untouched. Scope held:
+  `src` **15** flat + **50** `src/rules`; dev wrote only the F04 Allowed Files; QA wrote only
+  `tests/phase-08/f04-evaluate-integration/**` (7 files), the four pre-authorized guard pins and its
+  report; no other package, `apps/**`, `db/`, `templates/`, root config or `pnpm-lock.yaml` change.
+- **D. Rulings.** REQ-F04-3 (rule `AdjustmentDraft`s returned unchanged, no `proposeAdjustment`-equivalent
+  normalization; `validateAdjustment`/`applyAdjustment` remain the caller's step): **ACCEPT as
+  documented** — the card's own ruling, confirmed in the dev report and exercised by the property suite.
+  **`B-08-04` CLOSED** — the QA suite carries the DR-100 A `repeat_week` pace/intensity exemption inside
+  the 10,000-case guardrail sweep while weekly volume, race date, one-per-week and past freeze stay
+  asserted, and **no copied target faster than the allowance was shown**, so F01 does not reopen.
+  `B-08-06` and `B-08-09` **unchanged, open, non-blocking** (later F01/PM config pass); F04 adds no new
+  module-local threshold object. `tests/f01/clean-clone.test.mjs` not run, no mutation testing, no
+  timezone matrix — **record only** per DR-98 caps; the fresh clone and the full Phase 01–08 regression
+  ride on the **one** phase-end pass.
+- **E. Commit (`B-08-11`).** F04 is uncommitted at gate time; **commit AUTHORIZED**:
+  `phase-08: evaluate, rule registry, final barrel [F04]` with **explicit paths only, never
+  `git add -A`** — `packages/coach-engine/src/{evaluate.ts,evaluate.test.ts,rules/registry.ts,
+  rules/registry.test.ts,index.ts,index.test.ts}`, `tests/phase-08/f04-evaluate-integration/**` (7 QA
+  files), `tests/f01/workspace-contract.test.mjs`,
+  `tests/phase-08/f01-engine-foundation/f01-source-pins.test.mjs`,
+  `tests/phase-08/f02-r01-r14/f02-source-pins.test.mjs`,
+  `tests/phase-08/f03-readiness-r15-r22/f03-source-pins.test.mjs`,
+  `docs/reports/phase-08/features/F04-evaluate-property-integration{,-dev-report,-test-report,-gate}.md`,
+  `docs/reports/phase-08/{state.md,time-log.md}`, `docs/reports/{decisions.md,status.md,backlog.md}`,
+  `memory-bank/{activeContext,progress}.md`. `.commandcode/taste/taste.md` and `.openidea/` stay out.
+  F01/F02/F03 commits have landed (`51dc69d`, `d6c8c29`, `89f9de7`); F04 is the last feature commit of
+  the phase. F04's fresh-clone re-check rides on the DR-98 phase-end pass, not claimed here.
+- **F. Next — the DR-98 phase-end pass, `B-08-12` (one pass).** No feature remains. QA runs exactly one
+  pass: **(1)** one cross-phase guard re-pin pass (`B-08-02`'s optional `tests/f01/lib.mjs` consolidation
+  in scope; exact sets kept, nothing weakened); **(2)** one fresh `git clone` outside the repo at the
+  F01–F04 HEAD; **(3)** one full Phase 01–08 regression (root `install --frozen-lockfile`, `lint`,
+  `format:check`, `typecheck` **8** `Done`, `test` in all four `NODE_ENV` values, `build`, `tests/f01…f07`
+  with build-bearing suites sequential per `B-03-05`, `tests/f04`, the phase-02/03/04 runners isolated,
+  the phase-08 runner, every `node --test` claim with zero `not ok`, `tests/f01/clean-clone.test.mjs`
+  green); **(4)** one PM `phase-report.md` + `phase-gate.md`, then **stop for owner review**
+  (`awaiting_owner`). No milestone tag (`m1-ready` only after Phase 11 owner approval), no merge, no
+  deploy or secret command, no `OWNER_APPROVED.md`. That one clone closes the fresh-clone half of
+  `B-08-01`, `B-08-08`, `B-08-10` and `B-08-11`.
+- **G. Position.** Phase 08 stays `in_progress` — **F01, F02, F03 and F04 ACCEPT (all four features)**,
+  rework loops spent 0 on F01/F03/F04 and 1-and-closed on F02, not blocked, no escalation open. Open
+  backlog: `B-08-11` (F04 commit), `B-08-12` (phase-end pass), `B-08-06`/`B-08-09` (config pass, as-is),
+  `B-08-02` (optional `lib.mjs` consolidation); `B-08-04` closed. Nothing merged, no tag, no deploy or
+  secret command, no `OWNER_APPROVED.md`. This record touches only the gate, `state.md`, `status.md`,
+  `backlog.md`, this file, `time-log.md` and `memory-bank/{activeContext,progress}.md`.

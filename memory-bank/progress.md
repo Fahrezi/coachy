@@ -10,8 +10,21 @@
 
 ### M1
 - [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **in_progress** (`phase-08-engine`,
-  **F01, F02 and F03 of four ACCEPT; F04 of four next (not opened)**, not blocked): plan + state + four
-  cards (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`), **DR-95 … DR-104** recorded
+  **F01, F02, F03 and F04 of four ACCEPT (all features); next = the DR-98 phase-end pass**, not blocked):
+  plan + state + four cards (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`),
+  **DR-95 … DR-105** recorded (**DR-105 F04 gate ACCEPT at rework loop 0** — QA **PASS**, 0 blocker / 0
+  major / 0 minor, AC-F04-1…9 all PASS; `RULES` 22 entries `R01…R22`, `evaluate` exactly
+  `{ advice, adjustments }` deterministic/pure/non-mutating/fail-closed, rule drafts unchanged per
+  REQ-F04-3, final **9**-name barrel; **10,000-case** seeded property suite (guardrails, strength floor in
+  `peak`/`taper`/red/pain, 12-step sequences with undo, determinism, non-mutation); F04 acceptance **3
+  files / 17 tests ×2** + 1 guard file 10/10 ×2, phase-08 runner **35 files / 164 ×2**, F04 pins 10/10,
+  F01 pins 11/11, F02 pins 22/22, F03 pins 17/17, workspace-contract 59/59 (barrel 7 → 9, flat `src`
+  13 → 15, `src/rules` 48 → 50, `./rules` arm tightened), coach-engine colocated **32 files / 163**, root
+  `pnpm test` **143 files / 2769** ×2 `NODE_ENV`, typecheck 8 `Done`, build 0 (precache 8 / 973.70 KiB);
+  rulings: REQ-F04-3 draft pass-through accepted as documented, **`B-08-04` CLOSED**, `B-08-06`/`B-08-09`
+  unchanged; **F04 commit AUTHORIZED `B-08-11`**, **new `B-08-12` = the DR-98 phase-end pass** — one
+  cross-phase guard re-pin pass + one fresh clone + one full Phase 01–08 regression, then PM phase
+  report/gate and stop for owner review); **DR-95 … DR-104** recorded
   (scope/cards, two workspace links in `packages/coach-engine`, contract defaults, test layout/caps/
   pre-authorized pins, DR-99 F01 amendments, DR-100 F01 gate rulings, DR-101 F02 gate SEND BACK, DR-102
   F02 gate ACCEPT, DR-103 F03 pre-gate pins (`tests/phase-08/f01-engine-foundation/f01-source-pins.test.mjs`,

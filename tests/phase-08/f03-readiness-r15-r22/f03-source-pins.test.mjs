@@ -3,9 +3,10 @@
  * AC-F03-8; DR-95, DR-97, DR-98).
  *
  * Static, durable checks over the delivered F03 tree:
- * - the F01 flat `src` file set plus the `readiness{,.test}.ts` pair, and `src/rules`
- *   holding the 14 F02 pairs (+ `rule-helpers{,.test}.ts`), the 8 F03 pairs and the
- *   optional `strength-helpers{,.test}.ts` — nothing else;
+ * - the F01 flat `src` file set plus the `readiness{,.test}.ts` pair (and F04's
+ *   `evaluate{,.test}.ts` pair — updated only as a stale pin), and `src/rules` holding the
+ *   14 F02 pairs (+ `rule-helpers{,.test}.ts`), the 8 F03 pairs, `strength-helpers{,.test}.ts`
+ *   and F04's `registry{,.test}.ts` (50 files) — nothing else;
  * - every F03 rule module exports its `R15`…`R22` `Rule` object with the exact `id`,
  *   `code`, non-empty plain-English `why` and an `evaluate`, importing `Rule` from
  *   `../types`; every F03 module (`readiness.ts` + the 8 rules + optional helper) has a
@@ -17,7 +18,8 @@
  * - F03 production source is pure: no clock, randomness, I/O, DOM, network, logging,
  *   `any`, node builtins, zod or third-party imports; thresholds come from
  *   `ENGINE_CONFIG` / the shared `REVIEW_CONFIG` — never re-declared or copied;
- * - the barrel adds only `computeReadiness` (F01's six runtime names + it = 7) and keeps
+ * - the barrel adds `computeReadiness` in F03 (F01's six runtime names + it = 7) and
+ *   F04 adds `evaluate` + `RULES` (9 names, only `RULES` from `./rules/registry`), keeping
  *   the type-only `./types` re-export; `index.test.ts` covers the new export.
  *
  * Deterministic, read-only, no network.
@@ -89,15 +91,20 @@ const F01_SRC_FILES = [
 /** The F03 flat src additions (REQ-F03-1, REQ-F03-11). */
 const F03_SRC_FILES = ['readiness.test.ts', 'readiness.ts'];
 
+/** The F04 flat src additions (REQ-F04-2; F04 card pre-authorized pin). */
+const F04_SRC_FILES = ['evaluate.test.ts', 'evaluate.ts'];
+
 /** The optional F03 strength helper pair (REQ-F03-9). */
 const OPTIONAL_HELPER_FILES = ['strength-helpers.ts', 'strength-helpers.test.ts'];
 
-/** F01's six runtime exports plus `computeReadiness` (REQ-F03-11). */
+/** F01's six runtime exports plus `computeReadiness` (REQ-F03-11) plus F04 `evaluate`/`RULES`. */
 const EXPECTED_BARREL_RUNTIME = [
   'AdjustmentValidationError',
   'ENGINE_CONFIG',
+  'RULES',
   'applyAdjustment',
   'computeReadiness',
+  'evaluate',
   'proposeAdjustment',
   'undoAdjustment',
   'validateAdjustment',
@@ -183,7 +190,7 @@ function f03ProductionPaths() {
  * ------------------------------------------------------------------------------------------- */
 
 describe('REQ-F03-1 / REQ-F03-2 — F03 tree inventory (AC-F03-1, AC-F03-2)', () => {
-  it('adds only readiness{,.test}.ts to the flat src set and the 8 rule pairs (+ optional strength-helpers pair) to src/rules', () => {
+  it('adds only readiness{,.test}.ts and F04 evaluate{,.test}.ts to the flat src set and pins the exact 50-file src/rules inventory', () => {
     assert.ok(existsSync(RULES_DIR), 'packages/coach-engine/src/rules must exist');
 
     const srcEntries = listFiles(ENGINE_SRC);
@@ -200,8 +207,8 @@ describe('REQ-F03-1 / REQ-F03-2 — F03 tree inventory (AC-F03-1, AC-F03-2)', ()
         .filter((entry) => entry.isFile())
         .map((entry) => entry.name)
         .sort(),
-      [...F01_SRC_FILES, ...F03_SRC_FILES].sort(),
-      'the flat src file set is F01 (11 files) plus readiness{,.test}.ts',
+      [...F01_SRC_FILES, ...F03_SRC_FILES, ...F04_SRC_FILES].sort(),
+      'the flat src file set is F01 (11) + F03 readiness{,.test}.ts + F04 evaluate{,.test}.ts = 15',
     );
 
     const ruleEntries = listFiles(RULES_DIR);
@@ -218,14 +225,14 @@ describe('REQ-F03-1 / REQ-F03-2 — F03 tree inventory (AC-F03-1, AC-F03-2)', ()
     const required = [
       ...F02_RULE_FILES.flatMap((base) => [`${base}.ts`, `${base}.test.ts`]),
       ...RULE_FILES.flatMap(([, , base]) => [`${base}.ts`, `${base}.test.ts`]),
+      ...OPTIONAL_HELPER_FILES,
+      'registry.ts',
+      'registry.test.ts',
     ];
     for (const file of required) {
       assert.ok(names.includes(file), `missing delivered file src/rules/${file}`);
     }
-    const extras = names.filter(
-      (name) => !required.includes(name) && !OPTIONAL_HELPER_FILES.includes(name),
-    );
-    assert.deepStrictEqual(extras, [], `unexpected files in src/rules: ${extras.join(', ')}`);
+    assert.deepStrictEqual(names, [...required].sort(), 'src/rules exact 50-file inventory');
   });
 });
 
@@ -510,7 +517,7 @@ describe('REQ-F03-10 — thresholds come from ENGINE_CONFIG / the shared REVIEW_
 describe('REQ-F03-11 — the barrel adds only computeReadiness and its types', () => {
   const barrel = readText(join(ENGINE_SRC, 'index.ts'));
 
-  it('exports exactly the seven F01 + F03 runtime names and never re-exports ./rules', () => {
+  it('exports exactly the nine F01 + F03 + F04 runtime names and only RULES from ./rules/registry', () => {
     const runtime = [...barrel.matchAll(/^export\s+\{([^}]*)\}\s+from/gm)]
       .flatMap((match) => match[1].split(','))
       .map((name) => name.trim())
@@ -523,10 +530,29 @@ describe('REQ-F03-11 — the barrel adds only computeReadiness and its types', (
       /^export\s+\{[^}]*\bcomputeReadiness\b[^}]*\}\s+from\s+['"]\.\/readiness['"]/m,
       'the barrel must re-export computeReadiness from ./readiness',
     );
+    const ruleModules = [
+      ...barrel.matchAll(
+        /^export\s+(?:type\s+)?\{([^}]*)\}\s+from\s+['"](\.\/rules\/[^'"]+)['"]/gm,
+      ),
+    ];
+    assert.equal(ruleModules.length, 1, 'the barrel must re-export exactly one ./rules module');
     assert.equal(
-      /['"]\.\/rules\//.test(barrel),
-      false,
-      'index.ts must not re-export anything from ./rules',
+      ruleModules[0][2],
+      './rules/registry',
+      'the only ./rules re-export must be ./rules/registry',
+    );
+    assert.deepStrictEqual(
+      ruleModules[0][1]
+        .split(',')
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0),
+      ['RULES'],
+      'the ./rules/registry re-export must carry only RULES (no individual rule object)',
+    );
+    assert.deepStrictEqual(
+      [...new Set([...barrel.matchAll(/['"](\.\/rules\/[^'"]+)['"]/g)].map((match) => match[1]))],
+      ['./rules/registry'],
+      'no other ./rules module may be referenced by the barrel',
     );
     assert.equal(/^\s*export\s+default\s/m.test(barrel), false, 'no default export allowed');
     assert.equal(/^\s*import\s/m.test(barrel), false, 'the barrel must not import anything');
