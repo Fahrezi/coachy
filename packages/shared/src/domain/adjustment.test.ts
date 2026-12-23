@@ -101,31 +101,29 @@ function buildParams(count: number): Record<string, number> {
 }
 
 describe('adjustmentTypeSchema (REQ-F06-2, AC-F06-2)', () => {
-  it('accepts exactly the four v2 §5.4 adjustment types', () => {
+  it('accepts exactly the twelve adjustment types (four existing + eight Phase 8)', () => {
     expect([...adjustmentTypeSchema.options]).toEqual([
       'repeat_week',
       'adjust_pace',
       'swap_days',
       'reduce_volume',
+      'swap_quality_for_easy',
+      'add_rest_day',
+      'extend_recovery',
+      'strength_increase_weight',
+      'strength_add_set',
+      'strength_hold',
+      'strength_reduce',
+      'strength_move_earlier',
     ]);
 
-    for (const type of ['repeat_week', 'adjust_pace', 'swap_days', 'reduce_volume']) {
+    for (const type of adjustmentTypeSchema.options) {
       expect(adjustmentTypeSchema.safeParse(type).success, type).toBe(true);
     }
   });
 
-  it('rejects the Review §6.2 types that belong to Phase 8 (DR-02)', () => {
-    const laterTypes = [
-      'swap_quality_for_easy',
-      'extend_recovery',
-      'strength_hold',
-      'strength_reduce',
-      'strength_add_set',
-      'strength_increase_weight',
-      'strength_move_earlier',
-    ];
-
-    for (const type of laterTypes) {
+  it('rejects unknown ids, including the Addendum alias and the no-op keep', () => {
+    for (const type of ['adjust_pace_slower', 'keep', 'strength_pause', 'move_race']) {
       expect(adjustmentTypeSchema.safeParse(type).success, type).toBe(false);
     }
   });
@@ -144,7 +142,7 @@ describe('adjustmentTypeSchema (REQ-F06-2, AC-F06-2)', () => {
     }
   });
 
-  it('infers the four-member union type', () => {
+  it('infers the twelve-member union type', () => {
     const type: AdjustmentType = 'adjust_pace';
     expect(adjustmentTypeSchema.safeParse(type).success).toBe(true);
   });
@@ -273,7 +271,7 @@ describe('adjustmentSchema — shape and happy path (REQ-F06-3, AC-F06-3)', () =
   });
 
   it('accepts every adjustment type', () => {
-    for (const type of ['repeat_week', 'adjust_pace', 'swap_days', 'reduce_volume']) {
+    for (const type of adjustmentTypeSchema.options) {
       expect(adjustmentSchema.safeParse(withAdjustment({ type })).success, type).toBe(true);
     }
   });
@@ -444,10 +442,13 @@ describe('@coach/shared barrel — F06 adjustment exports (REQ-F06-9)', () => {
     expect(barrel.adjustmentSchema).toBe(adjustmentSchema);
   });
 
-  it('validates an adjustment record through the barrel', () => {
+  it('validates every adjustment type through the barrel and rejects unknown ids', () => {
     expect(barrel.adjustmentSchema.safeParse(PROPOSED).success).toBe(true);
     expect(
       barrel.adjustmentSchema.safeParse(withAdjustment({ type: 'strength_hold' })).success,
+    ).toBe(true);
+    expect(
+      barrel.adjustmentSchema.safeParse(withAdjustment({ type: 'strength_pause' })).success,
     ).toBe(false);
   });
 });

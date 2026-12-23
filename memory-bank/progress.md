@@ -9,6 +9,27 @@
 ## Phase Checklist
 
 ### M1
+- [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **in_progress** (`phase-08-engine`,
+  **F01 of four ACCEPT at rework loop 0; now F02 of four**, rework loop 0, not blocked): plan + state +
+  four cards (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`), **DR-95 … DR-100**
+  recorded (scope/cards, two workspace links in `packages/coach-engine`, contract defaults, test
+  layout/caps/pre-authorized pins, DR-99 F01 amendments, DR-100 F01 gate rulings). **F01 gate ACCEPT**
+  (`features/F01-engine-foundation-adjustment-pipeline-gate.md`): QA **PASS**, **0 blocker / 0 major / 0
+  minor**, AC-F01-1…11 all PASS; F01 Vitest **50/50 ×2** (5 files, cap 50/50) + **1** guard file
+  (11/11 ×2); coach-engine colocated 5 files / 43 tests; root `pnpm install --frozen-lockfile` / `lint` /
+  `format:check` 0, `typecheck` **8** `Done`, `pnpm test` **116 files / 2649 tests** ×2 `NODE_ENV`,
+  `build` 0 (precache 8 / **973.70 KiB**, record only). Pins updated exact/additive
+  (`tests/f01/workspace-contract` 59/59, `tests/f04/dependency-contract` 9/9, `tests/phase-02/f01-…`
+  13/13, `tests/phase-02/f06-…` 132/132, `tests/phase-02/f11-…` 19/19, `tests/phase-04/f07-…` 15/15);
+  `tests/f01/lib.mjs` byte-identical. **DR-99 A applied by the developer** (`agent.test.ts` 52/52);
+  **DR-99 B applied by QA** — read as "the pick lists naming now-valid ids" (**4**, not 2; PM omission
+  `B-08-03` closed). `repeat_week` pace/intensity exemption **accepted as-is**, bound to the F04 property
+  suite (`B-08-04`). **F01 commit AUTHORIZED** → `B-08-01` (explicit paths only, never `git add -A`;
+  fresh-clone re-check rides on DR-98's one phase-end pass). Scope: `packages/coach-engine` pure
+  (`evaluate`, R01–R14 in own files, adjustment pipeline with diff/undo + guardrails, readiness §6.1,
+  R15–R22, strength adjustment types, R10 next-day soreness) + shared `adjustmentTypeSchema` extension +
+  narrow README refresh; no AI, no UI, no network, no new external dependency. **Next: F02 — R01–R14**
+  (developer builds, QA authors `tests/phase-08/f02-rules/**` in parallel, QA verifies, PM gates F02).
 - [x] 1 Scaffold + app shell — **approved by owner 2026-12-15**
   (`docs/reports/phase-01/OWNER_APPROVED.md`, authorized phase 02; branch `phase-01-scaffold`
   at `dcc4404`): all seven features ACCEPT (F01–F05 rework loop 0, F06

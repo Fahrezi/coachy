@@ -21,7 +21,13 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 // Phase 05 F02 (DR-65 item 6 / DR-69 B, QA-only, pre-authorized, exact): `packages/storage`
 // leaves the dependency-free list — DR-65 approves exactly `dexie` (runtime) +
 // `fake-indexeddb` (dev) — and is pinned positively below instead of being dropped.
-const DEPENDENCY_FREE_PACKAGES = ['agent', 'coach-engine', 'fitness'];
+// Phase 08 F01 (DR-96 / DR-98, QA-only, pre-authorized, exact): `packages/coach-engine`
+// leaves the dependency-free list and declares exactly its two internal workspace links,
+// pinned positively below; the `agent` and `fitness` arms stay byte-identical.
+const DEPENDENCY_FREE_PACKAGES = ['agent', 'fitness'];
+
+/** DR-96: the two workspace links `packages/coach-engine` may declare. */
+const COACH_ENGINE_DEPS = ['@coach/shared', '@coach/fitness'];
 
 /**
  * Phase 04 F01 QA-only adaptation (DR-49 §C item 3, pre-authorized,
@@ -150,6 +156,8 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
     const packageAllow = {
       shared: ['zod'],
       planner: PLANNER_DEPS,
+      // DR-96 (Phase 08 F01): the two workspace links coach-engine may declare.
+      'coach-engine': COACH_ENGINE_DEPS,
       // DR-65: the only two packages `packages/storage` may declare.
       storage: ['dexie', 'fake-indexeddb'],
     };
@@ -186,7 +194,7 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
     const manifests = [
       ['package.json', rootAllow],
       ...['api', 'web'].map((app) => [`apps/${app}/package.json`, appAllow[app]]),
-      ...['shared', 'planner', ...DEPENDENCY_FREE_PACKAGES].map((pkg) => [
+      ...['shared', 'planner', 'coach-engine', ...DEPENDENCY_FREE_PACKAGES].map((pkg) => [
         `packages/${pkg}/package.json`,
         packageAllow[pkg] ?? [],
       ]),
@@ -228,13 +236,56 @@ describe('AC-F01-1 — lockfile importer for packages/shared', () => {
     assert.equal(sharedZod.version, '4.6.7');
   });
 
-  it('the other three packages have empty lockfile importers', () => {
+  it('the remaining dependency-free packages have empty lockfile importers', () => {
     for (const name of DEPENDENCY_FREE_PACKAGES) {
       const importer = importers.get(`packages/${name}`);
       assert.ok(importer, `lockfile must contain a packages/${name} importer`);
       assert.equal(importer.empty, true, `lockfile importer packages/${name} must stay {}`);
       assert.deepStrictEqual(importer.groups, []);
     }
+  });
+
+  it('the packages/coach-engine manifest declares exactly its two workspace links (DR-96)', () => {
+    const manifest = readJson(join(REPO_ROOT, 'packages/coach-engine/package.json'));
+    assert.equal(manifest.name, '@coach/coach-engine');
+    assert.equal(manifest.private, true);
+    assert.equal(manifest.type, 'module');
+    assert.deepStrictEqual(manifest.dependencies, {
+      '@coach/shared': 'workspace:*',
+      '@coach/fitness': 'workspace:*',
+    });
+    assert.deepStrictEqual(
+      Object.keys(manifest.dependencies).sort(),
+      [...COACH_ENGINE_DEPS].sort(),
+    );
+    assert.deepStrictEqual(manifest.exports, { '.': './src/index.ts' });
+    assert.equal(manifest.devDependencies, undefined, 'no devDependencies allowed (DR-96)');
+    assert.equal(manifest.peerDependencies, undefined, 'no peerDependencies allowed (DR-96)');
+    assert.equal(
+      manifest.optionalDependencies,
+      undefined,
+      'no optionalDependencies allowed (DR-96)',
+    );
+  });
+
+  it('the packages/coach-engine lockfile importer lists exactly its two linked workspace packages', () => {
+    const importer = importers.get('packages/coach-engine');
+    assert.ok(importer, 'lockfile must contain a packages/coach-engine importer');
+    assert.equal(importer.empty, false);
+    assert.deepStrictEqual(importer.groups, ['dependencies']);
+    assert.deepStrictEqual(
+      Object.keys(importer.dependencies).sort(),
+      [...COACH_ENGINE_DEPS].sort(),
+    );
+    assert.deepStrictEqual(importer.dependencies['@coach/shared'], {
+      specifier: 'workspace:*',
+      version: 'link:../shared',
+    });
+    assert.deepStrictEqual(importer.dependencies['@coach/fitness'], {
+      specifier: 'workspace:*',
+      version: 'link:../fitness',
+    });
+    assert.deepStrictEqual(importer.devDependencies, {});
   });
 
   it('the packages/storage importer lists exactly dexie (4.x) and fake-indexeddb (6.x)', () => {

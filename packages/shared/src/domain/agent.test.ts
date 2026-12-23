@@ -478,15 +478,15 @@ describe('agentSnapshotSchema — rejected input (AC-F06-5)', () => {
     expectIssue(agentSnapshotSchema, withWeekSummaries(buildWeekSummaries(13)), ['last4Weeks']);
   });
 
-  it('rejects an allowed adjustment type outside the four v2 types', () => {
-    expectIssue(agentSnapshotSchema, withLimits({ allowedAdjustmentTypes: ['strength_hold'] }), [
+  it('rejects an unknown adjustment type id in the allowlist', () => {
+    expectIssue(agentSnapshotSchema, withLimits({ allowedAdjustmentTypes: ['unknown_type'] }), [
       'limits',
       'allowedAdjustmentTypes',
       '0',
     ]);
     expectIssue(
       agentSnapshotSchema,
-      withLimits({ allowedAdjustmentTypes: ['adjust_pace', 'extend_recovery'] }),
+      withLimits({ allowedAdjustmentTypes: ['adjust_pace', 'unknown_type'] }),
       ['limits', 'allowedAdjustmentTypes', '1'],
     );
   });
@@ -636,7 +636,7 @@ describe('proposedAdjustmentSchema (REQ-F06-6, AC-F06-8)', () => {
   });
 
   it('rejects an out-of-scope type, a nested param, a 401-character reason and an unknown key', () => {
-    expectIssue(proposedAdjustmentSchema, { ...PROPOSAL, type: 'strength_add_set' }, ['type']);
+    expectIssue(proposedAdjustmentSchema, { ...PROPOSAL, type: 'unknown_type' }, ['type']);
     expectIssue(proposedAdjustmentSchema, { ...PROPOSAL, params: { a: { b: 1 } } }, [
       'params',
       'a',
@@ -646,7 +646,7 @@ describe('proposedAdjustmentSchema (REQ-F06-6, AC-F06-8)', () => {
   });
 
   it('is the same definition the snapshot engine and the agent output use', () => {
-    const outOfScope = { ...PROPOSAL, type: 'extend_recovery' };
+    const outOfScope = { ...PROPOSAL, type: 'unknown_type' };
 
     expect(proposedAdjustmentSchema.safeParse(PROPOSAL).success).toBe(true);
     expect(

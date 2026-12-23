@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { PACKAGE_NAME } from './index';
+import * as barrel from './index';
+import { ENGINE_CONFIG } from './config';
 
-describe('@coach/coach-engine placeholder package', () => {
-  it('exports its package name', () => {
-    expect(PACKAGE_NAME).toBe('@coach/coach-engine');
+describe('@coach/coach-engine barrel (Phase 08 F01)', () => {
+  it('exposes exactly the contracted runtime surface', () => {
+    expect(Object.keys(barrel).sort()).toEqual([
+      'AdjustmentValidationError',
+      'ENGINE_CONFIG',
+      'applyAdjustment',
+      'proposeAdjustment',
+      'undoAdjustment',
+      'validateAdjustment',
+    ]);
+  });
+
+  it('re-exports the config object by identity', () => {
+    expect(barrel.ENGINE_CONFIG).toBe(ENGINE_CONFIG);
   });
 });

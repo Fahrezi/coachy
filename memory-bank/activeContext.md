@@ -1,6 +1,69 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 07 COMPLETE, **`awaiting_owner`** — owner gate REQUIRED, `DR-94`, `OA-10`):
+- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 ACCEPT (rework loop 0); now
+  F02 of four**, rework loop 0, not blocked, no escalation open; `DR-95 … DR-100`):** branch
+  `phase-08-engine`, created after `docs/reports/phase-07/OWNER_APPROVED.md`. Phase 8 = build plan Phase
+  8 (R01–R14 + `evaluate`) + Addendum 11C non-AI (`proposeAdjustment`/`validateAdjustment`/
+  `applyAdjustment` + diff/undo, guardrails) + Review 7D (readiness §6.1, R15–R22, strength adjustment
+  types, R10 next-day soreness). Four cards under `docs/reports/phase-08/features/`: **F01** package
+  foundation + adjustment pipeline/guardrails + shared `adjustmentTypeSchema` 4 → 12 + narrow `README.md`
+  refresh → **F02** R01–R14 one file each → **F03** readiness + R15–R22 + R16 shared-tip wiring → **F04**
+  `evaluate` + rule registry + 10,000-case seeded property/determinism. **F01 gate ACCEPT**
+  (`docs/reports/phase-08/features/F01-engine-foundation-adjustment-pipeline-gate.md`, **DR-100**):
+  QA **PASS**, **0 blocker / 0 major / 0 minor**, **AC-F01-1 … AC-F01-11 all PASS**; F01 Vitest
+  **50/50 ×2** (5 files, cap 50/50) + **1** `node --test` guard file (11/11 ×2); coach-engine colocated
+  5 files / 43 tests; shared colocated `adjustment` 35, `agent` 52; root `pnpm install --frozen-lockfile`
+  / `lint` / `format:check` 0, `typecheck` **8** `Done`, `pnpm test` **116 files / 2649 tests** ×2
+  `NODE_ENV` (unset, `production`), `build` 0 (precache 8 / **973.70 KiB**; Phase 07 baseline 973.39 —
+  record only, no byte-count pin). Pins updated exact/additive: `tests/f01/workspace-contract` **59/59**
+  (5 placeholder tests retired, 6 positive added), `tests/f04/dependency-contract` **9/9**,
+  `tests/phase-02/f01-…` **13/13**, `tests/phase-02/f06-…` **6 files / 132/132**,
+  `tests/phase-02/f11-…` **19/19**, `tests/phase-04/f07-…` **15/15**; `tests/f01/lib.mjs` byte-identical
+  (local `PACKAGE_DEPENDENCY_ALLOWLIST`, `B-08-02`). **DR-99 A applied by the developer**
+  (`packages/shared/src/domain/agent.test.ts` four stale four-type arms → `unknown_type`, 52/52; root
+  2649/2649) and **DR-99 B applied by QA** (`f06-property.test.ts`). **DR-100 rulings:**
+  **A** `repeat_week` pace/intensity exemption **accepted as-is**, bound to the **F04** property suite
+  (AC-F04-4; `B-08-04`, noted in the F04 card); **B** DR-99 B read as "the pick lists naming now-valid
+  ids" — **4** lists, not the 2 named (PM omission, `B-08-03` closed; value lists only, seeds / counts /
+  families / bounds / `issueAt` byte-identical); **C** `lib.mjs` restraint, dev's 44 vs measured 43
+  (report arithmetic), DR-99 A observed resolved, build baseline record — all accepted; **D** F01 commit
+  **AUTHORIZED** → `B-08-01` (`phase-08: coach-engine foundation, adjustment pipeline, guardrails [F01]`,
+  explicit paths only, never `git add -A`; `.commandcode/taste/taste.md` and `.openidea/` stay out;
+  fresh-clone re-check rides on DR-98's one phase-end pass). Scope held: no `packages/fitness|planner|
+  storage`, `apps/**`, `db/`, `templates/` change; no new external dependency; no AI, no UI, no network;
+  no mutation testing, no timezone matrix, no per-feature clone. **Next: F02 — R01–R14**
+  (`features/F02-rules-r01-r14.md`): developer builds R01–R14 one file each, QA authors
+  `tests/phase-08/f02-rules/**` in parallel, QA verifies, PM gates F02. Phase-end (DR-98): one
+  cross-phase guard re-pin pass, one fresh clone, one full Phase 01–08 regression, then PM report/gate
+  and owner stop. Carried `B-07-16` time-log discipline owned by
+  `docs/reports/phase-08/execution-rules.md`. **No code, test, config or git write by PM; nothing
+  merged, no tag, no `OWNER_APPROVED.md`.**
+- *(Superseded — Phase 08 F01 planning, DR-95…DR-99; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 of four**, rework loop
+  0, not blocked, no escalation open; `DR-95 … DR-99`):** branch `phase-08-engine`, created after
+  `docs/reports/phase-07/OWNER_APPROVED.md`. Phase 8 = build plan Phase 8 (R01–R14 + `evaluate`) +
+  Addendum 11C non-AI (`proposeAdjustment`/`validateAdjustment`/`applyAdjustment` + diff/undo,
+  guardrails) + Review 7D (readiness §6.1, R15–R22, strength adjustment types, R10 next-day soreness).
+  Four cards under `docs/reports/phase-08/features/`: **F01** package foundation + adjustment
+  pipeline/guardrails + shared `adjustmentTypeSchema` 4 → 12 + narrow `README.md` refresh; **F02**
+  R01–R14 one file each; **F03** readiness + R15–R22 + R16 shared-tip wiring; **F04** `evaluate` + rule
+  registry + 10,000-case seeded property/determinism. Dependencies **DR-96**: `@coach/shared` +
+  `@coach/fitness` workspace links in `packages/coach-engine`, `exports` key, no new external dependency,
+  lockfile importer only. Pre-authorized QA pins: `tests/f01/workspace-contract.test.mjs` (coach-engine
+  placeholder → positive pinning + additive `src` set), `tests/f04/dependency-contract.test.mjs`,
+  `tests/phase-02/f01-.../f01-workspace-manifest.test.mjs`, the `tests/phase-02/f06-*` adjustment-type
+  enum arms, and the README placeholder inventory pins (`tests/phase-02/f11-*`, `tests/phase-04/f07-*`).
+  Contract defaults **DR-97**; test layout/caps/phase-end **DR-98**; scope/cards **DR-95**; **DR-99** =
+  F01 amendments (developer Allowed Files add `packages/shared/src/domain/agent.test.ts` for its stale
+  four-type assertions → genuinely unknown ids only; QA pre-authorized list adds an exact extension to
+  `tests/phase-02/f06-advice-adjustment-agent-schemas/f06-property.test.ts` for the two generated bad-id
+  pick lists only). QA caps
+  ≤ 50 Vitest / ≤ 15 guard files per feature; parallel dev + QA authoring; one cross-phase re-pin pass,
+  one fresh clone, one full Phase 01–08 regression at phase end. No AI, no UI, no network. **F01 developer
+  report received (44 coach-engine + 35 shared colocated tests, lint/typecheck 8 `Done`/format/build
+  green, root `pnpm test` 2646/2649 — only the 3 stale shared `agent.test.ts` assertion groups). Next:
+  developer applies DR-99 A, QA applies DR-99 B plus the remaining pre-authorized pins; then PM gates
+  F01.** Carried `B-07-16` time-log discipline owned by `docs/reports/phase-08/execution-rules.md`.
+- *(Superseded — Phase 07 gate, DR-94; kept as history.)* **Current (2026-12-23 — Phase 07 COMPLETE, **`awaiting_owner`** — owner gate REQUIRED, `DR-94`, `OA-10`):
   branch `phase-07-reviews` at HEAD **`aa7a82e`** (`phase-07: cross-phase guard re-pins [gate]`); features
   `c8beae6` F01, `c88d96f` F02, `2ed6803` F03, `d3cc381` F04; **4/4 feature gates ACCEPT at rework loop 0**
   (F01, F02, F03, F04), phase rework budget unspent, not blocked, no escalation open.** **QA full Phase

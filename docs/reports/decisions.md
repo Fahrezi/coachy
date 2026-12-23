@@ -5493,3 +5493,208 @@ measured only by file/commit timestamps (`12:05:20` report, `12:05:51` commit). 
 carry active minutes**; no smaller active figure is claimed. **No `OWNER_APPROVED.md` is written by PM;
 nothing is merged into `integration` or `main`; no milestone tag** (`m1-ready` only after the Phase 11
 owner approval); no deploy or secret command; PM made no code, test, config or git write.
+
+## DR-95: Phase 08 scope and card split — rule engine + adjustment pipeline + 7D, four cards
+
+- **Phase 08 scope** = build plan Phase 8 (R01–R14 + `evaluate`) + Addendum 11C non-AI parts
+  (`proposeAdjustment`, `validateAdjustment`, `applyAdjustment` with diff/undo) + Review 7D (readiness
+  §6.1, R15–R22 §6.2, strength adjustment types, R10 next-day-soreness update). **Out:** AI
+  (`packages/agent`, CoachOutput/gateway), UI/routes/nav (7E is Phase 9), network/Strava, new external
+  dependencies, changes to `packages/fitness`, `packages/planner`, `packages/storage`, `apps/**`, `db/`,
+  `templates/`.
+- **Four cards** (execution-rules cap 4): **F01** package foundation + adjustment pipeline + guardrails +
+  shared `adjustmentTypeSchema` extension + narrow `README.md` refresh → **F02** R01–R14 → **F03**
+  readiness §6.1 + R15–R22 (+ R16 tip wiring) → **F04** `evaluate` + rule registry + seeded property /
+  determinism suite. QA test authoring runs in parallel with each developer build; QA verifies after.
+- `packages/coach-engine` becomes a real package: `PACKAGE_NAME` placeholder retired, barrel of relative
+  re-exports, pure (no I/O, clock, randomness, host TZ). The only `packages/shared` change is extending
+  `adjustmentTypeSchema` in place (no new file, no new export symbol, file count unchanged).
+- `README.md` refresh is narrow and bounded (summary placeholder count 2 → 1, `coach-engine` layout
+  line, "What exists" bullet) because the tree-derived placeholder tests otherwise go red once
+  `PACKAGE_NAME` is retired.
+- Carried process item **`B-07-16`** (time-log discipline) is owned by `docs/reports/phase-08/execution-rules.md`:
+  every agent row has exact ISO start/end, tool-returned duration and notes; no `~` starts.
+
+## DR-96: Phase 08 dependencies — two workspace links in `packages/coach-engine`, no new external dependency
+
+- `packages/coach-engine/package.json` declares exactly
+  `dependencies: { "@coach/shared": "workspace:*", "@coach/fitness": "workspace:*" }`,
+  `exports: { ".": "./src/index.ts" }`, and no dev/peer/optional/external dependency. Rationale: the
+  engine reuses shared review schemas/enums/`REVIEW_CONFIG`/`derivePainLevel`/`REVIEW_TRANSLATION_EN`
+  and fitness `vdotFromResult` / `equivalentTime` / `trainingPaces` / `feasibility`; nothing is re-declared.
+- `pnpm-lock.yaml` changes only the `packages/coach-engine` importer (two `link:` entries); no new
+  package is fetched, no other manifest changes.
+- **Pre-authorized QA pins (exact, additive/stricter, one feature pass + one cross-phase re-pin pass;
+  before → after in each QA report; nothing deleted/skipped/lowered):**
+  - `tests/f01/workspace-contract.test.mjs` — retire the `packages/coach-engine` placeholder block →
+    positive pinning (manifest with two workspace links + `exports`, tsconfig, relative barrel, delivered
+    `src` file set, no node/zod/external imports); the `src` file-set arm grows exact/additively at
+    F01 → F04.
+  - `tests/f04/dependency-contract.test.mjs` — `PACKAGE_IMPORTER_DEPS` gains
+    `'packages/coach-engine': ['@coach/shared', '@coach/fitness']`; lockfile importer exact arm for
+    `packages/coach-engine`; other arms byte-identical.
+  - `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs` —
+    `DEPENDENCY_FREE_PACKAGES` drops coach-engine (`['agent','fitness']`) + positive arms for the two
+    workspace links and lockfile importer.
+  - `tests/phase-02/f06-advice-adjustment-agent-schemas/{advice-adjustment,barrel,agent-output,agent-snapshot}.acceptance.test.ts`
+    and `f06-fixtures.ts` — only the adjustment-type enum list arms (4 → 12; replace the now-valid
+    `strength_hold` negative with a genuinely unknown id; `agentSchema.limits.max(4)` unchanged).
+  - `tests/phase-02/f11-readme-phase2-refresh/f11-readme-phase2.test.mjs` and
+    `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts` — only the placeholder-inventory
+    / coach-engine wording arms (2 → 1 placeholder `agent`); negative controls kept.
+- Anything outside these files → QA stops and reports; PM rules.
+
+## DR-97: Phase 08 contract defaults where the specs are silent
+
+1. **Context** (`EvaluateContext`): `profile`, `goal`, `fitness: { baseline, paces }`, `plan`,
+   `activities` (last 12 weeks), `strength: { sessions, reviews, followUps }` (last 4 weeks),
+   `runReviews` (last 12 weeks), optional `recentAdvice` (R16 cooldown), `now` (ISO instant with `Z` or
+   `±HH:MM`). `evaluate(newActivity: Activity | null, context)` returns exactly `{ advice, adjustments }`;
+   readiness is a separate exported `computeReadiness(context)`. Advice/adjustments are drafts
+   (`EngineAdvice`, `AdjustmentDraft`) — no ids/envelope (persistence is Phase 9); engine `source` is
+   `'engine'` only.
+2. **Time**: `now` is an ISO-8601 instant with designator; the "local date" is the calendar date written
+   in that instant string (no host TZ). All dates validated component-by-component (no `Date.parse`
+   rollover); invalid values throw `RangeError` naming argument and value. Day windows are inclusive at
+   the start/end defined per rule; 48 h uses epoch-ms arithmetic.
+3. **Rule contract**: each rule file exports `R0N`/`R1N: Rule` with `id`, `code`, plain-English `why`,
+   `evaluate(context, newActivity)`. Registry order and output order = id order R01…R22, then stable key
+   `date, plannedSessionId, activityId, message`; runs are pure and non-mutating. Every advice has
+   plain text ≤ 400 chars; no HTML.
+4. **Adjustment types**: shared enum grows to 12 (existing `repeat_week`, `adjust_pace`, `swap_days`,
+   `reduce_volume` + `swap_quality_for_easy`, `add_rest_day`, `extend_recovery`, `strength_increase_weight`,
+   `strength_add_set`, `strength_hold`, `strength_reduce`, `strength_move_earlier`). Addendum
+   `adjust_pace_slower` maps to `adjust_pace`, which is **slower-only** (`slowBySecondsPerKm` 5–20);
+   `keep` is a no-op and emits no adjustment. `agentSchema.limits.allowedAdjustmentTypes` keeps `max(4)`.
+5. **Guardrails**: one adjustment per rolling 7-day window ending at `now` unless readiness `red`;
+   weekly planned km ≤ previous non-recovery week × (`template.constraints.maxWeeklyIncreasePct` ?? 10)
+   (+ 0.11 km floor); mutable sessions are `localDate > localDate(now)` and `<= now + 14 days`; past
+   sessions frozen; `goal.raceDate` immutable (any race-date change rejected); pain alert = derived
+   `pain` in any review of the last 7 days; readiness `red` = the §6.1 status; paces: no adjustment may
+   make a target faster than `max(goalPaceSecPerKm, paces.threshold)` (goal pace plus the current
+   VDOT-derived quality pace; Phase 8 `adjust_pace` is slower-only anyway).
+6. **Apply**: `applyAdjustment` throws `AdjustmentValidationError` (name + `violations`) when invalid;
+   returns `{ plan, diff, previous, adjustment }` with a deep copy (input untouched), `previous` deep-equal
+   to the input plan, `undoAdjustment(applied)` returns `previous`; diff lists changed weeks
+   (`beforePlannedKm`/`afterPlannedKm`) and session field entries (`weekNo`, `sessionId`, `field`,
+   `before`, `after`) in deterministic order; `version`/`updatedAt` unchanged (pure — Phase 9 persistence
+   stamps). `repeat_week` copies the previous week's sessions into the target week with deterministic
+   26-char ULIDs derived from source id + weekNo; `swap_quality_for_easy` keeps `slot` and rewrites
+   `kind` + targets to easy pace; `extend_recovery` marks the next future non-recovery week `isRecovery`
+   and scales its mutable sessions by `recoveryWeekFactorDefault` 0.7; `add_rest_day` removes one named
+   future session and rejects a week that would become empty; `swap_days` swaps two future sessions'
+   `date`/`day`; strength weight/set types validate and carry params with an **empty plan diff** (the
+   `Plan` stores no per-exercise weight/set), `strength_move_earlier` re-dates the future strength
+   session; `reduce_volume` pct 5–30; `adjust_pace` slower-only 5–20 s/km (`weeks` default 2).
+7. **Readiness defaults (§6.1 where silent)**: red = derived pain in last 7 days, OR `feltStrength <= 2`
+   with RPE ≥ expected + 2 in 2 of the last 3 runs, OR next-day soreness 3 on 2 consecutive follow-ups;
+   amber = niggle in last 7 days, OR `feltStrength <= 2` in last 2 reviews (run or strength), OR
+   next-day soreness ≥ 2 after strength, OR load ratio > 1.3, OR `tank === 'empty'` on an easy run
+   (last 7 days); green otherwise. Expected RPE by planned session kind: easy 5, long 7, quality 8,
+   race/test 9, unmatched/default 6. Load ratio = last 7 days running km ÷ average weekly km of the
+   prior 28 days; zero chronic load disables that arm. Lists sorted by session date then `id`
+   (consecutive tie-break).
+8. **Rule defaults**: R04 easy-HR ceiling = `restingHr` (default 60 when absent) + 0.75 ×
+   (`maxHr - restingHr`); no `maxHr` → no trigger. R05 quality pace = activity moving pace vs the
+   matched quality session's fastest non-null target. R08 also treats a derived `pain` review as pain.
+   R11 race/test = matched planned session kind matching `/race|test|time_trial/i`; labels map
+   `realistic → on_track`, `ambitious → borderline`, `unlikely → off_track`. R12 compares the recent
+   14 days with the prior 14 days (weekly info), not enough data → no advice. R16 cooldown is enforced
+   only when `recentAdvice` is supplied (`ruleId: 'R16'`, same challenge key, date within 14 days →
+   suppressed); tips are read from shared `REVIEW_TRANSLATION_EN.challenges[id].tip` (null `other` → no
+   tip advice; no duplicate tip table). R17 key sessions = quality or long. R14 stale = baseline
+   `confidence === 'stale'` or latest result date > 56 days before the local date of `now`.
+   R18–R21 lower-body classification uses the configurable `ENGINE_CONFIG` pattern/allowlist (fixture
+   ids chosen to match: squat, deadlift, rdl, lunge, leg, glute, hip, hamstring, quad, calf); plate step
+   2.5 kg; R20 third occurrence reduces 5–10% or −1 set; per-exercise weekly limit counts
+   `existingAdjustments` for the same `exerciseId` within the last 7 days.
+9. **Config**: one deep-frozen `ENGINE_CONFIG` in `packages/coach-engine/src/config.ts`; review numbers
+   are read from shared `REVIEW_CONFIG` and never duplicated.
+
+## DR-98: Phase 08 test layout, caps, pre-authorized pins and phase-end pass
+
+- **Layout**: acceptance suites `tests/phase-08/<fNN>-<slug>/**` (Vitest, `packages/coach-engine` project
+  and/or root); synthetic fixtures `tests/fixtures/phase-08/**`; durable `node --test` guards only where a
+  source pin is genuinely needed. Dev colocated tests live beside the code (`packages/coach-engine/src/**`).
+- **Caps (execution rules)**: ≤ **50** Vitest acceptance tests and ≤ **15** `node --test` guard files per
+  feature; no mutation testing, no timezone matrix, no per-feature fresh clone or full gauntlet.
+  Property suites run **10,000** seeded cases in ≤ 10 `it` blocks with fixed seeds (deterministic repeat).
+- **Pre-authorized pins**: DR-96 list + the coach-engine `src` file-set arm in
+  `tests/f01/workspace-contract.test.mjs` grown exact/additively F01 → F04. A feature QA edits only the
+  pins its feature breaks; everything else stays green unedited; anything outside the list → stop and
+  report.
+- **Phase end (one pass)**: one cross-phase guard re-pin pass, one fresh clone outside the repo, one
+  full Phase 01–08 regression (root `install --frozen-lockfile`, `lint`, `format:check`, `typecheck`
+  8 `Done`, `test` in all four `NODE_ENV` values, build, plus affected guard suites), then one PM
+  `phase-report.md` + `phase-gate.md`; stop for owner review. No milestone tag (`m1-ready` only after
+  Phase 11 owner approval).
+- **Time log**: every agent row exact ISO start/end, tool-returned duration, notes; no `~`; every
+  failed/interrupted run included.
+
+## DR-99: F01 amendments — stale shared `agent.test.ts` enum expectations and the `f06-property.test.ts` pin
+
+F01's developer report flagged two out-of-list test files broken by REQ-F01-5's 4 → 12
+`adjustmentTypeSchema` extension. PM rules:
+
+- **A. Developer authorized (F01, Allowed Files amended) to edit
+  `packages/shared/src/domain/agent.test.ts`** — the colocated shared test is developer-owned, not a
+  QA pin. Scope is the **stale four-type assertions only**:
+  - `agentSnapshotSchema` `allowedAdjustmentTypes` arms (~481–492): `strength_hold` and
+    `extend_recovery` are now valid → assert the issue with a genuinely unknown id (e.g.
+    `'unknown_type'`), same paths/shape; the "all four v2 types" acceptance (~368–375) stays as-is
+    because those four are still valid;
+  - `proposedAdjustmentSchema` out-of-scope type arms (~639 and the shared `outOfScope`
+    `extend_recovery` used by `agentSnapshotSchema`/`agentOutputSchema` ~649–661): same — unknown id only.
+  - No other assertion, fixture, snapshot, test name/description of unrelated cases, or other file
+    changes. Repo-wide `pnpm test` must go 2649/2649 with the 3 stale failures gone, and "unknown id
+    rejected" must remain covered in every one of the four arms (no case deleted or loosened).
+  - `README.md`, `packages/shared/src/domain/adjustment.ts` / `adjustment.test.ts` scope is unchanged.
+- **B. QA-only exact pin extension (F01 pre-authorized list amended)**:
+  `tests/phase-02/f06-advice-adjustment-agent-schemas/f06-property.test.ts` — **only** the two
+  generated bad-id pick lists at `engine.proposedAdjustments.0.type` (~line 537: `strength_reduce`,
+  `extend_recovery`) and `limits.allowedAdjustmentTypes` (~line 547: `strength_hold`,
+  `swap_quality_for_easy`), replacing the now-valid ids with a genuinely unknown one(s). Every other
+  line of that file (seeded case counts, families, bounds, `issueAt` paths, determinism) stays
+  byte-identical; before → after recorded in the F01 QA report. Developer must **not** touch this file —
+  the QA/developer split is `tests/**` pins → QA, colocated `packages/**` tests → developer.
+- **C.** All other pins stay **pre-authorized exactly as recorded in DR-96/DR-98** and the F01 card
+  (`tests/f01/workspace-contract.test.mjs`, `tests/f04/dependency-contract.test.mjs`,
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs`,
+  `tests/phase-02/f06-advice-adjustment-agent-schemas/{advice-adjustment,barrel,agent-output,agent-snapshot}.acceptance.test.ts`,
+  `f06-fixtures.ts`, `tests/phase-02/f11-*`, `tests/phase-04/f07-*`, plus the coach-engine `src`
+  file-set arm). Nothing else → QA/developer stops and reports.
+- No REQ, AC, interface, cap or scope-out changes; Phase 08 stays **F01 of four**, rework loop 0, not
+  blocked. PM made no code, test, config or git write; this record amends only the F01 card
+  (Allowed Files + pre-authorized pins), state, status, memory bank and time log.
+
+## DR-100: F01 gate rulings — ACCEPT (rework loop 0), `repeat_week` pace exemption for F04, DR-99 B scope
+
+Gate `docs/reports/phase-08/features/F01-engine-foundation-adjustment-pipeline-gate.md`. QA verdict
+**PASS**, **0 blocker / 0 major / 0 minor**, AC-F01-1 … AC-F01-11 all PASS; F01 Vitest **50/50 ×2**
+(cap 50/50) + **1** guard file (11/11 ×2); root `pnpm install --frozen-lockfile` / `lint` /
+`format:check` 0, `typecheck` **8** `Done`, `pnpm test` **116 files / 2649 tests** ×2 `NODE_ENV`,
+`build` 0 (precache 8 / **973.70 KiB**). No rework consumed; no REQ, AC, interface, cap or threshold moved.
+
+- **A. `repeat_week` pace/intensity exemption — ACCEPT AS-IS, binding note for F04.** `collectPostViolations`
+  skips `repeat_week` from the pace/pain target comparison because copied sessions carry new ULIDs; matches
+  the recorded dev assumption and DR-97 §6 ("copies replicate existing plan targets rather than make a
+  target faster"). **F04's property suite** (AC-F04-4) treats `repeat_week` copies as an accepted exemption
+  from the pace-allowance/intensity comparison and still asserts every other guardrail (weekly volume, race
+  date, one-per-week, past freeze); if a copied target can be shown faster than the allowance, F04 QA
+  reports to PM — F01 does not reopen. Noted in the F04 card's Risks / Notes.
+- **B. DR-99 B scope read as "the pick lists that name now-valid ids".** The QA-only
+  `tests/phase-02/f06-advice-adjustment-agent-schemas/f06-property.test.ts` extension needed **four** bad-id
+  pick lists, not the two DR-99 B named: `adjustment.type` and `proposal.type` also named now-valid ids and
+  would fail the seeded sweep. Ruled within the authorized QA-only extension — value lists only, seeds,
+  case counts, families, bounds, `issueAt` paths and the determinism arms byte-identical, no assertion
+  deleted/lowered/skipped, developer did not touch the file. **PM omission** (the DR-99 B enumeration was
+  under-inclusive), recorded not hidden. Any other pin change still needs PM.
+- **C. Other notes accepted**: `tests/f01/lib.mjs` untouched with a local `PACKAGE_DEPENDENCY_ALLOWLIST`
+  in `workspace-contract.test.mjs` (the phase-end re-pin pass may consolidate); dev report's 44 colocated
+  coach-engine tests vs measured 43 (report arithmetic only, no test missing); DR-99 A observed resolved
+  (`agent.test.ts` 52/52, root 2649/2649); build baseline 973.39 → 973.70 KiB recorded, no byte-count pin,
+  the phase-end pass owns the baseline.
+- **D. F01 commit AUTHORIZED** — `B-08-01`; explicit paths only, never `git add -A`
+  (`.commandcode/taste/taste.md` and `.openidea/` stay out). Fresh-clone re-check rides on DR-98's **one**
+  phase-end pass; Phase 08 moves to **F02 of four**, rework loop 0, not blocked. PM made no code, test,
+  config or git write.

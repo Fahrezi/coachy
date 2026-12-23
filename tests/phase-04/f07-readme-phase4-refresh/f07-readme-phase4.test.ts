@@ -197,15 +197,18 @@ describe('F07 README paths resolve (REQ-F07-3 / AC-F07-5)', () => {
 });
 
 describe('F07 derived placeholder inventory (AC-F07-4)', () => {
-  it('the tree has exactly two placeholder packages and the README states it', () => {
-    // Hard pin of the tree fact the card records (coach-engine, agent) ...
-    expect(placeholderPackages(REPO_ROOT)).toEqual(['agent', 'coach-engine']);
+  it('the tree has exactly one placeholder package (agent) and the README states it', () => {
+    // Phase 08 F01 (DR-96 / DR-98, pre-authorized): coach-engine is now a real
+    // rule-engine package, so only `agent` remains a placeholder.
+    expect(placeholderPackages(REPO_ROOT)).toEqual(['agent']);
 
-    // ... and the summary states the DERIVED count and names both packages.
+    // ... and the summary states the DERIVED count and names the placeholder
+    // plus coach-engine as the real rule-engine package.
     const summary = summaryParagraph(README);
-    expect(statesCount(summary, 2, 'placeholder')).toBe(true);
-    expect(summary).toContain('coach-engine');
+    expect(statesCount(summary, 1, 'placeholder')).toBe(true);
     expect(summary).toContain('agent');
+    expect(summary).toContain('coach-engine');
+    expect(summary).toMatch(/`packages\/coach-engine`[^.]*rule[- ]engine/i);
     expect(/no training logic/i.test(summary)).toBe(false);
   });
 

@@ -25,7 +25,7 @@ import {
   ADJUSTMENT_TYPES,
   ADVICE_KEYS,
   ENVELOPE_KEYS,
-  REVIEW_ADJUSTMENT_TYPES,
+  UNKNOWN_ADJUSTMENT_TYPES,
   SECOND_ULID,
   STATUSES,
   VALID_ULID,
@@ -223,17 +223,17 @@ describe('AC-F06-1 — adviceSchema', () => {
   });
 });
 
-describe('AC-F06-2 — the four v2 §5.4 adjustment types only (DR-02)', () => {
-  it('accepts exactly the four contracted types', () => {
+describe('AC-F06-2 — the twelve contracted adjustment types only (DR-02 / DR-97)', () => {
+  it('accepts exactly the twelve contracted types', () => {
     for (const type of ADJUSTMENT_TYPES) {
       expectAccepts(adjustmentTypeSchema, type, `adjustment type ${type}`);
       expectAccepts(adjustmentSchema, adjustment({ type }), `adjustment with ${type}`);
     }
   });
 
-  it('rejects every Review §6.2 adjustment type in Phase 2 (out of scope)', () => {
-    expect([...REVIEW_ADJUSTMENT_TYPES]).toHaveLength(7);
-    for (const type of REVIEW_ADJUSTMENT_TYPES) {
+  it('rejects every genuinely unknown adjustment type id', () => {
+    expect([...UNKNOWN_ADJUSTMENT_TYPES]).toHaveLength(7);
+    for (const type of UNKNOWN_ADJUSTMENT_TYPES) {
       expect(adjustmentTypeSchema.safeParse(type).success, type).toBe(false);
       expectIssueAtPath(adjustmentSchema, adjustment({ type }), 'type', `adjustment ${type}`);
     }

@@ -9,9 +9,10 @@ import { ulidSchema } from '../ulid';
  * A proposed plan change — a draft the user accepts or rejects (build plan §5.4, Phase 8
  * "evaluate(newActivity, context) -> { advice[], adjustments[] }"; DR-17, DR-18).
  *
- * Only the four v2 §5.4 adjustment types exist here. Review §6.2's strength and recovery types
- * (`swap_quality_for_easy`, `extend_recovery`, `strength_*`) arrive with Phase 8 (7D, DR-02),
- * which extends `adjustmentTypeSchema` in its own card — nothing in Phase 2 accepts them.
+ * The twelve adjustment types: the four v2 §5.4 types plus the eight Review §6.2 and Addendum 11C
+ * types added with Phase 8 (7D, DR-02, DR-97). The existing four stay unchanged; an unknown id
+ * (including the Addendum's `adjust_pace_slower`, which maps to `adjust_pace` at the engine
+ * boundary, and the no-op `keep`) is rejected.
  *
  * `params` is deliberately flat: at most 20 keys, each key 1-50 characters, each value a string
  * (≤ 200 characters), a number, a boolean or `null`. Nested objects and arrays are rejected so a
@@ -36,15 +37,26 @@ const MAX_RULE_ID_LENGTH = 20;
 /** Highest week number an adjustment may target (two years of weeks, as for a plan). */
 const MAX_WEEK_NO = 104;
 
-/** The four v2 §5.4 adjustment types — the complete set for Phase 2 (DR-02, DR-18). */
+/**
+ * The twelve adjustment types: the four v2 §5.4 types followed by the eight Phase 8 Review
+ * §6.2 / Addendum 11C types (DR-02, DR-18, DR-97).
+ */
 export const adjustmentTypeSchema = z.enum([
   'repeat_week',
   'adjust_pace',
   'swap_days',
   'reduce_volume',
+  'swap_quality_for_easy',
+  'add_rest_day',
+  'extend_recovery',
+  'strength_increase_weight',
+  'strength_add_set',
+  'strength_hold',
+  'strength_reduce',
+  'strength_move_earlier',
 ]);
 
-/** One of the four v2 §5.4 adjustment types. */
+/** One of the twelve adjustment types. */
 export type AdjustmentType = z.infer<typeof adjustmentTypeSchema>;
 
 /** A flat `params` value: string, number, boolean or null — never an object or an array. */

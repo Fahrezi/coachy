@@ -43,6 +43,20 @@ function listSharedSrcFiles(pkgDir) {
   return walk(srcDir, '').sort();
 }
 
+/**
+ * Phase 08 F01 QA-only re-pin (DR-96 / DR-98, pre-authorized, exact and
+ * additive): `packages/coach-engine` becomes a real package and lists exactly
+ * its two internal workspace links — no external package, no zod, no dev/peer/
+ * optional dependency. `tests/f01/lib.mjs` stays byte-identical (not in the
+ * pre-authorized file list); this local map extends the DR-14 allowlist for the
+ * one importer, and every other importer arm is unchanged.
+ */
+const COACH_ENGINE_DEPS = ['@coach/shared', '@coach/fitness'];
+const PACKAGE_DEPENDENCY_ALLOWLIST = {
+  ...DR14_PACKAGE_DEPS,
+  'coach-engine': COACH_ENGINE_DEPS,
+};
+
 describe('REQ-F01-1 workspace declaration', () => {
   it('declares apps/* and packages/* in pnpm-workspace.yaml', () => {
     const text = readText(join(REPO_ROOT, 'pnpm-workspace.yaml'));
@@ -216,10 +230,17 @@ describe('REQ-F01-7 placeholder packages', () => {
   // by that card's §"Test-Only Requirements" and DR-39); Phase 04 F01 retires
   // them for `packages/planner` (the `packages/planner — positive pinning
   // (Phase 04 F01)` block below, authorized by the F01 card §"QA-only" and
-  // DR-49 §C item 2). The other two (`coach-engine`, `agent`) keep the exact
-  // Phase 01 placeholder assertions unchanged until their own phase touches them.
+  // DR-49 §C item 2); Phase 08 F01 retires them for `packages/coach-engine`
+  // (the `packages/coach-engine — positive pinning (Phase 08 F01)` block below,
+  // authorized by DR-96 / DR-98 and the F01 card). The last remaining
+  // placeholder (`agent`) keeps the exact Phase 01 placeholder assertions.
   const PLACEHOLDER_PACKAGES = PACKAGES.filter(
-    ([dir]) => dir !== 'shared' && dir !== 'storage' && dir !== 'fitness' && dir !== 'planner',
+    ([dir]) =>
+      dir !== 'shared' &&
+      dir !== 'storage' &&
+      dir !== 'fitness' &&
+      dir !== 'planner' &&
+      dir !== 'coach-engine',
   );
 
   for (const [dir, name] of PLACEHOLDER_PACKAGES) {
@@ -606,6 +627,173 @@ describe('REQ-F01-7 placeholder packages', () => {
             `${file} imports ${specifier} outside the planner allowlist`,
           );
         }
+      }
+    });
+  });
+
+  // Phase 08 F01 (DR-96 / DR-98, pre-authorized, exact and additive): the
+  // `packages/coach-engine` placeholder assertions retire and are replaced by
+  // this positive pinning block — manifest with the two workspace links +
+  // `exports`, tsconfig, relative barrel, the delivered `src` file set and the
+  // exact per-file import allowlist (no node builtin / zod / external import
+  // beyond the two workspace links). Nothing was deleted without a stricter
+  // replacement; `agent` keeps the placeholder assertions above.
+  describe('packages/coach-engine — positive pinning (Phase 08 F01)', () => {
+    const pkgDir = join(REPO_ROOT, 'packages', 'coach-engine');
+    const pkg = readJson(join(pkgDir, 'package.json'));
+
+    it('package.json declares exactly the two workspace links and the exports entry', () => {
+      assert.equal(pkg.name, '@coach/coach-engine');
+      assert.equal(pkg.version, '0.0.0');
+      assert.equal(pkg.private, true);
+      assert.equal(pkg.type, 'module');
+      assert.deepStrictEqual(pkg.scripts, { typecheck: 'tsc --noEmit' });
+      assert.deepStrictEqual(Object.keys(pkg).sort(), [
+        'dependencies',
+        'exports',
+        'name',
+        'private',
+        'scripts',
+        'type',
+        'version',
+      ]);
+      assert.deepStrictEqual(pkg.exports, { '.': './src/index.ts' });
+      assert.deepStrictEqual(pkg.dependencies, {
+        '@coach/shared': 'workspace:*',
+        '@coach/fitness': 'workspace:*',
+      });
+      assert.deepStrictEqual(Object.keys(pkg.dependencies).sort(), [...COACH_ENGINE_DEPS].sort());
+      assert.equal(pkg.devDependencies, undefined, 'no devDependencies allowed (DR-96)');
+      assert.equal(pkg.peerDependencies, undefined, 'no peerDependencies allowed (DR-96)');
+      assert.equal(pkg.optionalDependencies, undefined, 'no optionalDependencies allowed (DR-96)');
+    });
+
+    it('tsconfig.json extends the base config with noEmit and includes src', () => {
+      const tsconfig = readJson(join(pkgDir, 'tsconfig.json'));
+      assert.deepStrictEqual(tsconfig, {
+        extends: '../../tsconfig.base.json',
+        compilerOptions: { noEmit: true },
+        include: ['src'],
+      });
+    });
+
+    it('src/index.ts is a relative barrel only — no imports, no default, no PACKAGE_NAME', () => {
+      const source = readText(join(pkgDir, 'src', 'index.ts'));
+      const statements = source
+        .split(';')
+        .map((statement) => statement.replace(/\s+/g, ' ').trim())
+        .filter((statement) => statement.length > 0 && !statement.startsWith('//'));
+
+      assert.ok(statements.length > 0, 'the barrel must re-export the package modules');
+      for (const statement of statements) {
+        assert.match(
+          statement,
+          /^export\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s+['"]\.\/[\w./-]+['"]$/,
+          `index.ts must only re-export relative modules, found: ${statement}`,
+        );
+      }
+      for (const module of [
+        'adjustment-apply',
+        'adjustment-propose',
+        'adjustment-validate',
+        'config',
+        'types',
+      ]) {
+        assert.ok(
+          new RegExp(`['"]\\./${module}['"]`).test(source),
+          `the coach-engine barrel must re-export ./${module}`,
+        );
+      }
+      assert.equal(/^\s*export\s+default\s/m.test(source), false, 'no default export allowed');
+      assert.equal(/^\s*import\s/m.test(source), false, 'the barrel must not import anything');
+      assert.equal(/PACKAGE_NAME/.test(source), false, 'PACKAGE_NAME must be retired');
+      assert.equal(
+        /export\s+(?!type\b)[^;]*\bfrom\s+['"]\.\/types['"]/.test(source),
+        false,
+        'types must be re-exported type-only',
+      );
+    });
+
+    it('index.test.ts is the barrel test and no PACKAGE_NAME remains', () => {
+      const testSource = readText(join(pkgDir, 'src', 'index.test.ts'));
+      assert.match(testSource, /from '\.\/index'/);
+      assert.match(testSource, /expect\(/);
+      assert.equal(/PACKAGE_NAME/.test(testSource), false, 'PACKAGE_NAME must be retired');
+    });
+
+    it('src holds exactly the delivered F01 flat file set (11 files)', () => {
+      const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
+      assert.deepStrictEqual(
+        entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+        [],
+        'packages/coach-engine/src must stay flat',
+      );
+      assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
+        'adjustment-apply.test.ts',
+        'adjustment-apply.ts',
+        'adjustment-propose.test.ts',
+        'adjustment-propose.ts',
+        'adjustment-validate.test.ts',
+        'adjustment-validate.ts',
+        'config.test.ts',
+        'config.ts',
+        'index.test.ts',
+        'index.ts',
+        'types.ts',
+      ]);
+    });
+
+    // Exact per-file import allowlist (DR-96): production modules import only
+    // relative modules plus the two workspace links; colocated tests may also
+    // import `vitest`. A node builtin, zod, another workspace package or any
+    // third-party package fails.
+    const COACH_ENGINE_IMPORT_ALLOWLIST = {
+      'adjustment-apply.ts': ['@coach/shared'],
+      'adjustment-apply.test.ts': ['@coach/fitness', '@coach/shared', 'vitest'],
+      'adjustment-propose.ts': [],
+      'adjustment-propose.test.ts': ['@coach/fitness', '@coach/shared', 'vitest'],
+      'adjustment-validate.ts': ['@coach/shared'],
+      'adjustment-validate.test.ts': ['@coach/fitness', '@coach/shared', 'vitest'],
+      'config.ts': ['@coach/shared'],
+      'config.test.ts': ['@coach/shared', 'vitest'],
+      'index.ts': [],
+      'index.test.ts': ['vitest'],
+      'types.ts': ['@coach/fitness', '@coach/shared'],
+    };
+
+    it('no module in src imports outside the exact DR-96 allowlist', () => {
+      const files = readdirSync(join(pkgDir, 'src')).filter((name) => name.endsWith('.ts'));
+      assert.deepStrictEqual([...files].sort(), Object.keys(COACH_ENGINE_IMPORT_ALLOWLIST).sort());
+
+      for (const file of files) {
+        const source = readText(join(pkgDir, 'src', file));
+        const specifiers = [
+          ...source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g),
+          ...source.matchAll(/\bimport\s+['"]([^'"]+)['"]/g),
+        ].map((match) => match[1]);
+        const external = [
+          ...new Set(
+            specifiers.filter((spec) => !spec.startsWith('./') && !spec.startsWith('../')),
+          ),
+        ];
+        assert.deepStrictEqual(
+          external.sort(),
+          [...COACH_ENGINE_IMPORT_ALLOWLIST[file]].sort(),
+          `${file} must import exactly its allowlisted packages`,
+        );
+        for (const forbidden of ['node:', 'zod', 'dexie', 'hono']) {
+          assert.equal(
+            new RegExp(`from\\s+['"]${forbidden.replace('/', '\\/')}`).test(source),
+            false,
+            `${file} must not import ${forbidden}`,
+          );
+        }
+        assert.equal(/\brequire\s*\(/.test(source), false, `${file} must not use require()`);
+        assert.equal(
+          /\bimport\s*\(\s*['"]/.test(source),
+          false,
+          `${file} must not use dynamic import()`,
+        );
       }
     });
   });
@@ -1231,7 +1419,7 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
         }
       } else {
         const dir = manifest.split('/')[1];
-        const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
+        const allowed = PACKAGE_DEPENDENCY_ALLOWLIST[dir] ?? [];
         for (const name of declared) {
           assert.ok(
             allowed.includes(name),
@@ -1283,7 +1471,7 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
     for (const [importer, block] of blocks.entries()) {
       if (importer.startsWith('packages/')) {
         const dir = importer.split('/')[1];
-        const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
+        const allowed = PACKAGE_DEPENDENCY_ALLOWLIST[dir] ?? [];
 
         if (allowed.length === 0) {
           assert.equal(
@@ -1391,7 +1579,7 @@ describe('REQ-F01-10 DR-06 dependency allowlist (AC-F01-8)', () => {
     }
 
     for (const [dir] of PACKAGES) {
-      const allowed = DR14_PACKAGE_DEPS[dir] ?? [];
+      const allowed = PACKAGE_DEPENDENCY_ALLOWLIST[dir] ?? [];
       if (allowed.length === 0) {
         assert.match(
           importersSection,

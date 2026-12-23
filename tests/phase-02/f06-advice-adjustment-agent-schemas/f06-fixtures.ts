@@ -78,26 +78,38 @@ export const ADJUSTMENT_KEYS = [
   'updatedAt',
 ] as const;
 
-/** REQ-F06-2 — the four v2 §5.4 adjustment types (and only those). */
+/**
+ * REQ-F06-2 — the twelve contracted adjustment types (Phase 08 F01 / DR-97:
+ * the four v2 §5.4 types stay first, followed by the eight Review §6.2 /
+ * Addendum 11C types).
+ */
 export const ADJUSTMENT_TYPES = [
   'repeat_week',
   'adjust_pace',
   'swap_days',
   'reduce_volume',
+  'swap_quality_for_easy',
+  'add_rest_day',
+  'extend_recovery',
+  'strength_increase_weight',
+  'strength_add_set',
+  'strength_hold',
+  'strength_reduce',
+  'strength_move_earlier',
 ] as const;
 
 /**
- * The Review Spec §6.2 adjustment types that Phase 2 must **not** accept
- * (scope out per DR-02; they arrive with Phase 8 / 7D).
+ * Genuinely unknown adjustment ids that every enum arm must keep rejecting
+ * (Phase 08 F01 pin update: the former Review §6.2 ids are now valid).
  */
-export const REVIEW_ADJUSTMENT_TYPES = [
-  'swap_quality_for_easy',
-  'extend_recovery',
-  'strength_hold',
-  'strength_reduce',
-  'strength_add_set',
-  'strength_increase_weight',
-  'strength_move_earlier',
+export const UNKNOWN_ADJUSTMENT_TYPES = [
+  'unknown_type',
+  'strength_pause',
+  'adjust_pace_slower',
+  'keep',
+  'recovery',
+  'not_an_adjustment',
+  'unknown_adjustment',
 ] as const;
 
 /** REQ-F06-1 severity enum. */

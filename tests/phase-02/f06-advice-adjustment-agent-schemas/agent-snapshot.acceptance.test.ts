@@ -506,16 +506,11 @@ describe('AC-F06-5 — AgentSnapshot rejection table', () => {
     );
     expectIssueAtPath(
       agentSnapshotSchema,
-      withPath(snapshot(), 'limits.allowedAdjustmentTypes', ['strength_hold']),
+      withPath(snapshot(), 'limits.allowedAdjustmentTypes', ['unknown_type']),
       'limits.allowedAdjustmentTypes.0',
-      'out-of-scope adjustment type',
+      'unknown adjustment type',
     );
-    for (const type of [
-      'swap_quality_for_easy',
-      'extend_recovery',
-      'strength_reduce',
-      'REPEAT_WEEK',
-    ]) {
+    for (const type of ['unknown_type', 'strength_pause', 'adjust_pace_slower', 'REPEAT_WEEK']) {
       expectRejectedUnder(
         agentSnapshotSchema,
         withPath(snapshot(), 'limits.allowedAdjustmentTypes', [type]),
@@ -696,7 +691,7 @@ describe('REQ-F06-5 — agentSnapshotSessionSchema', () => {
       rejectPaths(
         agentSnapshotSchema,
         snapshot({
-          engine: { advice: [], proposedAdjustments: [proposal({ type: 'strength_hold' })] },
+          engine: { advice: [], proposedAdjustments: [proposal({ type: 'unknown_type' })] },
         }),
         'snapshot with bad proposal type',
       ),
