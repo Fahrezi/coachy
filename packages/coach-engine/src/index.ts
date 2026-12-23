@@ -2,6 +2,7 @@ export { AdjustmentValidationError, applyAdjustment, undoAdjustment } from './ad
 export { proposeAdjustment } from './adjustment-propose';
 export { validateAdjustment } from './adjustment-validate';
 export { ENGINE_CONFIG } from './config';
+export { computeReadiness } from './readiness';
 export type {
   AdjustmentContext,
   AdjustmentDiff,

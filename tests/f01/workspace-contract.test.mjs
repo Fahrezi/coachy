@@ -725,9 +725,11 @@ describe('REQ-F01-7 placeholder packages', () => {
     // DR-98, additive and exact, nothing removed or lowered): the coach-engine `src`
     // tree gains the flat `rules/` directory holding the 14 rule pairs and the optional
     // `rule-helpers{,.test}.ts` from F02 — the top-level flat file set stays exactly the
-    // 11 F01 files, and the rules directory is pinned as an exact file set. F03/F04 grow
-    // this same arm additively.
-    it('src holds the F01 flat file set (11 files) plus the exact F02 rules directory (30 files)', () => {
+    // 11 F01 files, and the rules directory is pinned as an exact file set. F03 grows
+    // this same arm additively (F03 card §"Pre-authorized QA Pins"): the flat set gains
+    // `readiness{,.test}.ts` (13 files) and the rules directory gains the 8 R15-R22
+    // rule pairs plus `strength-helpers{,.test}.ts` (48 files). Nothing removed or lowered.
+    it('src holds the F01 + F03 flat file set (13 files) plus the exact rules directory (48 files)', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries
@@ -753,6 +755,8 @@ describe('REQ-F01-7 placeholder packages', () => {
           'config.ts',
           'index.test.ts',
           'index.ts',
+          'readiness.test.ts',
+          'readiness.ts',
           'types.ts',
         ],
       );
@@ -797,8 +801,26 @@ describe('REQ-F01-7 placeholder packages', () => {
           'r13-back-to-back.ts',
           'r14-stale-fitness.test.ts',
           'r14-stale-fitness.ts',
+          'r15-pain-escalation.test.ts',
+          'r15-pain-escalation.ts',
+          'r16-challenge-pattern.test.ts',
+          'r16-challenge-pattern.ts',
+          'r17-skip-pattern.test.ts',
+          'r17-skip-pattern.ts',
+          'r18-strength-progress.test.ts',
+          'r18-strength-progress.ts',
+          'r19-strength-add-set.test.ts',
+          'r19-strength-add-set.ts',
+          'r20-strength-overreach.test.ts',
+          'r20-strength-overreach.ts',
+          'r21-strength-to-run-conflict.test.ts',
+          'r21-strength-to-run-conflict.ts',
+          'r22-low-feel-streak.test.ts',
+          'r22-low-feel-streak.ts',
           'rule-helpers.test.ts',
           'rule-helpers.ts',
+          'strength-helpers.test.ts',
+          'strength-helpers.ts',
         ],
       );
     });
@@ -818,6 +840,8 @@ describe('REQ-F01-7 placeholder packages', () => {
       'config.test.ts': ['@coach/shared', 'vitest'],
       'index.ts': [],
       'index.test.ts': ['vitest'],
+      'readiness.ts': ['@coach/shared'],
+      'readiness.test.ts': ['@coach/fitness', '@coach/shared', 'vitest'],
       'types.ts': ['@coach/fitness', '@coach/shared'],
     };
 

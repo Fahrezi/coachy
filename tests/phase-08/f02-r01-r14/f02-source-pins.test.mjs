@@ -47,7 +47,8 @@ const RULE_FILES = [
   ['R14', 'stale_fitness', 'r14-stale-fitness'],
 ];
 
-/** The delivered F01 flat file set — unchanged by F02 (AC-F02-7). */
+// Phase 08 F03 (DR-103 authorization, exact/stricter): the flat src set is F01's 11 files
+// plus the `readiness{,.test}.ts` pair (REQ-F03-1), 13 files total.
 const F01_SRC_FILES = [
   'adjustment-apply.test.ts',
   'adjustment-apply.ts',
@@ -59,19 +60,41 @@ const F01_SRC_FILES = [
   'config.ts',
   'index.test.ts',
   'index.ts',
+  'readiness.test.ts',
+  'readiness.ts',
   'types.ts',
 ];
 
+// Phase 08 F03 (DR-103 authorization, exact/stricter): the barrel gains `computeReadiness`
+// (REQ-F03-11), so the exact runtime surface is seven names.
 const EXPECTED_BARREL_RUNTIME = [
   'AdjustmentValidationError',
   'ENGINE_CONFIG',
   'applyAdjustment',
+  'computeReadiness',
   'proposeAdjustment',
   'undoAdjustment',
   'validateAdjustment',
 ];
 
-const OPTIONAL_HELPER_FILES = ['rule-helpers.ts', 'rule-helpers.test.ts'];
+/** The delivered F03 rule modules (REQ-F03-2) — added to the exact rules inventory. */
+const F03_RULE_FILES = [
+  'r15-pain-escalation',
+  'r16-challenge-pattern',
+  'r17-skip-pattern',
+  'r18-strength-progress',
+  'r19-strength-add-set',
+  'r20-strength-overreach',
+  'r21-strength-to-run-conflict',
+  'r22-low-feel-streak',
+];
+
+const HELPER_FILES = [
+  'rule-helpers.ts',
+  'rule-helpers.test.ts',
+  'strength-helpers.ts',
+  'strength-helpers.test.ts',
+];
 
 function readText(path) {
   return readFileSync(path, 'utf8');
@@ -147,7 +170,7 @@ function rulesProductionFiles() {
 }
 
 describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
-  it('holds the 14 rule files and their 14 colocated tests, plus at most the optional rule-helpers pair', () => {
+  it('holds the exact 48-file rules inventory: 22 rule pairs (F02 14 + F03 8) and the two helper pairs', () => {
     assert.ok(existsSync(RULES_DIR), 'packages/coach-engine/src/rules must exist');
 
     const entries = listFiles(RULES_DIR);
@@ -161,19 +184,22 @@ describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
       .filter((entry) => entry.isFile())
       .map((entry) => entry.name)
       .sort();
-    const required = RULE_FILES.flatMap(([, , base]) => [`${base}.ts`, `${base}.test.ts`]);
+    const required = [
+      ...RULE_FILES.flatMap(([, , base]) => [`${base}.ts`, `${base}.test.ts`]),
+      ...F03_RULE_FILES.flatMap((base) => [`${base}.ts`, `${base}.test.ts`]),
+      ...HELPER_FILES,
+    ];
 
     for (const file of required) {
       assert.ok(names.includes(file), `missing delivered file src/rules/${file}`);
     }
 
-    const extras = names.filter(
-      (name) => !required.includes(name) && !OPTIONAL_HELPER_FILES.includes(name),
-    );
+    const extras = names.filter((name) => !required.includes(name));
     assert.deepStrictEqual(extras, [], `unexpected files in src/rules: ${extras.join(', ')}`);
+    assert.deepStrictEqual(names, [...required].sort(), 'src/rules exact 48-file inventory');
   });
 
-  it('leaves the F01 src file set untouched and adds only the rules directory', () => {
+  it('leaves the F01 + F03 flat src file set exact and adds only the rules directory', () => {
     const entries = listFiles(ENGINE_SRC);
     assert.deepStrictEqual(
       entries
@@ -189,7 +215,7 @@ describe('REQ-F02-1 — rules tree inventory (AC-F02-1, AC-F02-7)', () => {
         .map((entry) => entry.name)
         .sort(),
       [...F01_SRC_FILES].sort(),
-      'the F01 flat src file set must stay byte-for-byte the same file list',
+      'the flat src file set must stay the exact 13-file F01 + F03 list',
     );
   });
 
@@ -402,7 +428,7 @@ describe('REQ-F02-2 — thresholds come from ENGINE_CONFIG / shared REVIEW_CONFI
 describe('REQ-F02-1 / AC-F02-7 — the coach-engine barrel stays an F01 barrel (no rule export in F02)', () => {
   const barrel = readText(join(ENGINE_SRC, 'index.ts'));
 
-  it('exports exactly the six F01 runtime names and never re-exports ./rules', () => {
+  it('exports exactly the seven F01 + F03 runtime names and never re-exports ./rules', () => {
     const runtime = [...barrel.matchAll(/^export\s+\{([^}]*)\}\s+from/gm)]
       .flatMap((match) => match[1].split(','))
       .map((name) => name.trim())

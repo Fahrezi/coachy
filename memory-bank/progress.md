@@ -10,11 +10,20 @@
 
 ### M1
 - [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **in_progress** (`phase-08-engine`,
-  **F01 and F02 of four ACCEPT; F03 of four next (not opened)**, not blocked): plan + state + four cards
-  (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`), **DR-95 … DR-102** recorded
+  **F01, F02 and F03 of four ACCEPT; F04 of four next (not opened)**, not blocked): plan + state + four
+  cards (`docs/reports/phase-08/{plan,state}.md`, `features/F01…F04-*.md`), **DR-95 … DR-104** recorded
   (scope/cards, two workspace links in `packages/coach-engine`, contract defaults, test layout/caps/
   pre-authorized pins, DR-99 F01 amendments, DR-100 F01 gate rulings, DR-101 F02 gate SEND BACK, DR-102
-  F02 gate ACCEPT). **F01 gate ACCEPT**
+  F02 gate ACCEPT, DR-103 F03 pre-gate pins (`tests/phase-08/f01-engine-foundation/f01-source-pins.test.mjs`,
+  `tests/phase-08/f02-r01-r14/f02-source-pins.test.mjs` — barrel runtime 6 → 7, flat `src` 11 → 13,
+  `src/rules` exact +18), **DR-104 F03 gate ACCEPT at rework loop 0** — F03 acceptance **12 files / 49
+  tests ×2** (cap 50) + 1 guard file 17/17 ×2, phase-08 runner 32 files / 147 ×2, F01 pins 11/11, F02
+  pins 22/22, workspace-contract 59/59, coach-engine colocated 30 files / 156, root `pnpm test` **141
+  files / 2762** ×2 `NODE_ENV`, typecheck 8 `Done`, build 0 (precache 8 / 973.70 KiB); DR-103 pins
+  applied exact/stricter; rulings: `LOWER_BODY_EXERCISE_PATTERN` no `ENGINE_CONFIG` key → **`B-08-09`**
+  as-is, `REVIEW_SERIES_THRESHOLDS`/`STRENGTH_THRESHOLDS` as-is under `B-08-06` extended, dev gap 3
+  closed, clean-clone/regression left to DR-98's one phase-end pass; **F03 commit AUTHORIZED `B-08-10`**).
+  **F01 gate ACCEPT**
   (`features/F01-engine-foundation-adjustment-pipeline-gate.md`): QA **PASS**, **0 blocker / 0 major / 0
   minor**, AC-F01-1…11 all PASS; F01 Vitest **50/50 ×2** (5 files, cap 50/50) + **1** guard file
   (11/11 ×2); coach-engine colocated 5 files / 43 tests; root `pnpm install --frozen-lockfile` / `lint` /
@@ -44,10 +53,12 @@
   `B-08-08` open (F02 commit); `B-08-05` (rework 1) and `B-08-07` closed. Scope: `packages/coach-engine`
   pure (`evaluate`, R01–R14 in own files, adjustment pipeline with diff/undo + guardrails, readiness
   §6.1, R15–R22, strength adjustment types, R10 next-day soreness) + shared `adjustmentTypeSchema`
-  extension + narrow README refresh; no AI, no UI, no network, no new external dependency. **Next: commit
-  F02 (`B-08-08`), then developer builds F03 — readiness §6.1 + R15–R22**
-  (`features/F03-readiness-and-r15-r22.md`) while QA authors `tests/phase-08/f03-*/**` in parallel; QA
-  verifies, PM gates F03. F02's rework budget is spent and closed; F04 not opened.
+  extension + narrow README refresh; no AI, no UI, no network, no new external dependency. **F03 (readiness
+  §6.1 + R15–R22, `features/F03-readiness-and-r15-r22.md`) is in progress — developer delivered, QA round
+  pending.** **Next: commit F02 (`B-08-08`), then QA's F03 round** — apply the DR-103 pins (exact/stricter,
+  before → after per arm), run the F03 suite + `f01/f02-source-pins` + `tests/f01/workspace-contract` +
+  the root gauntlet and report; **PM then gates F03** (carried: dev Known Gap 1 `LOWER_BODY_EXERCISE_PATTERN`
+  config key, gap 3 QA-owned F03 formatting). F02's rework budget is spent and closed; F04 not opened.
 - [x] 1 Scaffold + app shell — **approved by owner 2026-12-15**
   (`docs/reports/phase-01/OWNER_APPROVED.md`, authorized phase 02; branch `phase-01-scaffold`
   at `dcc4404`): all seven features ACCEPT (F01–F05 rework loop 0, F06

@@ -1,6 +1,57 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 and F02 of four ACCEPT; F03 of
+- **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01, F02 and F03 of four ACCEPT;
+  F04 of four next (not opened)**, not blocked, no escalation open; `DR-95 … DR-104`):** branch
+  `phase-08-engine`. **F03 gate ACCEPT (rework loop 0)** —
+  `docs/reports/phase-08/features/F03-readiness-and-r15-r22-gate.md` (**DR-104**): QA **PASS**, **0
+  blocker / 0 major / 0 minor**, **AC-F03-1…9 all PASS**; `computeReadiness` (§6.1 green/amber/red with
+  the exact reason codes/order) + the eight rules `r15-pain-escalation` … `r22-low-feel-streak` with exact
+  ids/codes/plain `why` + the shared pure `rules/strength-helpers.ts` + the additive barrel export
+  `computeReadiness`; F03 acceptance **12 files / 49 tests ×2** (cap 50) + **1** `node --test` guard file
+  17/17 ×2; phase-08 runner **32 files / 147 tests ×2** (F01 50, F02 48, F03 49); F01 source pins
+  **11/11 ×2**, F02 source pins **22/22 ×2**, `tests/f01/workspace-contract` **59/59 ×2** (DR-103 pins
+  applied exact/stricter — barrel runtime 6 → 7, flat `src` 11 → 13, `src/rules` 48-file exact inventory,
+  all `deepStrictEqual` sets kept, nothing deleted/lowered/skipped, F02-only arms intact); coach-engine
+  colocated **30 files / 156 tests** (was 101); root install/lint/format 0, `typecheck` **8** `Done`,
+  `pnpm test` **141 files / 2762 tests** ×2 `NODE_ENV`, `build` 0 (precache 8 / 973.70 KiB). Scope held:
+  `src` **13** flat + **48** `src/rules`; dev wrote only F03 Allowed Files; QA wrote only
+  `tests/phase-08/f03-readiness-r15-r22/**` (16 files), the two DR-103 pins, the pre-authorized
+  `workspace-contract` arm and its report; `tests/f01/lib.mjs` untouched. Rulings: dev Known Gap 1
+  (`LOWER_BODY_EXERCISE_PATTERN` in `rules/strength-helpers.ts`, no `ENGINE_CONFIG` key) **ACCEPT AS-IS →
+  `B-08-09`** (later F01/PM config pass, same class as `B-08-06`); the two frozen module-local threshold
+  objects (`REVIEW_SERIES_THRESHOLDS`, `STRENGTH_THRESHOLDS`) **ACCEPT AS-IS** under `B-08-06` extended;
+  dev Known Gap 3 (`format:check` on 12 QA-owned F03 files) **CLOSED** by QA's formatting fix;
+  `tests/f01/clean-clone` not run — the fresh clone and the full Phase 01–08 regression ride on DR-98's
+  **one** phase-end pass. **F03 commit AUTHORIZED → `B-08-10`** (`phase-08: readiness and rules R15-R22
+  [F03]`, explicit paths only, never `git add -A`; F01/F02 commits run first under `B-08-01`/`B-08-08` if
+  not landed). **Next: commits (`B-08-01`, `B-08-08`, `B-08-10`), then F04 — `evaluate.ts` +
+  `rules/registry.ts` + final barrel** (`features/F04-evaluate-property-integration.md`, 10,000-case
+  seeded property/determinism suite authored by QA in parallel). F04 carries `B-08-04` (`repeat_week` pace
+  exemption, AC-F04-4), `B-08-06`/`B-08-09` (config pass, non-blocking) and the DR-98 phase-end pass. F01
+  ACCEPT (DR-100, `B-08-01`) and F02 ACCEPT at rework loop 1 round 2 (DR-102, `B-08-08`) stand; F02's
+  rework budget spent and closed; F03's unspent; F04 not opened. **No code, test, config or git write by
+  PM; nothing merged, no tag, no `OWNER_APPROVED.md`.**
+- *(Superseded — Phase 08 F03 pre-gate amendment, DR-103; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 and F02 of four ACCEPT;
+  F03 of four in progress (developer delivered, QA round pending)**, not blocked, no escalation open;
+  `DR-95 … DR-103`):** **DR-103 — F03 pre-gate amendment (no gate yet).** Two phase-08 QA source pins
+  that F03 legitimately invalidates are **QA-owned for exact/stricter updates only**:
+  `tests/phase-08/f01-engine-foundation/f01-source-pins.test.mjs` and
+  `tests/phase-08/f02-r01-r14/f02-source-pins.test.mjs` (neither named in the F03 card — PM omission).
+  Authorized arms: barrel runtime **6 → 7** (`computeReadiness`) + readiness types, flat `src`
+  **11 → 13** (`readiness.ts`, `readiness.test.ts`), flat `src/rules` exact inventory **+18** (8
+  R15–R22 pairs + `strength-helpers{,.test}.ts`; dir 48 files). All `deepStrictEqual` exact sets kept;
+  nothing deleted, lowered, skipped or regex-widened; only those two files; F02-only arms intact.
+  `tests/f01/workspace-contract.test.mjs` coach-engine `src`/import arms stay pre-authorized additively
+  (DR-96/DR-98, F03 card); `tests/f01/lib.mjs` untouched; no other `tests/**`, production, config or
+  manifest change; no REQ/AC/threshold/cap moves. **QA instruction: apply both pins before the F03
+  gates, report a before → after diff per arm, then run the F03 suite + `f01/f02-source-pins` +
+  `workspace-contract` + the root gauntlet; the developer edits neither pin. PM then gates F03.**
+  Carried to the F03 gate: dev Known Gap 1 (`LOWER_BODY_EXERCISE_PATTERN` in `strength-helpers.ts`, no
+  `ENGINE_CONFIG` key) and gap 3 (`format:check` on 12 untracked QA-owned F03 test files). F01 ACCEPT
+  (DR-100, `B-08-01`) and F02 ACCEPT at rework loop 1 round 2 (DR-102, `B-08-08`) stand; `B-08-06`
+  open as-is; F04 not opened. **No code, test, config or git write by PM; nothing merged, no tag, no
+  `OWNER_APPROVED.md`.**
+- *(Superseded — Phase 08 F02 gate ACCEPT, DR-102; kept as history.)* **Current (2026-12-23 — Phase 08 `phase-08-engine`, `in_progress`, **F01 and F02 of four ACCEPT; F03 of
   four next (not opened)**, not blocked, no escalation open; `DR-95 … DR-102`):** branch
   `phase-08-engine`. **F02 gate ACCEPT (round 2 — rework loop 1 spent and closed)**
   (`docs/reports/phase-08/features/F02-rules-r01-r14-gate.md`, **DR-102**): QA **PASS**, **0 blocker / 0

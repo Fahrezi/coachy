@@ -100,7 +100,14 @@ with `ruleId` set and level/step params per `ENGINE_CONFIG`. `RuleResult` unchan
 - `packages/coach-engine/src/index.ts` and `index.test.ts` (additive only)
 - `docs/reports/phase-08/features/F03-readiness-and-r15-r22-dev-report.md`
 
-QA-owned only: `tests/phase-08/f03-readiness-r15-r22/**`, `tests/fixtures/phase-08/**`.
+QA-owned only: `tests/phase-08/f03-readiness-r15-r22/**`, `tests/fixtures/phase-08/**`, and — **DR-103
+authorization, exact/stricter F03 pin updates only, nothing deleted, lowered or skipped** —
+`tests/phase-08/f01-engine-foundation/f01-source-pins.test.mjs` and
+`tests/phase-08/f02-r01-r14/f02-source-pins.test.mjs`: barrel runtime surface **6 → 7**
+(`computeReadiness`) and the readiness types arm, flat `src` file set **11 → 13** (`readiness.ts`,
+`readiness.test.ts`), and the flat `src/rules` exact inventory gaining the 8 R15–R22 rule pairs +
+`strength-helpers.ts`/`strength-helpers.test.ts` (**18** files), every `deepStrictEqual` exact set kept.
+No other pin.
 
 ## Acceptance Criteria
 
@@ -128,9 +135,18 @@ QA-owned only: `tests/phase-08/f03-readiness-r15-r22/**`, `tests/fixtures/phase-
 
 ## Pre-authorized QA Pins
 
-Extends only the coach-engine `src` file-set arm in `tests/f01/workspace-contract.test.mjs` (F01's
-positive pin) additively for the new `readiness.ts`, 8 rule pairs and optional `strength-helpers.ts`.
-No other pin.
+Extends the coach-engine `src` file-set and per-file import-allowlist arms in
+`tests/f01/workspace-contract.test.mjs` (F01's positive pin) additively for the new `readiness.ts`,
+8 rule pairs and `strength-helpers.ts`.
+
+**DR-103 (amendment, pre-F03-gate):** the two **phase-08** QA source pins that F03 legitimately
+invalidates are also **QA-owned for exact/stricter updates only** — `f01-source-pins.test.mjs` and
+`f02-source-pins.test.mjs` (the F01/F02 cards made these pins freeze `src` at F01 + 30 `src/rules`
+files and the barrel at six runtime names; F03's REQ-F03-1/2/11 move them). Authorized arms: barrel
+runtime **6 → 7** + the readiness types, flat `src` **11 → 13** (`readiness.ts`, `readiness.test.ts`),
+`src/rules` exact inventory **+18** (R15–R22 pairs + `strength-helpers` pair). All exact `deepStrictEqual`
+sets stay; nothing deleted, lowered, skipped or regex-widened; those two files only — no other
+`tests/**` file, no production file, no `tests/f01/lib.mjs`.
 
 ## Risks / Notes
 

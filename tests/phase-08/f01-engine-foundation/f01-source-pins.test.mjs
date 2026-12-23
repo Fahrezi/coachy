@@ -35,10 +35,13 @@ function listFilesRecursive(dir, prefix = '') {
   });
 }
 
+// Phase 08 F03 (DR-103 authorization, exact/stricter): the barrel gains `computeReadiness`
+// (REQ-F03-11), so the exact runtime surface is seven names.
 const EXPECTED_RUNTIME_EXPORTS = [
   'AdjustmentValidationError',
   'ENGINE_CONFIG',
   'applyAdjustment',
+  'computeReadiness',
   'proposeAdjustment',
   'undoAdjustment',
   'validateAdjustment',
@@ -132,7 +135,7 @@ describe('REQ-F01-2 — barrel surface and retired placeholder', () => {
     assert.equal(/PACKAGE_NAME/.test(source), false);
   });
 
-  it('exports exactly the six F01 runtime names', () => {
+  it('exports exactly the seven F01 + F03 runtime names', () => {
     const runtime = [...source.matchAll(/^export\s+\{([^}]*)\}\s+from/gm)]
       .flatMap((match) => match[1].split(','))
       .map((name) => name.trim())
@@ -162,6 +165,8 @@ describe('REQ-F01-2 — barrel surface and retired placeholder', () => {
       'RuleResult',
       'Rule',
       'ReadinessResult',
+      'ReadinessStatus',
+      'ReadinessReason',
       'ValidationResult',
       'AdjustmentContext',
       'AppliedAdjustment',
