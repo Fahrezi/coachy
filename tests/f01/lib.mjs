@@ -78,6 +78,14 @@ export const DR09_APP_DEPS = {
 export const DR14_PACKAGE_DEPS = {
   shared: ['zod'],
   planner: ['@coach/shared', '@coach/fitness'],
+  // Phase 08 QA-only re-pin (DR-96 / DR-98, exact and additive, the one
+  // cross-phase pass under B-08-02): `packages/coach-engine` becomes a real
+  // package and lists exactly its two internal workspace links — no external
+  // package, no zod, no dev/peer/optional dependency. The two-name allowlist is
+  // consolidated here from the local map F01 kept in workspace-contract.test.mjs
+  // because `tests/f01/lib.mjs` was not in F01's pre-authorized pin list; the
+  // membership check and both lockfile arms keep the exact same allowed set.
+  'coach-engine': ['@coach/shared', '@coach/fitness'],
   // Phase 05 F01 QA-only adaptation (DR-65 item 6 / DR-69 B, pre-authorized,
   // scoping-only, additive, exact): `packages/storage` trades its
   // dependency-free posture (DR-16) for exactly the two DR-65 approvals —

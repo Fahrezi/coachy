@@ -106,7 +106,14 @@ importers:
 
   packages/agent: {}
 
-  packages/coach-engine: {}
+  packages/coach-engine:
+    dependencies:
+      '@coach/fitness':
+        specifier: workspace:*
+        version: link:../fitness
+      '@coach/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/fitness: {}
 

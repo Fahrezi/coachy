@@ -106,6 +106,11 @@ const FORBIDDEN = [
 const PACKAGE_IMPORTER_DEPS = {
   'packages/shared': ['zod'],
   'packages/planner': ['@coach/shared', '@coach/fitness'],
+  // Phase 08 F01 QA-only re-pin (DR-96 / DR-98, pre-authorized, exact and
+  // additive): `packages/coach-engine` becomes a real package with exactly its
+  // two internal workspace links — no external package, no zod, no dev/peer/
+  // optional dependency. Every other importer arm stays byte-identical.
+  'packages/coach-engine': ['@coach/shared', '@coach/fitness'],
 };
 
 /**
@@ -319,6 +324,47 @@ describe('REQ-F04-7 apps/web dependency allowlist (DR-06 + DR-09 + zod)', () => 
             false,
             'lockfile importer packages/storage must declare no optionalDependencies',
           );
+          continue;
+        }
+
+        // Phase 08 F01 QA-only re-pin (DR-96 / DR-98, pre-authorized, exact):
+        // the coach-engine importer lists exactly its two `link:` workspace
+        // dependencies, in `dependencies` only, with no dev/optional/external.
+        if (importer === 'packages/coach-engine') {
+          assert.match(
+            block.trim().split('\n')[0],
+            /^packages\/coach-engine:$/,
+            'lockfile importer packages/coach-engine must list its dependencies, not be empty',
+          );
+          assert.equal(
+            /^ {4}devDependencies:/m.test(block),
+            false,
+            'lockfile importer packages/coach-engine must declare no devDependencies',
+          );
+          assert.equal(
+            /^ {4}optionalDependencies:/m.test(block),
+            false,
+            'lockfile importer packages/coach-engine must declare no optionalDependencies',
+          );
+          assert.match(block, /^ {4}dependencies:$/m);
+          assert.deepEqual(
+            [...block.matchAll(/^ {6}'?([@\w./-]+)'?:$/gm)].map((match) => match[1]).sort(),
+            [...PACKAGE_IMPORTER_DEPS['packages/coach-engine']].sort(),
+            'lockfile importer packages/coach-engine must declare exactly its two workspace links',
+          );
+          for (const [name, target] of [
+            ['@coach/fitness', 'link:../fitness'],
+            ['@coach/shared', 'link:../shared'],
+          ]) {
+            assert.match(
+              block,
+              new RegExp(
+                `^ {6}'?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'?:\\n {8}specifier: workspace:\\*\\n {8}version: ${target.replace('.', '\\.')}$`,
+                'm',
+              ),
+              `lockfile importer packages/coach-engine must resolve ${name} to ${target}`,
+            );
+          }
           continue;
         }
 

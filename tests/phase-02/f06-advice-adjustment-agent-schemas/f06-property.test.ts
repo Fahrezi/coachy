@@ -328,7 +328,7 @@ const SET_MUTATIONS: SetMutation[] = [
   {
     family: 'adjustment',
     path: 'type',
-    bad: (n) => pick(n, ['strength_hold', 'extend_recovery', 'swap_quality_for_easy']),
+    bad: (n) => pick(n, ['unknown_type', 'strength_pause', 'adjust_pace_slower']),
     issueAt: 'type',
   },
   { family: 'adjustment', path: 'type', bad: () => 'REPEAT_WEEK', issueAt: 'type' },
@@ -534,7 +534,7 @@ const SET_MUTATIONS: SetMutation[] = [
   {
     family: 'snapshot',
     path: 'engine.proposedAdjustments.0.type',
-    bad: (n) => pick(n, ['strength_reduce', 'extend_recovery']),
+    bad: (n) => pick(n, ['unknown_type', 'unknown_adjustment']),
     issueAt: 'engine.proposedAdjustments.0.type',
   },
   {
@@ -546,7 +546,7 @@ const SET_MUTATIONS: SetMutation[] = [
   {
     family: 'snapshot',
     path: 'limits.allowedAdjustmentTypes',
-    bad: (n) => [pick(n, ['strength_hold', 'swap_quality_for_easy'])],
+    bad: (n) => [pick(n, ['unknown_type', 'strength_pause'])],
     issueAt: 'limits.allowedAdjustmentTypes',
   },
 
@@ -599,7 +599,7 @@ const SET_MUTATIONS: SetMutation[] = [
   {
     family: 'proposal',
     path: 'type',
-    bad: (n) => pick(n, ['strength_add_set', 'recovery', 'REPEAT_WEEK']),
+    bad: (n) => pick(n, ['unknown_adjustment', 'recovery', 'REPEAT_WEEK']),
     issueAt: 'type',
   },
   { family: 'proposal', path: 'params', bad: () => paramsWithKeys(21), issueAt: 'params' },

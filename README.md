@@ -11,9 +11,11 @@ Phases 3 and 4 turned two more packages into real code: `packages/fitness` is th
 fitness model (VDOT from a race result, baseline selection and smoothing, equivalent times,
 training paces, goal feasibility, volume readiness), and `packages/planner` is the pure
 template engine and plan generator (`parseTemplate`, `generatePlan` with its four warnings,
-`diffPlans`, `rebaselinePlan`) with the built-in `templates/` marathon template. Two packages
-(`coach-engine` and `agent`) are still placeholders, and no UI flow, local database, activity
-import, rule engine or AI ships yet.
+`diffPlans`, `rebaselinePlan`) with the built-in `templates/` marathon template.
+`packages/coach-engine` is now the pure rule-engine package: frozen `ENGINE_CONFIG`, the
+adjustment pipeline (`proposeAdjustment`, `validateAdjustment`, `applyAdjustment` with diff
+and undo) and its guardrails. One package (`agent`) is still a placeholder, and no UI flow,
+local database, activity import, rule engine evaluation or AI ships yet.
 
 ## Prerequisites
 
@@ -146,7 +148,7 @@ packages/
   fitness/                  @coach/fitness — fitness model: VDOT, equivalent times, paces, feasibility, volume readiness
   planner/                  @coach/planner — template parser, plan generator, diff + re-baseline, built-in templates
   storage/                  @coach/storage — StorageAdapter interface and mergeRecords
-  coach-engine/             @coach/coach-engine — placeholder stub, pure (Phase 8)
+  coach-engine/             @coach/coach-engine — rule engine: frozen config, adjustment pipeline + guardrails (Phase 8)
   agent/                    @coach/agent — placeholder stub, pure (Phases 18 and later)
 templates/
   marathon-2day-v1.*        built-in marathon template: marathon-2day-v1.json + marathon-2day-v1.csv
@@ -167,9 +169,9 @@ Root tooling files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`,
 
 **Exists now:**
 
-- The workspace itself: `apps/web`, `apps/api`, the domain packages under `packages/*` (four
-  with real code after Phase 4 — shared, fitness, planner, storage — and two still
-  placeholder: coach-engine, agent), `db/migrations`.
+- The workspace itself: `apps/web`, `apps/api`, the domain packages under `packages/*` (five
+  with real code — shared, fitness, planner, storage, coach-engine — and one still
+  placeholder: agent), `db/migrations`.
 - Root tooling: ESLint, Prettier, TypeScript strict mode, Vitest.
 - Shared package: `packages/shared` — the zod schemas for the profile, goal, template, plan,
   activity, strength, advice, adjustment, agent and review records, the units and date
@@ -185,6 +187,10 @@ Root tooling files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`,
   selection and smoothing with a measured/stale confidence, equivalent race times, the six
   training paces, the goal-feasibility classification with its B-goal table, and volume and
   long-run readiness (pure, unit-tested, no I/O, clock or randomness).
+- Rule engine foundation: `packages/coach-engine` — the frozen engine configuration and the
+  pure adjustment pipeline (`proposeAdjustment`, `validateAdjustment`, `applyAdjustment`,
+  `undoAdjustment`) with its build-plan and Addendum 11C guardrails (no rules or `evaluate`
+  yet; Phases 8 F02–F04).
 - Template engine and plan generator: `packages/planner` — `parseTemplate` (strict zod
   validation of JSON or CSV templates through `@coach/shared`, with the regex pace-token and
   named-function expression grammars), `generatePlan` (phases, recovery weeks, taper, the

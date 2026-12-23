@@ -20,7 +20,8 @@ import {
   PRIORITIES,
   PROPOSED_ADJUSTMENT_KEYS,
   RECOMMENDATION_KEYS,
-  REVIEW_ADJUSTMENT_TYPES,
+  ADJUSTMENT_TYPES,
+  UNKNOWN_ADJUSTMENT_TYPES,
   SAFETY_FLAGS,
   agentOutput,
   assertReadableIssues,
@@ -276,8 +277,8 @@ describe('AC-F06-6 — AgentOutput rejection table', () => {
     }
   });
 
-  it('rejects a proposal with an out-of-scope type or bad params', () => {
-    for (const type of REVIEW_ADJUSTMENT_TYPES) {
+  it('rejects a proposal with an unknown type or bad params', () => {
+    for (const type of UNKNOWN_ADJUSTMENT_TYPES) {
       expectIssueAtPath(
         agentOutputSchema,
         withPath(agentOutput(), 'proposedAdjustments.0.type', type),
@@ -400,11 +401,11 @@ describe('REQ-F06-6 / AC-F06-8 — proposedAdjustmentSchema is one shared shape'
     }
   });
 
-  it('accepts all four contracted types and rejects the Review §6.2 types', () => {
-    for (const type of ['repeat_week', 'adjust_pace', 'swap_days', 'reduce_volume']) {
+  it('accepts all twelve contracted types and rejects genuinely unknown ids', () => {
+    for (const type of ADJUSTMENT_TYPES) {
       expectAccepts(proposedAdjustmentSchema, proposal({ type }), `proposal ${type}`);
     }
-    for (const type of REVIEW_ADJUSTMENT_TYPES) {
+    for (const type of UNKNOWN_ADJUSTMENT_TYPES) {
       expectIssueAtPath(proposedAdjustmentSchema, proposal({ type }), 'type', `proposal ${type}`);
     }
   });
@@ -449,7 +450,7 @@ describe('REQ-F06-6 / AC-F06-8 — proposedAdjustmentSchema is one shared shape'
         true,
       ],
       ['valid reduce_volume', proposal({ type: 'reduce_volume', params: { pct: -10 } }), true],
-      ['strength type', proposal({ type: 'strength_hold' }), false],
+      ['unknown type', proposal({ type: 'unknown_type' }), false],
       ['21 params', proposal({ params: paramsWithKeys(21) }), false],
       ['nested params', proposal({ params: { a: { b: 1 } } }), false],
       ['401-char reason', proposal({ reason: longString(401) }), false],
@@ -475,13 +476,13 @@ describe('REQ-F06-6 / AC-F06-8 — proposedAdjustmentSchema is one shared shape'
     const snapshotPaths = rejectPaths(
       agentSnapshotSchema,
       snapshot({
-        engine: { advice: [], proposedAdjustments: [proposal({ type: 'extend_recovery' })] },
+        engine: { advice: [], proposedAdjustments: [proposal({ type: 'unknown_type' })] },
       }),
       'snapshot proposal type',
     );
     const outputPaths = rejectPaths(
       agentOutputSchema,
-      agentOutput({ proposedAdjustments: [proposal({ type: 'extend_recovery' })] }),
+      agentOutput({ proposedAdjustments: [proposal({ type: 'unknown_type' })] }),
       'output proposal type',
     );
     expect(snapshotPaths).toContain('engine.proposedAdjustments.0.type');

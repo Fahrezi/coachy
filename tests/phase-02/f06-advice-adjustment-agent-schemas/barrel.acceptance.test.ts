@@ -99,7 +99,7 @@ describe('REQ-F06-9 — the barrel re-exports every F06 symbol', () => {
     expect(barrel.adviceSchema.safeParse(advice()).success).toBe(true);
     expect(barrel.adviceSchema.safeParse(advice({ ruleId: null })).success).toBe(false);
     expect(barrel.adjustmentTypeSchema.safeParse('repeat_week').success).toBe(true);
-    expect(barrel.adjustmentTypeSchema.safeParse('strength_hold').success).toBe(false);
+    expect(barrel.adjustmentTypeSchema.safeParse('unknown_type').success).toBe(false);
     expect(barrel.adjustmentParamsSchema.safeParse({ weeks: 1 }).success).toBe(true);
     expect(barrel.adjustmentParamsSchema.safeParse({ nested: { a: 1 } }).success).toBe(false);
     expect(barrel.adjustmentSchema.safeParse(adjustment()).success).toBe(true);

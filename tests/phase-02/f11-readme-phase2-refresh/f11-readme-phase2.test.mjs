@@ -302,6 +302,11 @@ function checkSummary(markdown) {
     ['generatePlan', /generatePlan/],
     ['rebaselinePlan', /rebaselinePlan/],
     ['diffPlans', /diffPlans/],
+    // Phase 08 F01 (DR-96 / DR-98): coach-engine is now a real rule-engine
+    // package; only `agent` remains a placeholder.
+    ['packages/coach-engine', /`packages\/coach-engine`/],
+    ['coach-engine rule engine', /rule[- ]engine/i],
+    ['coach-engine adjustment pipeline', /adjustment pipeline/i],
   ];
   for (const [label, pattern] of required) {
     if (!pattern.test(intro)) problems.push(`summary missing ${label}`);
@@ -358,20 +363,20 @@ function checkSummary(markdown) {
   return problems;
 }
 
-/** The four packages that carry real code after Phases 2-4 (REQ-F07-1 b). */
-const REAL_PACKAGE_DIRS = ['shared', 'storage', 'fitness', 'planner'];
+/** The packages that carry real code after Phases 2-8 (REQ-F07-1 b, REQ-F01-11). */
+const REAL_PACKAGE_DIRS = ['shared', 'storage', 'fitness', 'planner', 'coach-engine'];
 
-/** The two packages that are still Phase 1 placeholders after Phase 4. */
-const PLACEHOLDER_PACKAGE_DIRS = ['coach-engine', 'agent'];
+/** The one package that is still a Phase 1 placeholder after Phase 8. */
+const PLACEHOLDER_PACKAGE_DIRS = ['agent'];
 
 /** Indented layout lines of one package directory. */
 function layoutLinesFor(lines, dir) {
   return lines.filter((line) => new RegExp(`^\\s{2}${dir}/`).test(line));
 }
 
-/** A layout line of one of the four real packages (may differ from the fixture). */
+/** A layout line of one of the real packages (may differ from the fixture). */
 function isRealPackageLine(line) {
-  return /^\s{2}(?:shared|storage|fitness|planner)\//.test(line);
+  return /^\s{2}(?:shared|storage|fitness|planner|coach-engine)\//.test(line);
 }
 
 /** A layout line of the `templates/` entry (the permitted addition). */
@@ -478,7 +483,23 @@ function checkLayout(markdown, baseline) {
     problems.push('planner layout line is still described as a placeholder');
   }
 
-  // AC-F07-2: coach-engine/ and agent/ keep their placeholder wording verbatim.
+  // Phase 08 F01 (REQ-F01-11): packages/coach-engine now describes the real
+  // rule-engine package; only agent/ keeps the Phase 1 placeholder wording.
+  const coachEngine = current.find((line) => /^\s{2}coach-engine\//.test(line)) ?? '';
+  for (const [label, pattern] of [
+    ['@coach/coach-engine', /@coach\/coach-engine/],
+    ['rule engine', /rule[- ]engine/i],
+    ['frozen config', /frozen config/i],
+    ['adjustment pipeline', /adjustment pipeline/i],
+    ['guardrails', /guardrails/i],
+  ]) {
+    if (!pattern.test(coachEngine)) problems.push(`coach-engine layout line missing ${label}`);
+  }
+  if (/placeholder/i.test(coachEngine)) {
+    problems.push('coach-engine layout line is still described as a placeholder');
+  }
+
+  // AC-F07-2: agent/ keeps its placeholder wording verbatim.
   for (const dir of PLACEHOLDER_PACKAGE_DIRS) {
     const line = layoutLinesFor(current, dir)[0];
     if (line !== undefined && line !== layoutLinesFor(base, dir)[0]) {
@@ -1036,13 +1057,13 @@ describe('F11 negative controls — a violating README must fail the guard', () 
 
   it('a claimed-but-missing feature in the summary is rejected', () => {
     const mutated = mutate(
-      'and no UI flow, local database, activity',
-      'and the local database, the rule engine, activity',
+      'and no UI flow,\nlocal database, activity import, rule engine evaluation or AI ships yet.',
+      'and the local database, the rule engine, activity import or AI ships yet.',
     );
     assert.ok(checkSummary(mutated).length > 0);
 
     const sixPlaceholders = mutate(
-      'Two packages\n(`coach-engine` and `agent`) are still placeholders',
+      'One package (`agent`) is still a placeholder',
       'all six packages are placeholder stubs',
     );
     assert.ok(checkSummary(sixPlaceholders).length > 0);
@@ -1066,6 +1087,12 @@ describe('F11 negative controls — a violating README must fail the guard', () 
       'Root tooling files: `package.json` (updated)',
     );
     assert.ok(checkLayout(restartTooling, BASELINE).length > 0);
+
+    const placeholderCoachEngine = mutate(
+      '@coach/coach-engine — rule engine: frozen config, adjustment pipeline + guardrails (Phase 8)',
+      '@coach/coach-engine — placeholder stub, pure (Phases 18 and later)',
+    );
+    assert.ok(checkLayout(placeholderCoachEngine, BASELINE).length > 0);
   });
 
   it('a does-not-exist list that still claims schemas/units/storage contracts fail', () => {
@@ -1137,8 +1164,8 @@ describe('F11 negative controls — a violating README must fail the guard', () 
         ),
       (text) =>
         text.replace(
-          'and no UI flow, local database, activity',
-          'and the local database, the rule engine, activity',
+          'and no UI flow,\nlocal database, activity import, rule engine evaluation or AI ships yet.',
+          'and the local database, the rule engine, activity import or AI ships yet.',
         ),
       (text) =>
         text.replace(
