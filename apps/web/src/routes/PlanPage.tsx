@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useOptionalAppServices, type AppServices } from '../app/services';
+import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
 import { PlanView } from '../dashboard/PlanView';
 import { loadPlanRecords, type PlanRecords } from '../dashboard/records';
 import { deriveLocalDate } from '../import/activity';
@@ -134,14 +135,21 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
         />
       ) : null}
       {state.status === 'ready' ? (
-        <PlanView
-          plan={state.data.records.plan}
-          matches={state.data.matches}
-          activities={state.data.records.activities}
-          runReviews={state.data.records.runReviews}
-          strengthReviews={state.data.records.strengthReviews}
-          skipped={state.data.records.skipped}
-        />
+        <>
+          <PlanView
+            plan={state.data.records.plan}
+            matches={state.data.matches}
+            activities={state.data.records.activities}
+            runReviews={state.data.records.runReviews}
+            strengthReviews={state.data.records.strengthReviews}
+            skipped={state.data.records.skipped}
+          />
+          {state.data.records.plan === null ? null : (
+            <div className="rounded border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+              <IcsDownloadButton services={appServices} />
+            </div>
+          )}
+        </>
       ) : null}
 
       <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">

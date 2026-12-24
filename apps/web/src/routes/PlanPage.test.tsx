@@ -1,7 +1,14 @@
 import { activitySchema, type Activity, type Plan } from '@coach/shared';
+import {
+  COLLECTION_NAMES,
+  type CollectionName,
+  type StorageAdapter,
+  type SyncableRecord,
+} from '@coach/storage';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AppServices } from '../app/services';
 import type { ActivityStore } from '../import/activityStore';
 import PlanPage from './PlanPage';
 
@@ -88,9 +95,44 @@ function createFakeStore(
   };
 }
 
+function appServicesFor(fake: FakeStore): AppServices {
+  const emptyCollections = {} as Record<CollectionName, SyncableRecord[]>;
+
+  for (const name of COLLECTION_NAMES) {
+    emptyCollections[name] = [];
+  }
+
+  const defaultRead = (async () => null) as unknown as StorageAdapter['read'];
+  const adapter: StorageAdapter = {
+    read: defaultRead,
+    write: async () => undefined,
+    list: async (collection) => {
+      if (collection === 'plans') {
+        return (await fake.store.listPlans()) as unknown as SyncableRecord[];
+      }
+      if (collection === 'activities') {
+        return (await fake.store.listActivities()) as unknown as SyncableRecord[];
+      }
+      return [];
+    },
+    delete: async () => undefined,
+    export: async () => ({
+      schemaVersion: 2,
+      exportedAt: NOW,
+      checksum: `sha256:${'0'.repeat(64)}`,
+      collections: emptyCollections,
+    }),
+    import: async () => ({ added: 0, updated: 0, deleted: 0, skipped: 0 }),
+    onChange: () => () => undefined,
+  };
+
+  return { adapter, now: () => NOW, timeZone: TIME_ZONE };
+}
+
 function renderPlanPage(fake: FakeStore): void {
   render(
     <PlanPage
+      appServices={appServicesFor(fake)}
       services={{
         store: fake.store,
         parseFile: () => Promise.reject(new Error('unused in this suite')),

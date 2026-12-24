@@ -33,6 +33,7 @@ import {
 const RUNTIME_SURFACE = [
   'PLANNER_LIMITS',
   'TemplateValidationError',
+  'buildPlanIcs',
   'diffPlans',
   'evaluateExpression',
   'generatePlan',
@@ -43,9 +44,9 @@ const RUNTIME_SURFACE = [
 ];
 
 describe('AC-F04-12 — the barrel gains exactly one runtime name (6 -> 7)', () => {
-  it('exposes exactly the nine runtime names', () => {
+  it('exposes exactly the ten runtime names', () => {
     expect(Object.keys(barrel).sort()).toEqual(RUNTIME_SURFACE);
-    expect(Object.keys(barrel)).toHaveLength(9);
+    expect(Object.keys(barrel)).toHaveLength(10);
   });
 
   it('re-exports generatePlan by identity', () => {
@@ -125,7 +126,7 @@ describe('AC-F04-12 — index.ts re-exports ./generate-plan relatively', () => {
 });
 
 describe('AC-F04-12 — the dev-owned index.test.ts pins the same exact surface', () => {
-  it('pins the nine runtime names as a flat exact array', () => {
+  it('pins the ten runtime names as a flat exact array', () => {
     const testSource = readText(`${PLANNER_SRC}/index.test.ts`);
     const arrays = [...testSource.matchAll(/\[\s*((?:'[^'\n]*'\s*,?\s*)+)\]/g)]
       .map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]).sort())

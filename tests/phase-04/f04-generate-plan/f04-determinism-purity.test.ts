@@ -30,7 +30,7 @@ import {
   readText,
 } from './helpers';
 
-/** The exact flat `packages/planner/src` set after F06 (`src` 13 -> 17). */
+/** The exact flat `packages/planner/src` set after Phase 10 F01 (`src` 17 -> 19, DR-123 C). */
 const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
@@ -41,6 +41,8 @@ const SRC_FILES = [
   'expression.ts',
   'generate-plan.test.ts',
   'generate-plan.ts',
+  'ics.test.ts',
+  'ics.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -80,6 +82,7 @@ const PRODUCTION_MODULES = [
   'diff.ts',
   'expression.ts',
   'generate-plan.ts',
+  'ics.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
@@ -92,6 +95,7 @@ const COLOCATED_TEST_FILES = [
   'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
+  'ics.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
@@ -158,8 +162,8 @@ function stripLiteralsAndComments(source: string): string {
   return out;
 }
 
-describe('AC-F04-11 — packages/planner/src is the exact flat seventeen-file set', () => {
-  it('lists exactly the seventeen files, flat, with the exact production/test split', () => {
+describe('AC-F04-11 — packages/planner/src is the exact flat nineteen-file set', () => {
+  it('lists exactly the nineteen files, flat, with the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);

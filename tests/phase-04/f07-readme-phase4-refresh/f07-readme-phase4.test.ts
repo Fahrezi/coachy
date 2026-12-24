@@ -304,9 +304,12 @@ describe('F07 README claims are backed by real exports (REQ-F07-4)', () => {
       .map((name) => name.trim())
       .filter((name) => name.length > 0)
       .sort();
+    // Phase 10 F01 QA re-pin (DR-125 B, exact and additive): the planner barrel
+    // gains `buildPlanIcs` (the `.ics` builder); the runtime surface is 9 -> 10.
     expect(valueExports).toEqual([
       'PLANNER_LIMITS',
       'TemplateValidationError',
+      'buildPlanIcs',
       'diffPlans',
       'evaluateExpression',
       'generatePlan',

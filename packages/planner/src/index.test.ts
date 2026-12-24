@@ -18,6 +18,7 @@ import type {
   PlanWarningCode,
   VdotInfo,
 } from './generate-plan';
+import { buildPlanIcs as buildPlanIcsModule } from './ics';
 import * as barrel from './index';
 import type {
   ExpressionNode,
@@ -25,6 +26,9 @@ import type {
   PaceBase,
   PaceToken,
   ParseTemplateOptions,
+  PlanIcsInput,
+  PlanIcsResult,
+  PlanIcsSessionTimes,
   PlannerLimits as PlannerLimitsType,
   TemplateFormat,
   TemplateHeader,
@@ -179,6 +183,7 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
     expect(Object.keys(barrel).sort()).toEqual([
       'PLANNER_LIMITS',
       'TemplateValidationError',
+      'buildPlanIcs',
       'diffPlans',
       'evaluateExpression',
       'generatePlan',
@@ -295,5 +300,55 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
     expect(diff.identical).toBe(true);
     expect(weeks).toEqual([]);
     expect(sessions).toEqual([]);
+  });
+
+  it('re-exports the F01 ICS runtime function by identity and builds through the barrel', () => {
+    expect(barrel.buildPlanIcs).toBe(buildPlanIcsModule);
+
+    const plan = barrelPlan();
+    const defaultSessionTimes: PlanIcsSessionTimes = {
+      quality: '05:30',
+      long: '05:00',
+      strength: '18:00',
+    };
+    const input: PlanIcsInput = {
+      plan,
+      timeZone: 'Asia/Jakarta',
+      defaultSessionTimes,
+      now: '2026-11-23T00:00:00.000Z',
+    };
+    const result: PlanIcsResult = barrel.buildPlanIcs(input);
+    const totalSessions = plan.weeks.reduce((total, week) => total + week.sessions.length, 0);
+
+    expect(result.filename).toBe('running-coach-plan.ics');
+    expect(result.eventCount).toBe(totalSessions);
+    expect(result.uids).toHaveLength(totalSessions);
+    expect(result.content.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(result.content.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+
+  it('re-exports the F01 ICS types for a consumer (erased at runtime)', () => {
+    const defaultSessionTimes: PlanIcsSessionTimes = {
+      quality: '05:30',
+      long: '05:00',
+      strength: '18:00',
+    };
+    const input: PlanIcsInput = {
+      plan: barrelPlan(),
+      timeZone: 'UTC',
+      defaultSessionTimes,
+      now: '2026-11-23T00:00:00.000Z',
+      calendarName: 'Plan',
+    };
+    const result: PlanIcsResult = {
+      content: '',
+      filename: 'running-coach-plan.ics',
+      eventCount: 0,
+      uids: [],
+    };
+
+    expect(input.calendarName).toBe('Plan');
+    expect(defaultSessionTimes.quality).toBe('05:30');
+    expect(result.eventCount).toBe(0);
   });
 });

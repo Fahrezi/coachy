@@ -152,6 +152,9 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
       'prettier',
       'vitest',
       '@vitest/coverage-v8',
+      // Phase 10 F01 QA re-pin (DR-125 B, exact and additive): `ical.js` is a
+      // root test-only devDependency (DR-121 B/D); no other dependency is added.
+      'ical.js',
     ];
     const packageAllow = {
       shared: ['zod'],

@@ -22,6 +22,8 @@ const SRC_FILES = [
   'expression.ts',
   'generate-plan.test.ts',
   'generate-plan.ts',
+  'ics.test.ts',
+  'ics.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -55,6 +57,13 @@ const ALLOWED_PRODUCTION_PATHS = new Set([
   'templates/marathon-2day-v1.json',
   'templates/marathon-2day-v1.csv',
   'docs/reports/phase-04/features/F02-pace-tokens-and-expressions-dev-report.md',
+  // Phase 10 F01 (DR-123 C pre-authorized, exact and additive): the planner's
+  // `ics{,.test}.ts` and the root `package.json` / `pnpm-lock.yaml` `ical.js`
+  // test-only devDependency are the F01 allowed files.
+  'packages/planner/src/ics.ts',
+  'packages/planner/src/ics.test.ts',
+  'package.json',
+  'pnpm-lock.yaml',
 ]);
 
 const WATCHED_PREFIXES = [
@@ -81,8 +90,8 @@ const WATCHED_PREFIXES = [
  * `ALLOWED_PRODUCTION_PATHS` over the production roots.
  */
 
-describe('AC-F02-8 — packages/planner/src is the exact flat 17-file Phase 04 set (F02 … F06, DR-55)', () => {
-  it('has no subdirectories and exactly the seventeen files', () => {
+describe('AC-F02-8 — packages/planner/src is the exact flat 19-file Phase 04 + Phase 10 F01 set (DR-55 / DR-123 C)', () => {
+  it('has no subdirectories and exactly the nineteen files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(entries.map((entry) => entry.name).sort()).toEqual(SRC_FILES);

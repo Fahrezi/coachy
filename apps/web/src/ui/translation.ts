@@ -90,6 +90,18 @@ export const UI_TRANSLATION_EN = {
     aiNotInBuild: 'AI coach is not part of this build.',
   },
 
+  calendar: {
+    heading: 'Calendar',
+    button: 'Download calendar (.ics)',
+    hint: 'Saves one .ics file on this device for your calendar app. No account or connection is used.',
+    preparing: 'Preparing calendar file…',
+    saved: 'Calendar file ready.',
+    noPlan:
+      'No plan yet. Finish onboarding to generate your plan before downloading a calendar file.',
+    error: 'The calendar file could not be prepared. Nothing was downloaded.',
+    retry: 'Retry',
+  },
+
   onboarding: {
     intro: 'Set your goal and fitness, then preview a plan. Every step is saved on this device.',
     stepIndicatorLabel: 'Onboarding steps',

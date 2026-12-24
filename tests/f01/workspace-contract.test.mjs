@@ -539,12 +539,15 @@ describe('REQ-F01-7 placeholder packages', () => {
     // additive and exact-set only, nothing removed or lowered): the exact `src`
     // set gains `diff{,.test}.ts` and `rebaseline{,.test}.ts` — 13 -> 17 files,
     // still exact `deepStrictEqual`.
-    it('src contains exactly the seventeen F06 files', () => {
+    // Phase 10 F01 extension (DR-121 D / DR-123 C, pre-authorized, exact and
+    // additive, nothing removed or widened): the exact `src` set gains
+    // `ics.test.ts` and `ics.ts` — 17 -> 19 files, still exact `deepStrictEqual`.
+    it('src contains exactly the nineteen F06 + F01 files', () => {
       const entries = readdirSync(join(pkgDir, 'src'), { withFileTypes: true });
       assert.deepStrictEqual(
         entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
         [],
-        'packages/planner/src must stay flat at F06',
+        'packages/planner/src must stay flat at F06 + F01',
       );
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'builtin-template.test.ts',
@@ -556,6 +559,8 @@ describe('REQ-F01-7 placeholder packages', () => {
         'expression.ts',
         'generate-plan.test.ts',
         'generate-plan.ts',
+        'ics.test.ts',
+        'ics.ts',
         'index.test.ts',
         'index.ts',
         'pace-token.test.ts',

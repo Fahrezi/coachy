@@ -22,6 +22,7 @@ import {
   type AppServices,
 } from '../app/services';
 import { useResource } from '../app/useResource';
+import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
 import LoadDemoProfileStub from '../dev/LoadDemoProfileStub';
 import { requestPersistentStorage } from '../storage/persist';
 import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
@@ -404,6 +405,11 @@ function SettingsContent({
             {text.exportFailed}
           </p>
         ) : null}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{UI_TRANSLATION_EN.calendar.heading}</h2>
+        <IcsDownloadButton services={services} />
       </section>
 
       <section className="flex flex-col gap-2">

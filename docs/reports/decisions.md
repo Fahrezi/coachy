@@ -6529,3 +6529,317 @@ moves.
 - **No REQ, AC, interface, cap or threshold moved.** Phase 09 is **COMPLETE**, **`awaiting_owner`**,
   not blocked, no escalation open. **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or
   secret command; PM made no code, test, config or git write.**
+
+## DR-120: Phase 10 scope and card split — calendar `.ics` download only, two cards
+
+- **A. Scope (2026-12-24).** Phase 10 is **build plan Phase 10 option 2 only** (roadmap §2 phase
+  10 row; phase 14 owns Google Calendar sync in M2). In scope: a pure RFC 5545 `.ics` builder for
+  the **whole plan** — one `VEVENT` per planned session (strength included), **stable UID** per
+  session derived from the session ULID, `VTIMEZONE` for the user's IANA zone, `VALARM` **12 h and
+  1 h before every long run**, `DESCRIPTION` with structure and target paces, default session
+  times from `UserSettings.defaultSessionTimes` (defaults 05:30 / 05:00 / 18:00) — plus **one
+  download button on Plan and on Settings** in `apps/web`, generated locally with **no network**.
+  **Out of scope, by decision not omission:** Google Calendar permission/OAuth/scope/dedicated
+  calendar/event CRUD/sync (M2 Phase 14), Drive, accounts, `apps/api`, `db/`, `templates/`, new
+  storage collection or migration, new route or nav entry, new runtime dependency, Playwright
+  (`DR-109` holds), README refresh (`B-08-14` unchanged — the README's "Calendar sync" line stays
+  true since `.ics` is a local export, no sync), Phase 11 demo data, Strava.
+- **B. Cards (2, sequential F01 → F02, each its own gate, rework budget 3).** **F01** —
+  `packages/planner` `.ics` builder `buildPlanIcs` (VTIMEZONE, UID, VALARM, DESCRIPTION, default
+  times, CRLF/folding/escaping, fail-closed guards) + barrel export + root **test-only** parser
+  dependency. **F02** — `apps/web` download: export module + Blob download helper + one button
+  component on **Plan** (ready view only) and in a new **Calendar** section of **Settings**;
+  offline, 375 px, 44 px, accessible, no network, no new route. QA test authoring runs in parallel
+  with each developer build (`execution-rules.md`).
+- **C. Owner-overridable.** Every clause above is owner-overridable at the phase review.
+
+## DR-121: Phase 10 dependencies — **no runtime dependency**; `ical.js` root devDependency, test-only
+
+- **A. Runtime: none.** No new `apps/web` or `packages/*` dependency, no calendar library in the
+  app, no timezone library or tz database anywhere. The builder computes offsets with
+  `Intl.DateTimeFormat` + `Date.UTC` (the DR-44 C calendar-mechanism rule; the planner purity
+  table bans `Date.now` / argless `new Date`, not `Date.UTC` or `Intl`). `packages/planner` gains
+  no zod, no `@coach/*` link, no dev dependency. The app bundle gains no new module.
+- **B. Test-only: `ical.js`** (Mozilla, MPL-2.0, pure JS, free) added to the **root
+  `devDependencies`** only, via `pnpm add -D -w ical.js` (2.x; the resolved version is recorded in
+  the F01 dev report). It is imported by QA acceptance suites (`tests/phase-10/**`) only and by no
+  production file; root `scripts` and every other manifest stay byte-identical.
+- **C. Rejected alternatives.** A hand-written ICS parser in QA — rejected because the build plan
+  requires "parses with an iCalendar parser" and a shared bug in builder and reader would pass
+  silently. `node-ical` — node-only and pulls `rrule`; **PM may substitute it in a follow-up
+  record** if `ical.js` fails to resolve/import under Node 20 ESM or the QA runners. A tz library
+  (`luxon`, `date-fns-tz`, `@js-joda`) — rejected as a runtime dependency.
+- **D. Pre-authorized dependency pins (QA-owned; exact, additive, nothing removed or widened):**
+  `tests/f01/lib.mjs` (`DR06_ROOT_DEV` gains `'ical.js'`; comment updated, list stays exact),
+  `tests/f01/workspace-contract.test.mjs` (root allowlist arm only if it restates the list),
+  `pnpm-lock.yaml` root importer, and any guard that counts root devDependencies
+  (`tests/phase-09/f01-app-foundation/f01-workspace-deps-pins.test.mjs` **only if** it enumerates
+  them). `apps/web` and `packages/*` allowlists, importers and the `dexie`-forbidden arm stay
+  untouched.
+- **E. If the registry is unreachable at install:** QA stops and reports; PM records the fallback
+  (a QA-owned strict RFC 5545 reader, or `node-ical`) at the gate — **not pre-authorized**.
+
+## DR-122: Phase 10 `.ics` contract defaults where the spec is silent (owner-overridable)
+
+1. **UID.** `UID:${session.id}@coach-app.local` — the session ULID and nothing else (never date,
+   title, week or index). Stability therefore equals session-id stability: unchanged sessions keep
+   their id across a re-baseline (`rebaselinePlan`), so re-exports keep identical UIDs.
+2. **Calendar fields.** `PRODID:-//Running Coach//Plan Export 1.0//EN`, `VERSION:2.0`,
+   `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME:Running Coach` (overridable through
+   `calendarName`), `X-WR-TIMEZONE:<timeZone>`. `DTSTAMP` from `now`, `SEQUENCE:<plan.version>`.
+3. **Times.** Slot → wall-clock time from `defaultSessionTimes` (`quality` / `long` /
+   `strength`, `HH:MM`), date from `session.date`. The build plan's "Sat 05:30, Sun 05:00,
+   strength 18:00" examples are **already** the `UserSettings.defaultSessionTimes` defaults
+   (Phase 2 F03), so no weekday-based mapping is added and no schema changes.
+4. **Duration.** Run = `plannedDistanceM / 1000 × paceSecPerKm` with the **slowest non-null**
+   target pace, fallback **420 s/km** when no target carries a pace, clamped `[60 s, 28 800 s]`,
+   rounded to whole seconds; strength = **3 600 s**. This is the wall-clock duration used for
+   `DTEND`; the planned distance stays the authoritative field.
+5. **DESCRIPTION.** `Week <n> · <phase> · <x.x> km` line, then one `label: m:ss/km` line per
+   target (`formatPace`), and for strength `Strength <A|B|C>` plus exercise names; joined with
+   `\n`, TEXT-escaped, control characters stripped, truncated to 1 000 chars. `SUMMARY` = session
+   title (≤ 200 chars). Free text is untrusted everywhere (AGENTS.md).
+6. **VALARM.** Exactly two on every `slot === 'long'` session (`TRIGGER:-PT12H`,
+   `TRIGGER:-PT1H`, `ACTION:DISPLAY`, `DESCRIPTION` reminder text); none on any other session.
+7. **VTIMEZONE.** Exactly one, `TZID:<timeZone>`, with `STANDARD` and — when the zone transitions
+   inside the plan window — `DAYLIGHT` observances derived from `Intl.DateTimeFormat` over the
+   plan dates (`DTSTART`, `TZOFFSETFROM`, `TZOFFSETTO`, `TZNAME`, offset form `±HHMM(SS)`). No tz
+   database, no dependency. Google/Apple match by TZID; the embedded observances make the file
+   self-contained. A transition exactly on a plan edge may be represented by either observance —
+   QA pins observable offsets per event date, not a transition instant.
+8. **Framing.** CRLF everywhere; folding at ≤ 75 octets with a single-space continuation (UTF-8
+   safe, never splitting a code point); the file ends with CRLF; TEXT escaping per RFC 5545
+   §3.3.11.
+9. **Fail-closed.** `RangeError` naming the argument for an invalid `timeZone`, malformed `HH:MM`,
+   invalid `now`, empty `weeks`/zero-session week, missing phase entry, **duplicate session ids**
+   (UID collision), non-finite/negative distance, non-finite/non-positive pace. No silent clamp of
+   wrong input, never a `TypeError`.
+10. **UI fallbacks.** `timeZone` = newest stored `UserSettings.timezone`, else `services.timeZone`;
+    `defaultSessionTimes` = stored values, else `{ quality: '05:30', long: '05:00', strength:
+    '18:00' }` (the existing `DEFAULT_SESSION_TIMES`); `now` = `services.now()`. Newest row by
+    `updatedAt`, tie-break `id` (the Phase 09 settings rule).
+11. **File hand-off.** Filename `running-coach-plan.ics`, MIME `text/calendar;charset=utf-8`;
+    Blob + `URL.createObjectURL` + temporary `<a download>` + revoke (the `downloadExportBlob`
+    pattern); a missing object-URL API returns a status, never a throw, and the UI does not claim
+    the file was saved.
+
+## DR-123: Phase 10 test layout, caps, pre-authorized QA pins and the phase-end pass
+
+- **A. Layout and caps (per `execution-rules.md`).** QA authoring runs in parallel with each
+  developer build; `tests/phase-10/vitest.config.ts` (aliases as in the Phase 09 runner),
+  `tests/phase-10/f01-ics-builder/**`, `tests/phase-10/f02-ics-download-ui/**`,
+  `tests/fixtures/phase-10/**`; **≤ 50 Vitest tests per feature**, **≤ 15 `node --test` guard
+  files per feature**; no mutation testing, **no cross-timezone matrix** (a fixed set only:
+  `Asia/Jakarta`, `UTC`, and one DST zone `Europe/Berlin` or `America/New_York`), no per-feature
+  fresh clone. **No Playwright** (DR-109 holds; `pnpm test:e2e` stays the Phase 1 placeholder and
+  `tests/f07/**` stays unedited).
+- **B. One phase-end pass after F02:** one cross-phase guard re-pin consolidation, **one** fresh
+  `git clone` outside the repository, **one** full Phase 01–10 regression (isolated phase runners,
+  build-bearing suites sequential per `B-03-05`), then the phase report and gate. Stop for owner
+  review.
+- **C. Pre-authorized pins (QA-owned; exact + stricter only — nothing removed, skipped, lowered or
+  widened).**
+  - **Planner exact sets:** `tests/f01/workspace-contract.test.mjs` (flat `src` **17 → 19**,
+    runtime surface **9 → 10** names incl. `buildPlanIcs`, type-only exports allowed),
+    `tests/phase-04/f01-planner-skeleton-and-workspace-links/{f01-package-and-purity,f01-barrel,f01-guard-bite}.test.ts`
+    (`SRC_FILES`, `PRODUCTION_MODULES`, `COLOCATED_TEST_FILES`, exact runtime surface), and the
+    **DR-55 blanket** over the `tests/phase-04/f02…f06-*/**` package-contract / barrel /
+    scope-boundary pins that enumerate the same sets (`src` **17 → 19**, runtime surface
+    **9 → 10**).
+  - **Dependency pins:** `tests/f01/lib.mjs` (`DR06_ROOT_DEV` + `'ical.js'`),
+    `tests/phase-09/f01-app-foundation/f01-workspace-deps-pins.test.mjs` (only if it enumerates
+    root devDependencies), root importer lockfile arm.
+  - **Page / source pins touched by the new UI:** `tests/phase-06/f03-import-ui/f03-plan-page.acceptance.test.tsx`,
+    `tests/phase-06/f04-manual-entry-matching/f04-plan-page.acceptance.test.tsx`,
+    `tests/phase-09/f01-app-foundation/f01-settings.acceptance.test.tsx`,
+    `tests/phase-09/f04-plan-activity-trends-7e/f04-plan.acceptance.test.tsx`,
+    `tests/phase-09/f04-plan-activity-trends-7e/{f04-source-pins,f04-wiring-pins}.test.mjs`,
+    `tests/phase-09/f03-dashboard-home-advice/f03-wiring-pins.test.mjs`,
+    `tests/f03/{helpers.mjs,routes.test.mjs,source-guards.test.mjs,viewport.test.mjs}`,
+    `tests/f04/{helpers.mjs,source-guards.test.mjs}`,
+    `tests/phase-05/f02-review-tables-migrations-persist/f02-persist-banner.test.mjs`,
+    `tests/phase-06/f03-import-ui/f03-source-pins.test.mjs`,
+    `tests/phase-07/f01-review-data-seam/f01-route-nav-pins.test.mjs`, and any other source pin
+    that enumerates `apps/web/src` files or `/plan`/`/settings` copy.
+  - **Not pre-authorized:** `tests/f07/**`, `tests/f02/**`, `tests/phase-02/**`,
+    `tests/phase-03/**`, the `packages/shared` / `packages/fitness` / `packages/storage` /
+    `packages/coach-engine` pins, and **every** no-network / no-AI / privacy / accessibility
+    assertion — those must stay green unedited.
+- **D. In-repo developer-owned pins** (updated inside the allowed files, not by QA):
+  `apps/web/src/source-scan.test.ts`, `apps/web/src/routes/PlanPage.test.tsx`,
+  `apps/web/src/routes/SettingsPage.test.tsx`, `apps/web/src/dashboard/PlanView.test.tsx`.
+- **E. Acceptance line that stays manual.** "Importing the `.ics` into Google and Apple Calendar
+  shows correct local times" cannot be automated offline in this repo: QA pins parsed wall times,
+  `TZID` and offsets, and the phase gate opens a **pending owner action** for the manual import
+  check (the `OA-01…OA-03` pattern: pending until an owner report).
+
+## DR-124: Phase 10 backlog posture
+
+- **No new backlog item at phase start.** Carried open items unchanged: `B-09-09`
+  (`@coach/planner` has no `exports` map — Phase 10 F02 uses the same import pattern Phase 09 F02
+  already uses; no manifest change here), `B-09-13` (pre-existing `SettingsPage` timing flake —
+  do not tune a test; report as measured), `B-09-05` (Playwright milestone — **no Playwright in
+  Phase 10**), `B-09-01/02/03/04/11`, `B-08-06`, `B-08-09`, `B-08-14` (README stale — no README
+  refresh card in Phase 10; the README's "Calendar sync" line stays true), `B-03-05` (sequential
+  build-bearing suites), `B-02-05` (AI half), and every earlier item.
+- **Google Calendar sync is not backlogged**: it is already M2 Phase 14 (`TIMELINE.md`).
+- **Owner manual check** for the Google/Apple `.ics` import is opened as a pending owner action at
+  the Phase 10 gate, not a backlog item.
+
+## DR-125: F01 gate — two out-of-scope QA pins AUTHORIZED (exact only); `.ics` contract readings accepted
+
+- **A. F01 ACCEPT at rework loop 0** (`docs/reports/phase-10/features/F01-plan-ics-builder-gate.md`):
+  QA verdict **PASS**, **0 production defects**, **49/49** acceptance tests, `tests/f01` 79/79,
+  F01 `node --test` 23/23 with zero `not ok`, root **169 files / 3000 tests** ×2 `NODE_ENV`,
+  `pnpm typecheck` **8** `Done`, build/lint/format/install green. All AC-F01-1 … AC-F01-11 PASS.
+  Next feature **F02**. F01 commit authorized → `B-10-01`.
+- **B. Two QA pins AUTHORIZED — QA-only, exact/additive, nothing removed, skipped, lowered or
+  widened.** Both are pins DR-123 C already pre-authorized as a **class** (a root-dependency
+  allowlist arm and the exact planner barrel count); leaving `tests/phase-02/**` and
+  `tests/f07/**` off the enumerated list was a **PM enumeration gap**, not a QA overreach — QA
+  stopped and reported as instructed.
+  1. `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs` — the local
+     `rootAllow` array gains `'ical.js'` (root test-only devDependency, DR-121 C/D). The list
+     stays **exact** (`deepStrictEqual`, no wildcard, no `>=`). This also turns the
+     pre-authorized `tests/phase-04/f01-planner-skeleton-and-workspace-links/f01-guard-bite.test.ts`
+     baseline green (`phase02.status` 1 → 0).
+  2. `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts` — the exact planner
+     runtime barrel array **9 → 10** (adds `buildPlanIcs`). Nothing else in the file changes;
+     `tests/f07/**` is otherwise untouched (no README refresh, `B-08-14` unchanged).
+  **Apply either in F02 QA or in the one phase-end pass (DR-123 B)** — `B-10-02`, **must close
+  before the Phase 10 gate** (a QA suite cannot be red at the phase gate; `B-01-06` / `B-02-20`
+  precedent). No other `tests/phase-02/**` or `tests/phase-04/f07-*` file is authorized; the two
+  pins are not part of the F01 commit.
+- **C. `.ics` contract readings ACCEPT AS-IS (owner-overridable):** `DESCRIPTION` line 1 distance
+  = the session's `plannedDistanceM` (one decimal; strength `0.0 km`); a `null`-pace target
+  renders `<label>: no target pace` (no pace invented, `formatPace` takes no `null`); the
+  Appendix D strength exercise names are frozen duplicates inside `packages/planner/src/ics.ts`
+  because the package boundary forbids importing `apps/web/src/reviews/strength/templates.ts`;
+  windows crossing more than one DST transition use one `STANDARD` + one `DAYLIGHT` with yearly
+  `RRULE`s; truncation (1 000 / 200 chars) happens **before** escaping, code-point safe.
+- **D. `ical.js` resolved `^2.2.1` → 2.2.1**, root devDependency only, no production import —
+  **DR-121 E fallback not triggered** (no `node-ical`, no QA-owned reader).
+- **E. No threshold moved.** The pre-existing `TrendsScreen2year` 1000 ms budget trip under a
+  concurrent run (1146 ms; isolated rerun green without code changes) is the `B-09-13` class — no
+  test tuned; the phase-end regression runs the phase runners isolated (DR-123 B).
+
+## DR-126: F02 gate — ACCEPT at rework loop 0; all Phase 10 features accepted; notes ruled
+
+- **A. F02 ACCEPT at rework loop 0** (`docs/reports/phase-10/features/F02-ics-download-ui-gate.md`):
+  QA verdict **PASS**, **0 production defects**, **42/42** acceptance tests (5 files, cap 50), F02
+  `node --test` **23/23 ×2** (3 files, cap 15) zero `not ok`, root **172 files / 3013 tests** ×2
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, install/lint/format/build green. All AC-F02-1 … AC-F02-10
+  PASS. **All features accepted (F01, F02 — 2 of 2).** F02 commit authorized → `B-10-03`; next is
+  the **one DR-123 B phase-end pass → `B-10-04`**.
+- **B. Pins applied in F02 QA (3, exact/additive) — `B-10-02` CLOSED:**
+  `tests/phase-09/f01-app-foundation/f01-ui-primitives.acceptance.test.tsx:163` (exact
+  `UI_TRANSLATION_EN` group list + `'calendar'`, 16 → 17; DR-123 C class),
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs:147` (`rootAllow`
+  + `'ical.js'`, 7 → 8; DR-125 B item 1) and
+  `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts:307` (planner barrel
+  **9 → 10**; DR-125 B item 2). No other named DR-123 C pin needed a change.
+- **C. Notes ruled ACCEPT AS-IS (no rework, no threshold moved):**
+  1. **QA fixture bug** — three `f02-pages` fixtures passed the single `settings` object to the
+     array-only `createMemoryAdapter`; fixed to `settings: [settings]`, 42/42 with no production
+     change and no assertion weakened.
+  2. **Three unauthorized dirty-worktree guards red** (`tests/phase-04/f01-…/f01-package-and-purity.test.ts`,
+     `f02-scope-boundary.test.ts:131`, `f03-scope-boundary.test.ts:116`) — **not pin breaks, no
+     edit authorized**: all three are changed-vs-HEAD arms that fail solely on F02's uncommitted
+     `apps/**` paths and clear on the F02 commit (`B-10-03`); the `B-10-04` phase-end pass confirms
+     them green on the committed tree.
+  3. **Phase 04 strict virtual-typecheck probe timeout under a concurrent run** (6544 ms; isolated
+     3214 ms) — `B-09-13` class, no test tuned; the phase-end regression runs the phase runners
+     isolated (DR-123 B).
+  4. **`calendar.filename` not a translation key** — REQ-F02-9 enumerates exactly eight keys; the
+     filename comes from `buildPlanIcs` (`running-coach-plan.ics`, DR-122 §11).
+  5. **`/plan` button mounts only in the ready state with a non-null plan**; the no-plan
+     disabled+hint state is visible on `/settings` and on direct mount — literal REQ-F02-1 +
+     DR-118 (the empty `/plan` shell stays unchanged).
+  6. **Planner import through the relative barrel bridge** — `B-09-09` unchanged; no manifest
+     change in Phase 10.
+  7. **Build baseline 389 modules, JS 956.81 kB, CSS 12.01 kB, precache 8** — record only, no byte
+     pin; the `B-10-04` phase-end pass owns the baseline record.
+- **D. No REQ, AC, interface, cap or threshold moved.** Phase 10 stays `in_progress`, rework loop
+  0, not blocked, no escalation open; the Google/Apple manual `.ics` import stays a pending owner
+  action opened at the Phase 10 gate (DR-123 E).
+
+## DR-127: Phase 10 phase-end regression FAIL — QA-only exact/additive `storageImporters` re-pin (3 files, 17 → 20) AUTHORIZED
+
+- **A. QA phase-end regression FAIL on `D-10-R-01` only** (`docs/reports/phase-10/phase-regression-report.md`,
+  one fresh clone at `9c0762d`): **3 deterministic stale exact pins** — one in each Phase 05
+  source-scan file: `tests/phase-05/f01-dexie-local-adapter/f01-source-scan.test.mjs:825`,
+  `tests/phase-05/f02-review-tables-migrations-persist/f02-source-scan.test.mjs:701`,
+  `tests/phase-05/f03-file-export-import/f03-source-scan.test.mjs:594`. Each sorted
+  `deepStrictEqual` `storageImporters` array pins **17** files; the tree has **20** — the missing
+  three are the new F02 test files `apps/web/src/calendar/IcsDownloadButton.test.tsx`,
+  `apps/web/src/calendar/planIcsExport.test.ts`, `apps/web/src/routes/PlanPage.test.tsx`.
+  Phase-05 node family **145/148**; isolated rerun **114 tests / 111 pass / 3 fail** (deterministic,
+  no concurrency). **0 production defects**; everything else green: root **4 × (172 files / 3013
+  tests)**, `typecheck` **8** `Done`, install/lint/format/build (389 modules, precache 8 / 1300.66
+  KiB – record only)/e2e/wrangler dry-run exit 0, all 9 isolated Vitest runners (Phase 10 **15 files /
+  91/91**), Phase 10 node **46/46**, every other node family zero `not ok` (1446/1449 overall).
+- **B. Ruling: PM enumeration gap, not a QA overreach.** The three files were last re-pinned by
+  Phase 09 F04 and were **not** in Phase 10's re-pin set — the same class as `D-09-R-01` /
+  `B-10-02`. **No production defect, no rework (loop 0)**; F01 and F02 ACCEPT stand.
+- **C. AUTHORIZED — QA-only, exact/additive, these three files only.** Insert the three file names
+  into each sorted `deepStrictEqual` `storageImporters` array (**17 → 20**) with a one-line Phase 10
+  F02 comment; nothing removed, skipped, lowered or widened (no regex/glob, no `>=`); no other
+  test, production, config or dependency file. No code/git write by PM.
+- **D. QA then reruns the isolated phase-05 node family to 148/148** and updates
+  `docs/reports/phase-10/phase-regression-report.md` (`D-10-R-01` **CLOSED**, verdict **PASS**).
+  **`B-10-04` stays open**; next PM `phase-report.md` + `phase-gate.md`, state `awaiting_owner`,
+  owner review opened (pending Google/Apple manual `.ics` import check, DR-123 E); **no milestone
+  tag**, no merge, no deploy or secret command.
+
+## DR-128: Phase 10 gate — COMPLETE, 2/2 ACCEPT, regression PASS, `awaiting_owner`; `OA-13` opened
+
+- **A. Phase 10 is COMPLETE and stopped for owner review** — branch `phase-10-ics` at HEAD
+  **`341e580`** (`phase-10: phase 5 importer pin update and phase regression [gate]` = the DR-127
+  three-file re-pin + the regression report); features `c5f4702` F01 · `9c0762d` F02; range
+  `e7ad9e7..341e580` = **82 files, +11 226 / −58**; gate commit 6 files, `+291 / −1`.
+  **2/2 feature gates ACCEPT at rework loop 0** (phase rework budget unspent; **0 blocker /
+  0 major / 0 minor open**); not blocked; no escalation open. State file
+  `docs/reports/phase-10/state.md` → **`awaiting_owner`**; reports
+  `docs/reports/phase-10/phase-report.md` + `phase-gate.md`.
+- **B. QA full Phase 01–10 regression PASS — 0 product defects**
+  (`docs/reports/phase-10/phase-regression-report.md`): one fresh clone outside the repository,
+  clean before and after; the DR-127 QA-only exact/additive three-file re-pin is committed at
+  `341e580`, so the committed state is the measured state. `D-10-R-01` **CLOSED** (phase-05 node
+  **148/148 exit 0**); node guards **1449 / 1449** zero `not ok` (`tests/f01…f07` 533 +
+  `tests/phase-02…08` 805 + `tests/phase-09` 65 + `tests/phase-10` 46); root **172 files / 3013
+  tests** under `NODE_ENV` unset, `development`, `test` and `production`; `typecheck` **8** `Done`;
+  install / lint / format / `test:e2e` / `wrangler deploy --dry-run` 0; build 389 modules, JS
+  956.81 kB, CSS 12.01 kB, precache **8 / 1300.66 KiB** (record only, no byte pin); isolated
+  runners phase-02 **2372** · phase-03 **742** · phase-04 **1102** · phase-05 **553** · phase-06
+  **142** · phase-07 **184** · phase-08 **164** · phase-09 **190** · phase-10 **91**. **Production
+  defects: 0 confirmed.** No flake reproduced (`SettingsPage` green in all four root runs;
+  phase-02 `f10-merge-property` no timeout); no test tuned or retried until green.
+- **C. All Phase 10 acceptance criteria PASS** (`AC-F01-1…11`, `AC-F02-1…10`): RFC 5545 parse with
+  `ical.js`; event counts/times/`TZID`/`VTIMEZONE`; stable UIDs; `VALARM` on long runs only;
+  `DESCRIPTION` structure + paces; framing/escaping; fail-closed `RangeError`; the download UI on
+  `/plan` and `/settings` with failure modes; offline local data only; 375 px / 44 px / a11y /
+  dark-light; **no Google permission / OAuth scope / calendar API / sync and no network**;
+  `ical.js` root devDependency only, no runtime dependency, no new `apps/web` dependency. **One
+  acceptance line is NOT automatable — the manual Google/Apple `.ics` import — and it is the owner
+  action `OA-13` at this gate (DR-123 E).**
+- **D. Backlog closed:** `B-10-04` (the DR-123 B phase-end pass), `B-10-01` / `B-10-03` (F01 / F02
+  commits landed and in the clone ancestry), `B-10-02` (closed DR-126). **Open, non-blocking,
+  unchanged:** `B-09-09` (planner `exports` gap), `B-09-13` (`SettingsPage` flake), `B-09-05`
+  (Playwright milestone — no Playwright in Phase 10), `B-08-14` (README stale), and every earlier
+  carried item. **No earlier item reopens**; no new item opened at this gate.
+- **E. `OA-13` opened** (`docs/reports/owner-actions.md` §"Phase 10 owner review"): the manual
+  Google/Apple `.ics` import check (long run + easy/quality + strength; local dates/times, two
+  alarms on the long run) and accept or override **DR-120 … DR-128** (recommended default: accept
+  as recorded), acknowledging the four open non-blocking items and the time-log result.
+- **F. Time — recorded honestly:** measured wall span `2026-12-24T14:16:13+07:00` → closeout
+  `2026-12-24T16:19:42+07:00` = **2 h 3 min 29 s**, same day, no overnight gap; logged rows
+  `14:16:13` → `16:00:48` = 1 h 44 min 35 s; the QA phase-end pass and this closeout had no row
+  before closeout. Active time is **not certifiable** (durations on 3 of 6 rows; both dev+QA rows
+  are wall spans only with `~` starts). Combined with Phase 08's measured 4 h 22 min 36 s =
+  **6 h 26 min 5 s** on wall spans — the **6 h combined Phase 8 + Phase 10 cap is exceeded by
+  26 min 5 s** on the measured clock and can be certified neither way. No check, test or command
+  was skipped because of time.
+- **G. Withholding:** **no `docs/reports/phase-10/OWNER_APPROVED.md`** (PM never creates it),
+  **nothing merged** into `integration` or `main`, **no milestone tag** (`m1-ready` is only eligible
+  after the Phase 11 owner approval), no deploy or secret command; PM made **no code, test, config
+  or git write** in this phase. Next action: **STOP — owner review of Phase 10** (`OA-13`).

@@ -1336,7 +1336,39 @@
 
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
-- [ ] 10 Calendar .ics
+- [ ] 10 Calendar .ics download only — **COMPLETE, `awaiting_owner`** (owner gate **REQUIRED**, **`OA-13`**; **`DR-128`**), **2/2 features ACCEPT at rework loop 0** (F01, F02 — phase rework budget unspent; **0 blocker / 0 major / 0 minor open**); **QA full Phase 01–10 regression PASS, 0 product defects** (`D-10-R-01` CLOSED by the DR-127 QA-only exact/additive three-file re-pin — phase-05 node **148/148 exit 0**, committed at `341e580`); branch `phase-10-ics` at **`341e580`** (features `c5f4702` F01, `9c0762d` F02; range `e7ad9e7..341e580` = **82 files, +11 226 / −58**; gate commit 6 files `+291 / −1`); root **172 files / 3013 tests ×4 `NODE_ENV`** (no `SettingsPage` flake), typecheck **8** `Done`, build 389 modules / JS 956.81 kB / CSS 12.01 kB / precache 8 / **1300.66 KiB** (record only), **1449 / 1449 `node --test` assertions zero `not ok`** (`tests/f01…f07` 533 + `tests/phase-02…08` 805 + `tests/phase-09` 65 + `tests/phase-10` 46), isolated runners 2372 / 742 / 1102 / 553 / 142 / 184 / 164 / 190 / **91**, one fresh clone outside the repo; all Phase 10 ACs PASS (`AC-F01-1…11`, `AC-F02-1…10`); reports `docs/reports/phase-10/phase-report.md` + `phase-gate.md`, state `awaiting_owner`, decisions **DR-120 … DR-128**, owner review `docs/reports/owner-actions.md` §"Phase 10 owner review" (**`OA-13`** — the manual Google/Apple `.ics` import check + accept or override DR-120 … DR-127); **CLOSED:** `B-10-04`, `B-10-01`, `B-10-03`, `B-10-02`; **open non-blocking, unchanged:** `B-09-09`, `B-09-13`, `B-09-05`, `B-08-14` and earlier carried items; **no `OWNER_APPROVED.md`, no merge, no tag**. Time: wall span **2 h 3 min 29 s** same day (`14:16:13` → `16:19:42`), logged rows 1 h 44 min 35 s; active time **not certifiable**; combined with Phase 08's measured 4 h 22 min 36 s = **6 h 26 min 5 s** — the 6 h combined cap is exceeded by 26 min 5 s on the clock and can be certified neither way. *(Historical detail below.)* **DR-127 (superseded):** QA phase-end regression FAIL on `D-10-R-01` only (3 Phase 05 source-scan `storageImporters` pins, 17 files vs tree 20, 145/148; 0 production defects; PM enumeration gap); the QA-only exact/additive re-pin authorized there is **applied and committed at `341e580`**
+  (branch `phase-10-ics` from `integration` at `e7ad9e7`; PM plan 2026-12-24; **`DR-120 … DR-126`**;
+  **two cards**, both **ACCEPT at rework loop 0** — F01 `F01-plan-ics-builder-gate.md` (QA **PASS**,
+  **0 production defects**, **49/49** acceptance tests) and **F02** `F02-ics-download-ui-gate.md`
+  (QA **PASS**, **0 production defects**, **42/42** acceptance tests, F02 `node --test` **23/23 ×2**
+  zero `not ok`); root **172 files / 3013 tests** ×2 `NODE_ENV`, typecheck **8** `Done`, build 389
+  modules / JS 956.81 kB / CSS 12.01 kB / precache 8 (record only)). F01 shipped
+  `packages/planner/src/ics.ts` `buildPlanIcs`, barrel runtime surface **9 → 10**, planner `src`
+  flat **19** files, root `ical.js` `^2.2.1` (test-only); F02 shipped
+  `apps/web/src/calendar/{planIcsExport.ts,downloadIcs.ts,IcsDownloadButton.tsx}`, the button on
+  `/plan` (ready state only) and the new Calendar `<h2>` section on `/settings`, 8 additive
+  `calendar.*` translation keys. **Pins applied (3, exact/additive) — `B-10-02` CLOSED**
+  (`f01-ui-primitives` exact group list + `'calendar'` 16 → 17; phase-02 `f01-workspace-manifest`
+  `rootAllow` + `'ical.js'` 7 → 8; phase-04 `f07-readme-phase4` planner barrel 9 → 10).
+  **DR-126:** QA fixture bug ACCEPT AS-IS; 3 unauthorized dirty-worktree guards red ACCEPT AS-IS
+  (not pin breaks — clear on the F02 commit, phase-end pass confirms); phase-04 strict
+  virtual-typecheck probe timeout under concurrency = `B-09-13` class; `calendar.filename` not a
+  translation key; `/plan` button ready-state-only literal REQ-F02-1 + DR-118; planner barrel
+  bridge = `B-09-09` unchanged. **Commit AUTHORIZED `B-10-03`** (`phase-10: ICS download on Plan
+  and Settings [F02]`, explicit paths only), F01 `B-10-01` first if not landed. **Next: commit F02
+  → the one DR-123 B phase-end pass (`B-10-04`: cross-phase re-pin consolidation, one fresh clone,
+  one full Phase 01–10 regression, phase report + gate) → stop for owner**; Google/Apple manual
+  `.ics` import stays a pending owner action opened at the Phase 10 gate. **No Google
+  permission/sync**, no network, no new runtime dependency, no Playwright. Plan
+  `docs/reports/phase-10/plan.md`, state `docs/reports/phase-10/state.md`, cards
+  `features/F01-plan-ics-builder.md` + `features/F02-ics-download-ui.md`. Phase 09 owner-approved
+  2026-12-24 (`OWNER_APPROVED.md`, "Authorized next phase: 10") and merged into `integration`, no
+  milestone tag; `OA-12` discharged. Roll-forward reference: Phase 09 closed `phase-09-ui` at
+  `e67f8ce` — 4/4 features ACCEPT at rework loop 0, QA full Phase 01–09 regression PASS (0 product
+  defects, `D-09-R-01` closed by the DR-118 QA-only one-file re-pin), root **168 files / 2964
+  tests** ×4 `NODE_ENV`, typecheck **8** `Done`, build precache 8 / **1283.41 KiB**, **1403 / 1403
+  `node --test` assertions zero `not ok`**, runners 2372 / 742 / 1100 / 553 / 142 / 184 / 164 /
+  190, one fresh clone at `99fb5af`.)
 - [ ] 11 Demo data + hardening
 
 ### M2
