@@ -698,12 +698,15 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
     // onboarding/Fitness persistence module reads and writes `profile` and
     // `plans` through the same `@coach/storage` link; every earlier entry stays
     // and any other importer still fails.
+    // Phase 10 F02 QA-only re-pin (DR-127 C, exact additive): the three new F02 calendar/Plan test files import `@coach/storage`; every earlier entry stays and any other importer still fails.
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/App.test.tsx',
       'apps/web/src/advice/store.ts',
       'apps/web/src/app/services.test.tsx',
       'apps/web/src/app/services.tsx',
       'apps/web/src/app/useResource.test.tsx',
+      'apps/web/src/calendar/IcsDownloadButton.test.tsx',
+      'apps/web/src/calendar/planIcsExport.test.ts',
       'apps/web/src/dashboard/fixtures.ts',
       'apps/web/src/dashboard/records.ts',
       'apps/web/src/import/activityStore.test.ts',
@@ -712,6 +715,7 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
       'apps/web/src/reviews/services.tsx',
       'apps/web/src/reviews/store.test.ts',
       'apps/web/src/reviews/store.ts',
+      'apps/web/src/routes/PlanPage.test.tsx',
       'apps/web/src/routes/SettingsPage.test.tsx',
       'apps/web/src/routes/SettingsPage.tsx',
       'apps/web/src/routes/pages.test.tsx',

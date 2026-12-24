@@ -3238,6 +3238,29 @@ than those are closed.
   pre-authorized: `tests/f07/**`, `tests/f02/**`, `tests/phase-02/**`, `tests/phase-03/**`,
   `packages/**` guards, any no-network/no-AI/privacy assertion.
 
+## Phase 10 phase-end regression (2026-12-24 — DR-127) — FAIL on `D-10-R-01` only; QA-only exact/additive re-pin AUTHORIZED
+
+- **QA half of `B-10-04` on a fresh clone at `9c0762d`** — `docs/reports/phase-10/phase-regression-report.md`
+  verdict **FAIL** on **3 deterministic stale exact pins only**: sorted `deepStrictEqual`
+  `storageImporters` arrays in `tests/phase-05/f01-dexie-local-adapter/f01-source-scan.test.mjs:825`,
+  `tests/phase-05/f02-review-tables-migrations-persist/f02-source-scan.test.mjs:701`,
+  `tests/phase-05/f03-file-export-import/f03-source-scan.test.mjs:594` pin **17** files, tree **20**
+  (missing F02 test files `apps/web/src/calendar/IcsDownloadButton.test.tsx`,
+  `apps/web/src/calendar/planIcsExport.test.ts`, `apps/web/src/routes/PlanPage.test.tsx`);
+  phase-05 node family **145/148**, isolated rerun **114 / 111 pass / 3 fail**; **0 production defects**.
+  Everything else green: fresh clone clean; root **4 × 172 files / 3013 tests**; typecheck **8**
+  `Done`; install/lint/format/build/e2e/wrangler dry-run 0; all 9 isolated Vitest runners green
+  (phase-10 **15 files / 91/91**); Phase 10 node **46/46**; other node families zero `not ok`
+  (1446/1449 overall); `B-10-01`/`B-10-02`/`B-10-03` landed+closed; 3 dirty-worktree guards green.
+- **DR-127 ruling:** PM enumeration gap (not in Phase 10's re-pin set; same class as `D-09-R-01` /
+  `B-10-02`), not a QA overreach; **no rework (loop 0)**; F01 + F02 ACCEPT stand.
+- **DR-127 AUTHORIZED — QA-only, exact/additive, those 3 files only:** insert the three names into
+  each sorted array **17 → 20** with a one-line Phase 10 F02 comment; nothing removed, skipped,
+  lowered or widened; no other file. QA reruns isolated phase-05 node to **148/148** and updates the
+  regression report (`D-10-R-01` CLOSED, verdict **PASS**), then PM `phase-report.md` +
+  `phase-gate.md`, `awaiting_owner`, owner review (pending Google/Apple manual `.ics` import check).
+  **`B-10-04` stays open**; no code/test/config/git write by PM; nothing merged, no tag.
+
 ## Phase 10 F02 gate (2026-12-24 — DR-126) — ACCEPT, all features accepted
 
 - **F02 ACCEPT at rework loop 0** — `docs/reports/phase-10/features/F02-ics-download-ui-gate.md`;

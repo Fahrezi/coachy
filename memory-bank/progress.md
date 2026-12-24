@@ -1336,7 +1336,7 @@
 
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
-- [ ] 10 Calendar .ics download only — **IN PROGRESS, ALL FEATURES ACCEPTED (F01, F02 — 2 of 2)**
+- [ ] 10 Calendar .ics download only — **IN PROGRESS, ALL FEATURES ACCEPTED (F01, F02 — 2 of 2); QA phase-end regression FAIL on `D-10-R-01` only — QA-only exact/additive 3-file `storageImporters` re-pin AUTHORIZED (DR-127); next = QA applies → phase-05 node 148/148 → regression report PASS → PM phase report/gate → owner** (DR-127: the 3 Phase 05 source-scan pins in tests/phase-05 f01/f02/f03 pin 17 files vs tree 20, 145/148; 0 production defects; PM enumeration gap; no other file)
   (branch `phase-10-ics` from `integration` at `e7ad9e7`; PM plan 2026-12-24; **`DR-120 … DR-126`**;
   **two cards**, both **ACCEPT at rework loop 0** — F01 `F01-plan-ics-builder-gate.md` (QA **PASS**,
   **0 production defects**, **49/49** acceptance tests) and **F02** `F02-ics-download-ui-gate.md`
