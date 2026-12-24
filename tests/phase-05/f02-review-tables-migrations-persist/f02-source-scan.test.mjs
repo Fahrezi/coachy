@@ -700,9 +700,11 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
     // and any other importer still fails.
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/App.test.tsx',
+      'apps/web/src/advice/store.ts',
       'apps/web/src/app/services.test.tsx',
       'apps/web/src/app/services.tsx',
       'apps/web/src/app/useResource.test.tsx',
+      'apps/web/src/dashboard/fixtures.ts',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
       'apps/web/src/onboarding/store.ts',

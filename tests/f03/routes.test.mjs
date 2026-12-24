@@ -185,7 +185,6 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
   it('REQ-F03-7 / AC-F04-9 / F02: honest F0N stubs, live /reviews copy, the real Settings and F02 screens', () => {
     const stubLines = [
       ['/trends', 'This screen arrives in feature F04.'],
-      ['/advice', 'This screen arrives in feature F03.'],
       ['/strength', 'This screen arrives in feature F04.'],
       ['/activity/01J000000000000000000000A1', 'This screen arrives in feature F04.'],
     ];
@@ -231,18 +230,49 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
       );
     }
 
-    for (const routePath of ['/', '/plan']) {
-      const mainText = scenario(`route:${routePath}`).mainText.join(' ');
-      assert.ok(
-        mainText.length > 20,
-        `${routePath} must render copy beyond the title, got "${mainText}"`,
-      );
-      assert.match(
-        mainText,
-        /later phase/i,
-        `${routePath} keeps its delivered Phase 01/06 copy, got "${mainText}"`,
-      );
-    }
+    // Phase 09 F03 QA re-pin (DR-111 C, exact and stricter): F03 replaces the
+    // `/advice` stub with the real rule-based Advice screen, so it renders real
+    // screen content (never the removed F0N line) beyond its title.
+    const adviceMainText = scenario('route:/advice').mainText.join(' ');
+    assert.ok(
+      adviceMainText.length > 'Advice'.length + 5,
+      `/advice must render real F03 screen content, got "${adviceMainText}"`,
+    );
+    assert.doesNotMatch(
+      adviceMainText,
+      /This screen arrives in feature F03\./,
+      `/advice must not render the removed F0N stub line, got "${adviceMainText}"`,
+    );
+    assert.doesNotMatch(
+      adviceMainText,
+      /later phase/i,
+      `/advice must not use the old "later phase" copy, got "${adviceMainText}"`,
+    );
+
+    const planMainText = scenario('route:/plan').mainText.join(' ');
+    assert.ok(
+      planMainText.length > 20,
+      `/plan must render copy beyond the title, got "${planMainText}"`,
+    );
+    assert.match(
+      planMainText,
+      /later phase/i,
+      `/plan keeps its delivered Phase 01/06 copy, got "${planMainText}"`,
+    );
+
+    // Phase 09 F03 QA re-pin (DR-111 C, exact and stricter): Home hosts the F03
+    // dashboard now, so the old Phase 01/06 placeholder copy is gone and real
+    // screen content renders beyond the title.
+    const homeMainText = scenario('route:/').mainText.join(' ');
+    assert.ok(
+      homeMainText.length > 'Home'.length + 5,
+      `/ must render real F03 dashboard content, got "${homeMainText}"`,
+    );
+    assert.doesNotMatch(
+      homeMainText,
+      /later phase|arrives in feature/i,
+      `/ must not keep the removed placeholder copy, got "${homeMainText}"`,
+    );
 
     const settingsMainText = scenario('route:/settings').mainText.join(' ');
     assert.ok(

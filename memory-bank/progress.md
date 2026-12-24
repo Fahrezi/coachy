@@ -9,8 +9,8 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F02 of four ACCEPT
-  (DR-114, DR-115), current feature F03**, rework loop 0, not blocked (`phase-09-ui`, from
+- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F03 of four ACCEPT
+  (DR-114, DR-115, DR-116), current feature F04**, rework loop 0, not blocked (`phase-09-ui`, from
   `integration` at `d3e02e3`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
   discharged, no milestone tag). **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
   `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
@@ -57,7 +57,21 @@
   **`B-09-09` opened** — `@coach/planner` has no `exports` map, so F02 uses a relative barrel bridge +
   a type-only `@coach/planner` import under `@ts-expect-error` (no test fails; PM card gap recorded;
   `@coach/coach-engine` declares `exports`, F03 needs no bridge). **`B-09-08`** = F02 commit
-  authorization (F01 `B-09-06` first if not landed). Next: **F03** Home + Advice tab + engine integration. + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
+  authorization (F01 `B-09-06` first if not landed). **F03 gate ACCEPT (rework loop 0, DR-116)** —
+  `docs/reports/phase-09/features/F03-dashboard-home-advice-gate.md`: QA **PASS**, **0 production
+  defects**, 2 QA-owned test-code defects fixed (no assertion weakened), AC-F03-1…11 all PASS; F03
+  Vitest **47/47** (cap 50) ×2, F03 pins **17/17 ×2**, Phase 09 QA **146/146**, affected guards
+  **762/762** + remaining **587/587**, root **158 files / 2916 tests** ×2 `NODE_ENV`, lint/typecheck
+  (8 `Done`)/format/build green, precache 8 / **1225.18 KiB** (record only). Shipped
+  `apps/web/src/advice/**`, `apps/web/src/dashboard/**`, Home dashboard + Advice tab with engine
+  integration (context builder, dedup, Accept/Reject/Undo + diff). Rule notes: malformed stored rows
+  incl. a bad `plans` row IGNORED per DR-110 B (error line = `evaluate` throw/malformed result and
+  adapter failures); unknown adjustment `type` seed = malformed-row fixture (ignored; unknown `ruleId`
+  renders message without `why`). 10 QA-owned pin re-pins (6 outside DR-111 C's named list — PM
+  enumeration gap recorded, class-of-pin reading). New: **`B-09-10`** (F03 commit, AUTHORIZED;
+  `B-09-06`/`B-09-08` run first if not landed) and **`B-09-11`** (metric-only distances, owner
+  F04/later units card, non-blocking). Next: **F04** Plan, Activity detail, Strength log, Trends + 7E
+  displays, Sunday weekly review card (DR-113 measured at F04). + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
   (2026-12-23), owner gate REQUIRED (`DR-106`, `OA-11`); branch `phase-08-engine` at HEAD `e1cc151`
   (`phase-08: guard allowlist consolidation and phase regression report [gate]`); 4/4 features ACCEPT**
   (F01 `51dc69d`, F02 `d6c8c29` at rework loop 1 · spent and closed, F03 `89f9de7`, F04 `2166311`;

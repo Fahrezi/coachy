@@ -3,6 +3,10 @@ import type { Plan } from '@coach/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HEALTH_ENDPOINT, HEALTH_TIMEOUT_MS } from '../api/health';
+import { AppServicesProvider } from '../app/services';
+import { clearAppliedInSession } from '../advice/engine';
+import { createSeededServices } from '../dashboard/fixtures';
+import { UI_TRANSLATION_EN } from '../ui/translation';
 import type { ReviewServices } from '../reviews/services';
 import type { ReviewStore } from '../reviews/store';
 import { REVIEW_UI_EN, formatReviewUi } from '../reviews/translation';
@@ -424,5 +428,54 @@ describe('HomePage — pending review card mount (Phase 07 F01, DR-84)', () => {
     for (const spy of spies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe('HomePage — dashboard mount (F03, REQ-F03-6, AC-F03-11)', () => {
+  it('mounts the dashboard beside the health probe and the pending card, keeping one h1', async () => {
+    stubFetch(async () => jsonResponse({ status: 'ok', service: 'coach-api' }));
+    const { services } = createSeededServices();
+
+    render(<HomePage services={reviewServices([PENDING_PLAN])} appServices={services} />);
+
+    expect(await screen.findByText('Easy shakeout')).toBeTruthy();
+    expect(screen.getByText(UI_TRANSLATION_EN.dashboard.todayHeading)).toBeTruthy();
+    expect(await screen.findByText('Review: Intervals')).toBeTruthy();
+    expect(screen.getByText(UI_TRANSLATION_EN.dashboard.lastActivityHeading)).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: UI_TRANSLATION_EN.dashboard.activityLink }),
+    ).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 }).map((node) => node.textContent)).toEqual([
+      'Home',
+    ]);
+    await waitForStatus('API: ok coach-api');
+    clearAppliedInSession();
+  });
+
+  it('resolves the app services from the provider when no prop is passed (route tree path)', async () => {
+    stubFetch(async () => jsonResponse({ status: 'ok', service: 'coach-api' }));
+    const { services } = createSeededServices();
+
+    render(
+      <AppServicesProvider services={services}>
+        <HomePage services={reviewServices([])} />
+      </AppServicesProvider>,
+    );
+
+    expect(await screen.findByText('Easy shakeout')).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    clearAppliedInSession();
+  });
+
+  it('renders no dashboard and no placeholder copy when no app services are available', async () => {
+    stubFetch(async () => jsonResponse({ status: 'ok', service: 'coach-api' }));
+
+    render(<HomePage services={reviewServices([])} />);
+
+    await waitForStatus('API: ok coach-api');
+    expect(screen.queryByText(UI_TRANSLATION_EN.dashboard.todayHeading)).toBeNull();
+    expect(document.body.textContent ?? '').not.toContain(
+      'Your training overview arrives in a later phase',
+    );
   });
 });

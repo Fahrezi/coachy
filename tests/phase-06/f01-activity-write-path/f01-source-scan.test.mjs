@@ -244,9 +244,25 @@ describe('AC-F01-10 — crypto.subtle has exactly one call site', () => {
       /subtle|digest\s*\(/,
       'onboarding/store must not hash anything itself',
     );
+    // Phase 09 F03 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the F03
+    // advice/adjustment persistence module seeds new record ULIDs the same way and
+    // never reaches `subtle`/digest (the digest surface stays exclusive to
+    // `import/duplicates.ts`).
+    const adviceStore = sourceOf('advice/store.ts');
+    assert.match(
+      adviceStore,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'advice/store may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(
+      adviceStore,
+      /subtle|digest\s*\(/,
+      'advice/store must not hash anything itself',
+    );
     assert.deepEqual(
       globalCryptoModules,
       [
+        'advice/store.ts',
         'import/ImportPanel.tsx',
         'import/duplicates.ts',
         'onboarding/store.ts',

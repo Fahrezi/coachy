@@ -1,6 +1,40 @@
 # Active Context
 
-- **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F02 of four ACCEPT**, current
+- **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F03 of four ACCEPT**, current
+  feature **F04**, rework loop 0, not blocked, no escalation open, `DR-107 … DR-116`):** branch
+  `phase-09-ui` from `integration` at `d3e02e3`. **F03 gate ACCEPT (rework loop 0)** —
+  `docs/reports/phase-09/features/F03-dashboard-home-advice-gate.md` (**DR-116**): QA **PASS**, **0
+  production defects**, 0 open; **2 QA-owned test-code defects fixed** (reload-Undo plan selection;
+  null `aria-label` in the QA DOM helper — no assertion deleted, narrowed or weakened);
+  **AC-F03-1 … AC-F03-11 all PASS**. Shipped: `apps/web/src/advice/**` (context builder feeding the
+  exact `EvaluateContext`, `runEngine` with dedup, Accept/Reject/Undo + diff, formatting) and
+  `apps/web/src/dashboard/**` (Home dashboard: today session + target paces, last activity, advice
+  cards max 5, proposed adjustments with diff rows and Accept/Reject/Undo; Advice screen newest-first
+  by date, rule id + registry `why`, unknown `ruleId` renders message without `why`). Evidence: F03
+  Vitest **47/47** (6 files, cap 50) ×2 + F03 `node --test` pins **17/17 ×2** (2 files, cap 15);
+  F01 re-pin **50/50 ×2**, F01 pins **19/19 ×2**, Phase 09 QA **146/146**, affected guards
+  **762/762** + remaining **587/587**; root install --frozen-lockfile / lint / `format:check` / build
+  0, typecheck **8** `Done`, `pnpm test` **158 files / 2916 tests** under `NODE_ENV` unset **and**
+  `production`; build 375 modules, precache 8 entries / **1225.18 KiB** (was 1113.55 — record only).
+  **Rule notes:** malformed stored rows incl. a bad `plans` row are **IGNORED** per DR-110 B (the
+  error line with Retry is for `evaluate` throwing/malformed result and adapter failures; a screen
+  with no valid plan shows its honest empty state); the **unknown adjustment `type` seed is a
+  malformed-row fixture** (ignored; the engine cannot emit an unknown type; unknown `ruleId` renders
+  message without `why`, unknown type label falls back raw). Recorded assumptions confirmed:
+  `existingAdjustments` = accepted only, dedup `date` = local date of `createdAt`, trailing windows
+  inclusive, `recentAdvice` cap 50 / `key: null`, inverted Undo diff, `templateForPlan` → `null`, Home
+  dashboard injection keeps the bare-Home Phase 01/07 pins green, metric-only distances accepted
+  as-is (**`B-09-11`**). **10 QA-owned pin re-pins** (exact/stricter; 6 outside DR-111 C's named list
+  — PM enumeration gap recorded, **DR-111 C read as the class of pin**, audited at the DR-111 B
+  phase-end pass). **F03 commit AUTHORIZED → `B-09-10`** (`phase-09: home dashboard, advice tab,
+  engine integration [F03]`, explicit paths only, never `git add -A`); **F01 commit (`B-09-06`) and
+  F02 commit (`B-09-08`) run first if not landed**. Next: **F04 — Plan, Activity detail, Strength log,
+  Trends + 7E displays, Sunday weekly review card** (`features/F04-plan-activity-trends-7e.md`), QA
+  authoring in parallel; DR-113 2-year render measured at F04. Open non-blocking: `B-09-01`…
+  `B-09-05` (`B-09-03` stays with `B-09-05`), `B-09-09`, `B-09-11`, `B-02-05` (AI half), `B-08-06`,
+  `B-08-09`, `B-08-14`. No code, test, config or git write by PM; nothing merged, no tag, no
+  `OWNER_APPROVED.md`.
+- *(Superseded — Phase 09 F02 gate ACCEPT, DR-115; kept as history.)* **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F02 of four ACCEPT**, current
   feature **F03**, rework loop 0, not blocked, no escalation open, `DR-107 … DR-115`):** branch
   `phase-09-ui` from `integration` at `d3e02e3`. **F02 gate ACCEPT (rework loop 0)** —
   `docs/reports/phase-09/features/F02-onboarding-and-fitness-gate.md` (**DR-115**): QA **PASS**,

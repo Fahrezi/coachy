@@ -299,7 +299,12 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
     // `@coach/fitness` and `@coach/planner` workspace links; every other
     // `@coach/*` package stays forbidden and the imported set is still pinned
     // exactly below.
+    // Phase 09 F03 QA re-pin (DR-108 A / DR-111 C, exact additive): F03 delivers
+    // the engine integration and legitimately imports the sanctioned
+    // `@coach/coach-engine` workspace link; every other `@coach/*` package stays
+    // forbidden and the imported set is still pinned exactly below.
     const SANCTIONED_WORKSPACE_IMPORTS = [
+      '@coach/coach-engine',
       '@coach/fitness',
       '@coach/planner',
       '@coach/shared',
@@ -315,11 +320,11 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
         );
       }
     }
-    // Bite control: all four sanctioned packages are really imported by web source.
+    // Bite control: all five sanctioned packages are really imported by web source.
     assert.deepEqual(
       [...workspaceImports].sort(),
       SANCTIONED_WORKSPACE_IMPORTS,
-      `expected exactly the four sanctioned workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
+      `expected exactly the five sanctioned workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
     );
   });
 });

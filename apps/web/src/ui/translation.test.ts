@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { formatUiText, UI_TRANSLATION_EN } from './translation';
 
 describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
-  it('exports the five contract groups as literal objects', () => {
+  it('exports the contract groups as literal objects', () => {
     expect(Object.keys(UI_TRANSLATION_EN).sort()).toStrictEqual([
+      'advice',
       'charts',
       'common',
+      'dashboard',
+      'engine',
       'fitness',
       'nav',
       'onboarding',

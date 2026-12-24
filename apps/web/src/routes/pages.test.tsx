@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 describe('route pages', () => {
-  it.each([true, false])('HomePage renders one h1 and its own content (DEV=%s)', (dev) => {
+  it.each([true, false])('HomePage renders one h1 and its own content (DEV=%s)', async (dev) => {
     vi.stubEnv('DEV', dev);
     vi.stubGlobal(
       'fetch',
@@ -79,16 +79,17 @@ describe('route pages', () => {
 
     render(
       <MemoryRouter>
-        <HomePage services={emptyReviewServices()} />
+        <HomePage services={emptyReviewServices()} appServices={appServices} />
       </MemoryRouter>,
     );
 
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
       'Home',
     ]);
-    expect(document.body.textContent).toContain(
-      'Your training overview arrives in a later phase. Reviews you log stay on this device.',
-    );
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(TEXT.dashboard.noPlan);
+    });
+    expect(document.body.textContent).not.toContain('Your training overview arrives in a later');
     expect(screen.queryAllByRole('img')).toHaveLength(0);
   });
 
@@ -160,12 +161,6 @@ describe('route pages', () => {
       line: TEXT.common.arrivesInFeature.trends,
     },
     {
-      name: 'AdvicePage',
-      Component: AdvicePage,
-      heading: 'Advice',
-      line: TEXT.common.arrivesInFeature.advice,
-    },
-    {
       name: 'StrengthPage',
       Component: StrengthPage,
       heading: 'Strength',
@@ -192,6 +187,24 @@ describe('route pages', () => {
       expect(screen.queryAllByRole('button')).toHaveLength(0);
     },
   );
+
+  it('AdvicePage renders one h1 and the real Advice screen with its empty state', async () => {
+    render(
+      <MemoryRouter>
+        <AdvicePage services={appServices} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Advice',
+    ]);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(TEXT.advice.emptyOnboarding);
+    });
+    expect(document.body.textContent).not.toContain(TEXT.common.arrivesInFeature.advice);
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(screen.queryAllByRole('img')).toHaveLength(0);
+  });
 
   it('OnboardingPage renders one h1 and the real wizard shell', async () => {
     render(

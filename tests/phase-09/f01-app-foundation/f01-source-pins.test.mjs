@@ -269,6 +269,7 @@ describe('AC-F01-10/AC-F01-11 — clocks, randomness and barrel imports', () => 
       }
     }
     assert.deepEqual([...seen].sort(), [
+      '@coach/coach-engine',
       '@coach/fitness',
       '@coach/planner',
       '@coach/shared',

@@ -158,8 +158,11 @@ describe('AC-F01-8 — formatters delegate to @coach/shared and return text plac
 describe('AC-F01-8 — one translation file with the contracted shape', () => {
   it('exports exactly the contracted groups with the seven nav labels in order', () => {
     expect(Object.keys(UI_TRANSLATION_EN).sort()).toEqual([
+      'advice',
       'charts',
       'common',
+      'dashboard',
+      'engine',
       'fitness',
       'nav',
       'onboarding',

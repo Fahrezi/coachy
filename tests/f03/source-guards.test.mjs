@@ -353,7 +353,12 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
     // `@coach/fitness` and `@coach/planner` workspace links; every other
     // `@coach/*` package stays forbidden and the imported set is still pinned
     // exactly below.
+    // Phase 09 F03 QA re-pin (DR-108 A / DR-111 C, exact additive): F03 delivers
+    // the engine integration and legitimately imports the sanctioned
+    // `@coach/coach-engine` workspace link; every other `@coach/*` package stays
+    // forbidden and the imported set is still pinned exactly below.
     const SANCTIONED_WORKSPACE_IMPORTS = [
+      '@coach/coach-engine',
       '@coach/fitness',
       '@coach/planner',
       '@coach/shared',
@@ -369,12 +374,12 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
         );
       }
     }
-    // Bite control: the allowlist is not vacuous — all four sanctioned packages
+    // Bite control: the allowlist is not vacuous — all five sanctioned packages
     // are really imported by web production source.
     assert.deepEqual(
       [...workspaceImports].sort(),
       SANCTIONED_WORKSPACE_IMPORTS,
-      `expected exactly the four sanctioned workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
+      `expected exactly the five sanctioned workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
     );
   });
 

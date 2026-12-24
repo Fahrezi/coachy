@@ -59,9 +59,16 @@ const NAV = [
 
 const STUB_LINES: readonly (readonly [string, string])[] = [
   ['/trends', UI_TRANSLATION_EN.common.arrivesInFeature.trends],
-  ['/advice', UI_TRANSLATION_EN.common.arrivesInFeature.advice],
   ['/strength', UI_TRANSLATION_EN.common.arrivesInFeature.strength],
   ['/activity/unknown-id', UI_TRANSLATION_EN.common.arrivesInFeature.activity],
+];
+
+const DELIVERED_F03_ROUTES: readonly (readonly [string, string, string])[] = [
+  [
+    '/advice',
+    UI_TRANSLATION_EN.common.arrivesInFeature.advice,
+    UI_TRANSLATION_EN.advice.emptyOnboarding,
+  ],
 ];
 
 const DELIVERED_F02_ROUTES: readonly (readonly [string, string, string])[] = [
@@ -181,6 +188,19 @@ describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is sa
         expect(screen.getByRole('main').textContent ?? '').toContain(intro);
       });
       expect(screen.getByRole('main').textContent ?? '').not.toContain(stubLine);
+      cleanup();
+    }
+
+    // Phase 09 F03 re-pin (DR-111 C, exact and stricter): `/advice` is no longer a
+    // stub; it renders the real Advice screen (empty state with no records) and
+    // never the removed F0N line.
+    for (const [path, stubLine, intro] of DELIVERED_F03_ROUTES) {
+      renderAt(path);
+      await waitFor(() => {
+        expect(screen.getByRole('main').textContent ?? '').toContain(intro);
+      });
+      expect(screen.getByRole('main').textContent ?? '').not.toContain(stubLine);
+      expect(screen.getByRole('main').textContent ?? '').not.toMatch(/later phase/i);
       cleanup();
     }
   });

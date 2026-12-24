@@ -6307,3 +6307,47 @@ moves.
 - **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F02 of four
   ACCEPT**, current feature **F03**, rework loop 0, not blocked, no escalation open. No code, test,
   config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+
+## DR-116: Phase 09 F03 gate — ACCEPT (rework loop 0), malformed-plan and unknown-type notes ruled, F03 commit authorized
+
+- **Verdict.** F03 (Home dashboard + rule-based Advice tab + engine integration: context builder,
+  `evaluate` → advice/adjustment records, dedup, Accept/Reject/Undo + diff) **ACCEPT at rework loop
+  0**: QA **PASS**, **0 production defects**, 0 open defects; **AC-F03-1 … AC-F03-11 all PASS**; F03
+  Vitest **47/47** (6 files, cap 50) ×2 + F03 `node --test` pins **17/17 ×2** (2 files, cap 15);
+  F01 re-pin **50/50 ×2**, F01 pins **19/19 ×2**, Phase 09 QA **146/146**, affected guards
+  **762/762**, remaining guards **587/587**; root `install --frozen-lockfile` / `lint` /
+  `format:check` / `build` 0, `typecheck` **8** `Done`, `pnpm test` **158 files / 2916 tests** under
+  `NODE_ENV` unset **and** `production`; build 375 modules, precache 8 entries / **1225.18 KiB**
+  (was 1113.55 — record only). Gate:
+  `docs/reports/phase-09/features/F03-dashboard-home-advice-gate.md`.
+- **Rule note — malformed stored plan row (error line vs ignore).** DR-110 B says a stored record
+  that fails its schema is ignored; the F03 card's coverage line names "a plan row that fails
+  `planSchema` (error line, no crash)". **Ruling: IGNORED per DR-110 B** — the context builder
+  validates every row with its own shared schema and skips invalid ones; a screen with no valid plan
+  renders its honest "no plan yet" / finish-onboarding empty state and writes nothing; the error
+  line with Retry is for `evaluate` throwing or returning malformed data and for adapter failures
+  (both pinned). No code change; owner-overridable at `OA-12`.
+- **Rule note — unknown adjustment `type` seed.** The dev context test seeds `{ type: 'unknown_type' }`
+  as a **malformed stored-row fixture**: the row fails `adjustmentSchema` and is ignored; the engine
+  cannot emit an unknown type. In the UI an unknown type/diff-field token falls back to its raw
+  label and an unknown advice `ruleId` renders the message without a `why` (AC-F03-7), never a
+  crash.
+- **Recorded assumptions confirmed:** `existingAdjustments` = accepted adjustments only (the
+  engine's `weekly_limit` counts every status, so applied-only is required for a first Accept to
+  succeed); adjustment dedup `date` = local calendar date of `createdAt`; trailing windows inclusive
+  on the local date; `recentAdvice` cap 50 with `key: null` (frozen `Advice` schema, R16 cooldown
+  silent); inverted Undo diff; `templateForPlan` returns `null` on a builtin-template error; Home
+  dashboard injection keeps the bare-Home Phase 01/07 pins green. **Metric-only distances**
+  (`UserSettings.units` not read) accepted as-is for F03 → **`B-09-11`** (owner F04 read screens or a
+  later units card; non-blocking).
+- **QA-owned fixes and pins.** The two developer-reported failures were QA test-code defects (reload
+  Undo plan selection by `updatedAt` tie; null `aria-label` in the QA DOM helper), fixed by QA with
+  no assertion deleted, narrowed or weakened, no rework. **10 QA-owned pin re-pins** (exact/stricter);
+  six sit outside DR-111 C's named list — **PM enumeration gap recorded**, DR-111 C read as the class
+  of pin, audited at the DR-111 B phase-end pass.
+- **New.** `B-09-10` = F03 commit (`phase-09: home dashboard, advice tab, engine integration [F03]`,
+  explicit paths only, never `git add -A`, keeping `.commandcode/taste/taste.md`, `.openidea/`,
+  `phase-09/time-log.md` and `apps/web/dist` out). `B-09-11` = units (see above).
+- **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F03 of four
+  ACCEPT**, current feature **F04**, rework loop 0, not blocked, no escalation open. No code, test,
+  config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
