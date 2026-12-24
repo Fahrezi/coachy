@@ -2,17 +2,50 @@
 
 - Phase: 11
 - Title: demo-data generator and M1 hardening (final M1 phase)
-- Status: in_progress (**F01 + F02 ACCEPT — rework loop 0, 0 open defects; current feature F03**;
-  **DR-129 … DR-136**)
-- Current feature: **F03** (F01, F02 accepted)
+- Status: in_progress (**F01 + F02 + F03 ACCEPT — rework loop 0, 0 open defects; current feature
+  F04**; **DR-129 … DR-137**)
+- Current feature: **F04** (F01, F02, F03 accepted)
 - Feature order: F01, F02, F03, F04
 - Rework loop: 0 (phase rework budget unspent)
 - Blocked: no
 - Branch: `phase-11-m1-hardening` (from `integration` after Phase 10 owner approval 2026-12-24,
   `docs/reports/phase-10/OWNER_APPROVED.md` "Approved. Continue to Phase 11. After Phase 11, owner
   will rework the plan.")
-- Next: **F03 — M1 acceptance A** (`features/F03-m1-rule-chart-pipeline-acceptance.md`, QA-led;
-  developer only on a PM-assigned defect); orchestrator commits F01 (`B-11-01`) and F02 (`B-11-03`)
+- Next: **F04 — M1 acceptance B + phase-end pass**
+  (`features/F04-m1-export-import-perf-ai-readiness.md`, QA-led); orchestrator commits F01
+  (`B-11-01`), F02 (`B-11-03`) and F03 (`B-11-05`) if not yet landed; the DR-135 C / DR-136 B
+  re-pin diff commits with the F04 phase-end pass
+
+## F03 gate record (2026-12-24 — DR-137)
+
+- **F03 ACCEPT at rework loop 0** —
+  `features/F03-m1-rule-chart-pipeline-acceptance-gate.md`: QA **PASS**, **0 production defects**,
+  **AC-F03-1 … AC-F03-8 all PASS**; F03 Vitest **4 files / 50 tests ×2** (cap 50), F03
+  `node --test` **3 files / 12 tests ×2** (cap 15) zero `not ok`, the 6 DR-135 files +
+  `tests/f06/component.test.mjs` **144/144**; root lint / format:check / build 0 (precache 8 /
+  1325.06 KiB — record only), `pnpm typecheck` **8** `Done`, `pnpm test` **177 files / 3080 tests**
+  under `NODE_ENV` unset and `production`.
+- Delivered (QA-only, no production file): `tests/phase-11/f03-rule-chart-pipeline/**` (9 files:
+  fixtures, rules matrix, negative matrix, pipeline, charts jsdom, source pins, dist pins,
+  cross-process determinism) + the QA report. All 22 rules R01–R22 fire through the app engine
+  path; clean-window / trimmed / empty-history / determinism negatives green; every chart + 7E
+  display rendered with series equal to its model; Accept/Reject/Undo + latest-only + R22
+  guardrail refusal; no-network proof over 124 `apps/web/src` modules, 5 demo modules and built
+  `dist/**`.
+- **Rule note ruled (DR-137 B): R18/R19/R20 are drafts-only by engine design** — their firing
+  surface is the draft (`strength_increase_weight` 36, `strength_add_set` 36, `strength_reduce` 7),
+  R21 emits advice + drafts; not a defect, no card change, no backlog item.
+- **DR-137 C — the DR-135 C / DR-136 B re-pins were applied in F03, not in the phase-end pass:
+  timing deviation only, accepted.** PM read-only diff review confirmed all 8 arms exact as
+  authorized (6 guard files / 7 arms + `tests/f06/component.test.mjs` `headingCount` 3 → 4); the
+  `'stopped'` arm in `f08`/`f09` is the same class in already-named files and accepted as recorded.
+  **`B-11-02` and `B-11-04` CLOSED**; the F04 phase-end pass audits them in the fresh clone and
+  re-runs the full Phase 01–11 regression. The re-pinned files commit with that pass, not with F03.
+- Commit **AUTHORIZED → `B-11-05`** (`phase-11: M1 acceptance A rule, chart, pipeline and
+  no-network proof [F03]`, explicit paths only, never `git add -A`).
+- Records: **DR-137** (decisions.md); `B-11-05` new, `B-11-02`/`B-11-04` CLOSED (backlog.md).
+  `B-11-01`, `B-11-03` stand; `B-09-02` (F04), `B-07-03` demo-data half closed / Settings UI open;
+  nothing reopens.
 
 ## F02 gate record (2026-12-24 — DR-136)
 
