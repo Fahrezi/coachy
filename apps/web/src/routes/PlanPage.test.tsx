@@ -141,22 +141,34 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('PlanPage — page contract (REQ-F04-9)', () => {
-  it('keeps one h1 "Plan", adds no link, no main and no table', () => {
+describe('PlanPage — page contract (REQ-F04-1)', () => {
+  it('keeps one h1 "Plan", no main and no table, with the weeks and the import section', async () => {
     renderPlanPage(createFakeStore({ plans: [PLAN] }));
 
     expect(
       screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent),
     ).toEqual(['Plan']);
-    expect(document.querySelectorAll('a')).toHaveLength(0);
     expect(document.querySelectorAll('main')).toHaveLength(0);
     expect(document.querySelectorAll('table')).toHaveLength(0);
-    expect(screen.getByText(/later phase/)).toBeTruthy();
-    // The import panel, the manual form and the match summary are all on this one route.
+    expect(await screen.findByRole('heading', { name: 'Week 1' })).toBeTruthy();
+    // The import panel, the manual form and the plan weeks are all on this one route.
     expect(screen.getByLabelText('Activity file')).toBeTruthy();
     openManualEntry();
     expect(screen.getByLabelText('Date and time')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Session matches' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Import an activity' })).toBeTruthy();
+  });
+
+  it('opens a session detail inline with its targets and review link', async () => {
+    renderPlanPage(createFakeStore({ plans: [PLAN] }));
+
+    const button = await screen.findByRole('button', { name: /Intervals/ });
+    fireEvent.click(button);
+
+    expect(screen.getByText('Kind: interval')).toBeTruthy();
+    expect(screen.getByText('Target paces')).toBeTruthy();
+    expect(screen.getByText('No target paces for this session.')).toBeTruthy();
+    const reviewLink = screen.getByRole('link', { name: 'Log run review' });
+    expect(reviewLink.getAttribute('href')).toBe(`/reviews?review=${TODAY_SESSION_ID}`);
   });
 });
 
@@ -179,10 +191,14 @@ describe('PlanPage — missed is derived on read (REQ-F04-8)', () => {
     expect(fake.saved).toHaveLength(0);
   });
 
-  it('shows the empty state when no plan exists yet', async () => {
+  it('shows the empty state with the onboarding link when no plan exists yet', async () => {
     renderPlanPage(createFakeStore());
 
-    expect(await screen.findByText('No planned sessions to match yet.')).toBeTruthy();
+    expect(
+      await screen.findByText('No plan yet. Finish onboarding to generate your plan.'),
+    ).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Open onboarding' });
+    expect(link.getAttribute('href')).toBe('/onboarding');
   });
 });
 

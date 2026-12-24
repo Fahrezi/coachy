@@ -5,6 +5,7 @@ import { formatUiText, UI_TRANSLATION_EN } from './translation';
 describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
   it('exports the contract groups as literal objects', () => {
     expect(Object.keys(UI_TRANSLATION_EN).sort()).toStrictEqual([
+      'activity',
       'advice',
       'charts',
       'common',
@@ -13,8 +14,13 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
       'fitness',
       'nav',
       'onboarding',
+      'plan',
+      'reviewMarkers',
       'settings',
       'states',
+      'strengthLog',
+      'trends',
+      'weeklyReview',
     ]);
   });
 

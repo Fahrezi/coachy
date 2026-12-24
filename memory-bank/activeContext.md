@@ -1,6 +1,41 @@
 # Active Context
 
-- **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F03 of four ACCEPT**, current
+- **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F01–F04 all four features ACCEPT**, next = DR-111 B phase-end pass, rework loop 0, not blocked, no escalation open, `DR-107 … DR-117`):**
+  branch `phase-09-ui` from `integration` at `d3e02e3`. **F04 gate ACCEPT (rework loop 0)** —
+  `docs/reports/phase-09/features/F04-plan-activity-trends-7e-gate.md` (**DR-117**): QA **PASS**,
+  **0 production defects**, 0 open; **AC-F04-1 … AC-F04-12 all PASS**; every first-run red was
+  QA-owned (helper null `aria-label`, adjacent-element text regexes, oracle reading the plotted SVG
+  series instead of text, Dismiss selector, pre-F04 pins) — fixed with no assertion weakened, **no
+  production code changed**. Shipped: Plan weeks + status words + inline session detail (ImportPanel
+  still on `/plan`), Activity detail (summary, laps, pace/HR charts, note editor through the adapter),
+  Strength log (templates A/B/C, links to the existing `StrengthSessionScreen`), Trends + 7E
+  displays (felt/RPE chart, pain map grouped by area+side with per-area timeline, 6-week challenge
+  frequency, per-exercise progress, readiness history), review markers on Plan/Activity, Sunday
+  weekly review card. Evidence: F04 Vitest **44/44** (9 files, cap 50) ×2, F04 `node --test` pins
+  **18/18 ×2** (2 files, cap 15), full Phase 09 QA **190/190** (29 files), Phase 09 node pins
+  **65/65**, root `tests/f0N` guards **533/533**, Phase 02–08 guards **805/805**; root
+  install --frozen-lockfile / lint / `format:check` / build 0, typecheck **8** `Done`, `pnpm test`
+  **168 files / 2964 tests** under `NODE_ENV` unset **and** `production` (web 80/906); build 385
+  modules, precache 8 entries / **1283.41 KiB** (was 1225.18 — record only). **Rule notes:** perf
+  claim is **test-environment only** (QA jsdom median **225.5 ms**, runs 680.2/225.5/119.2; second
+  run 197.0; **1316 DOM nodes**; dev 114.7 ms / 1752; budget ≤ 1000 PASS; real device stays
+  **`B-09-02`**); **Trends presentation** (per-week km + VDOT as SVG series with title/legend/
+  aria-label/text summary, not a per-value text table) recorded as an owner-overridable choice for
+  **`OA-12`**; **pre-existing `SettingsPage` timing flake** → **`B-09-13`** (non-blocking, QA
+  test-stability later card; standalone 3/3 pass, rerun 2964/2964). `weeklyReviewDue` = Sunday + no
+  live review for the ISO week, `weekNo` = ISO week number 1–53, Dismiss in-memory; dev assumptions
+  1–8 accepted as recorded. **15 QA-owned pin re-pins** (exact/stricter; **7 outside DR-111 C's
+  named list** — PM enumeration gap recorded, **DR-111 C read as the class of pin**, audited at the
+  DR-111 B phase-end pass). **F04 commit AUTHORIZED → `B-09-12`** (`phase-09: plan, activity
+  detail, strength log, trends and 7E review displays [F04]`, explicit paths only, never
+  `git add -A`); F01 (`B-09-06`, `b45c93f`), F02 (`B-09-08`, `dc6cd4e`) and F03 (`B-09-10`,
+  `c4aa16e`) have landed. **`B-09-11`** unchanged (F04 makes no units claim). **Next: Phase 09
+  phase-end pass (DR-111 B → `B-09-14`)** — one cross-phase guard re-pin pass, one fresh clone
+  outside the repo, one full Phase 01–09 regression → PM phase report + gate, stop for owner review
+  (`OA-12`). Open, non-blocking: `B-09-01` … `B-09-05` (`B-09-03` stays with `B-09-05`), `B-09-09`,
+  `B-09-11`, `B-09-13`, `B-02-05` (AI half), `B-08-06`, `B-08-09`, `B-08-14`. No code, test, config
+  or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+- *(Superseded — Phase 09 F03 gate ACCEPT, DR-116; kept as history.)* **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F03 of four ACCEPT**, current
   feature **F04**, rework loop 0, not blocked, no escalation open, `DR-107 … DR-116`):** branch
   `phase-09-ui` from `integration` at `d3e02e3`. **F03 gate ACCEPT (rework loop 0)** —
   `docs/reports/phase-09/features/F03-dashboard-home-advice-gate.md` (**DR-116**): QA **PASS**, **0

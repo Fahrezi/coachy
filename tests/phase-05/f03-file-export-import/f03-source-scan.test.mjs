@@ -598,6 +598,7 @@ describe('AC-F03-10 — no new dependency and no UI wiring', () => {
       'apps/web/src/app/services.tsx',
       'apps/web/src/app/useResource.test.tsx',
       'apps/web/src/dashboard/fixtures.ts',
+      'apps/web/src/dashboard/records.ts',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
       'apps/web/src/onboarding/store.ts',

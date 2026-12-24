@@ -182,26 +182,35 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
     }
   });
 
-  it('REQ-F03-7 / AC-F04-9 / F02: honest F0N stubs, live /reviews copy, the real Settings and F02 screens', () => {
-    const stubLines = [
-      ['/trends', 'This screen arrives in feature F04.'],
-      ['/strength', 'This screen arrives in feature F04.'],
-      ['/activity/01J000000000000000000000A1', 'This screen arrives in feature F04.'],
-    ];
-    for (const [routePath, line] of stubLines) {
+  it('REQ-F03-7 / AC-F04-9 / F02: live /reviews copy, the real Settings, F02 and F04 screens', () => {
+    // Phase 09 F04 QA re-pin (DR-111 C, exact and stricter): F04 replaces the
+    // `/trends`, `/strength` and `/activity/:activityId` F0N stubs with real read
+    // screens. In the bare jsdom probe (no IndexedDB) each one renders its h1 plus
+    // the honest error line with Retry, never the removed stub or "later phase".
+    for (const [routePath, title] of [
+      ['/trends', 'Trends'],
+      ['/strength', 'Strength'],
+      ['/activity/01J000000000000000000000A1', 'Activity'],
+    ]) {
       const mainText = scenario(`route:${routePath}`).mainText.join(' ');
       assert.ok(
-        mainText.length > line.length + 5,
-        `${routePath} must render its title plus the honest stub line, got "${mainText}"`,
+        mainText.length > title.length + 5,
+        `${routePath} must render real F04 screen content, got "${mainText}"`,
       );
-      assert.ok(
-        mainText.includes(line),
-        `${routePath} must render the translation-file stub line "${line}", got "${mainText}"`,
+      assert.doesNotMatch(
+        mainText,
+        /This screen arrives in feature F04\./,
+        `${routePath} must not render the removed F0N stub line, got "${mainText}"`,
       );
       assert.doesNotMatch(
         mainText,
         /later phase/i,
-        `${routePath} must use the F0N stub line, not the old "later phase" copy`,
+        `${routePath} must not use the old "later phase" copy, got "${mainText}"`,
+      );
+      assert.match(
+        mainText,
+        /Retry/,
+        `${routePath} must degrade to the honest error line with Retry without storage, got "${mainText}"`,
       );
     }
 
@@ -249,15 +258,23 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
       `/advice must not use the old "later phase" copy, got "${adviceMainText}"`,
     );
 
+    // Phase 09 F04 QA re-pin (DR-111 C, exact and stricter): `/plan` hosts the
+    // real F04 Plan screen plus the Phase 6 ImportPanel, so the Phase 01/06
+    // placeholder copy is gone and the labelled Import an activity section stays.
     const planMainText = scenario('route:/plan').mainText.join(' ');
     assert.ok(
       planMainText.length > 20,
       `/plan must render copy beyond the title, got "${planMainText}"`,
     );
+    assert.doesNotMatch(
+      planMainText,
+      /later phase|arrives in feature/i,
+      `/plan must not keep the removed placeholder copy, got "${planMainText}"`,
+    );
     assert.match(
       planMainText,
-      /later phase/i,
-      `/plan keeps its delivered Phase 01/06 copy, got "${planMainText}"`,
+      /Import an activity/i,
+      `/plan keeps the labelled Import an activity section, got "${planMainText}"`,
     );
 
     // Phase 09 F03 QA re-pin (DR-111 C, exact and stricter): Home hosts the F03

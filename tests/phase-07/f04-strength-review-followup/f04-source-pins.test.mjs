@@ -277,6 +277,7 @@ describe('Card §Scope In — the contracted modules, exports and mounts', () =>
         .sort(),
       [
         'HomeReviewCards.tsx',
+        'WeeklyReviewCard.tsx',
         'components',
         'draft.ts',
         'pending.ts',
@@ -285,6 +286,7 @@ describe('Card §Scope In — the contracted modules, exports and mounts', () =>
         'store.ts',
         'strength',
         'translation.ts',
+        'weeklyReview.ts',
       ],
     );
   });

@@ -29,6 +29,10 @@ const SCANNED_MODULES = [
   'import/ImportPanel.tsx',
   'import/activityStore.ts',
   'routes/PlanPage.tsx',
+  // Phase 09 F04 QA-only re-pin (DR-111 C, exact and additive): the F04 Plan body
+  // and its record loader are scanned for a stored status too.
+  'dashboard/PlanView.tsx',
+  'dashboard/records.ts',
 ];
 
 function stripComments(source) {
@@ -111,9 +115,17 @@ describe('REQ-F04-8 — the page recomputes the statuses on every read', () => {
   it('loads plans and activities on mount and derives `today` from the injected clock', () => {
     const page = strippedSource('routes/PlanPage.tsx');
 
-    for (const symbol of ['useEffect', 'matchActivities', 'deriveLocalDate', 'MatchSummary']) {
+    // Phase 09 F04 QA-only re-pin (DR-111 C, exact and stricter): PlanPage no
+    // longer uses `MatchSummary`; the status word is rendered by `dashboard/PlanView`
+    // from the one translation file, so the read pin follows it there.
+    for (const symbol of ['useEffect', 'matchActivities', 'deriveLocalDate']) {
       assert.match(page, new RegExp(`\\b${symbol}\\b`), `PlanPage must use ${symbol}`);
     }
+    assert.match(
+      strippedSource('dashboard/PlanView.tsx'),
+      /TEXT\.plan\.statuses\[status\]/,
+      'PlanView must render the derived status word from UI_TRANSLATION_EN.plan.statuses',
+    );
 
     // The clock and the zone are injected (DR-74 §C): no runtime clock read on the page.
     for (const token of ['Date.now(', 'new Date(', 'performance.now(', 'Math.random(']) {

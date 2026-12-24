@@ -143,13 +143,18 @@ describe('DR-84 — the Phase 09 route tree and the seven-link nav are exact', (
 
     const reviewRoot = path.join(webSrc, 'reviews');
     assert.equal(existsSync(reviewRoot), true, 'apps/web/src/reviews must exist');
+    // Phase 09 F04 QA-only re-pin (DR-111 C, exact and additive): the optional
+    // Sunday weekly review card adds exactly `WeeklyReviewCard.tsx` and its pure
+    // save predicate module `weeklyReview.ts` at the top level of reviews/.
     assert.deepEqual(moduleNames(reviewRoot), [
       'HomeReviewCards.tsx',
+      'WeeklyReviewCard.tsx',
       'draft.ts',
       'pending.ts',
       'services.tsx',
       'store.ts',
       'translation.ts',
+      'weeklyReview.ts',
     ]);
   });
 });

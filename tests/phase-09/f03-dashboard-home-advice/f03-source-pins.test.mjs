@@ -114,9 +114,33 @@ function productionFilesUnder(dir, prefix = '') {
   });
 }
 
+/**
+ * Phase 09 F04 QA-only re-pin (DR-111 C, exact and stricter): F04 adds its own
+ * modules under the shared `dashboard/**` directory (`PlanView`, `ActivityDetail`,
+ * `StrengthLog`, `TrendsScreen`, `records`, `charts`, `ReviewMarkers`, `trendsData`,
+ * `trendsFixture`). The F03 pins below stay scoped to the exact F03-owned dashboard
+ * modules (pinned by name, so an F03-file change still fails); the F04 modules are
+ * pinned by `tests/phase-09/f04-plan-activity-trends-7e/f04-source-pins.test.mjs`.
+ */
+const F03_DASHBOARD_MODULES = [
+  'dashboard/AdjustmentsSection.tsx',
+  'dashboard/AdviceCardsSection.tsx',
+  'dashboard/AdviceScreen.tsx',
+  'dashboard/DiffRows.tsx',
+  'dashboard/HomeDashboard.tsx',
+  'dashboard/LastActivitySection.tsx',
+  'dashboard/TodaySection.tsx',
+  'dashboard/snapshot.ts',
+  'dashboard/useDashboard.ts',
+];
+
+for (const module of F03_DASHBOARD_MODULES) {
+  assert.equal(existsSync(path.join(webSrc, module)), true, `missing apps/web/src/${module}`);
+}
+
 const F03_MODULES = [
   ...productionFilesUnder(path.join(webSrc, 'advice'), 'advice'),
-  ...productionFilesUnder(path.join(webSrc, 'dashboard'), 'dashboard'),
+  ...F03_DASHBOARD_MODULES,
   'routes/HomePage.tsx',
   'routes/AdvicePage.tsx',
 ].filter((relativePath) => existsSync(path.join(webSrc, relativePath)));

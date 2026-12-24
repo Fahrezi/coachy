@@ -6351,3 +6351,66 @@ moves.
 - **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F03 of four
   ACCEPT**, current feature **F04**, rework loop 0, not blocked, no escalation open. No code, test,
   config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+
+## DR-117: Phase 09 F04 gate — ACCEPT (rework loop 0), all four features accepted, perf/trends/flake ruled, F04 commit authorized
+
+- **Verdict.** F04 (Plan weeks + session detail, Activity detail, Strength log, Trends + 7E
+  displays, Sunday weekly review card) **ACCEPT at rework loop 0**: QA **PASS**, **0 production
+  defects**, 0 open defects; **AC-F04-1 … AC-F04-12 all PASS**; every first-run red was QA-owned
+  (helper null `aria-label`, adjacent-element text regexes, oracle reading visible text instead of
+  the plotted SVG series, Dismiss selector, pre-F04 pins), fixed with no assertion weakened and no
+  production code changed. F04 Vitest **44/44** (9 files, cap 50) ×2 + F04 `node --test` pins
+  **18/18 ×2** (2 files, cap 15); full Phase 09 QA **190/190** (29 files); Phase 09 node pins
+  **65/65**; root `tests/f0N` guards **533/533**; Phase 02–08 node guards **805/805**; root
+  `install --frozen-lockfile` / `lint` / `format:check` / `build` 0, `typecheck` **8** `Done`,
+  `pnpm test` **168 files / 2964 tests** under `NODE_ENV` unset **and** `production` (web project
+  80 files / 906); build 385 modules, precache 8 entries / **1283.41 KiB** (was 1225.18 — record
+  only). Gate: `docs/reports/phase-09/features/F04-plan-activity-trends-7e-gate.md`.
+- **Perf note (DR-113) — test environment only.** QA measured the 2-year Trends render in jsdom:
+  **median 225.5 ms** (runs 680.2 / 225.5 / 119.2; second run median 197.0 ms), **1316 DOM nodes**,
+  budget **≤ 1000 ms** → PASS; the developer's own fixture/timing reported 114.7 ms / 1752 nodes.
+  **Ruled: the claim is "≤ 1000 ms in the jsdom test environment" only** — jsdom is not a phone, no
+  real-device claim is made, real-device measurement stays **`B-09-02`** (Phase 11 hardening);
+  fixture, budget and assertion untouched.
+- **Rule note — Trends presentation choice → `OA-12`.** Per-week planned/actual km and VDOT history
+  are plotted SVG series (`data-value`/`data-date`) with a visible title, legend, aria-label and
+  text summary (totals, latest week, latest VDOT, counts), not a per-value text table. **Ruled
+  ACCEPT AS-IS, owner-overridable presentation choice at the Phase 09 review (`OA-12`)**; QA's
+  oracle reads the plotted series plus the summary. A per-value text table is a presentation-only
+  change if the owner asks for it.
+- **Rule note — pre-existing `SettingsPage` flake → `B-09-13`.** `SettingsPage.test.tsx > creates a
+  settings record when none exists` failed once in the first parallel `NODE_ENV=production` run
+  (`expected 'metric' to be 'imperial'`) — the F01 write/status timing flake already noted in F03;
+  standalone under `NODE_ENV=production` 3/3 pass, the rerun was 2964/2964, `NODE_ENV` unset
+  2964/2964. Not introduced or changed by F04; no test edited, skipped or retried-until-green.
+  **Ruled ACCEPT AS PRE-EXISTING, non-blocking → `B-09-13`** (owner a later QA test-stability card:
+  deterministic await, no assertion weakened).
+- **Dev assumptions accepted as recorded:** inline session detail (no `?session=`); `weekNo` = ISO
+  week number 1–53 of the Sunday; per-entry `derivePainLevel`; run/strength challenge id spaces
+  separate; easy range inclusive from the derived baseline VDOT; readiness history = Monday
+  checkpoints over trailing 26 weeks; test-only `trendsFixture.ts` never imported by app code;
+  status words via translation templates keeping the `MatchSummary` pin green. `weeklyReviewDue` =
+  Sunday + no live review for that ISO week; Dismiss is in-memory (writes nothing).
+- **Pins — 15 QA-owned re-pins, exact/stricter.** **7 sit outside DR-111 C's named list**
+  (`tests/phase-05/{f01-dexie-local-adapter/f01-source-scan,f03-file-export-import/f03-source-scan}.test.mjs`,
+  `tests/phase-06/{f01-activity-write-path/f01-source-scan,f04-manual-entry-matching/f04-status-and-write-pins}.test.mjs`,
+  `tests/phase-09/f01-app-foundation/{f01-routes-nav.acceptance.test.tsx,f01-ui-primitives.acceptance.test.tsx}`,
+  `tests/phase-09/f03-dashboard-home-advice/f03-source-pins.test.mjs`) — **PM enumeration gap
+  recorded**, same class (source/importer/crypto inventories, route/nav stub removal + real-screen
+  checks, translation groups), **DR-111 C read as the class of pin**, audited exact/stricter at the
+  DR-111 B phase-end pass. No `tests/f07/**`, `tests/f02/**`, `packages/**` guard or
+  privacy/no-network/no-AI assertion touched.
+- **Unchanged:** `B-09-11` (metric-only distances) stays open — F04 makes no `UserSettings.units`
+  claim; owner a later units card.
+- **New.** `B-09-12` = F04 commit (`phase-09: plan, activity detail, strength log, trends and 7E
+  review displays [F04]`, explicit paths only, never `git add -A`, keeping
+  `.commandcode/taste/taste.md`, `.openidea/`, `phase-09/time-log.md` and `apps/web/dist` out).
+  `B-09-13` = the pre-existing `SettingsPage` flake. **`B-09-14` = the Phase 09 phase-end pass
+  (DR-111 B)** — one cross-phase guard re-pin pass (audit every Phase 09 re-pin exact/stricter),
+  one fresh clone outside the repo, one full Phase 01–09 regression, then the PM phase report +
+  gate and stop for owner review (`OA-12`). F01 (`B-09-06`), F02 (`B-09-08`) and F03 (`B-09-10`)
+  commits have landed (`b45c93f`, `dc6cd4e`, `c4aa16e`).
+- **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F01–F04 all
+  four features ACCEPT**, rework loop 0, not blocked, no escalation open (`OA-12` still open).
+  Next action: **DR-111 B phase-end pass (`B-09-14`)**. No code, test, config or git write by PM;
+  nothing merged, no tag, no `OWNER_APPROVED.md`.

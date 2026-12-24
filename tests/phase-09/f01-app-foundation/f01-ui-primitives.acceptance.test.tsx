@@ -157,7 +157,11 @@ describe('AC-F01-8 — formatters delegate to @coach/shared and return text plac
 
 describe('AC-F01-8 — one translation file with the contracted shape', () => {
   it('exports exactly the contracted groups with the seven nav labels in order', () => {
+    // Phase 09 F04 QA re-pin (DR-111 C, exact and additive): F04 adds the additive
+    // `activity`, `plan`, `reviewMarkers`, `strengthLog`, `trends` and `weeklyReview`
+    // groups; every earlier group stays and no other top-level group may appear.
     expect(Object.keys(UI_TRANSLATION_EN).sort()).toEqual([
+      'activity',
       'advice',
       'charts',
       'common',
@@ -166,8 +170,13 @@ describe('AC-F01-8 — one translation file with the contracted shape', () => {
       'fitness',
       'nav',
       'onboarding',
+      'plan',
+      'reviewMarkers',
       'settings',
       'states',
+      'strengthLog',
+      'trends',
+      'weeklyReview',
     ]);
     expect([
       UI_TRANSLATION_EN.nav.home,

@@ -100,17 +100,31 @@ describe('REQ-F04-4/5/7 — the contracted modules exist and export the contract
     assert.doesNotMatch('export const DONE_RATIO = 0.6;', /export\s+const\s+DONE_RATIO\s*=\s*0\.7/);
   });
 
-  it('wires the derived read on PlanPage: matchActivities, deriveLocalDate, MatchSummary', () => {
+  it('wires the derived read on PlanPage: matchActivities, deriveLocalDate, translated status words', () => {
     const page = strippedSource('routes/PlanPage.tsx');
 
-    for (const symbol of [
-      'matchActivities',
-      'deriveLocalDate',
-      'MatchSummary',
-      'listActivities',
-      'listPlans',
-    ]) {
+    // Phase 09 F04 QA-only re-pin (DR-111 C, exact and stricter): PlanPage no
+    // longer imports `MatchSummary`; the session status word is now rendered by
+    // `dashboard/PlanView` from the one translation file (`plan.statuses`), so the
+    // pin follows the status word to its new single source and keeps every other
+    // wired symbol exact.
+    for (const symbol of ['matchActivities', 'deriveLocalDate', 'listActivities', 'listPlans']) {
       assert.match(page, new RegExp(`\\b${symbol}\\b`), `PlanPage must use ${symbol} (REQ-F04-8)`);
+    }
+
+    const planView = strippedSource('dashboard/PlanView.tsx');
+    assert.match(
+      planView,
+      /TEXT\.plan\.statuses\[status\]/,
+      'PlanView must render the session status word from UI_TRANSLATION_EN.plan.statuses',
+    );
+    const translation = strippedSource('ui/translation.ts');
+    for (const word of ['Done', 'Partial', 'Missed', 'Planned']) {
+      assert.match(
+        translation,
+        new RegExp(`\\b${word}\\b`),
+        `the status word "${word}" must come from ui/translation.ts`,
+      );
     }
 
     // REQ-F04-1: the manual form is mounted on the `/plan` tree. Which of the two allowed
@@ -130,7 +144,14 @@ describe('AC-F04-11 / DR-75 item 10 — the /plan page and the route tree are un
     const page = readSource('routes/PlanPage.tsx');
 
     assert.equal((page.match(/<h1\b/g) ?? []).length, 1, 'PlanPage must render exactly one <h1>');
-    assert.match(page, />\s*Plan\s*</, 'the <h1> must still read "Plan"');
+    // Phase 09 F04 QA-only re-pin (DR-111 C, exact and stricter): the h1 reads its
+    // label from the translation file (`nav.plan` = "Plan"); the route file still
+    // renders no link (the F04 links live in the Plan dashboard body).
+    assert.match(
+      page,
+      /\{UI_TRANSLATION_EN\.nav\.plan\}/,
+      'the <h1> must read "Plan" from the translation file',
+    );
     assert.equal((page.match(/<a\b/g) ?? []).length, 0, 'PlanPage must render no <a> element');
     assert.equal(page.includes('href='), false, 'PlanPage must add no link target');
   });

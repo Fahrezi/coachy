@@ -57,10 +57,25 @@ const NAV = [
   { label: 'Settings', href: '/settings' },
 ];
 
-const STUB_LINES: readonly (readonly [string, string])[] = [
-  ['/trends', UI_TRANSLATION_EN.common.arrivesInFeature.trends],
-  ['/strength', UI_TRANSLATION_EN.common.arrivesInFeature.strength],
-  ['/activity/unknown-id', UI_TRANSLATION_EN.common.arrivesInFeature.activity],
+// Phase 09 F04 QA re-pin (DR-111 C, exact and stricter): F04 replaces the last three
+// F0N stubs with real read screens, so each route must render its real content (never
+// the removed F0N line) and the unknown activity id renders the honest not-found line.
+const DELIVERED_F04_ROUTES: readonly (readonly [string, string, string])[] = [
+  [
+    '/trends',
+    UI_TRANSLATION_EN.common.arrivesInFeature.trends,
+    UI_TRANSLATION_EN.trends.volumeTitle,
+  ],
+  [
+    '/strength',
+    UI_TRANSLATION_EN.common.arrivesInFeature.strength,
+    UI_TRANSLATION_EN.strengthLog.templatesHeading,
+  ],
+  [
+    '/activity/unknown-id',
+    UI_TRANSLATION_EN.common.arrivesInFeature.activity,
+    UI_TRANSLATION_EN.common.activityUnknown,
+  ],
 ];
 
 const DELIVERED_F03_ROUTES: readonly (readonly [string, string, string])[] = [
@@ -167,16 +182,16 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
 });
 
 describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is safe', () => {
-  it('renders the translation-file F0N line and no fake data on every stub', async () => {
+  it('renders real F04 content and no removed F0N stub line on the delivered routes', async () => {
     stubHealthFetch();
-    for (const [path, line] of STUB_LINES) {
+    for (const [path, stubLine, readyText] of DELIVERED_F04_ROUTES) {
       renderAt(path);
+      await waitFor(() => {
+        expect(screen.getByRole('main').textContent ?? '').toContain(readyText);
+      });
       const mainText = screen.getByRole('main').textContent ?? '';
-      expect(mainText).toContain(line);
+      expect(mainText).not.toContain(stubLine);
       expect(mainText).not.toMatch(/later phase/i);
-      expect(mainText).not.toMatch(/\b\d+(?:\.\d+)?\s*(?:km|mi|bpm|kg|min\/km)\b/i);
-      expect(mainText).not.toMatch(/\d{4}-\d{2}-\d{2}/);
-      expect(mainText).not.toMatch(/\bSynthetic\b/);
       cleanup();
     }
 
@@ -205,11 +220,16 @@ describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is sa
     }
   });
 
-  it('an unknown or hostile activity id renders the honest not-found line with no dangerous element', () => {
+  it('an unknown or hostile activity id renders the honest not-found line with no dangerous element', async () => {
     stubHealthFetch();
     for (const payload of [XSS_PAYLOAD, XSS_IMG]) {
       const { container } = renderAt(`/activity/${encodeURIComponent(payload)}`);
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
+      await waitFor(() => {
+        expect(screen.getByRole('status').textContent).toBe(
+          UI_TRANSLATION_EN.common.activityUnknown,
+        );
+      });
       const status = screen.getByRole('status');
       expect(status.textContent).toBe(UI_TRANSLATION_EN.common.activityUnknown);
       expect(container.querySelector('script')).toBeNull();

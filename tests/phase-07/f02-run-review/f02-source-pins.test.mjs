@@ -208,6 +208,7 @@ describe('DR-84 / AC-F02-12 — the Phase 09 route tree and seven-link nav are e
         .sort(),
       [
         'HomeReviewCards.tsx',
+        'WeeklyReviewCard.tsx',
         'components',
         'draft.ts',
         'pending.ts',
@@ -216,6 +217,7 @@ describe('DR-84 / AC-F02-12 — the Phase 09 route tree and seven-link nav are e
         'store.ts',
         'strength',
         'translation.ts',
+        'weeklyReview.ts',
       ],
     );
 

@@ -6,6 +6,7 @@ import type { HealthResult } from '../api/health';
 import { useOptionalAppServices, type AppServices } from '../app/services';
 import { HomeDashboard } from '../dashboard/HomeDashboard';
 import { HomeReviewCards } from '../reviews/HomeReviewCards';
+import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { getBrowserReviewServices, type ReviewServices } from '../reviews/services';
 
 /**
@@ -139,6 +140,7 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
         <HealthStatus health={health} />
       </div>
       {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
+      {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}
       {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
     </section>
   );

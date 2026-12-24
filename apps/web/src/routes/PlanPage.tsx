@@ -1,109 +1,154 @@
 import { useEffect, useState, type ReactElement } from 'react';
 
+import { useOptionalAppServices, type AppServices } from '../app/services';
+import { PlanView } from '../dashboard/PlanView';
+import { loadPlanRecords, type PlanRecords } from '../dashboard/records';
 import { deriveLocalDate } from '../import/activity';
 import { ImportPanel, selectPlan } from '../import/ImportPanel';
 import { matchActivities, type SessionMatch } from '../import/match';
-import { MatchSummary } from '../import/MatchSummary';
 import {
   getBrowserImportServices,
   ImportServicesProvider,
   useImportServices,
   type ImportServices,
 } from '../import/services';
+import { ErrorLine, LoadingLine } from '../ui/states';
+import { UI_TRANSLATION_EN } from '../ui/translation';
 
 /**
- * The `/plan` route: the import section (file upload + manual entry) and the derived session
- * statuses.
+ * The `/plan` route (REQ-F04-1, REQ-F04-2): every week of the newest plan with its derived
+ * session statuses and an inline session detail, plus the Phase 6 `ImportPanel` in its labelled
+ * "Import an activity" section.
  *
- * It keeps its page contract (REQ-F04-9, DR-75 item 10): exactly one level-1 heading reading
- * `Plan`, one shell main landmark, no anchor element and no new route or nav entry — the import
- * and manual-entry UI live here. The page is the composition root (DR-74 §C): it supplies the
- * store, the parser, the clock and the IANA zone through the `ImportServices` seam, so the
- * components below never construct one.
+ * It keeps its page contract: exactly one level-1 heading reading `Plan`, one shell main landmark
+ * and no new route. The plan, the activities and the review markers are read from the injected
+ * `AppServices` adapter (validated per row in `dashboard/records`); a bare mount with only
+ * `ImportServices` falls back to the activity store for the plan and the activities, so the
+ * Phase 6 tests keep working.
  *
- * "Missed on app open" is **derived on read** (REQ-F04-8, DR-75 item 4): the page loads the
- * activities and the plan, computes `matchActivities` with `today = deriveLocalDate(now(),
- * timeZone)`, and re-reads after every save. No status is written anywhere, so neither a plan nor
- * an activity record is ever mutated to carry one.
+ * "Missed on app open" is **derived on read** (REQ-F04-8, DR-75 item 4): `matchActivities` runs
+ * with `today = deriveLocalDate(now(), timeZone)` and no status is ever written anywhere.
  */
-
 export interface PlanPageProps {
-  /** Injected services (tests); the browser wiring is the default. */
+  /** Injected import services (tests); the browser wiring is the default. */
   services?: ImportServices;
+  /** Injected app services (tests); the provider value or the store fallback is the default. */
+  appServices?: AppServices;
 }
 
-const PAGE_PLACEHOLDER = 'Your training plan arrives in a later phase. No plan is generated yet.';
-const MATCH_HEADING = 'Session matches';
+interface PlanData {
+  readonly records: PlanRecords;
+  readonly matches: readonly SessionMatch[];
+}
 
-export default function PlanPage({ services }: PlanPageProps = {}): ReactElement {
+type PlanState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly data: PlanData }
+  | { readonly status: 'error' };
+
+export default function PlanPage({ services, appServices }: PlanPageProps = {}): ReactElement {
+  const context = useOptionalAppServices();
+  const resolvedApp = appServices ?? context;
   const resolved = services ?? getBrowserImportServices();
 
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-2xl font-semibold">Plan</h1>
-      <p className="text-base text-slate-700">{PAGE_PLACEHOLDER}</p>
+      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+        {UI_TRANSLATION_EN.nav.plan}
+      </h1>
       <ImportServicesProvider value={resolved}>
-        <PlanScreen />
+        <PlanScreen appServices={resolvedApp} />
       </ImportServicesProvider>
     </section>
   );
 }
 
-function PlanScreen(): ReactElement {
-  const { store, now, timeZone } = useImportServices();
-
-  const [matches, setMatches] = useState<readonly SessionMatch[]>([]);
+function PlanScreen({ appServices }: { readonly appServices: AppServices | null }): ReactElement {
+  const { store, now: storeNow, timeZone: storeZone } = useImportServices();
+  const [state, setState] = useState<PlanState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
+    setState({ status: 'loading' });
+
     void (async () => {
-      const next = await readMatches();
-      if (!cancelled) {
-        setMatches(next);
+      const now = (): string => (appServices === null ? storeNow() : appServices.now());
+      const timeZone = appServices === null ? storeZone : appServices.timeZone;
+
+      try {
+        let records: PlanRecords;
+
+        if (appServices === null) {
+          const [activities, plans] = await Promise.all([
+            store.listActivities(),
+            store.listPlans(),
+          ]);
+          records = {
+            plan: selectPlan(plans),
+            activities,
+            runReviews: [],
+            strengthReviews: [],
+            skipped: 0,
+          };
+        } else {
+          records = await loadPlanRecords(appServices);
+        }
+
+        const matches = matchActivities({
+          plan: records.plan,
+          activities: records.activities,
+          today: deriveLocalDate(now(), timeZone),
+        });
+
+        if (!cancelled) {
+          setState({ status: 'ready', data: { records, matches } });
+        }
+      } catch {
+        if (!cancelled) {
+          setState({ status: 'error' });
+        }
       }
     })();
 
     return () => {
       cancelled = true;
     };
-    // The services seam and the reload counter are the triggers; `now` is read through the
-    // seam's clock, so a fresh function identity cannot re-trigger the read.
-  }, [store, timeZone, reloadKey]);
+    // The services, the zone and the reload counter are the triggers; the clock is read through
+    // the seam's function, so a fresh function identity cannot re-trigger the read.
+  }, [appServices, store, storeZone, reloadKey]);
 
-  /**
-   * Read the plan and the activities and derive the statuses.
-   *
-   * A store that cannot be read, or a zone that cannot be converted, leaves nothing to show: the
-   * page stays usable and silent rather than inventing a status or echoing a storage error.
-   */
-  async function readMatches(): Promise<readonly SessionMatch[]> {
-    try {
-      const [activities, plans] = await Promise.all([store.listActivities(), store.listPlans()]);
-
-      return matchActivities({
-        plan: selectPlan(plans),
-        activities,
-        today: deriveLocalDate(now(), timeZone),
-      });
-    } catch {
-      return [];
-    }
-  }
-
-  /** A save re-reads the store and recomputes, instead of patching a status in place. */
   function afterSave(): void {
     setReloadKey((key) => key + 1);
   }
 
   return (
     <>
-      <ImportPanel onSaved={afterSave} />
+      {state.status === 'loading' ? <LoadingLine /> : null}
+      {state.status === 'error' ? (
+        <ErrorLine
+          onRetry={() => {
+            setReloadKey((key) => key + 1);
+          }}
+        />
+      ) : null}
+      {state.status === 'ready' ? (
+        <PlanView
+          plan={state.data.records.plan}
+          matches={state.data.matches}
+          activities={state.data.records.activities}
+          runReviews={state.data.records.runReviews}
+          strengthReviews={state.data.records.strengthReviews}
+          skipped={state.data.records.skipped}
+        />
+      ) : null}
 
-      <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-4">
-        <h2 className="text-lg font-semibold">{MATCH_HEADING}</h2>
-        <MatchSummary matches={matches} />
+      <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {UI_TRANSLATION_EN.plan.importHeading}
+        </h2>
+        <ImportPanel onSaved={afterSave} />
       </section>
     </>
   );

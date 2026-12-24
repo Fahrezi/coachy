@@ -259,6 +259,21 @@ describe('AC-F01-10 — crypto.subtle has exactly one call site', () => {
       /subtle|digest\s*\(/,
       'advice/store must not hash anything itself',
     );
+    // Phase 09 F04 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the
+    // weekly review save seeds its record ULID with `globalThis.crypto.getRandomValues`
+    // like Settings/onboarding/advice and never reaches `subtle`/digest (the digest
+    // surface stays exclusive to `import/duplicates.ts`).
+    const weeklyReview = sourceOf('reviews/weeklyReview.ts');
+    assert.match(
+      weeklyReview,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'reviews/weeklyReview may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(
+      weeklyReview,
+      /subtle|digest\s*\(/,
+      'reviews/weeklyReview must not hash anything itself',
+    );
     assert.deepEqual(
       globalCryptoModules,
       [
@@ -266,6 +281,7 @@ describe('AC-F01-10 — crypto.subtle has exactly one call site', () => {
         'import/ImportPanel.tsx',
         'import/duplicates.ts',
         'onboarding/store.ts',
+        'reviews/weeklyReview.ts',
         'routes/SettingsPage.tsx',
       ],
       'globalThis.crypto call sites in apps/web/src',

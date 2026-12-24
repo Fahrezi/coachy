@@ -153,40 +153,37 @@ describe('route pages', () => {
     expect(document.body.textContent).toContain(TEXT.common.notFoundBody);
   });
 
-  const STUBS = [
-    {
-      name: 'TrendsPage',
-      Component: TrendsPage,
-      heading: 'Trends',
-      line: TEXT.common.arrivesInFeature.trends,
-    },
-    {
-      name: 'StrengthPage',
-      Component: StrengthPage,
-      heading: 'Strength',
-      line: TEXT.common.arrivesInFeature.strength,
-    },
-  ] as const;
+  it('TrendsPage renders one h1 and the real Trends screen with its empty states', async () => {
+    render(
+      <MemoryRouter>
+        <TrendsPage services={appServices} />
+      </MemoryRouter>,
+    );
 
-  it.each(STUBS)(
-    '$name is an honest stub with one h1 and no fake data',
-    ({ Component, heading, line }) => {
-      render(
-        <MemoryRouter>
-          <Component />
-        </MemoryRouter>,
-      );
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Trends',
+    ]);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(TEXT.trends.volumeEmpty);
+    });
+    expect(document.body.textContent).not.toContain(TEXT.common.arrivesInFeature.trends);
+  });
 
-      expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
-        heading,
-      ]);
-      expect(screen.getByText(line)).toBeTruthy();
-      expect(screen.queryAllByRole('link')).toHaveLength(0);
-      expect(screen.queryAllByRole('img')).toHaveLength(0);
-      expect(screen.queryAllByRole('table')).toHaveLength(0);
-      expect(screen.queryAllByRole('button')).toHaveLength(0);
-    },
-  );
+  it('StrengthPage renders one h1 and the real Strength log with its templates', async () => {
+    render(
+      <MemoryRouter>
+        <StrengthPage services={appServices} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Strength',
+    ]);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(TEXT.strengthLog.templatesHeading);
+    });
+    expect(document.body.textContent).not.toContain(TEXT.common.arrivesInFeature.strength);
+  });
 
   it('AdvicePage renders one h1 and the real Advice screen with its empty state', async () => {
     render(
@@ -236,11 +233,11 @@ describe('route pages', () => {
     });
   });
 
-  it('ActivityPage renders the stub line and an honest not-found line for an unknown id', () => {
+  it('ActivityPage renders an honest not-found line for an unknown id', async () => {
     render(
       <MemoryRouter initialEntries={['/activity/not-a-real-id']}>
         <Routes>
-          <Route path="/activity/:activityId" element={<ActivityPage />} />
+          <Route path="/activity/:activityId" element={<ActivityPage services={appServices} />} />
         </Routes>
       </MemoryRouter>,
     );
@@ -248,8 +245,8 @@ describe('route pages', () => {
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
       'Activity',
     ]);
-    expect(screen.getByText(TEXT.common.arrivesInFeature.activity)).toBeTruthy();
-    expect(screen.getByText(TEXT.common.activityUnknown)).toBeTruthy();
+    expect(await screen.findByText(TEXT.activity.notFound)).toBeTruthy();
+    expect(document.body.textContent).not.toContain(TEXT.common.arrivesInFeature.activity);
     expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
 });

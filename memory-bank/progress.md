@@ -9,8 +9,9 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F03 of four ACCEPT
-  (DR-114, DR-115, DR-116), current feature F04**, rework loop 0, not blocked (`phase-09-ui`, from
+- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F01–F04 all four
+  features ACCEPT (DR-114, DR-115, DR-116, DR-117); next = DR-111 B phase-end pass (`B-09-14`)**,
+  rework loop 0, not blocked (`phase-09-ui`, from
   `integration` at `d3e02e3`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
   discharged, no milestone tag). **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
   `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
@@ -71,7 +72,23 @@
   enumeration gap recorded, class-of-pin reading). New: **`B-09-10`** (F03 commit, AUTHORIZED;
   `B-09-06`/`B-09-08` run first if not landed) and **`B-09-11`** (metric-only distances, owner
   F04/later units card, non-blocking). Next: **F04** Plan, Activity detail, Strength log, Trends + 7E
-  displays, Sunday weekly review card (DR-113 measured at F04). + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
+  displays, Sunday weekly review card (DR-113 measured at F04).
+  **F04 gate ACCEPT (rework loop 0, DR-117)** — `docs/reports/phase-09/features/F04-plan-activity-trends-7e-gate.md`:
+  QA **PASS**, **0 production defects**, 0 open, AC-F04-1…12 all PASS; first-run reds all QA-owned
+  (fixed, no assertion weakened, no production code changed). F04 Vitest **44/44** (9 files, cap 50)
+  ×2, F04 pins **18/18 ×2** (2 files, cap 15), full Phase 09 QA **190/190** (29 files), Phase 09
+  node pins **65/65**, root guards **533/533**, Phase 02–08 guards **805/805**, root **168 files /
+  2964 tests** ×2 `NODE_ENV` (web 80/906), lint/typecheck (8 `Done`)/format/build green (385
+  modules), precache 8 / **1283.41 KiB** (record only). Rule notes: perf claim **test-environment
+  only** (QA jsdom median **225.5 ms** / 1316 DOM nodes vs budget ≤ 1000; real device stays
+  `B-09-02`); Trends SVG-series presentation recorded for **`OA-12`**; pre-existing `SettingsPage`
+  flake → **`B-09-13`** (non-blocking, QA test-stability later card). **15 QA-owned pin re-pins**
+  (7 outside DR-111 C's named list — PM enumeration gap recorded, class-of-pin reading, audited at
+  the DR-111 B phase-end pass). **`B-09-12`** = F04 commit, AUTHORIZED (last feature commit;
+  F01/F02/F03 landed `b45c93f`/`dc6cd4e`/`c4aa16e`); **`B-09-14`** = Phase 09 phase-end pass
+  (DR-111 B): one cross-phase guard re-pin pass + one fresh clone outside the repo + one full Phase
+  01–09 regression → PM phase report + gate, stop for owner review (`OA-12`). `B-09-11` unchanged.
+  + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
   (2026-12-23), owner gate REQUIRED (`DR-106`, `OA-11`); branch `phase-08-engine` at HEAD `e1cc151`
   (`phase-08: guard allowlist consolidation and phase regression report [gate]`); 4/4 features ACCEPT**
   (F01 `51dc69d`, F02 `d6c8c29` at rework loop 1 · spent and closed, F03 `89f9de7`, F04 `2166311`;
