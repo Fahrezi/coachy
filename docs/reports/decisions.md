@@ -7108,3 +7108,55 @@ Raised at the **Phase 11 F01 gate** (2026-12-24, `features/F01-demo-data-generat
   weight per exercise) unchanged; everything else carried stays open and non-blocking. **Next:
   F02** (`features/F02-load-demo-data-button.md`). No REQ, AC, interface, cap or threshold moved.
   PM wrote docs only — no code, test, config or git write.
+
+## DR-136: F02 gate — ACCEPT; QA-only exact re-pin of `tests/f06/component.test.mjs` headingCount 3 → 4 AUTHORIZED (phase-end pass); card note corrected to REQ-F02-5
+
+Raised at the **Phase 11 F02 gate** (2026-12-24, `features/F02-load-demo-data-button-gate.md`).
+
+- **A. Gate.** F02 **ACCEPT at rework loop 0**, 0 open defects, 0 rework consumed; QA verdict
+  **PASS**, **0 production defects**, **33/33** F02 Vitest acceptance tests (4 files, cap 50),
+  **12/12** F02 `node --test` static guards ×2 (cap 15) zero `not ok`, phase-05 source scans
+  **114/114**, phase-10 `f02-source-pins` **11/11**, `f02-pages.acceptance` **8/8**, affected
+  cross-phase node guards **614 / 613** (the one fail is the F06 pin below), root install
+  --frozen-lockfile / lint / `format:check` / build 0 (precache 8 / 1325.06 KiB — record only),
+  `pnpm typecheck` **8** `Done`, `pnpm test` **177 files / 3080 tests** under `NODE_ENV` unset and
+  `production`. **AC-F02-1 … AC-F02-11 all PASS.** Shipped `apps/web/src/demoData/{loadDemoData.ts,
+  LoadDemoDataButton.tsx}` + colocated tests, one import line + one JSX line in `SettingsPage.tsx`,
+  8 additive `settings.demoData*` keys (46 → 54, 17 groups unchanged); loader writes the ten
+  collections through `services.adapter` only (228 writes), nothing to `advice`/`adjustments`/
+  `drafts`/`syncQueue`, repeat load upserts; guard over the ten written collections; ships in the
+  production build (no `DEV` gate), F06 stub untouched and absent from `dist/**`; no manifest,
+  tsconfig, lockfile, schema, config, rule or dependency change. F02 commit **AUTHORIZED** →
+  `B-11-03` (`phase-11: load demo data button [F02]`, explicit paths only, never `git add -A`).
+- **B. `tests/f06/component.test.mjs:442` headingCount 3 → 4 — AUTHORIZED, QA-only, exact, in the
+  ONE phase-end pass (DR-133 D) → `B-11-04`, must close before the Phase 11 gate.** The new F02
+  `<h2>` "Demo data" (REQ-F02-1) adds a fourth heading on `/settings`; the guard is a
+  point-in-time heading count written pre-F02. `tests/f06/**` is **never pre-authorized**
+  (DR-133 C, DR-135 C), so QA correctly stopped and reported rather than editing it — **PM
+  enumeration gap, not a QA or developer defect; no production change; no rework.** Terms: that
+  one assertion's `headingCount` **3 → 4** only; the stub/label/nav assertions in the same test
+  stay byte-identical; nothing deleted, skipped, focused or widened; before → after reported in
+  the QA report and the PM reviews the diff. **Same authorization covers any other same-class
+  Phase 11 pin** (a point-in-time heading/section/count pin the F02 "Demo data" section
+  legitimately invalidates) found red at phase end — QA-only, exact, reported; a red that is not
+  that class: QA stops and PM rules. **Never** authorized: any behavioural F06 stub assertion, any
+  no-network/no-AI/privacy guard, any AC/tolerance/budget/threshold, manifests, tsconfig,
+  `pnpm-lock.yaml`, production code.
+- **C. Card note corrected — REQ-F02-5 governs.** The F02 card's Required Test Coverage bullet
+  "a store with only `advice` → confirm path" contradicted REQ-F02-5 ("the collections it writes")
+  and AC-F02-11 (`advice` untouched). Dev flagged it and QA followed REQ-F02-5 + its own
+  acceptance: a store holding only `advice` **loads directly** (the guard reads the ten written
+  collections only). The bullet is corrected in `features/F02-load-demo-data-button.md`; no
+  production change, no rework, no AC moved.
+- **D. Notes ruled.** The lap-row envelope lift (`<activityId>-lap-<index>`, deterministic,
+  clock-free, idempotent) is **ACCEPTED as recorded**. QA's own guard fixes (token count 2 → 3
+  with the import-path and one-JSX-line assertions unchanged; group list sorted both sides +
+  `length === 17`), its lint/format fixes and its 7 formatted files are accepted — QA-owned,
+  nothing lowered, bite controls green. The once-seen `B-09-13` `SettingsPage` flake is the known
+  pre-existing non-blocking item (DR-117), no test tuned.
+- **E. Backlog.** New `B-11-03` (F02 commit, AUTHORIZED) and `B-11-04` (DR-136 re-pin, due before
+  the Phase 11 gate); `B-11-01` (F01 commit) and `B-11-02` (DR-135 re-pin) stand. `B-09-02` (F04)
+  and `B-07-03` demo-data half unchanged; everything else carried stays open and non-blocking.
+  **Next: F03 — M1 acceptance A** (`features/F03-m1-rule-chart-pipeline-acceptance.md`, QA-led).
+  No REQ, AC, interface, cap or threshold moved. PM wrote docs only — no code, test, config or git
+  write.

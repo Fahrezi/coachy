@@ -203,6 +203,7 @@ describe('AC-F02-1/AC-F02-3 — Settings Calendar section and stored-settings do
       SETTINGS_TEXT.unitsHeading,
       SETTINGS_TEXT.timezoneHeading,
       SETTINGS_TEXT.aiHeading,
+      SETTINGS_TEXT.demoDataHeading,
     ]);
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       'Settings',

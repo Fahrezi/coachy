@@ -23,6 +23,7 @@ import {
 } from '../app/services';
 import { useResource } from '../app/useResource';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
+import LoadDemoDataButton from '../demoData/LoadDemoDataButton';
 import LoadDemoProfileStub from '../dev/LoadDemoProfileStub';
 import { requestPersistentStorage } from '../storage/persist';
 import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
@@ -141,6 +142,8 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
           {UI_TRANSLATION_EN.settings.aiNotInBuild}
         </p>
       </section>
+
+      <LoadDemoDataButton services={resolved} />
 
       {import.meta.env.DEV ? <LoadDemoProfileStub /> : null}
     </section>

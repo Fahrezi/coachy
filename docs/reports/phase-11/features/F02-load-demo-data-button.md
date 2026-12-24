@@ -127,7 +127,9 @@ default. The component never imports `LocalAdapter` or `dexie`.
 ## Required Test Coverage
 
 - happy path (fresh store, one click, counts); boundaries (exactly one existing record → confirm
-  path; a store holding only `settings` → confirm path; a store with only `advice` → confirm path);
+  path; a store holding only `settings` → confirm path; a store holding only `advice` → **loads
+  directly, no confirm path** — REQ-F02-5 governs: the guard reads the ten written collections
+  only; corrected at the F02 gate, DR-136 C);
 - invalid input (adapter read rejects, adapter write rejects, generator `RangeError` rethrown by a
   bad clock — each shows the fixed error line and writes nothing);
 - failure modes (partial write: the error line shows, no duplicate on retry);
@@ -169,3 +171,7 @@ default. The component never imports `LocalAdapter` or `dexie`.
   pin that moves is an additive enumeration, not a behavioural change.
 - The label strings are distinct from the F06 stub's ("Load demo data" vs "Load demo profile") so
   the `dist/**` F06 scan stays green without an edit.
+- **PM note (F02 gate, DR-136 B):** the new `<h2>` "Demo data" moves the point-in-time heading
+  count in `tests/f06/component.test.mjs:442` (`headingCount` 3 → 4). `tests/f06/**` is never
+  pre-authorized, so QA stopped and reported; the exact re-pin is **AUTHORIZED QA-only in the one
+  phase-end pass** (`B-11-04`), not in the F02 pass.

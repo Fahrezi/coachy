@@ -88,6 +88,16 @@ export const UI_TRANSLATION_EN = {
     settingsEmpty: 'No settings are stored yet. Defaults apply.',
     aiHeading: 'AI coach',
     aiNotInBuild: 'AI coach is not part of this build.',
+    demoDataHeading: 'Demo data',
+    demoDataIntro:
+      'Loads 12 weeks of synthetic sample training data on this device; nothing leaves the device.',
+    demoDataButton: 'Load demo data',
+    demoDataConfirm: 'Existing records are kept. The sample records are added.',
+    demoDataConfirmButton: 'Load anyway',
+    demoDataCancel: 'Cancel',
+    demoDataStatus:
+      'Loaded {weeks} weeks: {activities} activities, {runReviews} run reviews, {strengthSessions} strength sessions.',
+    demoDataError: 'Demo data was not loaded. Try again.',
   },
 
   calendar: {

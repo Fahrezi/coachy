@@ -85,6 +85,7 @@ const TOP_LEVEL_DIRECTORIES = [
   'components',
   'config',
   'dashboard',
+  'demoData',
   'dev',
   'fitness',
   'import',
@@ -321,7 +322,7 @@ describe('AC-F02-10 — dependency set, root scripts and the only new source dir
     assert.deepEqual(rootPkg.scripts, ROOT_SCRIPTS);
   });
 
-  it('adds calendar as the only top-level source directory', () => {
+  it('adds calendar and demoData as the only top-level source directories', () => {
     const directories = readdirSync(webSrc, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)

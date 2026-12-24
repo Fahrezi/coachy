@@ -2,17 +2,50 @@
 
 - Phase: 11
 - Title: demo-data generator and M1 hardening (final M1 phase)
-- Status: in_progress (**F01 ACCEPT — rework loop 0, 0 open defects; current feature F02**;
-  **DR-129 … DR-135**)
-- Current feature: **F02** (F01 accepted)
+- Status: in_progress (**F01 + F02 ACCEPT — rework loop 0, 0 open defects; current feature F03**;
+  **DR-129 … DR-136**)
+- Current feature: **F03** (F01, F02 accepted)
 - Feature order: F01, F02, F03, F04
 - Rework loop: 0 (phase rework budget unspent)
 - Blocked: no
 - Branch: `phase-11-m1-hardening` (from `integration` after Phase 10 owner approval 2026-12-24,
   `docs/reports/phase-10/OWNER_APPROVED.md` "Approved. Continue to Phase 11. After Phase 11, owner
   will rework the plan.")
-- Next: developer + QA build **F02** (`features/F02-load-demo-data-button.md`, QA authors
-  `tests/phase-11/f02-load-demo-data/**` in parallel); orchestrator commits F01 (`B-11-01`)
+- Next: **F03 — M1 acceptance A** (`features/F03-m1-rule-chart-pipeline-acceptance.md`, QA-led;
+  developer only on a PM-assigned defect); orchestrator commits F01 (`B-11-01`) and F02 (`B-11-03`)
+
+## F02 gate record (2026-12-24 — DR-136)
+
+- **F02 ACCEPT at rework loop 0** — `features/F02-load-demo-data-button-gate.md`: QA **PASS**, **0
+  production defects**, **AC-F02-1 … AC-F02-11 all PASS**; F02 Vitest **4 files / 33 tests ×2**
+  (cap 50), F02 `node --test` **12/12 ×2** (cap 15) zero `not ok`, phase-05 source scans
+  **114/114**, phase-10 `f02-source-pins` **11/11**, `f02-pages.acceptance` **8/8**, affected
+  cross-phase node guards **614 / 613** (the one fail is the F06 pin below); root install
+  --frozen-lockfile / lint / `format:check` / build 0 (precache 8 / 1325.06 KiB — record only),
+  `pnpm typecheck` **8** `Done`, `pnpm test` **177 files / 3080 tests** under `NODE_ENV` unset and
+  `production` (one known `B-09-13` flake, standalone 3/3, rerun green).
+- Delivered: `apps/web/src/demoData/{loadDemoData.ts,LoadDemoDataButton.tsx}` + colocated tests
+  (16 + 13), one import line + one JSX line in `SettingsPage.tsx`, `SettingsPage.test.tsx` +5,
+  8 additive `settings.demoData*` keys (46 → 54, 17 groups unchanged) + `translation.test.ts` +1;
+  loader writes the ten collections through `services.adapter` only (228 writes), nothing to
+  `advice`/`adjustments`/`drafts`/`syncQueue`, repeat load upserts; guard over the ten written
+  collections; ships in the production build (no `DEV` gate), F06 stub untouched and absent from
+  `dist/**`; no manifest, tsconfig, lockfile, schema, config, rule or dependency change.
+- Pins applied (DR-133 C, exact/additive, confirmed): three phase-05 `storageImporters` **20 → 23**,
+  phase-10 `TOP_LEVEL_DIRECTORIES` **16 → 17** (`+ 'demoData'`), phase-10 `/settings` `<h2>` list
+  **7 → 8**.
+- **DR-136 B — `tests/f06/component.test.mjs:442` `headingCount` 3 → 4 AUTHORIZED, QA-only, exact,
+  in the ONE phase-end pass** (`B-11-04`, closes before the Phase 11 gate): the new F02 `<h2>`
+  "Demo data" adds a fourth heading; `tests/f06/**` is never pre-authorized so QA stopped and
+  reported — PM enumeration gap, no production change, no rework; same authorization covers any
+  other same-class Phase 11 pin found red at phase end.
+- **DR-136 C — card note corrected:** the Required Test Coverage bullet "a store with only
+  `advice` → confirm path" contradicted REQ-F02-5; REQ-F02-5 governs (a store holding only `advice`
+  loads directly) and the bullet is fixed in the F02 card. No AC moved.
+- Commit **AUTHORIZED → `B-11-03`** (`phase-11: load demo data button [F02]`, explicit paths only,
+  never `git add -A`); the DR-135/DR-136 re-pins are not part of it.
+- Records: **DR-136** (decisions.md); `B-11-03`, `B-11-04` (backlog.md). `B-11-01`, `B-11-02`,
+  `B-09-02` (F04) and `B-07-03` demo-data half unchanged; nothing reopens.
 
 ## F01 gate record (2026-12-24 — DR-135)
 

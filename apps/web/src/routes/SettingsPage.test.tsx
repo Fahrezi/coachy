@@ -551,3 +551,104 @@ describe('SettingsPage — units and timezone persisted to UserSettings (AC-F01-
     expect(container.querySelector('script')).toBeNull();
   });
 });
+
+describe('SettingsPage — Demo data section (F02, AC-F02-1, AC-F02-5)', () => {
+  const DEMO_STATUS = formatUiText(TEXT.demoDataStatus, {
+    weeks: '12',
+    activities: '20',
+    runReviews: '22',
+    strengthSessions: '36',
+  });
+
+  it('renders the Demo data heading, the honest intro and the Load demo data button', async () => {
+    const { adapter, listed } = fakeAdapter();
+    renderSettings(adapter);
+
+    const heading = await screen.findByRole('heading', { level: 2, name: TEXT.demoDataHeading });
+    expect(heading.textContent).toBe('Demo data');
+    expect(screen.getByText(TEXT.demoDataIntro)).toBeTruthy();
+    const buttons = screen.getAllByRole('button', { name: TEXT.demoDataButton });
+    expect(buttons).toHaveLength(1);
+    const button = buttons[0] as HTMLButtonElement;
+    expect(button.textContent).toBe('Load demo data');
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.className).toContain('min-h-11');
+    expect(button.className).toContain('dark:');
+    // The section starts idle: no status line and no demo data read before the first click.
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(listed.filter((name) => name !== 'settings' && name !== 'plans')).toStrictEqual([]);
+  });
+
+  it('loads the demo dataset on an empty store and reports the counts', async () => {
+    const writes: { collection: CollectionName; record: SyncableRecord }[] = [];
+    const { adapter } = fakeAdapter({
+      write: async (collection, record) => {
+        writes.push({ collection, record });
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.demoDataButton }));
+
+    const status = await screen.findByText(DEMO_STATUS);
+    expect(status.getAttribute('role')).toBe('status');
+    expect(writes.length).toBeGreaterThan(0);
+    expect(new Set(writes.map((call) => call.collection)).size).toBe(10);
+    expect(writes.some((call) => call.collection === 'advice')).toBe(false);
+    expect(writes.some((call) => call.collection === 'adjustments')).toBe(false);
+  });
+
+  it('confirms first on a non-empty store and writes only on Load anyway', async () => {
+    const writes: { collection: CollectionName; record: SyncableRecord }[] = [];
+    const { adapter } = fakeAdapter({
+      list: async () => [SETTINGS_RECORD],
+      write: async (collection, record) => {
+        writes.push({ collection, record });
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.demoDataButton }));
+    expect(await screen.findByText(TEXT.demoDataConfirm)).toBeTruthy();
+    expect(writes).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: TEXT.demoDataConfirmButton }));
+
+    expect(await screen.findByText(DEMO_STATUS)).toBeTruthy();
+    expect(writes.length).toBeGreaterThan(0);
+    expect(screen.queryByText(TEXT.demoDataConfirm)).toBeNull();
+  });
+
+  it('cancelling the confirmation writes nothing', async () => {
+    const writes: { collection: CollectionName; record: SyncableRecord }[] = [];
+    const { adapter } = fakeAdapter({
+      list: async () => [SETTINGS_RECORD],
+      write: async (collection, record) => {
+        writes.push({ collection, record });
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.demoDataButton }));
+    expect(await screen.findByText(TEXT.demoDataConfirm)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: TEXT.demoDataCancel }));
+
+    expect(screen.queryByText(TEXT.demoDataConfirm)).toBeNull();
+    expect(writes).toHaveLength(0);
+    expect(screen.getByRole('button', { name: TEXT.demoDataButton })).toBeTruthy();
+  });
+
+  it('shows the fixed error line when the demo write fails, with no raw error text', async () => {
+    const { adapter } = fakeAdapter({
+      write: async () => {
+        throw new Error('write failed');
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.demoDataButton }));
+
+    expect(await screen.findByText(TEXT.demoDataError)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('write failed');
+  });
+});

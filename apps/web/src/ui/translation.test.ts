@@ -71,4 +71,38 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
     );
     expect(formatUiText('no placeholders', {})).toBe('no placeholders');
   });
+
+  it('adds exactly the eight additive demo data keys under settings (REQ-F02-9, AC-F02-10)', () => {
+    const demoDataKeys = Object.keys(UI_TRANSLATION_EN.settings).filter((key) =>
+      key.startsWith('demoData'),
+    );
+
+    expect(demoDataKeys).toStrictEqual([
+      'demoDataHeading',
+      'demoDataIntro',
+      'demoDataButton',
+      'demoDataConfirm',
+      'demoDataConfirmButton',
+      'demoDataCancel',
+      'demoDataStatus',
+      'demoDataError',
+    ]);
+    expect(UI_TRANSLATION_EN.settings.demoDataHeading).toBe('Demo data');
+    expect(UI_TRANSLATION_EN.settings.demoDataButton).toBe('Load demo data');
+    expect(UI_TRANSLATION_EN.settings.demoDataConfirmButton).toBe('Load anyway');
+    expect(UI_TRANSLATION_EN.settings.demoDataCancel).toBe('Cancel');
+    expect(UI_TRANSLATION_EN.settings.demoDataError).toBe('Demo data was not loaded. Try again.');
+    expect(UI_TRANSLATION_EN.settings.demoDataIntro).toContain('12 weeks of synthetic');
+    expect(UI_TRANSLATION_EN.settings.demoDataIntro).toContain('nothing leaves the device');
+    expect(UI_TRANSLATION_EN.settings.demoDataConfirm).toContain('kept');
+    expect(UI_TRANSLATION_EN.settings.demoDataConfirm).toContain('added');
+    expect(
+      formatUiText(UI_TRANSLATION_EN.settings.demoDataStatus, {
+        weeks: '12',
+        activities: '20',
+        runReviews: '22',
+        strengthSessions: '36',
+      }),
+    ).toBe('Loaded 12 weeks: 20 activities, 22 run reviews, 36 strength sessions.');
+  });
 });
