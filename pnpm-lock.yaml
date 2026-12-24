@@ -45,6 +45,15 @@ importers:
 
   apps/web:
     dependencies:
+      '@coach/coach-engine':
+        specifier: workspace:*
+        version: link:../../packages/coach-engine
+      '@coach/fitness':
+        specifier: workspace:*
+        version: link:../../packages/fitness
+      '@coach/planner':
+        specifier: workspace:*
+        version: link:../../packages/planner
       '@coach/shared':
         specifier: workspace:*
         version: link:../../packages/shared

@@ -9,7 +9,97 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
+- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **COMPLETE, `awaiting_owner`**
+  (owner gate **REQUIRED**, **`OA-12`**; **`DR-119`**), **4/4 features ACCEPT at rework loop 0**
+  (DR-114, DR-115, DR-116, DR-117); **QA full Phase 01–09 regression PASS, 0 product defects**
+  (`D-09-R-01` CLOSED by the DR-118 QA-only one-file re-pin — phase-06 runner **27 files / 142
+  tests**; re-pin + report committed at `e67f8ce`); branch `phase-09-ui` at **`e67f8ce`** (features
+  `b45c93f` F01, `dc6cd4e` F02, `c4aa16e` F03, `99fb5af` F04; range `d3e02e3..e67f8ce` = **207
+  files, +37 688 / −796**); root **168 files / 2964 tests** ×4 `NODE_ENV` (known `SettingsPage`
+  flake note — isolated 3 × 26/26, rerun green), typecheck **8** `Done`, build precache 8 /
+  **1283.41 KiB**, **1403 / 1403 `node --test` assertions zero `not ok`**, runners 2372 / 742 /
+  1100 / 553 / 142 / 184 / 164 / **190**, perf **165.0 ms** / 1316 nodes (jsdom only), one fresh
+  clone outside the repo at `99fb5af`; reports `phase-report.md` + `phase-gate.md`, state
+  `awaiting_owner`, decisions **DR-107 … DR-119**; open non-blocking `B-09-01/02/03/04/05/09/11/13`;
+  **no `OWNER_APPROVED.md`, no merge, no tag**. Time: wall span 19 h 28 min 30 s incl. a 15 h 51 min
+  59 s overnight gap; active time not certifiable (Step 7 cap 10 h not certifiable). *(Historical
+  detail below.)* Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11` discharged, no
+  milestone tag. **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
+  `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
+  `F03-dashboard-home-advice.md`, `F04-plan-activity-trends-7e.md`), decisions **DR-107 … DR-113**,
+  owner action **`OA-12`** opened. **Four cards, sequential F01 → F02 → F03 → F04, `apps/web` only**:
+  F01 app foundation (3 internal workspace links `@coach/fitness`/`@coach/planner`/`@coach/coach-engine`,
+  `AppServices` seam + `useResource`, route tree + 7-item nav, UI primitives + translation,
+  `FLAGS.ai_coach = false`, real Settings screen, `HomePage` render-body fix `B-07-07`); F02 onboarding
+  wizard 1-6 + Fitness screen + labelled Appendix A demo profile; F03 Home + Advice tab + engine
+  integration (`evaluate` → advice/adjustments, Accept/Reject/Undo + diff); F04 Plan, Activity detail,
+  Strength log, Trends + 7E displays + Sunday weekly review card. **Decisions of note:** no new external
+  dependency (no TanStack Query — replaced by `useResource`; no chart library — SVG inside `ChartFrame`;
+  DR-108 / `B-09-01`); **no Playwright** — jsdom integration smoke tests, root `test:e2e` placeholder and
+  `tests/f07/**` untouched (DR-109; `B-06-11`/`B-07-02` → `B-09-05`); no new storage collection or Dexie
+  migration — the `profile` collection holds the `Goal` too, templates are not stored (DR-110); QA pins
+  pre-authorized exact/stricter (route/nav/placeholder pins `tests/f03`, `tests/f04`, `tests/phase-05/f02`,
+  `tests/phase-06/f03,f04`, `tests/phase-07/f01…f04`; dependency allowlists `tests/f01/lib.mjs`,
+  `tests/f01/workspace-contract`, `tests/f04/dependency-contract`; DR-111); 2-year render measured in
+  jsdom, budget ≤ 1000 ms, reported honestly (DR-113 / `B-09-02`); new non-blocking backlog `B-09-01` …
+  `B-09-05` (DR-112). **No AI/Coach tab, no AI call, no gateway URL.** No code, test, config or git write
+  by PM. **F01 gate ACCEPT (rework loop 0, DR-114)** — `docs/reports/phase-09/features/F01-app-foundation-gate.md`:
+  QA **PASS**, **0 defects**, **0 adaptations**, **AC-F01-1 … AC-F01-12 all PASS**; F01 Vitest **50/50**
+  (5 files, cap 50) + F01 `node --test` pins **19/19 ×2** (2 files, cap 15); root install/lint/format/build
+  0, `typecheck` **8** `Done`, `pnpm test` **150 files / 2839 tests** under `NODE_ENV` unset and
+  `production`; precache 8 entries / **994.20 KiB** (was 973.70 — record only). **`B-07-07` CLOSED**
+  (`HomePage` resolves the review services in an effect; one `h1`, health probe, pending card intact).
+  Notes ruled as-is (import dry-run = validated import summary counts; delete-all skips already-soft-deleted
+  rows; timezone IANA probe discharges the Phase 9 half of `B-02-05`; `LoadDemoProfileStub` stays in DEV
+  until F02; browser timezone fallback). **26 `tests/**` pin files are re-pinned in the working tree
+  (uncommitted, `+706 / −156`)** — QA's "no adaptations" = already current and measured green; the dev
+  report's "no `tests/**` file is modified" is wrong (`B-09-07` closed); **twelve of the 26 sit outside
+  DR-111 C's named list (PM omission recorded; class-of-pin reading, exact/stricter, audited at the
+  DR-111 B phase-end pass)**. **F01 commit AUTHORIZED → `B-09-06`** (explicit paths only incl. the 26
+  pin files, never `git add -A`; keep
+  `.commandcode/taste/taste.md`, `.openidea/`, `phase-09/time-log.md` out). DR-113 measured at F04.
+  **Next: F02 — onboarding wizard 1-6 + Fitness screen + labelled demo profile.** No code, test, config or
+  git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`. (Superseded line: "no feature gated
+  yet" — F01 is gated, F02 of four now current.)
+  **F02 gate ACCEPT (rework loop 0, DR-115)** — `docs/reports/phase-09/features/F02-onboarding-and-fitness-gate.md`:
+  QA **PASS**, **0 production defects**, AC-F02-1…13 all PASS; F02 Vitest **49/49** (cap 50) ×2, F02 pins
+  **11/11 ×2**, F01 re-pin 50/50 ×2, affected guards **510/510**, root **150 files / 2839 tests** ×2
+  `NODE_ENV`, lint/typecheck (8 `Done`)/format/build green, precache 8 / **1113.55 KiB** (record only).
+  Shipped `/onboarding` wizard 1-6, `/fitness` edit + re-baseline preview, labelled Appendix A demo.
+  **`B-09-09` opened** — `@coach/planner` has no `exports` map, so F02 uses a relative barrel bridge +
+  a type-only `@coach/planner` import under `@ts-expect-error` (no test fails; PM card gap recorded;
+  `@coach/coach-engine` declares `exports`, F03 needs no bridge). **`B-09-08`** = F02 commit
+  authorization (F01 `B-09-06` first if not landed). **F03 gate ACCEPT (rework loop 0, DR-116)** —
+  `docs/reports/phase-09/features/F03-dashboard-home-advice-gate.md`: QA **PASS**, **0 production
+  defects**, 2 QA-owned test-code defects fixed (no assertion weakened), AC-F03-1…11 all PASS; F03
+  Vitest **47/47** (cap 50) ×2, F03 pins **17/17 ×2**, Phase 09 QA **146/146**, affected guards
+  **762/762** + remaining **587/587**, root **158 files / 2916 tests** ×2 `NODE_ENV`, lint/typecheck
+  (8 `Done`)/format/build green, precache 8 / **1225.18 KiB** (record only). Shipped
+  `apps/web/src/advice/**`, `apps/web/src/dashboard/**`, Home dashboard + Advice tab with engine
+  integration (context builder, dedup, Accept/Reject/Undo + diff). Rule notes: malformed stored rows
+  incl. a bad `plans` row IGNORED per DR-110 B (error line = `evaluate` throw/malformed result and
+  adapter failures); unknown adjustment `type` seed = malformed-row fixture (ignored; unknown `ruleId`
+  renders message without `why`). 10 QA-owned pin re-pins (6 outside DR-111 C's named list — PM
+  enumeration gap recorded, class-of-pin reading). New: **`B-09-10`** (F03 commit, AUTHORIZED;
+  `B-09-06`/`B-09-08` run first if not landed) and **`B-09-11`** (metric-only distances, owner
+  F04/later units card, non-blocking). Next: **F04** Plan, Activity detail, Strength log, Trends + 7E
+  displays, Sunday weekly review card (DR-113 measured at F04).
+  **F04 gate ACCEPT (rework loop 0, DR-117)** — `docs/reports/phase-09/features/F04-plan-activity-trends-7e-gate.md`:
+  QA **PASS**, **0 production defects**, 0 open, AC-F04-1…12 all PASS; first-run reds all QA-owned
+  (fixed, no assertion weakened, no production code changed). F04 Vitest **44/44** (9 files, cap 50)
+  ×2, F04 pins **18/18 ×2** (2 files, cap 15), full Phase 09 QA **190/190** (29 files), Phase 09
+  node pins **65/65**, root guards **533/533**, Phase 02–08 guards **805/805**, root **168 files /
+  2964 tests** ×2 `NODE_ENV` (web 80/906), lint/typecheck (8 `Done`)/format/build green (385
+  modules), precache 8 / **1283.41 KiB** (record only). Rule notes: perf claim **test-environment
+  only** (QA jsdom median **225.5 ms** / 1316 DOM nodes vs budget ≤ 1000; real device stays
+  `B-09-02`); Trends SVG-series presentation recorded for **`OA-12`**; pre-existing `SettingsPage`
+  flake → **`B-09-13`** (non-blocking, QA test-stability later card). **15 QA-owned pin re-pins**
+  (7 outside DR-111 C's named list — PM enumeration gap recorded, class-of-pin reading, audited at
+  the DR-111 B phase-end pass). **`B-09-12`** = F04 commit, AUTHORIZED (last feature commit;
+  F01/F02/F03 landed `b45c93f`/`dc6cd4e`/`c4aa16e`); **`B-09-14`** = Phase 09 phase-end pass
+  (DR-111 B): one cross-phase guard re-pin pass + one fresh clone outside the repo + one full Phase
+  01–09 regression → PM phase report + gate, stop for owner review (`OA-12`). `B-09-11` unchanged.
+  + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
   (2026-12-23), owner gate REQUIRED (`DR-106`, `OA-11`); branch `phase-08-engine` at HEAD `e1cc151`
   (`phase-08: guard allowlist consolidation and phase regression report [gate]`); 4/4 features ACCEPT**
   (F01 `51dc69d`, F02 `d6c8c29` at rework loop 1 · spent and closed, F03 `89f9de7`, F04 `2166311`;
@@ -1243,6 +1333,7 @@
   extended with these two screens → Phase 9). **Next: commit F01, then developer builds F02 while QA authors
   `tests/phase-07/f02-run-review/**`**; DR-88 phase-end items still owed (one re-pin pass, one Phase 01–07
   regression, one fresh clone). No code, test, config or git write by PM; nothing merged, no tag.
+
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
 - [ ] 10 Calendar .ics

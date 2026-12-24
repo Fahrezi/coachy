@@ -1,0 +1,65 @@
+import type { ReactElement } from 'react';
+
+import type { AppServices } from '../app/services';
+import { ErrorLine, LoadingLine } from '../ui/states';
+import { UI_TRANSLATION_EN } from '../ui/translation';
+import { AdjustmentsSection } from './AdjustmentsSection';
+import { AdviceCardsSection } from './AdviceCardsSection';
+import { LastActivitySection } from './LastActivitySection';
+import { TodaySection } from './TodaySection';
+import { useDashboard } from './useDashboard';
+
+/**
+ * The Home dashboard (REQ-F03-6): Today (today's session with its target paces), the last
+ * activity with its link, the most recent advice cards, and the proposed adjustments with
+ * Accept / Reject (Undo for the most recent accepted one) and a diff view.
+ *
+ * One resource: loading line, error line with Retry, then the four sections — each with its own
+ * empty state. `runEngine` runs once per load and again when an activity write is observed
+ * (REQ-F03-3).
+ */
+const TEXT = UI_TRANSLATION_EN;
+
+export interface HomeDashboardProps {
+  readonly services: AppServices;
+}
+
+export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
+  const { status, snapshot, reload } = useDashboard(services);
+
+  if (status === 'loading') {
+    return <LoadingLine />;
+  }
+
+  if (status === 'error' || snapshot === null) {
+    return <ErrorLine onRetry={reload} />;
+  }
+
+  const homeAdjustments = snapshot.adjustments.filter(
+    (adjustment) =>
+      adjustment.status === 'proposed' || adjustment.id === snapshot.undoableAdjustmentId,
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <TodaySection today={snapshot.today} plan={snapshot.plan} sessions={snapshot.todaySessions} />
+      <LastActivitySection activity={snapshot.lastActivity} review={snapshot.lastActivityReview} />
+      <AdviceCardsSection
+        advice={snapshot.advice}
+        engineFailed={snapshot.engineFailed}
+        engineReady={snapshot.engineReady}
+        onRetry={reload}
+      />
+      <AdjustmentsSection
+        services={services}
+        heading={TEXT.dashboard.adjustmentsHeading}
+        adjustments={homeAdjustments}
+        diffs={snapshot.diffs}
+        violations={snapshot.violations}
+        undoableAdjustmentId={snapshot.undoableAdjustmentId}
+        emptyText={TEXT.dashboard.adjustmentsEmpty}
+        onChanged={reload}
+      />
+    </div>
+  );
+}

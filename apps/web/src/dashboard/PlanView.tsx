@@ -1,0 +1,393 @@
+import { useState, type ReactElement } from 'react';
+
+import {
+  formatDuration,
+  type Activity,
+  type Plan,
+  type PlannedSession,
+  type PlannedTarget,
+  type RunReview,
+  type StrengthReview,
+} from '@coach/shared';
+
+import type { SessionMatch, SessionStatus } from '../import/match';
+import { templateExercises } from '../reviews/strength/templates';
+import { formatDistanceKm, formatPace } from '../ui/formatters';
+import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
+import { formatPlanLabel } from '../advice/format';
+import { ReviewMarkers, runReviewMarkerFields, strengthReviewMarkerFields } from './ReviewMarkers';
+
+/**
+ * The Plan screen body (REQ-F04-1, REQ-F04-2, REQ-F04-7): every week of the newest plan with
+ * its phase, planned km, recovery marker and each session with its title, distance and derived
+ * status word (word + icon + tone, never colour alone). Tapping a session opens an inline
+ * session detail with the target paces, the strength template, the linked activity, the review
+ * markers and the review link (`/reviews?review=<id>` or `?strength=<id>`).
+ *
+ * A missing plan shows the honest empty state with the onboarding link. Nothing here writes,
+ * constructs a service or reads the wall clock.
+ */
+const TEXT = UI_TRANSLATION_EN;
+
+const STATUS_TONE: Readonly<Record<SessionStatus, string>> = {
+  done: 'text-emerald-700 dark:text-emerald-300',
+  partial: 'text-amber-700 dark:text-amber-300',
+  missed: 'text-red-700 dark:text-red-300',
+  pending: 'text-slate-600 dark:text-slate-300',
+};
+
+export interface PlanViewProps {
+  readonly plan: Plan | null;
+  readonly matches: readonly SessionMatch[];
+  readonly activities: readonly Activity[];
+  readonly runReviews: readonly RunReview[];
+  readonly strengthReviews: readonly StrengthReview[];
+  readonly skipped: number;
+}
+
+export function PlanView({
+  plan,
+  matches,
+  activities,
+  runReviews,
+  strengthReviews,
+  skipped,
+}: PlanViewProps): ReactElement {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  if (plan === null) {
+    return (
+      <section className="flex flex-col gap-2">
+        <p className="text-base text-slate-700 dark:text-slate-300">{TEXT.plan.empty}</p>
+        <a
+          href="/onboarding"
+          className="flex min-h-11 w-fit items-center rounded border border-slate-900 bg-slate-900 px-4 text-base font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+        >
+          {TEXT.plan.onboardingLink}
+        </a>
+      </section>
+    );
+  }
+
+  const matchesById = new Map(matches.map((match) => [match.plannedSessionId, match] as const));
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        {TEXT.plan.weeksHeading}
+      </h2>
+      {skipped > 0 ? (
+        <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
+          {TEXT.plan.malformed}
+        </p>
+      ) : null}
+      {plan.weeks.map((week) => {
+        const sessions = weeksSessionsByMatchOrder(week.sessions, matches);
+
+        return (
+          <section
+            key={week.weekNo}
+            className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+          >
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
+            </h3>
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+              {formatUiText(TEXT.plan.phaseLabel, {
+                phase: phaseLabel(week.phase),
+              })}{' '}
+              · {formatUiText(TEXT.plan.plannedKm, { value: formatNumber(week.plannedKm) })} ·{' '}
+              {week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}
+            </p>
+            {sessions.length === 0 ? (
+              <p className="text-sm text-slate-700 dark:text-slate-300">{TEXT.plan.noSessions}</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {sessions.map((session) => {
+                  const match = matchesById.get(session.id) ?? null;
+                  const status: SessionStatus = match?.status ?? 'pending';
+                  const selected = selectedId === session.id;
+
+                  return (
+                    <li key={session.id} className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        aria-expanded={selected}
+                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        onClick={() => {
+                          setSelectedId(selected ? null : session.id);
+                        }}
+                      >
+                        <span className="font-medium">{`${session.date} · ${session.title}`}</span>
+                        <span>{formatDistanceKm(session.plannedDistanceM)}</span>
+                        <span
+                          data-status={status}
+                          className={`font-semibold ${STATUS_TONE[status]}`}
+                        >
+                          {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
+                        </span>
+                      </button>
+                      <SessionRowMarkers
+                        session={session}
+                        runReviews={runReviews}
+                        strengthReviews={strengthReviews}
+                      />
+                      {selected ? (
+                        <SessionDetail
+                          session={session}
+                          match={match}
+                          activities={activities}
+                          runReviews={runReviews}
+                          strengthReviews={strengthReviews}
+                        />
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </section>
+  );
+}
+
+function formatNumber(value: number): string {
+  return Number.isFinite(value) ? String(Math.round(value * 10) / 10) : '—';
+}
+
+function phaseLabel(phase: string): string {
+  const labels = TEXT.plan.phases as Readonly<Record<string, string | undefined>>;
+
+  return labels[phase] ?? phase;
+}
+
+/** Sessions of a week ordered by their derived match (`date`, then id), members not in the
+ * matches last so nothing is ever hidden. */
+function weeksSessionsByMatchOrder(
+  sessions: readonly PlannedSession[],
+  matches: readonly SessionMatch[],
+): readonly PlannedSession[] {
+  const order = new Map(matches.map((match, index) => [match.plannedSessionId, index] as const));
+
+  return [...sessions].sort((left, right) => {
+    const leftIndex = order.get(left.id);
+    const rightIndex = order.get(right.id);
+
+    if (leftIndex !== undefined && rightIndex !== undefined) {
+      return leftIndex - rightIndex;
+    }
+
+    if (leftIndex !== undefined) {
+      return -1;
+    }
+
+    if (rightIndex !== undefined) {
+      return 1;
+    }
+
+    return left.date === right.date
+      ? left.id.localeCompare(right.id)
+      : left.date.localeCompare(right.date);
+  });
+}
+
+function liveRunReview(
+  session: PlannedSession,
+  runReviews: readonly RunReview[],
+): RunReview | null {
+  return (
+    runReviews
+      .filter((review) => review.deletedAt === null && review.plannedSessionId === session.id)
+      .reduce<RunReview | null>((latest, candidate) => {
+        if (latest === null || candidate.updatedAt >= latest.updatedAt) {
+          return candidate;
+        }
+        return latest;
+      }, null) ?? null
+  );
+}
+
+function liveStrengthReview(
+  session: PlannedSession,
+  strengthReviews: readonly StrengthReview[],
+): StrengthReview | null {
+  return (
+    strengthReviews
+      .filter((review) => review.deletedAt === null && review.plannedSessionId === session.id)
+      .reduce<StrengthReview | null>((latest, candidate) => {
+        if (latest === null || candidate.updatedAt >= latest.updatedAt) {
+          return candidate;
+        }
+        return latest;
+      }, null) ?? null
+  );
+}
+
+function SessionRowMarkers({
+  session,
+  runReviews,
+  strengthReviews,
+}: {
+  readonly session: PlannedSession;
+  readonly runReviews: readonly RunReview[];
+  readonly strengthReviews: readonly StrengthReview[];
+}): ReactElement | null {
+  const fields =
+    session.slot === 'strength'
+      ? strengthReviewMarkerFields(liveStrengthReview(session, strengthReviews))
+      : runReviewMarkerFields(liveRunReview(session, runReviews));
+
+  return <ReviewMarkers fields={fields} />;
+}
+
+function SessionDetail({
+  session,
+  match,
+  activities,
+  runReviews,
+  strengthReviews,
+}: {
+  readonly session: PlannedSession;
+  readonly match: SessionMatch | null;
+  readonly activities: readonly Activity[];
+  readonly runReviews: readonly RunReview[];
+  readonly strengthReviews: readonly StrengthReview[];
+}): ReactElement {
+  const isStrength = session.slot === 'strength';
+  const runReview = isStrength ? null : liveRunReview(session, runReviews);
+  const strengthReview = isStrength ? liveStrengthReview(session, strengthReviews) : null;
+  const fields = isStrength
+    ? strengthReviewMarkerFields(strengthReview)
+    : runReviewMarkerFields(runReview);
+  const linkedReviewLink = isStrength
+    ? `/reviews?strength=${encodeURIComponent(session.id)}`
+    : `/reviews?review=${encodeURIComponent(session.id)}`;
+  const hasReview = runReview !== null || strengthReview !== null;
+  const linkedActivity = linkedActivityOf(match, activities);
+
+  return (
+    <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+      <p>{formatUiText(TEXT.plan.sessionDate, { date: session.date })}</p>
+      <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
+      <p>
+        {formatUiText(TEXT.plan.sessionDistance, {
+          distance: formatDistanceKm(session.plannedDistanceM),
+        })}
+      </p>
+
+      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {TEXT.plan.targetsHeading}
+      </h4>
+      {session.targets.length === 0 ? (
+        <p>{TEXT.plan.targetsNone}</p>
+      ) : (
+        session.targets.map((target, index) => (
+          <p key={`${target.label}-${String(index)}`}>{targetLine(target)}</p>
+        ))
+      )}
+
+      {session.strengthTemplate === null ? null : (
+        <div className="flex flex-col gap-1">
+          <p className="font-medium">
+            {formatUiText(TEXT.plan.strengthTemplate, { template: session.strengthTemplate })}
+          </p>
+          <p className="font-medium">{TEXT.plan.strengthExercisesHeading}</p>
+          {templateExercises(session.strengthTemplate).map((exercise) => (
+            <p key={exercise.exerciseId}>
+              {formatUiText(TEXT.plan.strengthExerciseLine, {
+                name: exercise.name,
+                sets: String(exercise.plannedSets),
+                reps: String(exercise.plannedReps),
+              })}
+            </p>
+          ))}
+        </div>
+      )}
+
+      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {TEXT.plan.linkedActivityHeading}
+      </h4>
+      {linkedActivity === null ? (
+        <p>{TEXT.plan.linkedActivityNone}</p>
+      ) : (
+        <>
+          <p>
+            {formatUiText(TEXT.plan.linkedActivityLine, {
+              date: linkedActivity.localDate,
+              distance: formatDistanceKm(linkedActivity.distanceM),
+              duration: formatDuration(linkedActivity.movingTimeS),
+            })}
+          </p>
+          <a
+            href={`/activity/${encodeURIComponent(linkedActivity.id)}`}
+            className="flex min-h-11 w-fit items-center rounded border border-slate-300 px-3 text-sm font-medium text-slate-900 dark:border-slate-600 dark:text-slate-100"
+          >
+            {TEXT.plan.openActivity}
+          </a>
+        </>
+      )}
+
+      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {TEXT.plan.linkedReviewHeading}
+      </h4>
+      {fields === null ? (
+        <p>{TEXT.plan.linkedReviewNone}</p>
+      ) : (
+        <>
+          <ReviewMarkers fields={fields} />
+          {reviewNote(runReview ?? strengthReview) === null ? null : (
+            <p className="whitespace-pre-wrap">{reviewNote(runReview ?? strengthReview)}</p>
+          )}
+        </>
+      )}
+      <a
+        href={linkedReviewLink}
+        className="flex min-h-11 w-fit items-center rounded border border-slate-900 bg-slate-900 px-3 text-sm font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+      >
+        {hasReview
+          ? TEXT.plan.openReview
+          : isStrength
+            ? TEXT.plan.logStrength
+            : TEXT.plan.logReview}
+      </a>
+    </section>
+  );
+}
+
+/** The review note as text, or `null` when the review carries none. */
+function reviewNote(review: RunReview | StrengthReview | null): string | null {
+  if (review === null || review.note === undefined || review.note === '') {
+    return null;
+  }
+
+  return review.note;
+}
+
+function targetLine(target: PlannedTarget): string {
+  const label = formatPlanLabel(target.label);
+
+  return target.paceSecPerKm === null
+    ? formatUiText(TEXT.plan.targetNoPace, { label })
+    : formatUiText(TEXT.plan.targetLine, { label, pace: formatPace(target.paceSecPerKm) });
+}
+
+function linkedActivityOf(
+  match: SessionMatch | null,
+  activities: readonly Activity[],
+): Activity | null {
+  if (match === null || match.activityIds.length === 0) {
+    return null;
+  }
+
+  for (const id of match.activityIds) {
+    const found = activities.find((activity) => activity.id === id);
+
+    if (found !== undefined) {
+      return found;
+    }
+  }
+
+  return null;
+}

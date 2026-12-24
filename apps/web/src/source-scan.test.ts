@@ -174,12 +174,12 @@ describe('web source invariants', () => {
     expect(persist).not.toMatch(/\.(?:getItem|setItem|removeItem|clear)\s*\(|\bindexedDB\b/);
   });
 
-  it('F02: the Settings banner text lives in exactly one file', () => {
+  it('F02: the Settings banner text lives in exactly one file, the Phase 9 translation', () => {
     expect(
       filesMatching(
         /Storage permission was denied\. Your data stays on this device, but the browser may clear it\./,
       ),
-    ).toStrictEqual(['./routes/SettingsPage.tsx']);
+    ).toStrictEqual(['./ui/translation.ts']);
   });
 
   // DR-74 §C / AC-F01-10 (Phase 06 F01, pre-authorized, additive): WebCrypto is the single digest
@@ -262,12 +262,16 @@ describe('web source invariants', () => {
     expect(shell).toMatch(/min-h-11|min-h-\[44px\]|min-h-\[2\.75rem\]/);
   });
 
-  it('renders nav labels as static JSX text', () => {
+  it('renders the seven nav labels from the translation file in the contract order', () => {
     const shell = entries.find(([path]) => path === './components/AppShell.tsx')?.[1] ?? '';
+    const keys = ['home', 'plan', 'trends', 'advice', 'strength', 'fitness', 'settings'];
+    const positions = keys.map((key) => shell.indexOf(`label: UI_TRANSLATION_EN.nav.${key}`));
 
-    for (const label of ['Home', 'Plan', 'Reviews', 'Settings']) {
-      expect(shell).toContain(`label: '${label}'`);
+    for (const position of positions) {
+      expect(position).toBeGreaterThanOrEqual(0);
     }
+    expect([...positions].sort((left, right) => left - right)).toStrictEqual(positions);
+    expect(shell).not.toMatch(/label: '[A-Z]/);
     expect(shell).not.toMatch(/\{[^}]*dangerously/);
   });
 

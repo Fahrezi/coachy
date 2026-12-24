@@ -28,9 +28,15 @@ import {
 const NAV = [
   { label: 'Home', href: '/' },
   { label: 'Plan', href: '/plan' },
-  { label: 'Reviews', href: '/reviews' },
+  { label: 'Trends', href: '/trends' },
+  { label: 'Advice', href: '/advice' },
+  { label: 'Strength', href: '/strength' },
+  { label: 'Fitness', href: '/fitness' },
   { label: 'Settings', href: '/settings' },
 ];
+
+const REAL_SETTINGS_COPY = 'AI coach is not part of this build.';
+const REAL_SETTINGS_DATA_LINE = 'Your training data is stored only in this browser on this device.';
 
 let devProbe;
 let prodProbe;
@@ -317,10 +323,18 @@ describe('AC-F06-4 / REQ-F06-3: DEV false does not render the stub', () => {
     prodProbe = runF06Probe({ dev: false });
   });
 
-  it('Settings renders no button, no marker, no confirmation when DEV is false', () => {
+  it('Settings renders no stub button, no marker, no confirmation when DEV is false', () => {
     const { initial, initialSnapshot, initialCalls, firstClick, afterSecondSnapshot } =
       prodProbe.report.settings;
-    assert.equal(initial.buttons.length, 0, 'DEV false must render zero buttons');
+    // Phase 09 F01 QA-only re-pin (DR-111 C, pre-authorized placeholder pin,
+    // exact): the real Settings screen replaces the placeholder and renders its
+    // own resource controls in prod; the F06 guarantee is that no *stub* button,
+    // marker or confirmation appears when DEV is false.
+    assert.equal(
+      initial.buttons.filter((button) => button.text === BUTTON_LABEL).length,
+      0,
+      'DEV false must render zero stub buttons',
+    );
     assert.equal(initial.stubButtonIndex, -1, 'stub button must not exist in DEV false');
     assert.equal(
       initial.mainText.includes(BUTTON_LABEL),
@@ -340,16 +354,18 @@ describe('AC-F06-4 / REQ-F06-3: DEV false does not render the stub', () => {
     assert.deepEqual(afterSecondSnapshot.keys, []);
   });
 
-  it('DEV false keeps the Settings h1 and nav intact', () => {
+  it('DEV false keeps the Settings h1, real copy and seven-link nav intact', () => {
     const { initial } = prodProbe.report.settings;
     assert.deepEqual(initial.h1, ['Settings']);
     assert.equal(initial.mainCount, 1);
-    assert.equal(initial.navLinks.length, 4);
+    assert.equal(initial.navLinks.length, 7);
     assert.deepEqual(
       initial.navLinks.filter((link) => link.ariaCurrent === 'page').map((link) => link.text),
       ['Settings'],
     );
-    assert.match(initial.mainText, /later phase/i, 'Settings placeholder copy must remain');
+    assert.equal(initial.mainText.includes(REAL_SETTINGS_COPY), true, 'real Settings copy');
+    assert.equal(initial.mainText.includes(REAL_SETTINGS_DATA_LINE), true, 'data-location line');
+    assert.equal(/later phase/i.test(initial.mainText), false, 'placeholder copy is gone');
   });
 });
 
@@ -419,11 +435,11 @@ describe('REQ-F06-6 / AC-F06-7: Settings page structure and stub placement', () 
     devProbe = runF06Probe({ dev: true });
   });
 
-  it('Settings keeps exactly one h1 "Settings" and the four-link nav/active state', () => {
+  it('Settings keeps exactly one h1 "Settings" and the seven-link nav/active state', () => {
     for (const phase of ['initial', 'afterFirst', 'afterSecond']) {
       const facts = devProbe.report.settings[phase];
       assert.deepEqual(facts.h1, ['Settings'], `${phase}: h1 must be exactly Settings`);
-      assert.equal(facts.headingCount, 1, `${phase}: one heading only`);
+      assert.equal(facts.headingCount, 3, `${phase}: h1 + Storage + AI section headings`);
       assert.equal(facts.mainCount, 1, `${phase}: one <main>`);
       assert.equal(facts.navCount, 1);
       assert.equal(facts.headerCount, 1);
@@ -444,36 +460,40 @@ describe('REQ-F06-6 / AC-F06-7: Settings page structure and stub placement', () 
     }
   });
 
-  it('stub renders inside main below the Settings placeholder text', () => {
+  it('stub renders inside main below the real Settings copy', () => {
     const { initial } = devProbe.report.settings;
     const stubButton = initial.buttons.find((button) => button.text === BUTTON_LABEL);
     assert.ok(stubButton, 'stub button not rendered in Settings');
     assert.equal(stubButton.inMain, true, 'stub button must sit inside <main>');
     assert.match(
       initial.stubButtonBeforeText,
-      /later phase/i,
-      `stub must render below the Settings placeholder copy; text before button: "${initial.stubButtonBeforeText}"`,
+      /AI coach is not part of this build\./,
+      `stub must render below the real Settings copy; text before button: "${initial.stubButtonBeforeText}"`,
     );
     assert.equal(
       initial.stubButtonBeforeText.includes(BUTTON_LABEL),
       false,
-      'placeholder text must come before the stub',
+      'real Settings copy must come before the stub',
     );
     assert.match(initial.mainText, /Settings/, 'Settings heading stays in main');
   });
 
-  it('placeholder text stays in place after clicking the stub', () => {
+  it('real Settings copy stays in place after clicking the stub', () => {
     const { initial, afterFirst, afterSecond } = devProbe.report.settings;
     for (const [label, facts] of [
       ['after first click', afterFirst],
       ['after second click', afterSecond],
     ]) {
-      assert.match(facts.mainText, /later phase/i, `${label}: placeholder copy must remain`);
+      assert.equal(
+        facts.mainText.includes(REAL_SETTINGS_COPY),
+        true,
+        `${label}: real Settings copy must remain`,
+      );
       assert.ok(
         normalized(facts.mainText).startsWith(
           normalized(initial.mainText).split('Load demo profile')[0],
         ),
-        `${label}: placeholder must not be replaced or reordered`,
+        `${label}: real Settings content must not be replaced or reordered`,
       );
     }
   });
@@ -484,7 +504,7 @@ describe('REQ-F06-6 / AC-F06-7: Settings page structure and stub placement', () 
       const facts = entry.facts;
       assert.deepEqual(facts.h1, [expectedH1[routePath]], `${routePath} heading changed`);
       assert.equal(facts.mainCount, 1);
-      assert.equal(facts.navLinks.length, 4);
+      assert.equal(facts.navLinks.length, 7);
       assert.equal(
         facts.buttons.some((button) => button.text === BUTTON_LABEL),
         false,

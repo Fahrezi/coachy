@@ -35,7 +35,17 @@ const MANIFESTS = [
  * name stays, and all four additions stay on the allowlist only as runtime
  * dependencies, so `vite-plugin-pwa` remains dev-only.
  */
-const DR74_RUNTIME = ['@coach/shared', '@coach/storage', 'fast-xml-parser', 'fit-file-parser'];
+const DR74_RUNTIME = [
+  '@coach/shared',
+  '@coach/storage',
+  'fast-xml-parser',
+  'fit-file-parser',
+  // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact and
+  // additive): the three Phase 09 internal workspace links, no external package.
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
+];
 
 /** DR-06 runtime allowlist for apps/web (zod arrives in F04; DR-74 adds four names). */
 const ALLOWED_RUNTIME = ['react', 'react-dom', 'react-router-dom', 'zod', ...DR74_RUNTIME];

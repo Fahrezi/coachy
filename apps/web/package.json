@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@coach/coach-engine": "workspace:*",
+    "@coach/fitness": "workspace:*",
+    "@coach/planner": "workspace:*",
     "@coach/shared": "workspace:*",
     "@coach/storage": "workspace:*",
     "fast-xml-parser": "^5.12.1",

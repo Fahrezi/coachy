@@ -72,14 +72,18 @@ describe('F06 AC-F06-10 — F03 page contract is NODE_ENV-invariant (D-01-F06-1)
       // Both SettingsPage DEV branches must still be asserted: DEV=true keeps the
       // dev-only stub button pinned (exactly one, named `Load demo profile`) and
       // DEV=false keeps the zero-button guard.
+      // Phase 09 F01 QA-only re-pin (DR-111 C, pre-authorized placeholder pin,
+      // exact): F01 replaces the Settings placeholder with the real screen, so the
+      // co-located Settings case is named `...and the real settings sections`
+      // (same two DEV branches, same 15 cases, nothing skipped).
       assert.match(
         result.output,
-        /'SettingsPage' renders exactly one <h1> and honest placeholder content \(DEV=true\)/,
+        /SettingsPage renders one h1 and the real settings sections \(DEV=true\)/,
         result.output,
       );
       assert.match(
         result.output,
-        /'SettingsPage' renders exactly one <h1> and honest placeholder content \(DEV=false\)/,
+        /SettingsPage renders one h1 and the real settings sections \(DEV=false\)/,
         result.output,
       );
     });

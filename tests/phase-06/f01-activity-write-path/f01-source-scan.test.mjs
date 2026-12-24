@@ -229,14 +229,73 @@ describe('AC-F01-10 — crypto.subtle has exactly one call site', () => {
     const globalCryptoModules = listModules(WEB_SRC)
       .filter((module) => WEB_CRYPTO_GLOBAL_PATTERN.test(sourceOf(module)))
       .sort();
+    // Phase 09 F02 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the
+    // onboarding/Fitness persistence module seeds new ULIDs with
+    // `globalThis.crypto.getRandomValues`, like Settings, and never reaches
+    // `subtle`/digest (the digest surface stays exclusive to `import/duplicates.ts`).
+    const onboardingStore = sourceOf('onboarding/store.ts');
+    assert.match(
+      onboardingStore,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'onboarding/store may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(
+      onboardingStore,
+      /subtle|digest\s*\(/,
+      'onboarding/store must not hash anything itself',
+    );
+    // Phase 09 F03 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the F03
+    // advice/adjustment persistence module seeds new record ULIDs the same way and
+    // never reaches `subtle`/digest (the digest surface stays exclusive to
+    // `import/duplicates.ts`).
+    const adviceStore = sourceOf('advice/store.ts');
+    assert.match(
+      adviceStore,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'advice/store may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(
+      adviceStore,
+      /subtle|digest\s*\(/,
+      'advice/store must not hash anything itself',
+    );
+    // Phase 09 F04 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the
+    // weekly review save seeds its record ULID with `globalThis.crypto.getRandomValues`
+    // like Settings/onboarding/advice and never reaches `subtle`/digest (the digest
+    // surface stays exclusive to `import/duplicates.ts`).
+    const weeklyReview = sourceOf('reviews/weeklyReview.ts');
+    assert.match(
+      weeklyReview,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'reviews/weeklyReview may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(
+      weeklyReview,
+      /subtle|digest\s*\(/,
+      'reviews/weeklyReview must not hash anything itself',
+    );
     assert.deepEqual(
       globalCryptoModules,
-      ['import/ImportPanel.tsx', 'import/duplicates.ts'],
+      [
+        'advice/store.ts',
+        'import/ImportPanel.tsx',
+        'import/duplicates.ts',
+        'onboarding/store.ts',
+        'reviews/weeklyReview.ts',
+        'routes/SettingsPage.tsx',
+      ],
       'globalThis.crypto call sites in apps/web/src',
     );
     const panel = sourceOf('import/ImportPanel.tsx');
     assert.match(panel, /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/);
     assert.doesNotMatch(panel, /subtle|digest\s*\(/, 'the panel must not hash anything itself');
+    const settings = sourceOf('routes/SettingsPage.tsx');
+    assert.match(
+      settings,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'Settings may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(settings, /subtle|digest\s*\(/, 'Settings must not hash anything itself');
 
     // Bite control: the detector really fires on the optional-chained/aliased form
     // the implementation uses, and stays quiet on a mere `crypto` identifier, so

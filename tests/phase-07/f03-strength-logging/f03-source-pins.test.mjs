@@ -118,15 +118,24 @@ function routePaths() {
 }
 
 /** Nav entries as `[to, label]` pairs, in order. */
+const NAV_LABELS = {
+  home: 'Home',
+  plan: 'Plan',
+  trends: 'Trends',
+  advice: 'Advice',
+  strength: 'Strength',
+  fitness: 'Fitness',
+  settings: 'Settings',
+};
+
 function navEntries() {
   const shell = stripComments(
     readFileSync(path.join(webSrc, 'components', 'AppShell.tsx'), 'utf8'),
   );
 
-  return [...shell.matchAll(/to:\s*'([^']+)',\s*label:\s*'([^']+)'/g)].map((match) => [
-    match[1],
-    match[2],
-  ]);
+  return [
+    ...shell.matchAll(/to:\s*'([^']+)',\s*label:\s*(?:'([^']+)'|UI_TRANSLATION_EN\.nav\.(\w+))/g),
+  ].map((match) => [match[1], match[2] ?? NAV_LABELS[match[3]]]);
 }
 
 /** Production `.ts`/`.tsx` module names in a directory (no recursion, no tests). */
@@ -136,22 +145,41 @@ function moduleNames(directory) {
     .sort();
 }
 
-describe('DR-84 / AC-F03-11 — no new route, no new nav entry, no path parameter', () => {
-  it('keeps the five Phase 01 routes and the four nav entries byte-identical', () => {
-    assert.deepEqual(routePaths(), ['/', '/plan', '/reviews', '/settings', '*']);
+describe('DR-84 / AC-F03-11 — the Phase 09 route tree and seven-link nav are exact', () => {
+  it('keeps the Phase 09 routes and the seven primary nav entries exact', () => {
+    assert.deepEqual(routePaths(), [
+      '/',
+      '/plan',
+      '/activity/:activityId',
+      '/trends',
+      '/advice',
+      '/strength',
+      '/fitness',
+      '/settings',
+      '/onboarding',
+      '/reviews',
+      '*',
+    ]);
     assert.deepEqual(navEntries(), [
       ['/', 'Home'],
       ['/plan', 'Plan'],
-      ['/reviews', 'Reviews'],
+      ['/trends', 'Trends'],
+      ['/advice', 'Advice'],
+      ['/strength', 'Strength'],
+      ['/fitness', 'Fitness'],
       ['/settings', 'Settings'],
     ]);
   });
 
-  it('selects the strength session in-page: no nested route and no new page module', () => {
+  it('selects the strength session in-page: only the activity route carries a path parameter', () => {
     const app = strippedSource('App.tsx');
     const reviewsPage = strippedSource('routes/ReviewsPage.tsx');
 
-    assert.doesNotMatch(app, /path="[^"]*:/, 'the route tree must carry no path parameter');
+    assert.deepEqual(
+      [...app.matchAll(/path="([^"]*:[^"]*)"/g)].map((match) => match[1]),
+      ['/activity/:activityId'],
+      'only the contracted /activity/:activityId route may carry a path parameter (DR-110 D)',
+    );
     assert.doesNotMatch(
       app,
       /plannedSessionId|\?review=|\?strength=/,
@@ -160,11 +188,17 @@ describe('DR-84 / AC-F03-11 — no new route, no new nav entry, no path paramete
     assert.doesNotMatch(reviewsPage, /<Route\b|<Routes\b/, 'ReviewsPage must not nest routes');
 
     assert.deepEqual(moduleNames(path.join(webSrc, 'routes')), [
+      'ActivityPage.tsx',
+      'AdvicePage.tsx',
+      'FitnessPage.tsx',
       'HomePage.tsx',
       'NotFoundPage.tsx',
+      'OnboardingPage.tsx',
       'PlanPage.tsx',
       'ReviewsPage.tsx',
       'SettingsPage.tsx',
+      'StrengthPage.tsx',
+      'TrendsPage.tsx',
     ]);
   });
 
@@ -211,6 +245,7 @@ describe('Card §Scope In — the contracted modules and exports', () => {
         .sort(),
       [
         'HomeReviewCards.tsx',
+        'WeeklyReviewCard.tsx',
         'components',
         'draft.ts',
         'pending.ts',
@@ -219,6 +254,7 @@ describe('Card §Scope In — the contracted modules and exports', () => {
         'store.ts',
         'strength',
         'translation.ts',
+        'weeklyReview.ts',
       ],
     );
   });
@@ -398,6 +434,9 @@ describe('DR-83 — no new dependency', () => {
     );
 
     assert.deepEqual(Object.keys(manifest.dependencies).sort(), [
+      '@coach/coach-engine',
+      '@coach/fitness',
+      '@coach/planner',
       '@coach/shared',
       '@coach/storage',
       'fast-xml-parser',

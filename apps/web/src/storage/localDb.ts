@@ -1,6 +1,17 @@
-import { createLocalAdapter } from '@coach/storage';
+import { createLocalAdapter, type LocalAdapterOptions, type StorageAdapter } from '@coach/storage';
 
 import { createActivityStore, type ActivityStore } from '../import/activityStore';
+
+/**
+ * The browser-local `StorageAdapter` for the app-wide `AppServices` seam (DR-110 A).
+ *
+ * Options are a passthrough only (a test or a probe may inject a database name or an IDB factory);
+ * the default clock is the browser wall clock, built lazily so importing the module opens no
+ * database.
+ */
+export function createBrowserAdapter(options?: LocalAdapterOptions): StorageAdapter {
+  return createLocalAdapter({ now: () => new Date().toISOString(), ...options });
+}
 
 /**
  * The real, browser-local `ActivityStore` (REQ-F01-8).

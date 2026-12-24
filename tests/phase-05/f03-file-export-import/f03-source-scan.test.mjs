@@ -592,11 +592,22 @@ describe('AC-F03-10 — no new dependency and no UI wiring', () => {
     }
 
     assert.deepStrictEqual(storageImporters.sort(), [
+      'apps/web/src/App.test.tsx',
+      'apps/web/src/advice/store.ts',
+      'apps/web/src/app/services.test.tsx',
+      'apps/web/src/app/services.tsx',
+      'apps/web/src/app/useResource.test.tsx',
+      'apps/web/src/dashboard/fixtures.ts',
+      'apps/web/src/dashboard/records.ts',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/onboarding/store.ts',
       'apps/web/src/reviews/services.tsx',
       'apps/web/src/reviews/store.test.ts',
       'apps/web/src/reviews/store.ts',
+      'apps/web/src/routes/SettingsPage.test.tsx',
+      'apps/web/src/routes/SettingsPage.tsx',
+      'apps/web/src/routes/pages.test.tsx',
       'apps/web/src/storage/localDb.ts',
     ]);
   });

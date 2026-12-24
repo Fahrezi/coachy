@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react';
 
 import { fetchHealth } from '../api/health';
 import type { HealthResult } from '../api/health';
+import { useOptionalAppServices, type AppServices } from '../app/services';
+import { HomeDashboard } from '../dashboard/HomeDashboard';
 import { HomeReviewCards } from '../reviews/HomeReviewCards';
+import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { getBrowserReviewServices, type ReviewServices } from '../reviews/services';
 
 /**
@@ -65,17 +68,46 @@ function HealthStatus({ health }: { health: HealthResult | null }): ReactElement
 export interface HomePageProps {
   /** Injected review services (tests); the browser wiring is the default (DR-86). */
   services?: ReviewServices;
+  /**
+   * Injected app services for the Home dashboard (tests). The route tree provides them through
+   * `AppServicesGate`; a bare mount without either renders only the health probe and the review
+   * card, never a store, an adapter or a clock built in the render body.
+   */
+  appServices?: AppServices;
 }
 
 /**
- * The Home page: one `h1`, the health probe and the review-spec §4 pending-review card.
- *
- * The page is the composition root for the review card (DR-86): it resolves the review services
- * once (injected here, lazily built in the browser) and hands them down, so the card itself never
- * constructs a store, a clock or a zone.
+ * Resolve the review services without constructing a store in a render body (`B-07-07`, DR-90 C):
+ * the prop in tests, the lazily built browser wiring in an effect otherwise. `null` means "not
+ * wired yet", which renders no review card for one frame.
  */
-export default function HomePage({ services }: HomePageProps = {}): ReactElement {
-  const reviewServices = services ?? getBrowserReviewServices();
+function useResolvedReviewServices(provided?: ReviewServices): ReviewServices | null {
+  const [browser, setBrowser] = useState<ReviewServices | null>(null);
+
+  useEffect(() => {
+    if (provided !== undefined) {
+      return;
+    }
+
+    setBrowser(getBrowserReviewServices());
+  }, [provided]);
+
+  return provided ?? browser;
+}
+
+/**
+ * The Home page (REQ-F03-6): one `h1`, the health probe, the review-spec §4 pending-review card
+ * and the dashboard — today's session with its target paces, the last activity, the advice cards
+ * and the proposed adjustments with Accept / Reject / Undo and a diff.
+ *
+ * The page is the composition root (DR-86): it hands the review card its services and the
+ * dashboard the app services from the provider (or the injected test prop). No render body builds
+ * a database, a store or a clock.
+ */
+export default function HomePage({ services, appServices }: HomePageProps = {}): ReactElement {
+  const reviewServices = useResolvedReviewServices(services);
+  const providedAppServices = useOptionalAppServices();
+  const dashboardServices = appServices ?? providedAppServices;
   const [health, setHealth] = useState<HealthResult | null>(null);
 
   useEffect(() => {
@@ -104,13 +136,12 @@ export default function HomePage({ services }: HomePageProps = {}): ReactElement
   return (
     <section className="flex flex-col gap-2">
       <h1 className="text-2xl font-semibold">Home</h1>
-      <p className="text-base text-slate-700">
-        Your training overview arrives in a later phase. Reviews you log stay on this device.
-      </p>
-      <div role="status" aria-live="polite" className="text-sm text-slate-700">
+      <div role="status" aria-live="polite" className="text-sm text-slate-700 dark:text-slate-300">
         <HealthStatus health={health} />
       </div>
-      <HomeReviewCards services={reviewServices} />
+      {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
+      {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}
+      {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
     </section>
   );
 }

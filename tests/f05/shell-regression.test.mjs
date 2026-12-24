@@ -1,10 +1,16 @@
 /**
  * F05 — App-shell regression (REQ-F05-10).
  *
- * The PWA work must not change the shell: all four routes still render inside
- * one `<main>` with the four-link nav, Home still issues exactly one same-origin
- * `/api/health` request, and the render path touches no storage. Reuses the F03
- * jsdom probe (QA-owned) so the evidence is the real route tree.
+ * The PWA work must not change the shell: the seven Phase 09 primary routes
+ * still render inside one `<main>` with the seven-link nav, Home still issues
+ * exactly one same-origin `/api/health` request, and the render path touches no
+ * storage. Reuses the F03 jsdom probe (QA-owned) so the evidence is the real
+ * route tree.
+ *
+ * Phase 09 F01 re-pin (DR-110 D / DR-111 C, QA-owned, exact and stricter): the
+ * shared `ROUTES` / `NAV_LINKS` helpers now carry the seven primary routes; the
+ * per-route active-link checks are unchanged and the nav link count is pinned to
+ * seven instead of four.
  *
  * Run: node --test tests/f05/*.test.mjs
  */
@@ -40,10 +46,10 @@ describe('REQ-F05-10 shell routes keep working with the PWA build', () => {
     });
   }
 
-  it('the not-found route still renders and keeps exactly four nav links', () => {
+  it('the not-found route still renders and keeps exactly seven nav links', () => {
     const facts = scenario(`route:${NOT_FOUND.path}`);
     assert.deepEqual(facts.h1, ['Not found']);
-    assert.equal(facts.navLinks.length, 4);
+    assert.equal(facts.navLinks.length, 7);
   });
 
   it('Home still issues exactly one same-origin /api/health request per mount', () => {

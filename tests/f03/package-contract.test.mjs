@@ -21,9 +21,26 @@ const rootPkg = readJson(path.join(repoRoot, 'package.json'));
  * is removed, skipped or loosened — every name below is required, so the pin
  * is strictly stronger than the pre-Phase-06 allowlist.
  */
-const DR74_RUNTIME = ['@coach/shared', '@coach/storage', 'fast-xml-parser', 'fit-file-parser'];
-/** DR-74 workspace links: the only entries allowed to use a local protocol. */
-const DR74_WORKSPACE_LINKS = ['@coach/shared', '@coach/storage'];
+const DR74_RUNTIME = [
+  '@coach/shared',
+  '@coach/storage',
+  'fast-xml-parser',
+  'fit-file-parser',
+  // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact and
+  // additive): the three Phase 09 workspace links are declared runtime
+  // dependencies, each `workspace:*`, no external package.
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
+];
+/** DR-74 + Phase 09 links: the only entries allowed to use a local protocol. */
+const DR74_WORKSPACE_LINKS = [
+  '@coach/shared',
+  '@coach/storage',
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
+];
 
 const REQUIRED_RUNTIME = ['react', 'react-dom', 'react-router-dom', ...DR74_RUNTIME];
 /** DR-06 web allowlist plus DR-09 dev additions; `zod` arrives in F04. */
@@ -203,8 +220,14 @@ describe('F03 dependency contract — DR-06 + DR-09', () => {
     // pinned too, and `link:`/`file:` stay forbidden for every entry).
     assert.deepEqual(
       localProtocol,
-      ['@coach/shared=workspace:*', '@coach/storage=workspace:*'],
-      `apps/web may only link the two DR-74 packages, got ${localProtocol.join(', ')}`,
+      [
+        '@coach/coach-engine=workspace:*',
+        '@coach/fitness=workspace:*',
+        '@coach/planner=workspace:*',
+        '@coach/shared=workspace:*',
+        '@coach/storage=workspace:*',
+      ],
+      `apps/web may only link the five DR-74 + Phase 09 packages, got ${localProtocol.join(', ')}`,
     );
     for (const [name, range] of entries) {
       assert.equal(

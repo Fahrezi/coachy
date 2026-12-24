@@ -802,10 +802,14 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
       }
 
       if (/LocalAdapter|createLocalAdapter/.test(source)) {
+        // Phase 09 F01 QA-only re-pin (DR-110 A / DR-111 C, QA-owned, exact and
+        // additive): the AppServices seam (`app/services.tsx`) is the one new
+        // module allowed to name the adapter contract / call the browser factory.
         assert.ok(
           [
             'apps/web/src/storage/localDb.ts',
             'apps/web/src/storage/localDb.test.ts',
+            'apps/web/src/app/services.tsx',
             'apps/web/src/reviews/services.tsx',
             'apps/web/src/source-scan.test.ts',
           ].includes(file),
@@ -814,12 +818,27 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
       }
     }
 
+    // Phase 09 F02 QA-only re-pin (DR-110 B / DR-111 C, exact and additive):
+    // the onboarding/Fitness persistence module reads and writes `profile` and
+    // `plans` through the same `@coach/storage` link. Every earlier entry stays;
+    // any other importer still fails.
     assert.deepStrictEqual(storageImporters.sort(), [
+      'apps/web/src/App.test.tsx',
+      'apps/web/src/advice/store.ts',
+      'apps/web/src/app/services.test.tsx',
+      'apps/web/src/app/services.tsx',
+      'apps/web/src/app/useResource.test.tsx',
+      'apps/web/src/dashboard/fixtures.ts',
+      'apps/web/src/dashboard/records.ts',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/onboarding/store.ts',
       'apps/web/src/reviews/services.tsx',
       'apps/web/src/reviews/store.test.ts',
       'apps/web/src/reviews/store.ts',
+      'apps/web/src/routes/SettingsPage.test.tsx',
+      'apps/web/src/routes/SettingsPage.tsx',
+      'apps/web/src/routes/pages.test.tsx',
       'apps/web/src/storage/localDb.ts',
     ]);
   });

@@ -29,6 +29,11 @@ const APPROVED_ADDITIONS = [
   '@coach/storage',
   'fit-file-parser',
   'fast-xml-parser',
+  // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact and
+  // additive): the three Phase 09 internal workspace links, no external package.
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
 ];
 
 /**
@@ -39,6 +44,9 @@ const APPROVED_ADDITIONS = [
 const WORKSPACE_LINKS = {
   '@coach/shared': 'link:../../packages/shared',
   '@coach/storage': 'link:../../packages/storage',
+  '@coach/fitness': 'link:../../packages/fitness',
+  '@coach/planner': 'link:../../packages/planner',
+  '@coach/coach-engine': 'link:../../packages/coach-engine',
 };
 
 /** `apps/web` runtime dependencies before F01 (`zod` arrived in Phase 04 F04). */

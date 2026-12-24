@@ -174,6 +174,11 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
         // removed and the per-manifest check stays a membership allowlist.
         '@coach/shared',
         '@coach/storage',
+        // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact
+        // and additive): the three Phase 09 workspace links declared by apps/web.
+        '@coach/fitness',
+        '@coach/planner',
+        '@coach/coach-engine',
         'fast-xml-parser',
         'fit-file-parser',
         'vite',

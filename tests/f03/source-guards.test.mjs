@@ -348,22 +348,38 @@ describe('F03 source guards under apps/web/src (AC-F03-8, REQ-F03-11, security)'
     // becomes an exact specifier allowlist: every other `@coach/*` package
     // (fitness, planner, coach-engine, agent, api, …) stays forbidden, which is
     // stricter than a blanket pattern because the permitted names are pinned.
+    // Phase 09 F02 QA re-pin (DR-108 A / DR-111 C, exact additive): F02
+    // delivers onboarding + Fitness and legitimately imports the sanctioned
+    // `@coach/fitness` and `@coach/planner` workspace links; every other
+    // `@coach/*` package stays forbidden and the imported set is still pinned
+    // exactly below.
+    // Phase 09 F03 QA re-pin (DR-108 A / DR-111 C, exact additive): F03 delivers
+    // the engine integration and legitimately imports the sanctioned
+    // `@coach/coach-engine` workspace link; every other `@coach/*` package stays
+    // forbidden and the imported set is still pinned exactly below.
+    const SANCTIONED_WORKSPACE_IMPORTS = [
+      '@coach/coach-engine',
+      '@coach/fitness',
+      '@coach/planner',
+      '@coach/shared',
+      '@coach/storage',
+    ];
     const workspaceImports = new Set();
     for (const source of sources) {
       for (const match of source.text.matchAll(/from\s+['"](@coach\/[^'"]+)['"]/g)) {
         workspaceImports.add(match[1]);
         assert.ok(
-          ['@coach/shared', '@coach/storage'].includes(match[1]),
-          `${match[1]} imported by ${source.relative} is outside the DR-74 workspace links`,
+          SANCTIONED_WORKSPACE_IMPORTS.includes(match[1]),
+          `${match[1]} imported by ${source.relative} is outside the DR-74/DR-108 workspace links`,
         );
       }
     }
-    // Bite control: the allowlist is not vacuous — both sanctioned packages are
-    // really imported by web production source.
+    // Bite control: the allowlist is not vacuous — all five sanctioned packages
+    // are really imported by web production source.
     assert.deepEqual(
       [...workspaceImports].sort(),
-      ['@coach/shared', '@coach/storage'],
-      `expected exactly the two DR-74 workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
+      SANCTIONED_WORKSPACE_IMPORTS,
+      `expected exactly the five sanctioned workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
     );
   });
 

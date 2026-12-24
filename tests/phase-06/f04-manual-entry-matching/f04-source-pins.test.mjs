@@ -12,7 +12,8 @@
  *   `resolvePlannedSessionId`, `ManualEntryForm`, `MatchSummary`);
  * - `PlanPage` still renders one `h1` reading `Plan`, no `<a>`, and wires the derived read
  *   (`matchActivities` + `deriveLocalDate` + `MatchSummary`) rather than a stored status;
- * - the route table and the nav keep their 4 entries (DR-75 item 10: no new route/nav entry);
+ * - the route table and the nav carry only the contracted entries (DR-75 item 10: no
+ *   import/upload/manual route; Phase 09 F01 re-pin: the 7 primary nav links);
  * - the F04 modules hold no network, HTML-injection, console, browser-storage or second hashing
  *   sink (AC-F04-12, AGENTS);
  * - `new Worker(` stays a single call site in `import/workerClient.ts` (DR-74 §B).
@@ -99,17 +100,31 @@ describe('REQ-F04-4/5/7 — the contracted modules exist and export the contract
     assert.doesNotMatch('export const DONE_RATIO = 0.6;', /export\s+const\s+DONE_RATIO\s*=\s*0\.7/);
   });
 
-  it('wires the derived read on PlanPage: matchActivities, deriveLocalDate, MatchSummary', () => {
+  it('wires the derived read on PlanPage: matchActivities, deriveLocalDate, translated status words', () => {
     const page = strippedSource('routes/PlanPage.tsx');
 
-    for (const symbol of [
-      'matchActivities',
-      'deriveLocalDate',
-      'MatchSummary',
-      'listActivities',
-      'listPlans',
-    ]) {
+    // Phase 09 F04 QA-only re-pin (DR-111 C, exact and stricter): PlanPage no
+    // longer imports `MatchSummary`; the session status word is now rendered by
+    // `dashboard/PlanView` from the one translation file (`plan.statuses`), so the
+    // pin follows the status word to its new single source and keeps every other
+    // wired symbol exact.
+    for (const symbol of ['matchActivities', 'deriveLocalDate', 'listActivities', 'listPlans']) {
       assert.match(page, new RegExp(`\\b${symbol}\\b`), `PlanPage must use ${symbol} (REQ-F04-8)`);
+    }
+
+    const planView = strippedSource('dashboard/PlanView.tsx');
+    assert.match(
+      planView,
+      /TEXT\.plan\.statuses\[status\]/,
+      'PlanView must render the session status word from UI_TRANSLATION_EN.plan.statuses',
+    );
+    const translation = strippedSource('ui/translation.ts');
+    for (const word of ['Done', 'Partial', 'Missed', 'Planned']) {
+      assert.match(
+        translation,
+        new RegExp(`\\b${word}\\b`),
+        `the status word "${word}" must come from ui/translation.ts`,
+      );
     }
 
     // REQ-F04-1: the manual form is mounted on the `/plan` tree. Which of the two allowed
@@ -129,21 +144,49 @@ describe('AC-F04-11 / DR-75 item 10 — the /plan page and the route tree are un
     const page = readSource('routes/PlanPage.tsx');
 
     assert.equal((page.match(/<h1\b/g) ?? []).length, 1, 'PlanPage must render exactly one <h1>');
-    assert.match(page, />\s*Plan\s*</, 'the <h1> must still read "Plan"');
+    // Phase 09 F04 QA-only re-pin (DR-111 C, exact and stricter): the h1 reads its
+    // label from the translation file (`nav.plan` = "Plan"); the route file still
+    // renders no link (the F04 links live in the Plan dashboard body).
+    assert.match(
+      page,
+      /\{UI_TRANSLATION_EN\.nav\.plan\}/,
+      'the <h1> must read "Plan" from the translation file',
+    );
     assert.equal((page.match(/<a\b/g) ?? []).length, 0, 'PlanPage must render no <a> element');
     assert.equal(page.includes('href='), false, 'PlanPage must add no link target');
   });
 
-  it('adds no import/activity route and keeps exactly four nav entries', () => {
+  it('adds no import/activity route and keeps exactly the seven nav entries', () => {
     const app = strippedSource('App.tsx');
     const routePaths = [...app.matchAll(/<Route[^>]*path=["']([^"']+)["']/g)].map(
       (match) => match[1],
     );
 
-    assert.deepEqual(routePaths, ['/', '/plan', '/reviews', '/settings', '*']);
+    // Phase 09 F01 re-pin (DR-110 D / DR-111 C, QA-owned, exact and stricter):
+    // the route tree gains the contracted Phase 09 routes, including the one
+    // `/activity/:activityId` path parameter. No import/upload/manual route is
+    // added and the nav is exactly the seven primary links.
+    assert.deepEqual(routePaths, [
+      '/',
+      '/plan',
+      '/activity/:activityId',
+      '/trends',
+      '/advice',
+      '/strength',
+      '/fitness',
+      '/settings',
+      '/onboarding',
+      '/reviews',
+      '*',
+    ]);
+    assert.equal(
+      routePaths.filter((routePath) => /^\/activity\//.test(routePath)).length,
+      1,
+      'only the contracted /activity/:activityId route may carry the activity path',
+    );
     for (const routePath of routePaths) {
       assert.equal(
-        /import|upload|activity|manual/i.test(routePath),
+        /import|upload|manual/i.test(routePath),
         false,
         `a new route "${routePath}" is out of scope (DR-75 item 10)`,
       );
@@ -151,7 +194,11 @@ describe('AC-F04-11 / DR-75 item 10 — the /plan page and the route tree are un
 
     const shell = strippedSource('components/AppShell.tsx');
     const navTargets = [...shell.matchAll(/to:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    assert.deepEqual(navTargets, ['/', '/plan', '/reviews', '/settings'], 'nav entries');
+    assert.deepEqual(
+      navTargets,
+      ['/', '/plan', '/trends', '/advice', '/strength', '/fitness', '/settings'],
+      'nav entries',
+    );
   });
 });
 
