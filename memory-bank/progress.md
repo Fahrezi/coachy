@@ -1336,27 +1336,32 @@
 
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
-- [ ] 10 Calendar .ics download only — **IN PROGRESS** (branch `phase-10-ics` from `integration`
-  at `e7ad9e7`; PM plan written 2026-12-24; **`DR-120 … DR-125`**; **two cards**, **F01 ACCEPT at
-  rework loop 0** (2026-12-24, `docs/reports/phase-10/features/F01-plan-ics-builder-gate.md`;
-  QA **PASS**, **0 production defects**, **49/49** acceptance tests, `tests/f01` **79/79 ×2**, F01
-  `node --test` **23/23 ×2** zero `not ok`, root **169 files / 3000 tests** under `NODE_ENV` unset
-  and `production`, typecheck **8** `Done`, build 386 modules / JS 939.16 kB / CSS 11.98 kB /
-  precache 8) — shipped `packages/planner/src/ics.ts` `buildPlanIcs` (stable UID
-  `<session.id>@coach-app.local`, one `VTIMEZONE` from `Intl.DateTimeFormat`/`Date.UTC`, two
-  `VALARM`s `-PT12H`/`-PT1H` on long runs only, `DESCRIPTION` week/phase/distance + target paces,
-  CRLF + ≤ 75-octet folding + TEXT escaping, fail-closed `RangeError` guards) + `ics.test.ts`,
-  barrel runtime surface **9 → 10**, planner `src` flat **19** files, root `ical.js` `^2.2.1`
-  (resolved **2.2.1**, test-only, no production import), **commit AUTHORIZED `B-10-01`**
-  (`phase-10: plan ICS builder [F01]`, explicit paths only); **DR-125 B** authorized two QA-only
-  exact pins (`B-10-02`: `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs:146` `rootAllow`
-  + `'ical.js'`; `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts:307` planner
-  barrel **9 → 10**) — PM enumeration gap, apply in F02 QA or the phase-end pass, must close
-  before the Phase 10 gate; **current feature F02** — `.ics` download button on Plan + new Calendar
-  section of Settings in `apps/web`, then the one phase-end pass (one fresh clone, one full
-  Phase 01–10 regression); **no Google permission/sync**, no network, no new runtime dependency,
-  no Playwright. Plan `docs/reports/phase-10/plan.md`, state `docs/reports/phase-10/state.md`,
-  cards `features/F01-plan-ics-builder.md` + `features/F02-ics-download-ui.md`. Phase 09 owner-approved
+- [ ] 10 Calendar .ics download only — **IN PROGRESS, ALL FEATURES ACCEPTED (F01, F02 — 2 of 2)**
+  (branch `phase-10-ics` from `integration` at `e7ad9e7`; PM plan 2026-12-24; **`DR-120 … DR-126`**;
+  **two cards**, both **ACCEPT at rework loop 0** — F01 `F01-plan-ics-builder-gate.md` (QA **PASS**,
+  **0 production defects**, **49/49** acceptance tests) and **F02** `F02-ics-download-ui-gate.md`
+  (QA **PASS**, **0 production defects**, **42/42** acceptance tests, F02 `node --test` **23/23 ×2**
+  zero `not ok`); root **172 files / 3013 tests** ×2 `NODE_ENV`, typecheck **8** `Done`, build 389
+  modules / JS 956.81 kB / CSS 12.01 kB / precache 8 (record only)). F01 shipped
+  `packages/planner/src/ics.ts` `buildPlanIcs`, barrel runtime surface **9 → 10**, planner `src`
+  flat **19** files, root `ical.js` `^2.2.1` (test-only); F02 shipped
+  `apps/web/src/calendar/{planIcsExport.ts,downloadIcs.ts,IcsDownloadButton.tsx}`, the button on
+  `/plan` (ready state only) and the new Calendar `<h2>` section on `/settings`, 8 additive
+  `calendar.*` translation keys. **Pins applied (3, exact/additive) — `B-10-02` CLOSED**
+  (`f01-ui-primitives` exact group list + `'calendar'` 16 → 17; phase-02 `f01-workspace-manifest`
+  `rootAllow` + `'ical.js'` 7 → 8; phase-04 `f07-readme-phase4` planner barrel 9 → 10).
+  **DR-126:** QA fixture bug ACCEPT AS-IS; 3 unauthorized dirty-worktree guards red ACCEPT AS-IS
+  (not pin breaks — clear on the F02 commit, phase-end pass confirms); phase-04 strict
+  virtual-typecheck probe timeout under concurrency = `B-09-13` class; `calendar.filename` not a
+  translation key; `/plan` button ready-state-only literal REQ-F02-1 + DR-118; planner barrel
+  bridge = `B-09-09` unchanged. **Commit AUTHORIZED `B-10-03`** (`phase-10: ICS download on Plan
+  and Settings [F02]`, explicit paths only), F01 `B-10-01` first if not landed. **Next: commit F02
+  → the one DR-123 B phase-end pass (`B-10-04`: cross-phase re-pin consolidation, one fresh clone,
+  one full Phase 01–10 regression, phase report + gate) → stop for owner**; Google/Apple manual
+  `.ics` import stays a pending owner action opened at the Phase 10 gate. **No Google
+  permission/sync**, no network, no new runtime dependency, no Playwright. Plan
+  `docs/reports/phase-10/plan.md`, state `docs/reports/phase-10/state.md`, cards
+  `features/F01-plan-ics-builder.md` + `features/F02-ics-download-ui.md`. Phase 09 owner-approved
   2026-12-24 (`OWNER_APPROVED.md`, "Authorized next phase: 10") and merged into `integration`, no
   milestone tag; `OA-12` discharged. Roll-forward reference: Phase 09 closed `phase-09-ui` at
   `e67f8ce` — 4/4 features ACCEPT at rework loop 0, QA full Phase 01–09 regression PASS (0 product

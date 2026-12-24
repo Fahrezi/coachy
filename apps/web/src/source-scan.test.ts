@@ -70,6 +70,10 @@ describe('web source invariants', () => {
     expect(paths).toContain('./import/match.ts');
     expect(paths).toContain('./import/ManualEntryForm.tsx');
     expect(paths).toContain('./import/MatchSummary.tsx');
+    // Phase 10 F02 (DR-120, DR-123 D, pre-authorized, additive): the offline calendar download.
+    expect(paths).toContain('./calendar/planIcsExport.ts');
+    expect(paths).toContain('./calendar/downloadIcs.ts');
+    expect(paths).toContain('./calendar/IcsDownloadButton.tsx');
   });
 
   it('contains no network access outside the health client', () => {

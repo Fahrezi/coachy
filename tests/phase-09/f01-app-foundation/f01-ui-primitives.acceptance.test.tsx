@@ -160,9 +160,12 @@ describe('AC-F01-8 — one translation file with the contracted shape', () => {
     // Phase 09 F04 QA re-pin (DR-111 C, exact and additive): F04 adds the additive
     // `activity`, `plan`, `reviewMarkers`, `strengthLog`, `trends` and `weeklyReview`
     // groups; every earlier group stays and no other top-level group may appear.
+    // Phase 10 F02 QA re-pin (DR-123 C, exact and additive): the calendar download UI
+    // adds the additive `calendar` group; every earlier group stays.
     expect(Object.keys(UI_TRANSLATION_EN).sort()).toEqual([
       'activity',
       'advice',
+      'calendar',
       'charts',
       'common',
       'dashboard',

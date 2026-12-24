@@ -6722,3 +6722,43 @@ moves.
 - **E. No threshold moved.** The pre-existing `TrendsScreen2year` 1000 ms budget trip under a
   concurrent run (1146 ms; isolated rerun green without code changes) is the `B-09-13` class — no
   test tuned; the phase-end regression runs the phase runners isolated (DR-123 B).
+
+## DR-126: F02 gate — ACCEPT at rework loop 0; all Phase 10 features accepted; notes ruled
+
+- **A. F02 ACCEPT at rework loop 0** (`docs/reports/phase-10/features/F02-ics-download-ui-gate.md`):
+  QA verdict **PASS**, **0 production defects**, **42/42** acceptance tests (5 files, cap 50), F02
+  `node --test` **23/23 ×2** (3 files, cap 15) zero `not ok`, root **172 files / 3013 tests** ×2
+  `NODE_ENV`, `pnpm typecheck` **8** `Done`, install/lint/format/build green. All AC-F02-1 … AC-F02-10
+  PASS. **All features accepted (F01, F02 — 2 of 2).** F02 commit authorized → `B-10-03`; next is
+  the **one DR-123 B phase-end pass → `B-10-04`**.
+- **B. Pins applied in F02 QA (3, exact/additive) — `B-10-02` CLOSED:**
+  `tests/phase-09/f01-app-foundation/f01-ui-primitives.acceptance.test.tsx:163` (exact
+  `UI_TRANSLATION_EN` group list + `'calendar'`, 16 → 17; DR-123 C class),
+  `tests/phase-02/f01-record-envelope-and-ulid/f01-workspace-manifest.test.mjs:147` (`rootAllow`
+  + `'ical.js'`, 7 → 8; DR-125 B item 1) and
+  `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts:307` (planner barrel
+  **9 → 10**; DR-125 B item 2). No other named DR-123 C pin needed a change.
+- **C. Notes ruled ACCEPT AS-IS (no rework, no threshold moved):**
+  1. **QA fixture bug** — three `f02-pages` fixtures passed the single `settings` object to the
+     array-only `createMemoryAdapter`; fixed to `settings: [settings]`, 42/42 with no production
+     change and no assertion weakened.
+  2. **Three unauthorized dirty-worktree guards red** (`tests/phase-04/f01-…/f01-package-and-purity.test.ts`,
+     `f02-scope-boundary.test.ts:131`, `f03-scope-boundary.test.ts:116`) — **not pin breaks, no
+     edit authorized**: all three are changed-vs-HEAD arms that fail solely on F02's uncommitted
+     `apps/**` paths and clear on the F02 commit (`B-10-03`); the `B-10-04` phase-end pass confirms
+     them green on the committed tree.
+  3. **Phase 04 strict virtual-typecheck probe timeout under a concurrent run** (6544 ms; isolated
+     3214 ms) — `B-09-13` class, no test tuned; the phase-end regression runs the phase runners
+     isolated (DR-123 B).
+  4. **`calendar.filename` not a translation key** — REQ-F02-9 enumerates exactly eight keys; the
+     filename comes from `buildPlanIcs` (`running-coach-plan.ics`, DR-122 §11).
+  5. **`/plan` button mounts only in the ready state with a non-null plan**; the no-plan
+     disabled+hint state is visible on `/settings` and on direct mount — literal REQ-F02-1 +
+     DR-118 (the empty `/plan` shell stays unchanged).
+  6. **Planner import through the relative barrel bridge** — `B-09-09` unchanged; no manifest
+     change in Phase 10.
+  7. **Build baseline 389 modules, JS 956.81 kB, CSS 12.01 kB, precache 8** — record only, no byte
+     pin; the `B-10-04` phase-end pass owns the baseline record.
+- **D. No REQ, AC, interface, cap or threshold moved.** Phase 10 stays `in_progress`, rework loop
+  0, not blocked, no escalation open; the Google/Apple manual `.ics` import stays a pending owner
+  action opened at the Phase 10 gate (DR-123 E).

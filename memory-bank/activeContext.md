@@ -3237,5 +3237,32 @@ than those are closed.
   (`tests/f01/lib.mjs`); `/plan` + `/settings` page/source pins from Phase 03–09. **Not**
   pre-authorized: `tests/f07/**`, `tests/f02/**`, `tests/phase-02/**`, `tests/phase-03/**`,
   `packages/**` guards, any no-network/no-AI/privacy assertion.
-- **Manual acceptance:** "importing the `.ics` into Google and Apple Calendar shows correct local
-  times" is an owner manual check at the phase review (pending owner action at the gate).
+
+## Phase 10 F02 gate (2026-12-24 — DR-126) — ACCEPT, all features accepted
+
+- **F02 ACCEPT at rework loop 0** — `docs/reports/phase-10/features/F02-ics-download-ui-gate.md`;
+  QA **PASS**, **0 production defects**, **42/42** acceptance tests (5 files, cap 50), F02
+  `node --test` **23/23 ×2** (3 files, cap 15) zero `not ok`, root **172 files / 3013 tests** ×2
+  `NODE_ENV`, typecheck **8** `Done`, install/lint/format/build green (389 modules, JS 956.81 kB,
+  CSS 12.01 kB, precache 8 — record only). **All features accepted (F01, F02 — 2 of 2).**
+- **Shipped:** `apps/web/src/calendar/{planIcsExport.ts,downloadIcs.ts,IcsDownloadButton.tsx}`
+  (+ colocated tests), one button on `/plan` (ready state only) and in the new Calendar `<h2>`
+  section on `/settings`, 8 additive `calendar.*` translation keys, `PlanPage.test.tsx` /
+  `source-scan.test.ts` updates; offline, no network, no new route/nav, no new dependency.
+- **Pins applied (3, exact/additive) — `B-10-02` CLOSED:** `f01-ui-primitives.acceptance.test.tsx:163`
+  (exact group list + `'calendar'`, 16 → 17); `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs:147`
+  (`rootAllow` + `'ical.js'`, 7 → 8); `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts:307`
+  (planner barrel 9 → 10).
+- **DR-126 rulings:** QA fixture bug (`settings` vs `[settings]`) ACCEPT AS-IS; 3 unauthorized
+  dirty-worktree guards red ACCEPT AS-IS (not pin breaks — clear on the F02 commit, phase-end pass
+  confirms); phase-04 strict virtual-typecheck probe timeout under concurrency = `B-09-13` class;
+  `calendar.filename` not a translation key (REQ-F02-9 = 8 keys); `/plan` button ready-state-only
+  literal REQ-F02-1 + DR-118; planner barrel bridge = `B-09-09` unchanged; build baseline record only.
+- **Commit AUTHORIZED (`B-10-03`)**: `phase-10: ICS download on Plan and Settings [F02]`, explicit
+  paths only (list in the F02 gate file), never `git add -A`; F01 commit (`B-10-01`) first if not
+  landed. **Next: commit F02 → `B-10-04` the one DR-123 B phase-end pass** (cross-phase re-pin
+  consolidation, one fresh clone, one full Phase 01–10 regression, phase report + gate) → stop for
+  owner; Google/Apple manual `.ics` import stays a pending owner action opened at the Phase 10 gate.
+  Backlog: `B-10-02` closed, `B-10-03` + `B-10-04` opened; `B-09-09`, `B-09-13`, `B-09-05`,
+  `B-08-14` and every earlier item unchanged. Phase 10 stays `in_progress`, not blocked, no
+  escalation open; no code, test, config or git write by PM; nothing merged, no tag.

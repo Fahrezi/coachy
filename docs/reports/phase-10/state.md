@@ -3,19 +3,51 @@
 - Phase: 10
 - Title: calendar `.ics` download only
 - Status: **in_progress**
-- Current feature: **F02** — `.ics` download on Plan and Settings
+- Current feature: **none — all features accepted (F01, F02)**
 - Feature order: F01, F02
 - Features accepted: **F01 — RFC 5545 `.ics` builder in `packages/planner`** (gate **ACCEPT**,
-  rework loop 0; QA **PASS**, **0 production defects**, **49/49** acceptance tests; F01 ACCEPT
-  at loop 0; commit authorized `B-10-01`).
+  rework loop 0; QA **PASS**, **0 production defects**, **49/49** acceptance tests; commit
+  authorized `B-10-01`); **F02 — `.ics` download on Plan and Settings** (gate **ACCEPT**, rework
+  loop 0; QA **PASS**, **0 production defects**, **42/42** acceptance tests; commit authorized
+  `B-10-03`).
 - Rework loop: 0
 - Blocked: no; escalations open: none
 - Branch: `phase-10-ics` (from `integration` at `e7ad9e7`, Phase 09 owner-approved 2026-12-24)
-- Next: **F02** (`features/F02-ics-download-ui.md`) — developer builds the download button on
-  Plan + the new Calendar section of Settings, QA authors `tests/phase-10/f02-ics-download-ui/**`
-  and applies the two **DR-125** QA-only pins (`B-10-02`), then QA verifies, PM gates F02, then
-  the one phase-end pass (DR-123 B: cross-phase re-pin consolidation, one fresh clone, one full
-  Phase 01–10 regression, phase report + gate) — stop for owner.
+- Next: **commit F02 (`B-10-03`)**, then the **one DR-123 B phase-end pass (`B-10-04`)** —
+  cross-phase re-pin consolidation, one fresh clone, one full Phase 01–10 regression, phase
+  report + gate — then stop for owner.
+
+## Phase 10 records (2026-12-24 — F02 gate — DR-126)
+
+- **F02 ACCEPT at rework loop 0** — `features/F02-ics-download-ui-gate.md`; **0 open defects**,
+  **0 rework**. Shipped `apps/web/src/calendar/{planIcsExport.ts,downloadIcs.ts,IcsDownloadButton.tsx}`
+  (+ colocated tests), the button on `/plan` (ready state only) and the new Calendar `<h2>`
+  section on `/settings`, 8 additive `calendar.*` translation keys, `PlanPage.test.tsx` /
+  `source-scan.test.ts` updates. **All features accepted (F01, F02 — 2 of 2).**
+- **Pins applied (3, exact/additive):** `f01-ui-primitives.acceptance.test.tsx:163` (exact group
+  list + `'calendar'`, 16 → 17); `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs:147`
+  (`rootAllow` + `'ical.js'`, 7 → 8); `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts:307`
+  (planner barrel 9 → 10). **`B-10-02` CLOSED.**
+- **DR-126 rulings:** QA fixture bug (`settings` vs `[settings]`) ACCEPT AS-IS; the 3
+  unauthorized dirty-worktree guards red ACCEPT AS-IS (not pin breaks — clear on the F02 commit;
+  phase-end pass confirms); phase-04 strict virtual-typecheck probe timeout under concurrency =
+  `B-09-13` class, no test tuned; `calendar.filename` not a translation key (REQ-F02-9 = 8 keys);
+  `/plan` button ready-state-only literal REQ-F02-1 + DR-118; planner barrel bridge = `B-09-09`
+  unchanged; build baseline 389 modules / JS 956.81 kB / CSS 12.01 kB / precache 8 record only.
+- **Evidence (from the QA report, not re-run by PM):** F02 Vitest **42/42 ×2** (5 files, cap 50);
+  F02 `node --test` **23/23 ×2** (3 files, cap 15) zero `not ok`; Phase 09 **190/190**, Phase 02
+  **2372/2372**, Phase 06 **142/142**, Phase 07 **184/184**, `tests/f01` **79/79**,
+  `tests/f03`+`tests/f04` **212/212**; root `pnpm test` **172 files / 3013 tests** under
+  `NODE_ENV` unset and `production`; `pnpm typecheck` **8** `Done`; install/lint/format/build 0.
+- **Commit authorized (`B-10-03`)**: `phase-10: ICS download on Plan and Settings [F02]`, explicit
+  paths only (list in the F02 gate file); never `git add -A`; `.commandcode/taste/taste.md`,
+  `.openidea/`, `docs/reports/phase-10/time-log.md`, `apps/web/dist` stay out; F01 commit
+  (`B-10-01`) runs first if not yet landed.
+- **Backlog:** `B-10-02` CLOSED; `B-10-03` opened (F02 commit); `B-10-04` opened (the DR-123 B
+  phase-end pass). `B-09-09`, `B-09-13`, `B-09-05`, `B-08-14` and every earlier item unchanged;
+  nothing reopens.
+- **Owner manual check still pending at the Phase 10 gate:** importing the generated `.ics` into
+  Google and Apple Calendar shows correct local times (DR-123 E).
 
 ## Phase 10 records (2026-12-24 — F01 gate — DR-125)
 
