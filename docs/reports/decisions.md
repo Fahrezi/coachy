@@ -6414,3 +6414,118 @@ moves.
   four features ACCEPT**, rework loop 0, not blocked, no escalation open (`OA-12` still open).
   Next action: **DR-111 B phase-end pass (`B-09-14`)**. No code, test, config or git write by PM;
   nothing merged, no tag, no `OWNER_APPROVED.md`.
+
+## DR-118: Phase 09 phase-end regression — `D-09-R-01` ruled a PM-omitted stale Phase 06 `/plan` acceptance pin; QA-only exact/stricter update authorized, no rework
+
+- **Verdict.** QA's full Phase 01–09 regression at `99fb5af` (one fresh clone, `B-09-14`) returned
+  **FAIL** on **one deterministic test only**: `tests/phase-06/f03-import-ui/f03-plan-page.acceptance.test.tsx:52`
+  expects **3 `<p>`** paragraphs (the old `/plan` "later phase" placeholder + the import panel hint +
+  the `MatchSummary` empty state) and 1 button; the delivered Phase 09 F04 `PlanPage` renders
+  **2 `<p>`** (the `LoadingLine` `p[role="status"]` + the ImportPanel hint "FIT, GPX or TCX"), so
+  `expected … to have a length of 3 but got 2` (isolated, 2 runs; phase-06 runner **26/27 files,
+  141/142 tests**). Everything else in the regression is green: **0 production defects**, 1403/1403
+  `node --test` assertions with zero `not ok`, Phase 09 **29 files / 190/190** Vitest, Phase 09 node
+  **65/65**, root **168 files / 2964 tests**, install/lint/typecheck (8 `Done`)/format/build/e2e/
+  wrangler dry-run 0, every Phase 09 AC PASS. Report:
+  `docs/reports/phase-09/phase-regression-report.md`.
+- **Ruling — no production defect, no rework.** The F03 file is an un-re-pinned point-in-time
+  Phase 06 pin that the Phase 09 F04 `PlanPage` replacement invalidated; it was **not** in F04's
+  pre-authorized 15 re-pinned files — **PM enumeration gap recorded** (same class as DR-114, DR-116,
+  DR-117), **DR-111 C read as the class of pin** and audited at the DR-111 B phase-end pass. No
+  REQ, AC, interface, cap or threshold moves; **rework loop stays 0** and F01–F04 ACCEPT stand.
+- **Authorization — QA-only, exact/stricter, ONE file only:**
+  `tests/phase-06/f03-import-ui/f03-plan-page.acceptance.test.tsx` (the stale arms at `:43–55`; the
+  file is now named in the `B-09-14` closure condition). Terms:
+  1. **Kept byte-identical where still true:** exactly one `<h1>` reading `Plan`; zero `<a>`; zero
+     `<main>`; the bare mount with no ambient provider (the route supplies its own services); the
+     file input present and `label[for="import-file"]` reading `Activity file`; the single button
+     `Enter a run manually` (`ImportPanel` still renders it — it is **not** stale).
+  2. **Stale placeholder shape replaced exact/stricter:** pin the delivered F04 `/plan` idle shape
+     exactly — **2 `<p>`**: the `LoadingLine` `p[role="status"]` and the panel hint matching
+     `/FIT, GPX or TCX/`; positively assert the `Import an activity` `<h2>`; assert the removed
+     placeholder strings (the "later phase" paragraph and the `no planned sessions to match yet`
+     summary) are **absent**. No regex broadened, no `>=`/`some`/absence-only substitute, no
+     `skip`/`todo`/`only`, no tolerance or timeout change. Deletions are limited to the assertions
+     that pin the removed placeholder (the `toHaveLength(3)` count, the `later phase` regex, the
+     `no planned sessions to match yet` regex); before → after per assertion in the QA addendum.
+  3. **Real Plan content must be positively pinned (no weakening):** add an arm that drives `/plan`
+     to its **ready** state with a real stored plan (injected `services`/`appServices` or the F06
+     `f04-plan-page` fake-store pattern) and asserts the delivered `PlanView` output — the plan's
+     weeks, session dates/titles/targets and derived status words — plus the honest no-plan empty
+     state (`UI_TRANSLATION_EN.plan.empty`) and the delivered error state (`p[role="alert"]` +
+     Retry) where deterministic. **The Phase 06 `/plan` page contract (REQ-F03-8 / AC-F03-11)
+     keeps every still-valid assertion and gains coverage of the real plan content** — nothing
+     about the plan may be dropped, and no new production behaviour is pinned beyond the delivered
+     F04 contract.
+  4. **Nothing else changes:** no production code, config, dependency or other `tests/**` file; the
+     other Phase 06 `/plan` pins (`f04-manual-entry-matching/f04-plan-page`, `f03-source-pins`) stay
+     untouched and green; if an exact/stricter update cannot be done on these terms, **QA stops and
+     reports**.
+- **QA instruction.** Apply the one-file update above (target: the initial idle/loading shape `2`
+  `<p>` + the `Import an activity` `h2` + real ready-state `PlanView` content + empty state +
+  error state), run the isolated Phase 06 runner until **27 files / 142 tests** green (no
+  skip/retry-to-green), re-check the file against `tests/phase-06/f03-import-ui/**` siblings and
+  `pnpm format:check`/`pnpm lint` on it, then update
+  `docs/reports/phase-09/phase-regression-report.md` — `D-09-R-01` **CLOSED**, verdict **PASS**
+  (0 production defects; `B-09-13` flake note unchanged), with the before → after per assertion and
+  the measured phase-06 runner total. QA writes only that one test file and its own report.
+- **Backlog.** **`B-09-14`** stays open until the QA half is green then the PM phase report + gate +
+  `OA-12` owner stop; record drift for `B-09-06`/`B-09-08`/`B-09-10`/`B-09-12` (commits landed,
+  backlog status cells stale) is corrected in this gate's PM doc edit. No new `B-` item.
+- **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F01–F04 all
+  four features ACCEPT**, rework loop 0, not blocked, no escalation open (`OA-12` open). No code,
+  test, config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+
+## DR-119: Phase 09 gate — regression PASS, owner gate REQUIRED, state `awaiting_owner`
+
+- **Gate.** **4/4 feature gates ACCEPT at rework loop 0** (F01 DR-114, F02 DR-115, F03 DR-116, F04
+  DR-117; the phase rework budget is unspent), **0 blocker / 0 major / 0 minor open**. Branch
+  `phase-09-ui` at HEAD **`e67f8ce`** (`phase-09: phase 6 plan-page acceptance re-pin and phase
+  regression [gate]` = the DR-118 one-file re-pin + the regression report); features `b45c93f` F01 ·
+  `dc6cd4e` F02 · `c4aa16e` F03 · `99fb5af` F04; range `d3e02e3..e67f8ce` = **207 files,
+  +37 688 / −796**; gate commit 4 files, `+503 / −27`.
+- **Regression: PASS — 0 product defects.** QA's one fresh clone outside the repository at
+  `99fb5af` (`git status --porcelain` 0 lines before the first command and after all runs) and full
+  Phase 01–09 regression: install / lint / format / `test:e2e` / `wrangler deploy --dry-run` 0,
+  `pnpm typecheck` **8** `Done`, `pnpm test` **168 files / 2964 tests** under `NODE_ENV` unset,
+  `development`, `test` and `production` (the first production run hit the known `SettingsPage`
+  flake only — isolated **3 × 26/26**, rerun **168 / 2964**; `B-09-13`, no test tuned), `pnpm build`
+  0 (385 modules; precache **8 entries / 1283.41 KiB**), **1403 / 1403 `node --test` assertions with
+  zero `not ok`** (`tests/f01…f07` 533 + `tests/phase-02…08` 805 + `tests/phase-09` 65), isolated
+  runners phase-02 **47 / 2372** · phase-03 **44 / 742** · phase-04 **48 / 1100** · phase-05
+  **29 / 553** · phase-06 **27 / 142** (after the DR-118 re-pin) · phase-07 **31 / 184** · phase-08
+  **35 / 164** · phase-09 **29 / 190**. **All Phase 9 ACs PASS** (`AC-F01-1…12`, `AC-F02-1…13`,
+  `AC-F03-1…11`, `AC-F04-1…12`): onboarding wizard 1-6 + Fitness + demo profile; Home / Advice +
+  engine integration; Plan / Activity / Strength / Trends + 7E displays; 375 px / 44 px / a11y /
+  keyboard / dark-light / offline; **no AI / Coach tab / AI call / gateway URL**; no external
+  dependency beyond the three workspace links. Perf **165.0 ms** median full run / **85.3 ms**
+  isolated, **1316 DOM nodes**, jsdom, budget ≤ 1000 ms — **test environment only** (`B-09-02`).
+- **`D-09-R-01` CLOSED (DR-118).** The fresh-clone pass was FAIL on one deterministic stale Phase 06
+  `/plan` acceptance pin; ruled a PM enumeration gap, no production defect, no rework; QA's
+  exact/stricter one-file re-pin closed it at **27 files / 142 tests**, exit 0, and is committed at
+  `e67f8ce` with the regression report — the branch HEAD is the state the regression measured green.
+- **Backlog.** **CLOSED (7):** `B-09-14` (this phase-end pass), `B-09-06` / `B-09-08` / `B-09-10` /
+  `B-09-12` (F01–F04 commits landed and in the clone ancestry), `B-09-07`, `B-07-07`. **Open,
+  non-blocking (8):** `B-09-01` (TanStack Query absent — owner at `OA-12`), `B-09-02` (perf jsdom
+  only — Phase 11 hardening), `B-09-03` (onboarding reload / real layout engine — bound to
+  `B-09-05`), `B-09-04` (no dark/light toggle — owner at `OA-12`), `B-09-05` (Playwright milestone —
+  owner decision; owns `B-06-11` + `B-07-02`), `B-09-09` (`@coach/planner` `exports` gap — later
+  manifest card), `B-09-11` (metric-only distances — later units card), `B-09-13` (`SettingsPage`
+  flake — later QA test-stability card). Carried Phase 01–08 items stay open; no earlier item
+  reopens.
+- **Owner gate REQUIRED — state `awaiting_owner`.** `OA-12` opened
+  (`docs/reports/owner-actions.md` §"Phase 09 owner review"): accept or override **DR-107 … DR-118**,
+  with particular attention to **no Playwright** (`B-09-05`), the **`@coach/planner` `exports` gap**
+  (`B-09-09`), the **Trends presentation** (SVG series + text summary, not a per-value table), the
+  **perf claim being test-environment only** (`B-09-02`) and the **time-log result**. Only the owner
+  writes `docs/reports/phase-09/OWNER_APPROVED.md` (`Authorized next phase: 10`); the orchestrator
+  then merges `phase-09-ui` into `integration` (**no milestone tag**; `m1-ready` only after Phase 11
+  owner approval).
+- **Time: Step 7 cap 10 h not certifiable.** Measured wall span `2026-12-23T18:36:57` → closeout
+  `2026-12-24T14:05:27` (+07:00) = **19 h 28 min 30 s**, containing an unattended overnight gap of
+  **15 h 51 min 59 s**; logged rows `18:36:57` → `13:23:32` = 18 h 46 min 35 s; active time not
+  certifiable (durations on 2 of 7 rows: PM plan 10 min 13 s, F02 gate ~30 min; dev/QA rows wall
+  spans only; 3 rows carry `~`; QA phase-end tail unlogged). Recorded honestly.
+- **No REQ, AC, interface, cap or threshold moved.** Phase 09 is **COMPLETE**, **`awaiting_owner`**,
+  not blocked, no escalation open. **No `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or
+  secret command; PM made no code, test, config or git write.**

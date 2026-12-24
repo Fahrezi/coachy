@@ -9,15 +9,22 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F01–F04 all four
-  features ACCEPT (DR-114, DR-115, DR-116, DR-117)**; phase-end pass `B-09-14` ran at `99fb5af`:
-  **FAIL on 1 deterministic stale Phase 06 `/plan` pin (`D-09-R-01`), 0 production defects** —
-  **DR-118: QA-only exact/stricter one-file update AUTHORIZED**; next = QA rerun phase-06
-  **27/142** + regression report update (`D-09-R-01` CLOSED, PASS), then PM `phase-report.md` +
-  `phase-gate.md`, owner review (`OA-12`),
-  rework loop 0, not blocked (`phase-09-ui`, from
-  `integration` at `d3e02e3`, phase-end clone HEAD `99fb5af`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
-  discharged, no milestone tag). **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
+- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **COMPLETE, `awaiting_owner`**
+  (owner gate **REQUIRED**, **`OA-12`**; **`DR-119`**), **4/4 features ACCEPT at rework loop 0**
+  (DR-114, DR-115, DR-116, DR-117); **QA full Phase 01–09 regression PASS, 0 product defects**
+  (`D-09-R-01` CLOSED by the DR-118 QA-only one-file re-pin — phase-06 runner **27 files / 142
+  tests**; re-pin + report committed at `e67f8ce`); branch `phase-09-ui` at **`e67f8ce`** (features
+  `b45c93f` F01, `dc6cd4e` F02, `c4aa16e` F03, `99fb5af` F04; range `d3e02e3..e67f8ce` = **207
+  files, +37 688 / −796**); root **168 files / 2964 tests** ×4 `NODE_ENV` (known `SettingsPage`
+  flake note — isolated 3 × 26/26, rerun green), typecheck **8** `Done`, build precache 8 /
+  **1283.41 KiB**, **1403 / 1403 `node --test` assertions zero `not ok`**, runners 2372 / 742 /
+  1100 / 553 / 142 / 184 / 164 / **190**, perf **165.0 ms** / 1316 nodes (jsdom only), one fresh
+  clone outside the repo at `99fb5af`; reports `phase-report.md` + `phase-gate.md`, state
+  `awaiting_owner`, decisions **DR-107 … DR-119**; open non-blocking `B-09-01/02/03/04/05/09/11/13`;
+  **no `OWNER_APPROVED.md`, no merge, no tag**. Time: wall span 19 h 28 min 30 s incl. a 15 h 51 min
+  59 s overnight gap; active time not certifiable (Step 7 cap 10 h not certifiable). *(Historical
+  detail below.)* Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11` discharged, no
+  milestone tag. **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
   `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
   `F03-dashboard-home-advice.md`, `F04-plan-activity-trends-7e.md`), decisions **DR-107 … DR-113**,
   owner action **`OA-12`** opened. **Four cards, sequential F01 → F02 → F03 → F04, `apps/web` only**:
