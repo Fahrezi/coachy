@@ -10,9 +10,13 @@
 
 ### M1
 - [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F01–F04 all four
-  features ACCEPT (DR-114, DR-115, DR-116, DR-117); next = DR-111 B phase-end pass (`B-09-14`)**,
+  features ACCEPT (DR-114, DR-115, DR-116, DR-117)**; phase-end pass `B-09-14` ran at `99fb5af`:
+  **FAIL on 1 deterministic stale Phase 06 `/plan` pin (`D-09-R-01`), 0 production defects** —
+  **DR-118: QA-only exact/stricter one-file update AUTHORIZED**; next = QA rerun phase-06
+  **27/142** + regression report update (`D-09-R-01` CLOSED, PASS), then PM `phase-report.md` +
+  `phase-gate.md`, owner review (`OA-12`),
   rework loop 0, not blocked (`phase-09-ui`, from
-  `integration` at `d3e02e3`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
+  `integration` at `d3e02e3`, phase-end clone HEAD `99fb5af`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
   discharged, no milestone tag). **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
   `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
   `F03-dashboard-home-advice.md`, `F04-plan-activity-trends-7e.md`), decisions **DR-107 … DR-113**,
