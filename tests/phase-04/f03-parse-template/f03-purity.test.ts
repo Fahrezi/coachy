@@ -13,19 +13,20 @@ import { describe, expect, it } from 'vitest';
 
 import { PLANNER_SRC, codeSpecifiers, listFiles, readText } from './helpers';
 
-/** The exact eight production modules after F06 (F06 adds `diff.ts`, `rebaseline.ts`). */
+/** The exact nine production modules after Phase 10 F01 (F01 adds `ics.ts`). */
 const PRODUCTION_MODULES = [
   'config.ts',
   'diff.ts',
   'expression.ts',
   'generate-plan.ts',
+  'ics.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
   'rebaseline.ts',
 ];
 
-/** The exact flat seventeen-file `src` set after F06 (DR-51 B / DR-55: 13 -> 17). */
+/** The exact flat nineteen-file `src` set after Phase 10 F01 (DR-123 C: 17 -> 19). */
 const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
@@ -36,6 +37,8 @@ const SRC_FILES = [
   'expression.ts',
   'generate-plan.test.ts',
   'generate-plan.ts',
+  'ics.test.ts',
+  'ics.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -52,6 +55,7 @@ const COLOCATED_TEST_FILES = [
   'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
+  'ics.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
@@ -96,8 +100,8 @@ const FORBIDDEN_TOKENS: ReadonlyArray<readonly [RegExp, string]> = [
 const violations = (source: string): string[] =>
   FORBIDDEN_TOKENS.filter(([pattern]) => pattern.test(source)).map(([, label]) => label);
 
-describe('AC-F03-10 — packages/planner/src is the exact flat seventeen-file set', () => {
-  it('lists exactly the seventeen files, flat, and the exact production/test split', () => {
+describe('AC-F03-10 — packages/planner/src is the exact flat nineteen-file set', () => {
+  it('lists exactly the nineteen files, flat, and the exact production/test split', () => {
     expect(listFiles(PLANNER_SRC)).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);

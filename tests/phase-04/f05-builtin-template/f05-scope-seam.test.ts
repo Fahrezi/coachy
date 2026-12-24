@@ -325,8 +325,8 @@ describe('DR-60 A item 4 — the tests/f01 node: guard still bites (scratch copy
     expect(result.output).toContain('generate-plan.ts');
   }, 180_000);
 
-  it('the working tree keeps exactly 17 files and the seam is one of them', () => {
-    expect(plannerFiles).toHaveLength(17);
+  it('the working tree keeps exactly 19 files and the seam is one of them', () => {
+    expect(plannerFiles).toHaveLength(19);
     expect(plannerFiles).toContain(SEAM_FILE);
     const listResult = spawnSync('git', ['status', '--porcelain', '--', 'templates'], {
       cwd: REPO_ROOT,

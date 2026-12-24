@@ -1336,7 +1336,34 @@
 
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
-- [ ] 10 Calendar .ics
+- [ ] 10 Calendar .ics download only — **IN PROGRESS** (branch `phase-10-ics` from `integration`
+  at `e7ad9e7`; PM plan written 2026-12-24; **`DR-120 … DR-125`**; **two cards**, **F01 ACCEPT at
+  rework loop 0** (2026-12-24, `docs/reports/phase-10/features/F01-plan-ics-builder-gate.md`;
+  QA **PASS**, **0 production defects**, **49/49** acceptance tests, `tests/f01` **79/79 ×2**, F01
+  `node --test` **23/23 ×2** zero `not ok`, root **169 files / 3000 tests** under `NODE_ENV` unset
+  and `production`, typecheck **8** `Done`, build 386 modules / JS 939.16 kB / CSS 11.98 kB /
+  precache 8) — shipped `packages/planner/src/ics.ts` `buildPlanIcs` (stable UID
+  `<session.id>@coach-app.local`, one `VTIMEZONE` from `Intl.DateTimeFormat`/`Date.UTC`, two
+  `VALARM`s `-PT12H`/`-PT1H` on long runs only, `DESCRIPTION` week/phase/distance + target paces,
+  CRLF + ≤ 75-octet folding + TEXT escaping, fail-closed `RangeError` guards) + `ics.test.ts`,
+  barrel runtime surface **9 → 10**, planner `src` flat **19** files, root `ical.js` `^2.2.1`
+  (resolved **2.2.1**, test-only, no production import), **commit AUTHORIZED `B-10-01`**
+  (`phase-10: plan ICS builder [F01]`, explicit paths only); **DR-125 B** authorized two QA-only
+  exact pins (`B-10-02`: `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs:146` `rootAllow`
+  + `'ical.js'`; `tests/phase-04/f07-readme-phase4-refresh/f07-readme-phase4.test.ts:307` planner
+  barrel **9 → 10**) — PM enumeration gap, apply in F02 QA or the phase-end pass, must close
+  before the Phase 10 gate; **current feature F02** — `.ics` download button on Plan + new Calendar
+  section of Settings in `apps/web`, then the one phase-end pass (one fresh clone, one full
+  Phase 01–10 regression); **no Google permission/sync**, no network, no new runtime dependency,
+  no Playwright. Plan `docs/reports/phase-10/plan.md`, state `docs/reports/phase-10/state.md`,
+  cards `features/F01-plan-ics-builder.md` + `features/F02-ics-download-ui.md`. Phase 09 owner-approved
+  2026-12-24 (`OWNER_APPROVED.md`, "Authorized next phase: 10") and merged into `integration`, no
+  milestone tag; `OA-12` discharged. Roll-forward reference: Phase 09 closed `phase-09-ui` at
+  `e67f8ce` — 4/4 features ACCEPT at rework loop 0, QA full Phase 01–09 regression PASS (0 product
+  defects, `D-09-R-01` closed by the DR-118 QA-only one-file re-pin), root **168 files / 2964
+  tests** ×4 `NODE_ENV`, typecheck **8** `Done`, build precache 8 / **1283.41 KiB**, **1403 / 1403
+  `node --test` assertions zero `not ok`**, runners 2372 / 742 / 1100 / 553 / 142 / 184 / 164 /
+  190, one fresh clone at `99fb5af`.)
 - [ ] 11 Demo data + hardening
 
 ### M2

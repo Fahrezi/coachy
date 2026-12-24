@@ -46,7 +46,7 @@ import {
   violations,
 } from './helpers';
 
-/** The exact flat `packages/planner/src` set after F06 (`src` 13 -> 17, DR-51 B / DR-55). */
+/** The exact flat `packages/planner/src` set after Phase 10 F01 (`src` 17 -> 19, DR-123 C). */
 const SRC_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
@@ -57,6 +57,8 @@ const SRC_FILES = [
   'expression.ts',
   'generate-plan.test.ts',
   'generate-plan.ts',
+  'ics.test.ts',
+  'ics.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -67,25 +69,27 @@ const SRC_FILES = [
   'rebaseline.ts',
 ];
 
-/** The eight production modules (F06 adds `diff.ts` and `rebaseline.ts`). */
+/** The nine production modules after Phase 10 F01 (F01 adds `ics.ts`). */
 const PRODUCTION_MODULES = [
   'config.ts',
   'diff.ts',
   'expression.ts',
   'generate-plan.ts',
+  'ics.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
   'rebaseline.ts',
 ];
 
-/** The nine colocated test files (F06 adds `diff.test.ts` and `rebaseline.test.ts`). */
+/** The ten colocated test files after Phase 10 F01 (F01 adds `ics.test.ts`). */
 const COLOCATED_TEST_FILES = [
   'builtin-template.test.ts',
   'config.test.ts',
   'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
+  'ics.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
@@ -128,7 +132,7 @@ describe('AC-F06-9 — determinism', () => {
 describe('AC-F06-9 — purity of packages/planner/src', () => {
   const files = listFiles(PLANNER_SRC);
 
-  it('is the exact flat seventeen-file set with the exact production/test split', () => {
+  it('is the exact flat nineteen-file set with the exact production/test split', () => {
     expect(files).toEqual(SRC_FILES);
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);

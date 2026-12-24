@@ -30,7 +30,14 @@ export const ROOT_SCRIPTS = {
   'test:e2e': 'node scripts/test-e2e-placeholder.mjs',
 };
 
-/** Dependencies permitted by docs/reports/decisions.md DR-06 for Phase 1. */
+/**
+ * Dependencies permitted by docs/reports/decisions.md DR-06 for Phase 1.
+ *
+ * Phase 10 F01 QA-only re-pin (DR-121 D / DR-123 C, pre-authorized, exact and
+ * additive): the one new name is `ical.js`, a root **test-only** devDependency
+ * (2.x) imported by the Phase 10 acceptance suites only. The list stays exact —
+ * no name outside DR-06 + DR-121 is permitted, and no assertion was removed.
+ */
 export const DR06_ROOT_DEV = [
   'typescript',
   'eslint',
@@ -39,6 +46,7 @@ export const DR06_ROOT_DEV = [
   'prettier',
   'vitest',
   '@vitest/coverage-v8',
+  'ical.js',
 ];
 
 /**

@@ -25,11 +25,10 @@ import {
 } from './helpers';
 
 /**
- * The exact, flat `packages/planner/src` set after the F06 growth (F06 card
- * §"Allowed Files" + DR-55 standing rule; DR-53 B1 / DR-55 condition 1:
- * 13 -> exact 17, additive only — `diff{,.test}.ts` and `rebaseline{,.test}.ts`).
- * Stays an exact `toEqual` set: no wildcard, no prefix match, no `>=`, no
- * length-only check.
+ * The exact, flat `packages/planner/src` set after the Phase 10 F01 growth
+ * (DR-121 D / DR-123 C pre-authorized, exact and additive: 17 -> 19 —
+ * `ics{,.test}.ts`). Stays an exact `toEqual` set: no wildcard, no prefix
+ * match, no `>=`, no length-only check.
  */
 const SRC_FILES = [
   'builtin-template.test.ts',
@@ -41,6 +40,8 @@ const SRC_FILES = [
   'expression.ts',
   'generate-plan.test.ts',
   'generate-plan.ts',
+  'ics.test.ts',
+  'ics.ts',
   'index.test.ts',
   'index.ts',
   'pace-token.test.ts',
@@ -52,15 +53,15 @@ const SRC_FILES = [
 ];
 
 /**
- * The eight production modules, pinned as an exact list (DR-53 B2) rather than
- * "whatever happens to be in `src`, minus tests". F06 adds `diff.ts` and
- * `rebaseline.ts`.
+ * The nine production modules, pinned as an exact list (DR-53 B2) rather than
+ * "whatever happens to be in `src`, minus tests". Phase 10 F01 adds `ics.ts`.
  */
 const PRODUCTION_MODULES = [
   'config.ts',
   'diff.ts',
   'expression.ts',
   'generate-plan.ts',
+  'ics.ts',
   'index.ts',
   'pace-token.ts',
   'parse-template.ts',
@@ -68,8 +69,7 @@ const PRODUCTION_MODULES = [
 ];
 
 /**
- * The nine colocated test files (F06 adds `diff.test.ts` and
- * `rebaseline.test.ts`).
+ * The ten colocated test files (Phase 10 F01 adds `ics.test.ts`).
  */
 const COLOCATED_TEST_FILES = [
   'builtin-template.test.ts',
@@ -77,6 +77,7 @@ const COLOCATED_TEST_FILES = [
   'diff.test.ts',
   'expression.test.ts',
   'generate-plan.test.ts',
+  'ics.test.ts',
   'index.test.ts',
   'pace-token.test.ts',
   'parse-template.test.ts',
@@ -233,8 +234,8 @@ function codeImports(source: string): string[] {
   return specifiers;
 }
 
-describe('AC-F01-6 — packages/planner/src is the exact flat seventeen-file Phase 04 set', () => {
-  it('has no subdirectories and exactly the seventeen F06 files', () => {
+describe('AC-F01-6 — packages/planner/src is the exact flat nineteen-file Phase 04 + Phase 10 F01 set', () => {
+  it('has no subdirectories and exactly the nineteen F06 + F01 files', () => {
     const entries = readdirSync(PLANNER_SRC, { withFileTypes: true });
     expect(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)).toEqual([]);
     expect(readdirSync(PLANNER_SRC).sort()).toEqual(SRC_FILES);
@@ -253,7 +254,7 @@ describe('AC-F01-6 — packages/planner/src is the exact flat seventeen-file Pha
 describe('AC-F01-7 — purity scan of packages/planner/src', () => {
   const files = listFiles(PLANNER_SRC);
 
-  it('pins the eight production modules and the nine colocated tests exactly', () => {
+  it('pins the nine production modules and the ten colocated tests exactly', () => {
     expect([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort()).toEqual(SRC_FILES);
     expect(PRODUCTION_MODULES.some((file) => file.endsWith('.test.ts'))).toBe(false);
     expect(COLOCATED_TEST_FILES.every((file) => file.endsWith('.test.ts'))).toBe(true);
@@ -262,7 +263,7 @@ describe('AC-F01-7 — purity scan of packages/planner/src', () => {
     expect(listFiles(PLANNER_SRC)).toEqual([...PRODUCTION_MODULES, ...COLOCATED_TEST_FILES].sort());
   });
 
-  it('the eight production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
+  it('the nine production modules have no clock, randomness, eval/Function, console, I/O, HTML sink or node builtin', () => {
     for (const file of PRODUCTION_MODULES) {
       const source = readText(join(PLANNER_SRC, file));
       for (const [pattern, label] of FORBIDDEN_TOKENS) {
@@ -462,7 +463,10 @@ describe('AC-F01-8 — no file outside the allowed list changed', () => {
         'apps',
         'tsconfig.base.json',
         'packages/planner/tsconfig.json',
-        'package.json',
+        // Phase 10 F01 (DR-121 D / DR-123 C): root `package.json` is an F01
+        // allowed file (devDependencies + `ical.js` only), so it is excluded
+        // from this clean-vs-HEAD arm and pinned exactly by `tests/f01` and
+        // `tests/phase-10/f01-ics-builder/f01-deps-pins.test.mjs`.
         'vitest.config.ts',
         'eslint.config.js',
         'pnpm-workspace.yaml',
