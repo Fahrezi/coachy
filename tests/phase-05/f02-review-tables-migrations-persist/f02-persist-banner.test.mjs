@@ -23,9 +23,30 @@ import { BANNER_TEXT, runF02Probe } from './f02-probe-helpers.mjs';
 const NAV = [
   { label: 'Home', href: '/' },
   { label: 'Plan', href: '/plan' },
-  { label: 'Reviews', href: '/reviews' },
+  { label: 'Trends', href: '/trends' },
+  { label: 'Advice', href: '/advice' },
+  { label: 'Strength', href: '/strength' },
+  { label: 'Fitness', href: '/fitness' },
   { label: 'Settings', href: '/settings' },
 ];
+
+const REAL_SETTINGS_LINES = [
+  'Everything on this screen stays on this device.',
+  'Your training data is stored only in this browser on this device.',
+  'AI coach is not part of this build.',
+];
+
+function assertRealSettingsCopy(facts, label) {
+  assert.equal(facts.placeholderPresent, false, `${label}: the old placeholder copy is gone`);
+  for (const line of REAL_SETTINGS_LINES) {
+    assert.equal(facts.text.includes(line), true, `${label}: missing Settings line "${line}"`);
+  }
+  assert.equal(
+    /later phase/i.test(facts.text),
+    false,
+    `${label}: Settings must not claim the screen arrives in a later phase`,
+  );
+}
 
 // The probe bundles with an esbuild plugin, so it is asynchronous; module-scope
 // `await` keeps one bundle per `(dev, stub)` pair for the whole file.
@@ -71,7 +92,7 @@ function assertNav(facts, label, activeLabel) {
   assert.deepEqual(
     facts.navLinks.map((link) => ({ label: link.text, href: link.href })),
     NAV,
-    `${label}: the four nav links are unchanged`,
+    `${label}: the seven primary nav links are exact`,
   );
   assert.deepEqual(
     facts.navLinks.filter((link) => link.ariaCurrent === 'page').map((link) => link.text),
@@ -118,18 +139,26 @@ describe('AC-F02-9 — denied renders exactly one fixed warning region', () => {
     assertNoSideEffects(denied, 'denied');
   });
 
-  it('keeps the Settings page contract and adds no control', () => {
+  it('keeps the real Settings page contract and adds no banner-specific control', () => {
     assert.deepEqual(denied.facts.h1, ['Settings']);
-    assert.equal(denied.facts.headingCount, 1);
+    // Phase 09 F01 re-pin (DR-110 C, exact): the real Settings screen renders the
+    // h1 plus its section headings (Storage, AI coach) in this error-path probe.
+    assert.equal(denied.facts.headingCount, 3);
     // The direct mount has no AppShell, so the `<main>` wrapper (pinned to exactly
     // one by the route-tree scenario below) is absent here.
     assert.equal(denied.facts.mainCount, 0);
-    assert.equal(denied.facts.placeholderPresent, true, 'the placeholder copy must remain');
-    assert.deepEqual(denied.facts.buttons, [], 'the banner adds no button');
+    assertRealSettingsCopy(denied.facts, 'denied');
+    // In this probe environment (no IndexedDB) the real Settings resource renders
+    // its ErrorLine Retry button; the banner itself adds no button.
+    assert.deepEqual(
+      denied.facts.buttons.map((button) => button.text),
+      ['Retry'],
+      'the real Settings screen renders only its resource Retry control here',
+    );
     assert.deepEqual(denied.facts.testIds, [], 'the banner adds no data-testid');
     assert.equal(denied.facts.forms, 0);
     assert.equal(denied.facts.inputs, 0);
-    assert.deepEqual(denied.facts.anchors, [], 'the banner adds no link');
+    assert.deepEqual(denied.facts.anchors, [], 'the direct mount adds no link');
   });
 });
 
@@ -159,7 +188,7 @@ describe('AC-F02-9 — granted, unavailable and unknown results render nothing',
     assertNoBanner(prod.noStorage.facts, 'no storage');
     assert.deepEqual(prod.noStorage.problems, []);
     assert.deepEqual(prod.noStorage.facts.h1, ['Settings'], 'the page still renders');
-    assert.equal(prod.noStorage.facts.placeholderPresent, true);
+    assertRealSettingsCopy(prod.noStorage.facts, 'no storage');
   });
 
   it('a synchronous throw renders nothing and is not reported as a page error', () => {
@@ -234,27 +263,31 @@ describe('AC-F02-9 — persistence is requested once per mount, across re-render
 describe('AC-F02-10 — the route tree keeps the existing Settings contract', () => {
   const route = prod.routeDenied;
 
-  it('/settings with a denial keeps one h1, the nav and the placeholder copy', () => {
+  it('/settings with a denial keeps one h1, the seven-link nav and the real Settings copy', () => {
     assert.deepEqual(route.facts.h1, ['Settings']);
-    assert.equal(route.facts.headingCount, 1);
+    assert.equal(route.facts.headingCount, 3);
     assert.equal(route.facts.mainCount, 1);
     assert.equal(route.facts.headerCount, 1);
     assert.equal(route.facts.navCount, 1);
-    assert.equal(route.facts.placeholderPresent, true);
+    assertRealSettingsCopy(route.facts, 'route /settings');
     assertNav(route.facts, '/settings', 'Settings');
   });
 
-  it('/settings renders the banner inside <main> and no other new element', () => {
+  it('/settings renders the banner inside <main> and adds no link or input', () => {
     assertSingleBanner(route.facts, '/settings', { insideMain: true });
     assert.equal(route.facts.statusRegions[0].inMain, true);
-    assert.deepEqual(route.facts.buttons, [], 'no button was added');
+    assert.deepEqual(
+      route.facts.buttons.map((button) => button.text),
+      ['Retry'],
+      'the real Settings screen renders only its resource Retry control here',
+    );
     assert.deepEqual(route.facts.testIds, []);
     assert.equal(route.facts.forms, 0);
     assert.equal(route.facts.inputs, 0);
     assert.deepEqual(
       route.facts.anchors,
-      ['/', '/plan', '/reviews', '/settings'],
-      'no link was added',
+      ['/', '/plan', '/trends', '/advice', '/strength', '/fitness', '/settings'],
+      'only the seven primary nav links are rendered',
     );
   });
 
@@ -271,16 +304,17 @@ describe('AC-F02-10 — the route tree keeps the existing Settings contract', ()
     assertNoSideEffects(prod.routeOther, '/plan');
   });
 
-  it('with DEV true the demo-stub button is still the only control and no tap target was added', () => {
+  it('with DEV true the demo-stub button sits beside the real Settings controls', () => {
     const devFacts = dev.devTrueDenied.facts;
 
     assertSingleBanner(devFacts, 'DEV true denied', { insideMain: true });
     assert.deepEqual(
       devFacts.buttons.map((button) => button.text),
-      ['Load demo profile'],
-      'the pre-existing stub button is still the only button',
+      ['Retry', 'Load demo profile'],
+      'the real Settings resource Retry plus the pre-existing DEV stub button',
     );
-    assert.equal(devFacts.placeholderPresent, true);
+    assert.equal(devFacts.headingCount, 3);
+    assertRealSettingsCopy(devFacts, 'DEV true denied');
     assert.deepEqual(devFacts.h1, ['Settings']);
     assertNav(devFacts, 'DEV true denied', 'Settings');
     assert.equal(dev.devTrueDenied.persistCalls, 1);

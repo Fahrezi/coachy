@@ -9,7 +9,46 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 8 Rule engine R01-R14 + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
+- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F01 of four ACCEPT
+  (DR-114), current feature F02**, rework loop 0, not blocked (`phase-09-ui`, from
+  `integration` at `d3e02e3`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
+  discharged, no milestone tag). **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
+  `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
+  `F03-dashboard-home-advice.md`, `F04-plan-activity-trends-7e.md`), decisions **DR-107 … DR-113**,
+  owner action **`OA-12`** opened. **Four cards, sequential F01 → F02 → F03 → F04, `apps/web` only**:
+  F01 app foundation (3 internal workspace links `@coach/fitness`/`@coach/planner`/`@coach/coach-engine`,
+  `AppServices` seam + `useResource`, route tree + 7-item nav, UI primitives + translation,
+  `FLAGS.ai_coach = false`, real Settings screen, `HomePage` render-body fix `B-07-07`); F02 onboarding
+  wizard 1-6 + Fitness screen + labelled Appendix A demo profile; F03 Home + Advice tab + engine
+  integration (`evaluate` → advice/adjustments, Accept/Reject/Undo + diff); F04 Plan, Activity detail,
+  Strength log, Trends + 7E displays + Sunday weekly review card. **Decisions of note:** no new external
+  dependency (no TanStack Query — replaced by `useResource`; no chart library — SVG inside `ChartFrame`;
+  DR-108 / `B-09-01`); **no Playwright** — jsdom integration smoke tests, root `test:e2e` placeholder and
+  `tests/f07/**` untouched (DR-109; `B-06-11`/`B-07-02` → `B-09-05`); no new storage collection or Dexie
+  migration — the `profile` collection holds the `Goal` too, templates are not stored (DR-110); QA pins
+  pre-authorized exact/stricter (route/nav/placeholder pins `tests/f03`, `tests/f04`, `tests/phase-05/f02`,
+  `tests/phase-06/f03,f04`, `tests/phase-07/f01…f04`; dependency allowlists `tests/f01/lib.mjs`,
+  `tests/f01/workspace-contract`, `tests/f04/dependency-contract`; DR-111); 2-year render measured in
+  jsdom, budget ≤ 1000 ms, reported honestly (DR-113 / `B-09-02`); new non-blocking backlog `B-09-01` …
+  `B-09-05` (DR-112). **No AI/Coach tab, no AI call, no gateway URL.** No code, test, config or git write
+  by PM. **F01 gate ACCEPT (rework loop 0, DR-114)** — `docs/reports/phase-09/features/F01-app-foundation-gate.md`:
+  QA **PASS**, **0 defects**, **0 adaptations**, **AC-F01-1 … AC-F01-12 all PASS**; F01 Vitest **50/50**
+  (5 files, cap 50) + F01 `node --test` pins **19/19 ×2** (2 files, cap 15); root install/lint/format/build
+  0, `typecheck` **8** `Done`, `pnpm test` **150 files / 2839 tests** under `NODE_ENV` unset and
+  `production`; precache 8 entries / **994.20 KiB** (was 973.70 — record only). **`B-07-07` CLOSED**
+  (`HomePage` resolves the review services in an effect; one `h1`, health probe, pending card intact).
+  Notes ruled as-is (import dry-run = validated import summary counts; delete-all skips already-soft-deleted
+  rows; timezone IANA probe discharges the Phase 9 half of `B-02-05`; `LoadDemoProfileStub` stays in DEV
+  until F02; browser timezone fallback). **26 `tests/**` pin files are re-pinned in the working tree
+  (uncommitted, `+706 / −156`)** — QA's "no adaptations" = already current and measured green; the dev
+  report's "no `tests/**` file is modified" is wrong (`B-09-07` closed); **twelve of the 26 sit outside
+  DR-111 C's named list (PM omission recorded; class-of-pin reading, exact/stricter, audited at the
+  DR-111 B phase-end pass)**. **F01 commit AUTHORIZED → `B-09-06`** (explicit paths only incl. the 26
+  pin files, never `git add -A`; keep
+  `.commandcode/taste/taste.md`, `.openidea/`, `phase-09/time-log.md` out). DR-113 measured at F04.
+  **Next: F02 — onboarding wizard 1-6 + Fitness screen + labelled demo profile.** No code, test, config or
+  git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`. (Superseded line: "no feature gated
+  yet" — F01 is gated, F02 of four now current.) + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
   (2026-12-23), owner gate REQUIRED (`DR-106`, `OA-11`); branch `phase-08-engine` at HEAD `e1cc151`
   (`phase-08: guard allowlist consolidation and phase regression report [gate]`); 4/4 features ACCEPT**
   (F01 `51dc69d`, F02 `d6c8c29` at rework loop 1 · spent and closed, F03 `89f9de7`, F04 `2166311`;

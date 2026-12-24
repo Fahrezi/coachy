@@ -48,6 +48,9 @@ const ALLOWED_RUNTIME = [
   'zod',
   '@coach/shared',
   '@coach/storage',
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
   'fit-file-parser',
   'fast-xml-parser',
 ];
@@ -58,6 +61,9 @@ const REQUIRED_RUNTIME = [
   'zod',
   '@coach/shared',
   '@coach/storage',
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
   'fit-file-parser',
   'fast-xml-parser',
 ];

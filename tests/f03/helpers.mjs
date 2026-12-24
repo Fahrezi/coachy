@@ -26,12 +26,25 @@ export const webDir = path.join(repoRoot, 'apps/web');
 export const webSrcDir = path.join(webDir, 'src');
 export const probeEntry = path.join(import.meta.dirname, 'probe', 'entry.mjs');
 
-/** Route/label map from the feature card interface contract. */
+/**
+ * Route/label map from the Phase 09 feature card interface contract (DR-110 D):
+ * the seven primary destinations, in order, each marking its own nav link.
+ */
 export const ROUTES = [
   { path: '/', label: 'Home', title: 'Home' },
   { path: '/plan', label: 'Plan', title: 'Plan' },
-  { path: '/reviews', label: 'Reviews', title: 'Reviews' },
+  { path: '/trends', label: 'Trends', title: 'Trends' },
+  { path: '/advice', label: 'Advice', title: 'Advice' },
+  { path: '/strength', label: 'Strength', title: 'Strength' },
+  { path: '/fitness', label: 'Fitness', title: 'Fitness' },
   { path: '/settings', label: 'Settings', title: 'Settings' },
+];
+
+/** Pages reachable in-page and intentionally outside the primary nav (DR-110 D). */
+export const SECONDARY_ROUTES = [
+  { path: '/onboarding', title: 'Onboarding' },
+  { path: '/activity/01J000000000000000000000A1', title: 'Activity' },
+  { path: '/reviews', title: 'Reviews' },
 ];
 
 export const NOT_FOUND = { path: '/nope', title: 'Not found' };
@@ -39,12 +52,18 @@ export const NOT_FOUND = { path: '/nope', title: 'Not found' };
 /** Expected nav entries in order (AC-F03-3). */
 export const NAV_LINKS = ROUTES.map((route) => ({ label: route.label, href: route.path }));
 
-/** Route files required by REQ-F03-5 (relative to apps/web). */
+/** Route files required by REQ-F03-5 and Phase 09 F01 (relative to apps/web). */
 export const ROUTE_FILES = [
   'src/routes/HomePage.tsx',
   'src/routes/PlanPage.tsx',
+  'src/routes/ActivityPage.tsx',
+  'src/routes/TrendsPage.tsx',
+  'src/routes/AdvicePage.tsx',
+  'src/routes/StrengthPage.tsx',
+  'src/routes/FitnessPage.tsx',
   'src/routes/ReviewsPage.tsx',
   'src/routes/SettingsPage.tsx',
+  'src/routes/OnboardingPage.tsx',
   'src/routes/NotFoundPage.tsx',
 ];
 

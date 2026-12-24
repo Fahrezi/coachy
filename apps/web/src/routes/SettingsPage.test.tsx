@@ -1,29 +1,111 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AppRoutes } from '../App';
+import { type UserSettings } from '@coach/shared';
+import {
+  COLLECTION_NAMES,
+  ImportValidationError,
+  type CollectionName,
+  type ExportBlob,
+  type ImportResult,
+  type StorageAdapter,
+  type SyncableRecord,
+} from '@coach/storage';
+
+import type { AppServices } from '../app/services';
 import type { PersistResult } from '../storage/persist';
+import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import SettingsPage from './SettingsPage';
 
-// The real helper is exercised in `../storage/persist.test.ts`; here it is a
-// controllable double so every outcome of the matrix can be rendered.
 const { persistMock } = vi.hoisted(() => ({
   persistMock: vi.fn<() => Promise<PersistResult>>(),
 }));
 
 vi.mock('../storage/persist', () => ({ requestPersistentStorage: persistMock }));
 
-const MARKER_KEY = 'coach.dev.demoProfileStub';
-const BUTTON_LABEL = 'Load demo profile';
-const CONFIRMATION = 'Demo profile stub loaded — placeholder only, no training data';
-const DENIED_MESSAGE =
-  'Storage permission was denied. Your data stays on this device, but the browser may clear it.';
+const TEXT = UI_TRANSLATION_EN.settings;
+const NOW = '2026-12-06T05:00:00.000Z';
 
-function renderSettingsRoute(): void {
-  render(
+const SETTINGS_RECORD: UserSettings = {
+  id: '01J000000000000000000000S1',
+  schemaVersion: 1,
+  createdAt: NOW,
+  updatedAt: NOW,
+  deletedAt: null,
+  timezone: 'Asia/Jakarta',
+  units: 'metric',
+  defaultSessionTimes: { quality: '05:30', long: '05:00', strength: '18:00' },
+  ai: { enabled: false, monthlyCallBudget: 20 },
+};
+
+function emptyCollections(): Record<CollectionName, SyncableRecord[]> {
+  const collections = {} as Record<CollectionName, SyncableRecord[]>;
+  for (const name of COLLECTION_NAMES) {
+    collections[name] = [];
+  }
+  return collections;
+}
+
+function exportBlob(records: SyncableRecord[] = []): ExportBlob {
+  const collections = emptyCollections();
+  collections.settings = [...records];
+  return {
+    schemaVersion: 2,
+    exportedAt: NOW,
+    checksum: `sha256:${'0'.repeat(64)}`,
+    collections,
+  };
+}
+
+interface FakeAdapterOptions {
+  readonly list?: StorageAdapter['list'];
+  readonly write?: StorageAdapter['write'];
+  readonly delete?: StorageAdapter['delete'];
+  readonly export?: StorageAdapter['export'];
+  readonly import?: StorageAdapter['import'];
+  readonly read?: StorageAdapter['read'];
+}
+
+function fakeAdapter(options: FakeAdapterOptions = {}) {
+  const writes: { collection: CollectionName; record: SyncableRecord }[] = [];
+  const deletes: { collection: CollectionName; id: string }[] = [];
+  const listed: CollectionName[] = [];
+  const defaultRead = (async () => null) as unknown as StorageAdapter['read'];
+  const adapter: StorageAdapter = {
+    read: options.read ?? defaultRead,
+    write:
+      options.write ??
+      (async (collection, record) => {
+        writes.push({ collection, record });
+      }),
+    list:
+      options.list ??
+      (async (collection) => {
+        listed.push(collection);
+        return [];
+      }),
+    delete:
+      options.delete ??
+      (async (collection, id) => {
+        deletes.push({ collection, id });
+      }),
+    export: options.export ?? (async () => exportBlob()),
+    import: options.import ?? (async () => ({ added: 1, updated: 2, deleted: 3, skipped: 4 })),
+    onChange: () => () => undefined,
+  };
+
+  return { adapter, writes, deletes, listed };
+}
+
+function servicesFor(adapter: StorageAdapter): AppServices {
+  return { adapter, now: () => NOW, timeZone: 'Asia/Jakarta' };
+}
+
+function renderSettings(adapter: StorageAdapter) {
+  return render(
     <MemoryRouter initialEntries={['/settings']}>
-      <AppRoutes />
+      <SettingsPage services={servicesFor(adapter)} />
     </MemoryRouter>,
   );
 }
@@ -31,8 +113,22 @@ function renderSettingsRoute(): void {
 beforeEach(() => {
   localStorage.clear();
   persistMock.mockReset();
-  // jsdom has no `navigator.storage`, so this is also the real-helper outcome.
   persistMock.mockResolvedValue('unavailable');
+
+  if (typeof URL.createObjectURL !== 'function') {
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => 'blob:settings-test'),
+    });
+  }
+  if (typeof URL.revokeObjectURL !== 'function') {
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(),
+    });
+  }
 });
 
 afterEach(() => {
@@ -43,94 +139,93 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('SettingsPage dev-only demo stub mount', () => {
-  it('AC-F06-1: with DEV true renders the stub button and no confirmation before click', () => {
-    vi.stubEnv('DEV', true);
+describe('SettingsPage — content, storage status and AI line (AC-F01-7)', () => {
+  it('renders one h1, the honest data line and the static AI line', async () => {
+    const { adapter } = fakeAdapter();
+    renderSettings(adapter);
 
-    renderSettingsRoute();
-
-    expect(screen.queryByText(CONFIRMATION)).toBeNull();
-    expect(screen.getByRole('button', { name: BUTTON_LABEL })).toBeTruthy();
-    expect(localStorage.length).toBe(0);
+    expect(await screen.findByRole('button', { name: TEXT.exportAction })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Settings',
+    ]);
+    expect(screen.getByText(TEXT.whereDataLives)).toBeTruthy();
+    expect(screen.getByText(TEXT.aiNotInBuild)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/gateway|OpenAI|provider key/i);
   });
 
-  it('AC-F06-2 / AC-F06-3: repeated clicks in Settings stay idempotent', () => {
-    vi.stubEnv('DEV', true);
+  it('shows the persistence denial banner when the browser denies persistence', async () => {
+    persistMock.mockResolvedValue('denied');
+    const { adapter } = fakeAdapter();
+    renderSettings(adapter);
 
-    renderSettingsRoute();
-    const button = screen.getByRole('button', { name: BUTTON_LABEL });
-
-    fireEvent.click(button);
-    fireEvent.click(button);
-
-    expect(localStorage.getItem(MARKER_KEY)).toBe('1');
-    expect(localStorage.length).toBe(1);
-    expect(screen.getAllByText(CONFIRMATION)).toHaveLength(1);
+    expect(await screen.findByText(TEXT.storageDenied)).toBeTruthy();
+    expect(screen.getByText(TEXT.storageDenied).getAttribute('role')).toBe('status');
   });
 
-  it('AC-F06-4: with DEV false renders no stub, no marker and no confirmation text', () => {
-    vi.stubEnv('DEV', false);
+  it('requests persistence once per mount and shows no banner for granted/unavailable', async () => {
+    persistMock.mockResolvedValue('granted');
+    const { adapter } = fakeAdapter();
+    const { rerender } = renderSettings(adapter);
 
-    renderSettingsRoute();
+    await screen.findByRole('button', { name: TEXT.exportAction });
+    rerender(
+      <MemoryRouter initialEntries={['/settings']}>
+        <SettingsPage services={servicesFor(adapter)} />
+      </MemoryRouter>,
+    );
 
-    expect(screen.queryByRole('button', { name: BUTTON_LABEL })).toBeNull();
-    expect(screen.queryByText(CONFIRMATION)).toBeNull();
-    expect(screen.queryByText(/Demo profile stub/i)).toBeNull();
-    expect(localStorage.length).toBe(0);
-    expect(document.body.textContent ?? '').not.toContain('Load demo profile');
-    expect(document.body.textContent ?? '').not.toContain('coach.dev.demoProfileStub');
+    expect(persistMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(TEXT.storageDenied)).toBeNull();
   });
 
-  it.each([true, false])(
-    'AC-F06-7: DEV=%s keeps one h1 Settings and the unchanged active nav link',
-    (dev) => {
-      vi.stubEnv('DEV', dev);
+  it('renders the loading line while settings are read, then the empty line for zero records', async () => {
+    let resolveList: (rows: SyncableRecord[]) => void = () => {};
+    const pending = new Promise<SyncableRecord[]>((resolve) => {
+      resolveList = resolve;
+    });
+    const { adapter } = fakeAdapter({ list: async () => pending });
 
-      renderSettingsRoute();
+    renderSettings(adapter);
+    expect(screen.getByText(UI_TRANSLATION_EN.states.loading)).toBeTruthy();
 
-      expect(
-        screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent),
-      ).toStrictEqual(['Settings']);
+    resolveList([]);
 
-      const links = screen.getAllByRole('link');
-      expect(links.map((link) => link.textContent)).toStrictEqual([
-        'Home',
-        'Plan',
-        'Reviews',
-        'Settings',
-      ]);
-      expect(
-        links
-          .filter((link) => link.getAttribute('aria-current') === 'page')
-          .map((link) => link.textContent),
-      ).toStrictEqual(['Settings']);
-      expect(screen.getByRole('main')).toBeTruthy();
-    },
-  );
-
-  it('REQ-F06-6: renders the stub below the Settings placeholder text', () => {
-    vi.stubEnv('DEV', true);
-
-    render(<SettingsPage />);
-
-    const placeholder = screen.getByText(/Settings arrive in a later phase/);
-    const button = screen.getByRole('button', { name: BUTTON_LABEL });
-
-    expect(
-      placeholder.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeGreaterThan(0);
+    expect(await screen.findByText(TEXT.settingsEmpty)).toBeTruthy();
+    expect(screen.getByRole('button', { name: TEXT.exportAction })).toBeTruthy();
   });
 
-  it('AC-F06-6: rendering Settings in dev and clicking produces no console.* or fetch calls', () => {
-    vi.stubEnv('DEV', true);
+  it('renders the error line and recovers on Retry when the adapter rejects', async () => {
+    let fail = true;
+    const { adapter } = fakeAdapter({
+      list: async () => {
+        if (fail) {
+          throw new Error('storage offline');
+        }
+        return [];
+      },
+    });
+
+    renderSettings(adapter);
+
+    expect(await screen.findByText(UI_TRANSLATION_EN.states.error)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('storage offline');
+
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: UI_TRANSLATION_EN.states.retry }));
+
+    expect(await screen.findByText(TEXT.settingsEmpty)).toBeTruthy();
+  });
+
+  it('never logs to the console and makes no network call', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
       vi.spyOn(console, method),
     );
+    const { adapter } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
 
-    renderSettingsRoute();
-    fireEvent.click(screen.getByRole('button', { name: BUTTON_LABEL }));
+    renderSettings(adapter);
+    await screen.findByRole('button', { name: TEXT.exportAction });
 
     expect(fetchMock).not.toHaveBeenCalled();
     for (const spy of consoleSpies) {
@@ -139,90 +234,320 @@ describe('SettingsPage dev-only demo stub mount', () => {
   });
 });
 
-describe('SettingsPage persistent-storage banner (F02)', () => {
-  it('AC-F02-9: renders exactly one role=status region with the fixed text when denied', async () => {
-    persistMock.mockResolvedValue('denied');
+describe('SettingsPage — export, import and delete all (AC-F01-7)', () => {
+  it('exports the ExportBlob JSON and shows success', async () => {
+    const exportMock = vi.fn(async () => exportBlob([SETTINGS_RECORD]));
+    const { adapter } = fakeAdapter({ export: exportMock });
+    renderSettings(adapter);
 
-    renderSettingsRoute();
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.exportAction }));
 
-    const status = await screen.findByRole('status');
-    expect(status.tagName).toBe('P');
-    expect(status.textContent).toBe(DENIED_MESSAGE);
-    expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The pre-existing contract is intact next to the banner.
-    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
-      'Settings',
-    ]);
-    expect(screen.getByText(/Settings arrive in a later phase/)).toBeTruthy();
+    expect(
+      await screen.findByText(formatUiText(TEXT.exportSuccess, { filename: TEXT.exportFileName })),
+    ).toBeTruthy();
+    expect(exportMock).toHaveBeenCalledTimes(1);
   });
 
-  it.each<PersistResult>(['granted', 'unavailable'])(
-    'AC-F02-9: renders nothing at all when the result is %s',
-    async (result) => {
-      persistMock.mockResolvedValue(result);
+  it('shows the empty state when there is nothing to export', async () => {
+    const { adapter } = fakeAdapter({ export: async () => exportBlob() });
+    renderSettings(adapter);
 
-      renderSettingsRoute();
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.exportAction }));
 
-      await persistMock.mock.results[0]?.value;
-      expect(screen.queryByRole('status')).toBeNull();
-      expect(document.body.textContent ?? '').not.toContain(DENIED_MESSAGE);
-      expect(document.body.textContent ?? '').not.toContain('Storage permission');
-    },
-  );
-
-  it('AC-F02-9: an unexpected result value (never produced by the helper) renders nothing', async () => {
-    persistMock.mockResolvedValue('bogus' as PersistResult);
-
-    renderSettingsRoute();
-
-    await persistMock.mock.results[0]?.value;
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(await screen.findByText(TEXT.exportEmpty)).toBeTruthy();
   });
 
-  it('AC-F02-10: with no navigator.storage (jsdom real helper) the page renders nothing extra', async () => {
-    persistMock.mockReset();
-    const { requestPersistentStorage } =
-      await vi.importActual<typeof import('../storage/persist')>('../storage/persist');
-    persistMock.mockImplementation(requestPersistentStorage);
+  it('shows the error line when export rejects', async () => {
+    const { adapter } = fakeAdapter({
+      export: async () => {
+        throw new Error('export failed');
+      },
+    });
+    renderSettings(adapter);
 
-    renderSettingsRoute();
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.exportAction }));
 
-    await persistMock.mock.results[0]?.value;
-    expect(await requestPersistentStorage()).toBe('unavailable');
-    expect(screen.queryByRole('status')).toBeNull();
-    expect(document.body.textContent ?? '').not.toContain('Storage permission');
+    expect(await screen.findByText(TEXT.exportFailed)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('export failed');
   });
 
-  it('AC-F02-9: requests persistence exactly once per mount, including across re-renders', async () => {
-    vi.stubEnv('DEV', true);
-    persistMock.mockResolvedValue('denied');
+  it('imports a chosen file and shows the counts returned by the adapter', async () => {
+    const importMock = vi.fn(async (): Promise<ImportResult> => ({
+      added: 4,
+      updated: 3,
+      deleted: 2,
+      skipped: 1,
+    }));
+    const { adapter } = fakeAdapter({ import: importMock });
+    renderSettings(adapter);
 
-    const { rerender } = render(<SettingsPage />);
-    await screen.findByRole('status');
-    // A stub click re-renders the page; a second local state change must not
-    // trigger another request.
-    fireEvent.click(screen.getByRole('button', { name: BUTTON_LABEL }));
-    rerender(<SettingsPage />);
-    rerender(<SettingsPage />);
+    const input = await screen.findByLabelText(TEXT.importLabel);
+    const file = new File([JSON.stringify(exportBlob([SETTINGS_RECORD]))], 'export.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
 
-    expect(persistMock).toHaveBeenCalledTimes(1);
-    expect(persistMock.mock.calls).toStrictEqual([[]]);
+    expect(
+      await screen.findByText(
+        formatUiText(TEXT.importSuccess, { added: '4', updated: '3', deleted: '2', skipped: '1' }),
+      ),
+    ).toBeTruthy();
+    expect(importMock).toHaveBeenCalledTimes(1);
   });
 
-  it('AC-F02-9: the denied path makes no network call and logs nothing', async () => {
-    persistMock.mockResolvedValue('denied');
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
-      vi.spyOn(console, method),
-    );
+  it('rejects a malformed file with a clear error and writes nothing', async () => {
+    const importMock = vi.fn();
+    const { adapter } = fakeAdapter({ import: importMock });
+    renderSettings(adapter);
 
-    renderSettingsRoute();
-    await screen.findByRole('status');
+    const input = await screen.findByLabelText(TEXT.importLabel);
+    const file = new File(['{not json'], 'broken.json', { type: 'application/json' });
+    fireEvent.change(input, { target: { files: [file] } });
 
-    expect(fetchMock).not.toHaveBeenCalled();
-    for (const spy of consoleSpies) {
-      expect(spy).not.toHaveBeenCalled();
-    }
+    expect(await screen.findByText(TEXT.importInvalid)).toBeTruthy();
+    expect(importMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects a JSON file that is not an export shape without calling the adapter', async () => {
+    const importMock = vi.fn();
+    const { adapter } = fakeAdapter({ import: importMock });
+    renderSettings(adapter);
+
+    const input = await screen.findByLabelText(TEXT.importLabel);
+    const file = new File([JSON.stringify({ hello: 'world' })], 'other.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(await screen.findByText(TEXT.importInvalid)).toBeTruthy();
+    expect(importMock).not.toHaveBeenCalled();
+  });
+
+  it('treats an adapter ImportValidationError as a clear invalid-file error', async () => {
+    const { adapter } = fakeAdapter({
+      import: async () => {
+        throw new ImportValidationError(['checksum']);
+      },
+    });
+    renderSettings(adapter);
+
+    const input = await screen.findByLabelText(TEXT.importLabel);
+    const file = new File([JSON.stringify(exportBlob())], 'tampered.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(await screen.findByText(TEXT.importInvalid)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('checksum');
+  });
+
+  it('treats an adapter rejection as an import failure', async () => {
+    const { adapter } = fakeAdapter({
+      import: async () => {
+        throw new Error('disk full');
+      },
+    });
+    renderSettings(adapter);
+
+    const input = await screen.findByLabelText(TEXT.importLabel);
+    const file = new File([JSON.stringify(exportBlob())], 'export.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(await screen.findByText(TEXT.importFailed)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('disk full');
+  });
+
+  it('delete-all needs a two-step confirm, then deletes every collection record', async () => {
+    const { adapter, deletes, listed } = fakeAdapter({
+      list: async (collection) => {
+        listed.push(collection);
+        return collection === 'settings'
+          ? [SETTINGS_RECORD]
+          : [
+              {
+                id: '01J000000000000000000000B1',
+                schemaVersion: 1,
+                createdAt: NOW,
+                updatedAt: NOW,
+                deletedAt: null,
+              },
+            ];
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.deleteAction }));
+
+    expect(screen.getByText(TEXT.deleteConfirmQuestion)).toBeTruthy();
+    expect(deletes).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: TEXT.deleteConfirmAction }));
+
+    expect(
+      await screen.findByText(
+        formatUiText(TEXT.deleteSuccess, { count: String(COLLECTION_NAMES.length * 1) }),
+      ),
+    ).toBeTruthy();
+    expect([...new Set(listed)].sort()).toStrictEqual([...COLLECTION_NAMES].sort());
+    expect(listed.length).toBeGreaterThanOrEqual(COLLECTION_NAMES.length);
+    expect(deletes).toHaveLength(COLLECTION_NAMES.length);
+  });
+
+  it('delete-all can be cancelled without deleting anything', async () => {
+    const { adapter, deletes } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.deleteAction }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.deleteCancelAction }));
+
+    expect(screen.queryByText(TEXT.deleteConfirmQuestion)).toBeNull();
+    expect(deletes).toHaveLength(0);
+  });
+
+  it('delete-all on an empty adapter renders the empty state', async () => {
+    const { adapter } = fakeAdapter({ list: async () => [] });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.deleteAction }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.deleteConfirmAction }));
+
+    expect(await screen.findByText(TEXT.deleteEmpty)).toBeTruthy();
+  });
+
+  it('delete-all rejects with an error line and no raw error text', async () => {
+    const { adapter } = fakeAdapter({
+      list: async () => [SETTINGS_RECORD],
+      delete: async () => {
+        throw new Error('cannot delete');
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('button', { name: TEXT.deleteAction }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.deleteConfirmAction }));
+
+    expect(await screen.findByText(TEXT.deleteFailed)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('cannot delete');
+  });
+});
+
+describe('SettingsPage — units and timezone persisted to UserSettings (AC-F01-7)', () => {
+  it('prefills the stored units and timezone', async () => {
+    const { adapter } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
+    renderSettings(adapter);
+
+    const metric = (await screen.findByRole('radio', {
+      name: TEXT.unitsMetric,
+    })) as HTMLInputElement;
+    const timezone = screen.getByLabelText(TEXT.timezoneLabel) as HTMLInputElement;
+
+    expect(metric.checked).toBe(true);
+    expect(timezone.value).toBe('Asia/Jakarta');
+  });
+
+  it('persists imperial units to the settings record', async () => {
+    const { adapter, writes } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('radio', { name: TEXT.unitsImperial }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.saveUnits }));
+
+    await waitFor(() => {
+      expect(writes).toHaveLength(1);
+    });
+    expect(writes[0]?.collection).toBe('settings');
+    expect((writes[0]?.record as UserSettings).units).toBe('imperial');
+    expect(screen.getByText(TEXT.saveSuccess)).toBeTruthy();
+  });
+
+  it('creates a settings record when none exists, with the schema AI default (disabled)', async () => {
+    const { adapter, writes } = fakeAdapter({ list: async () => [] });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('radio', { name: TEXT.unitsImperial }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.saveUnits }));
+
+    await waitFor(() => {
+      expect(writes).toHaveLength(1);
+    });
+    const record = writes[0]?.record as UserSettings;
+    expect(record.units).toBe('imperial');
+    expect(record.timezone).toBe('Asia/Jakarta');
+    expect(record.ai.enabled).toBe(false);
+    expect(record.ai.monthlyCallBudget).toBe(20);
+  });
+
+  it('persists a valid timezone to the settings record', async () => {
+    const { adapter, writes } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
+    renderSettings(adapter);
+
+    const timezone = (await screen.findByLabelText(TEXT.timezoneLabel)) as HTMLInputElement;
+    fireEvent.change(timezone, { target: { value: 'Europe/Berlin' } });
+    fireEvent.click(screen.getByRole('button', { name: TEXT.saveTimezone }));
+
+    await waitFor(() => {
+      expect(writes).toHaveLength(1);
+    });
+    expect((writes[0]?.record as UserSettings).timezone).toBe('Europe/Berlin');
+  });
+
+  it('rejects an invalid timezone with a clear message and writes nothing', async () => {
+    const { adapter, writes } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
+    renderSettings(adapter);
+
+    const timezone = (await screen.findByLabelText(TEXT.timezoneLabel)) as HTMLInputElement;
+    fireEvent.change(timezone, { target: { value: 'Mars/Olympus' } });
+    fireEvent.click(screen.getByRole('button', { name: TEXT.saveTimezone }));
+
+    expect(await screen.findByText(TEXT.invalidTimezone)).toBeTruthy();
+    expect(writes).toHaveLength(0);
+  });
+
+  it('rejects an empty timezone through userSettingsSchema and writes nothing', async () => {
+    const { adapter, writes } = fakeAdapter({ list: async () => [SETTINGS_RECORD] });
+    renderSettings(adapter);
+
+    const timezone = (await screen.findByLabelText(TEXT.timezoneLabel)) as HTMLInputElement;
+    fireEvent.change(timezone, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: TEXT.saveTimezone }));
+
+    expect(await screen.findByText(TEXT.invalidTimezone)).toBeTruthy();
+    expect(writes).toHaveLength(0);
+  });
+
+  it('shows a save error when the adapter rejects the write', async () => {
+    const { adapter } = fakeAdapter({
+      list: async () => [SETTINGS_RECORD],
+      write: async () => {
+        throw new Error('write failed');
+      },
+    });
+    renderSettings(adapter);
+
+    fireEvent.click(await screen.findByRole('radio', { name: TEXT.unitsImperial }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.saveUnits }));
+
+    expect(await screen.findByText(TEXT.saveFailed)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('write failed');
+  });
+
+  it('renders no raw script tag from a stored timezone value', async () => {
+    const { adapter } = fakeAdapter({
+      list: async () => [
+        {
+          ...SETTINGS_RECORD,
+          timezone: '<script>alert(1)</script>',
+        },
+      ],
+    });
+    const { container } = renderSettings(adapter);
+
+    const timezone = (await screen.findByLabelText(TEXT.timezoneLabel)) as HTMLInputElement;
+    await waitFor(() => {
+      expect(timezone.value).toBe('<script>alert(1)</script>');
+    });
+    expect(container.querySelector('script')).toBeNull();
   });
 });

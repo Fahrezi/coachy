@@ -68,14 +68,33 @@ export interface HomePageProps {
 }
 
 /**
+ * Resolve the review services without constructing a store in a render body (`B-07-07`, DR-90 C):
+ * the prop in tests, the lazily built browser wiring in an effect otherwise. `null` means "not
+ * wired yet", which renders no review card for one frame.
+ */
+function useResolvedReviewServices(provided?: ReviewServices): ReviewServices | null {
+  const [browser, setBrowser] = useState<ReviewServices | null>(null);
+
+  useEffect(() => {
+    if (provided !== undefined) {
+      return;
+    }
+
+    setBrowser(getBrowserReviewServices());
+  }, [provided]);
+
+  return provided ?? browser;
+}
+
+/**
  * The Home page: one `h1`, the health probe and the review-spec §4 pending-review card.
  *
  * The page is the composition root for the review card (DR-86): it resolves the review services
- * once (injected here, lazily built in the browser) and hands them down, so the card itself never
- * constructs a store, a clock or a zone.
+ * once (injected here, lazily built in the browser in an effect) and hands them down, so the card
+ * and this render body never construct a store, a clock or a zone.
  */
 export default function HomePage({ services }: HomePageProps = {}): ReactElement {
-  const reviewServices = services ?? getBrowserReviewServices();
+  const reviewServices = useResolvedReviewServices(services);
   const [health, setHealth] = useState<HealthResult | null>(null);
 
   useEffect(() => {
@@ -107,10 +126,10 @@ export default function HomePage({ services }: HomePageProps = {}): ReactElement
       <p className="text-base text-slate-700">
         Your training overview arrives in a later phase. Reviews you log stay on this device.
       </p>
-      <div role="status" aria-live="polite" className="text-sm text-slate-700">
+      <div role="status" aria-live="polite" className="text-sm text-slate-700 dark:text-slate-300">
         <HealthStatus health={health} />
       </div>
-      <HomeReviewCards services={reviewServices} />
+      {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
     </section>
   );
 }

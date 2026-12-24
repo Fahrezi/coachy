@@ -2,21 +2,54 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { StorageAdapter } from '@coach/storage';
+
 import App, { AppRoutes } from './App';
+import type { AppServices } from './app/services';
 
 const ROUTES = [
-  { path: '/', heading: 'Home', label: 'Home' },
-  { path: '/plan', heading: 'Plan', label: 'Plan' },
-  { path: '/reviews', heading: 'Reviews', label: 'Reviews' },
-  { path: '/settings', heading: 'Settings', label: 'Settings' },
+  { path: '/', heading: 'Home', current: 'Home' },
+  { path: '/plan', heading: 'Plan', current: 'Plan' },
+  { path: '/activity/01J000000000000000000000A1', heading: 'Activity', current: null },
+  { path: '/trends', heading: 'Trends', current: 'Trends' },
+  { path: '/advice', heading: 'Advice', current: 'Advice' },
+  { path: '/strength', heading: 'Strength', current: 'Strength' },
+  { path: '/fitness', heading: 'Fitness', current: 'Fitness' },
+  { path: '/settings', heading: 'Settings', current: 'Settings' },
+  { path: '/onboarding', heading: 'Onboarding', current: null },
+  { path: '/reviews', heading: 'Reviews', current: null },
+  { path: '/nope', heading: 'Not found', current: null },
 ] as const;
 
-const NAV_LABELS = ROUTES.map((route) => route.label);
+const NAV_LABELS = ['Home', 'Plan', 'Trends', 'Advice', 'Strength', 'Fitness', 'Settings'];
+
+function emptyAdapter(): StorageAdapter {
+  return {
+    read: async () => null,
+    write: async () => undefined,
+    list: async () => [],
+    delete: async () => undefined,
+    export: async () => ({
+      schemaVersion: 2,
+      exportedAt: '2026-12-06T05:00:00.000Z',
+      checksum: `sha256:${'0'.repeat(64)}`,
+      collections: {},
+    }),
+    import: async () => ({ added: 0, updated: 0, deleted: 0, skipped: 0 }),
+    onChange: () => () => undefined,
+  } as unknown as StorageAdapter;
+}
+
+const services: AppServices = {
+  adapter: emptyAdapter(),
+  now: () => '2026-12-06T05:00:00.000Z',
+  timeZone: 'Asia/Jakarta',
+};
 
 function renderAt(path: string): void {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
+      <AppRoutes services={services} />
     </MemoryRouter>,
   );
 }
@@ -27,25 +60,36 @@ function headingTexts(): (string | null)[] {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe('AppRoutes', () => {
   it.each(ROUTES)(
-    'renders the $heading page at $path with only its nav link active',
-    ({ path, heading, label }) => {
+    'renders the $heading page at $path with exactly one h1 and one main',
+    ({ path, heading }) => {
       renderAt(path);
 
       expect(headingTexts()).toStrictEqual([heading]);
-      expect(screen.getByRole('main')).toBeTruthy();
-
-      for (const route of ROUTES) {
-        const link = screen.getByRole('link', { name: route.label });
-        expect(link.getAttribute('aria-current')).toBe(route.label === label ? 'page' : null);
-      }
+      expect(screen.getAllByRole('main')).toHaveLength(1);
+      expect(screen.getAllByRole('link').map((link) => link.textContent)).toStrictEqual(NAV_LABELS);
     },
   );
 
-  it('renders Not found for an unknown path and keeps the four-item navigation', () => {
+  it.each(ROUTES)(
+    'marks only the $current nav link as aria-current="page" on $path',
+    ({ path, current }) => {
+      renderAt(path);
+
+      const marked = screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page');
+      expect(marked.map((link) => link.textContent)).toStrictEqual(
+        current === null ? [] : [current],
+      );
+    },
+  );
+
+  it('renders Not found with the seven-item navigation for an unknown path', () => {
     renderAt('/nope');
 
     expect(headingTexts()).toStrictEqual(['Not found']);
@@ -56,53 +100,16 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('main')).toBeTruthy();
   });
 
-  it.each([
-    '/plan/',
-    '/reviews/',
-    '/settings/',
-    '/plan/extra',
-    '/plan/deep/nested',
-    '/nope/deeper',
-  ])('renders a single shell page for boundary path %s', (path) => {
-    renderAt(path);
-
-    const headings = headingTexts();
-    expect(headings).toHaveLength(1);
-    expect(['Home', 'Plan', 'Reviews', 'Settings', 'Not found']).toContain(headings[0]);
-    expect(screen.getAllByRole('link')).toHaveLength(4);
-    expect(screen.getByRole('main')).toBeTruthy();
-  });
-
-  it.each([
-    { path: '/', heading: 'Home', current: 'Home' },
-    { path: '/plan', heading: 'Plan', current: 'Plan' },
-    { path: '/reviews', heading: 'Reviews', current: 'Reviews' },
-    { path: '/settings', heading: 'Settings', current: 'Settings' },
-    { path: '/plan/', heading: 'Plan', current: 'Plan' },
-    { path: '/reviews/', heading: 'Reviews', current: 'Reviews' },
-    { path: '/settings/', heading: 'Settings', current: 'Settings' },
-    { path: '/PLAN', heading: 'Plan', current: 'Plan' },
-    { path: '/nope', heading: 'Not found', current: null },
-    { path: '/nope/deeper', heading: 'Not found', current: null },
-    { path: '/plan/extra', heading: 'Not found', current: null },
-    { path: '/plan/deep/nested', heading: 'Not found', current: null },
-  ])(
-    'REQ-F04-10: $path renders $heading and marks exactly $current as aria-current="page"',
-    ({ path, heading, current }) => {
+  it.each(['/plan/', '/settings/', '/trends/', '/plan/extra', '/plan/deep/nested', '/nope/deeper'])(
+    'renders a single shell page for boundary path %s',
+    (path) => {
       renderAt(path);
 
-      expect(headingTexts()).toStrictEqual([heading]);
-
-      const links = screen.getAllByRole('link');
-      const marked = links.filter((link) => link.getAttribute('aria-current') === 'page');
-      const styled = links.filter((link) => link.className.includes('bg-slate-900 text-white'));
-
-      expect(marked.map((link) => link.textContent)).toStrictEqual(
-        current === null ? [] : [current],
-      );
-      expect(styled.map((link) => link.textContent)).toStrictEqual(
-        current === null ? [] : [current],
-      );
+      const headings = headingTexts();
+      expect(headings).toHaveLength(1);
+      expect(headings[0]).not.toBeNull();
+      expect(screen.getAllByRole('link')).toHaveLength(7);
+      expect(screen.getAllByRole('main')).toHaveLength(1);
     },
   );
 
@@ -111,8 +118,8 @@ describe('AppRoutes', () => {
       vi.spyOn(console, method),
     );
     try {
-      for (const path of ['/', '/plan', '/reviews', '/settings', '/nope']) {
-        renderAt(path);
+      for (const route of ROUTES) {
+        renderAt(route.path);
         cleanup();
       }
       for (const spy of spies) {
@@ -129,6 +136,6 @@ describe('AppRoutes', () => {
     render(<App />);
 
     expect(headingTexts()).toStrictEqual(['Home']);
-    expect(screen.getAllByRole('link')).toHaveLength(4);
+    expect(screen.getAllByRole('link')).toHaveLength(7);
   });
 });

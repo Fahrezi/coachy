@@ -1,0 +1,291 @@
+/**
+ * F01 — route tree, seven-link nav, honest stubs, 375 px/44 px and a11y
+ * (AC-F01-4, AC-F01-5, AC-F01-6, AC-F01-9; REQ-F01-4, REQ-F01-5, REQ-F01-6,
+ * REQ-F01-9; DR-110 D/F).
+ *
+ * Renders the real `AppRoutes` inside `MemoryRouter` with injected services and
+ * asserts the contract across every route: one h1 inside the single `<main>`,
+ * exactly the seven primary nav links in order, aria-current only on the
+ * matching primary link, honest F0N stub lines, no fake data, 44 px targets
+ * with a wrapping nav at 375 px, dark: classes and no theme toggle, and no
+ * network call beyond Home's same-origin `/api/health`.
+ */
+/** @vitest-environment jsdom */
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { AppRoutes } from '../../../apps/web/src/App';
+import HomePage from '../../../apps/web/src/routes/HomePage';
+import { REVIEW_UI_EN } from '../../../apps/web/src/reviews/translation';
+import { UI_TRANSLATION_EN } from '../../../apps/web/src/ui/translation';
+import {
+  createFakeAdapter,
+  makeReviewServices,
+  makeServices,
+  XSS_IMG,
+  XSS_PAYLOAD,
+} from './f01-fixtures';
+
+const SERVICES = makeServices(createFakeAdapter().adapter);
+
+const PRIMARY_ROUTES = [
+  ['/', 'Home'],
+  ['/plan', 'Plan'],
+  ['/trends', 'Trends'],
+  ['/advice', 'Advice'],
+  ['/strength', 'Strength'],
+  ['/fitness', 'Fitness'],
+  ['/settings', 'Settings'],
+] as const;
+
+const SECONDARY_ROUTES = [
+  ['/onboarding', 'Onboarding'],
+  ['/activity/01J000000000000000000000A1', 'Activity'],
+  ['/reviews', 'Reviews'],
+] as const;
+
+const ALL_ROUTES = [...PRIMARY_ROUTES, ...SECONDARY_ROUTES, ['/nope', 'Not found']] as const;
+
+const NAV = [
+  { label: 'Home', href: '/' },
+  { label: 'Plan', href: '/plan' },
+  { label: 'Trends', href: '/trends' },
+  { label: 'Advice', href: '/advice' },
+  { label: 'Strength', href: '/strength' },
+  { label: 'Fitness', href: '/fitness' },
+  { label: 'Settings', href: '/settings' },
+];
+
+const STUB_LINES: readonly (readonly [string, string])[] = [
+  ['/trends', UI_TRANSLATION_EN.common.arrivesInFeature.trends],
+  ['/advice', UI_TRANSLATION_EN.common.arrivesInFeature.advice],
+  ['/strength', UI_TRANSLATION_EN.common.arrivesInFeature.strength],
+  ['/fitness', UI_TRANSLATION_EN.common.arrivesInFeature.fitness],
+  ['/onboarding', UI_TRANSLATION_EN.common.arrivesInFeature.onboarding],
+  ['/activity/unknown-id', UI_TRANSLATION_EN.common.arrivesInFeature.activity],
+];
+
+function stubHealthFetch() {
+  const fetchMock = vi.fn(
+    async () =>
+      new Response(JSON.stringify({ status: 'ok', service: 'coach-api' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function renderAt(path: string): ReturnType<typeof render> {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes services={SERVICES} />
+    </MemoryRouter>,
+  );
+}
+
+function navLinks(): HTMLAnchorElement[] {
+  return within(screen.getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel }))
+    .getAllByRole('link')
+    .map((link) => link as HTMLAnchorElement);
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('AC-F01-4 — every route renders the shell, one h1 inside one main and the seven-link nav', () => {
+  it('all routes render one h1 inside the single main with the seven nav links', () => {
+    stubHealthFetch();
+    for (const [path, heading] of ALL_ROUTES) {
+      const { container } = renderAt(path);
+      expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
+        heading,
+      ]);
+      expect(screen.getAllByRole('main')).toHaveLength(1);
+      const main = screen.getByRole('main');
+      expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(container.querySelectorAll('nav a')).toHaveLength(7);
+      expect(navLinks().map((link) => link.textContent)).toEqual(NAV.map((item) => item.label));
+      cleanup();
+    }
+  });
+
+  it('marks aria-current="page" only on the matching primary link', () => {
+    stubHealthFetch();
+    for (const [path, heading] of ALL_ROUTES) {
+      renderAt(path);
+      const current = navLinks().filter((link) => link.getAttribute('aria-current') === 'page');
+      const expected = PRIMARY_ROUTES.some(([p]) => p === path) ? [heading] : [];
+      expect(current.map((link) => link.textContent)).toEqual(expected);
+      for (const link of navLinks()) {
+        const value = link.getAttribute('aria-current');
+        expect(value === null || value === 'page').toBe(true);
+      }
+      cleanup();
+    }
+  });
+
+  it('renders the seven primary links in contract order with the translated label and href', () => {
+    stubHealthFetch();
+    const { container } = renderAt('/');
+    expect(
+      navLinks().map((link) => ({ label: link.textContent, href: link.getAttribute('href') })),
+    ).toEqual(NAV);
+    expect(screen.getByRole('banner').textContent).toContain(UI_TRANSLATION_EN.common.appName);
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+  });
+
+  it('unknown paths render Not found with the nav and no current link', () => {
+    stubHealthFetch();
+    renderAt('/does-not-exist/deeper');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Not found');
+    expect(navLinks()).toHaveLength(7);
+    expect(navLinks().filter((link) => link.getAttribute('aria-current') === 'page')).toHaveLength(
+      0,
+    );
+    expect(screen.getByRole('main').textContent).toContain(UI_TRANSLATION_EN.common.notFoundBody);
+  });
+});
+
+describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is safe', () => {
+  it('renders the translation-file F0N line and no fake data on every stub', () => {
+    stubHealthFetch();
+    for (const [path, line] of STUB_LINES) {
+      renderAt(path);
+      const mainText = screen.getByRole('main').textContent ?? '';
+      expect(mainText).toContain(line);
+      expect(mainText).not.toMatch(/later phase/i);
+      expect(mainText).not.toMatch(/\b\d+(?:\.\d+)?\s*(?:km|mi|bpm|kg|min\/km)\b/i);
+      expect(mainText).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+      expect(mainText).not.toMatch(/\bSynthetic\b/);
+      cleanup();
+    }
+  });
+
+  it('an unknown or hostile activity id renders the honest not-found line with no dangerous element', () => {
+    stubHealthFetch();
+    for (const payload of [XSS_PAYLOAD, XSS_IMG]) {
+      const { container } = renderAt(`/activity/${encodeURIComponent(payload)}`);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
+      const status = screen.getByRole('status');
+      expect(status.textContent).toBe(UI_TRANSLATION_EN.common.activityUnknown);
+      expect(container.querySelector('script')).toBeNull();
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('[onerror]')).toBeNull();
+      expect(container.textContent).toContain(UI_TRANSLATION_EN.common.activityUnknown);
+      cleanup();
+    }
+  });
+});
+
+describe('AC-F01-4/AC-F01-9 — 375 px, 44 px targets, dark/light and a11y', () => {
+  it('every nav link is at least 44 px tall and the nav wraps at 375 px', () => {
+    stubHealthFetch();
+    const { container } = renderAt('/');
+    const list = container.querySelector('nav ul');
+    expect(list?.className).toContain('flex-wrap');
+    for (const link of navLinks()) {
+      expect(link.className).toContain('min-h-11');
+      expect(link.className).not.toMatch(/(?:min-|max-)?w-\[\d{3,}px\]/);
+    }
+    expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[\d{3,}px\]/);
+    expect(container.querySelector('[style*="width"]')).toBeNull();
+  });
+
+  it('the shell uses dark: classes, has no theme toggle and stores no theme preference', () => {
+    stubHealthFetch();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const { container } = renderAt('/settings');
+    expect(container.querySelector('header')?.className).toContain('dark:');
+    expect(container.querySelector('main')?.className ?? '').not.toMatch(/theme/i);
+    expect(screen.queryByRole('button', { name: /theme|dark|light/i })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /theme|dark|light/i })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /theme|dark|light/i })).toBeNull();
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('the nav is the only navigation landmark, labelled and with keyboard-focusable anchors', () => {
+    stubHealthFetch();
+    renderAt('/plan');
+    const nav = screen.getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel });
+    expect(nav.tagName).toBe('NAV');
+    for (const link of navLinks()) {
+      expect(link.getAttribute('href')).not.toBeNull();
+      expect(link.tabIndex).toBe(0);
+    }
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+  });
+});
+
+describe('AC-F01-2 — HomePage keeps one h1, the health probe and the pending-review card', () => {
+  it('renders the health probe and the review card without constructing services in render', async () => {
+    const fetchMock = stubHealthFetch();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <HomePage services={makeReviewServices()} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
+      'Home',
+    ]);
+    await waitFor(() => {
+      expect(screen.getByText(REVIEW_UI_EN.homeCard.empty)).toBeTruthy();
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toContain('API: ok');
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/health');
+  });
+});
+
+describe('AC-F01-6/AC-F01-9 — no AI surface, only the same-origin health probe, silent render', () => {
+  it('no route renders an AI tab/route/setting or a gateway/provider string', () => {
+    stubHealthFetch();
+    for (const [path] of ALL_ROUTES) {
+      const { container } = renderAt(path);
+      const text = container.textContent ?? '';
+      expect(text).not.toMatch(/gateway|openai|api[ _-]?key|provider key/i);
+      const links = Array.from(container.querySelectorAll('nav a')).map(
+        (link) => link.getAttribute('href') ?? '',
+      );
+      for (const href of links) {
+        expect(href).not.toMatch(/\/(?:ai|coach)\b/i);
+      }
+      expect(container.querySelectorAll('[data-ai], [data-coach]')).toHaveLength(0);
+      cleanup();
+    }
+    const settings = renderAt('/settings');
+    const staticLine = UI_TRANSLATION_EN.settings.aiNotInBuild;
+    expect(settings.container.textContent?.split(staticLine).length).toBe(2);
+  });
+
+  it('rendering every route makes no network call except Home /api/health and logs nothing', async () => {
+    const fetchMock = stubHealthFetch();
+    const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      vi.spyOn(console, method),
+    );
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+
+    for (const [path] of ALL_ROUTES) {
+      renderAt(path);
+      await waitFor(() => {
+        expect(screen.getByRole('main')).toBeTruthy();
+      });
+      cleanup();
+    }
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/health');
+    expect(setItem).not.toHaveBeenCalled();
+    for (const spy of consoleSpies) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+  });
+});

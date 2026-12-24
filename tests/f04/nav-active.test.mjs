@@ -5,13 +5,21 @@
  * Requirement: the nav marks `aria-current="page"` (and the active styling
  * `bg-slate-900 text-white`) on exactly the link matching the rendered page,
  * and on no link when `Not found` is rendered.
- *   - canonical `/`, `/plan`, `/reviews`, `/settings`: matching link current.
- *   - trailing slash `/plan/`, `/reviews/`, `/settings/`: page renders and the
+ *   - canonical primary routes `/`, `/plan`, `/trends`, `/advice`, `/strength`,
+ *     `/fitness`, `/settings`: matching link current.
+ *   - trailing slash `/plan/`, `/trends/`, `/settings/`: page renders and the
  *     matching link stays current.
- *   - case variants `/PLAN`, `/PLAN/`, `/Reviews` that render a page: matching
+ *   - case variants `/PLAN`, `/PLAN/`, `/Trends` that render a page: matching
  *     link stays current.
  *   - `/nope`, `/nope/deeper`, `/plan/extra`, `/plan/deep/nested` and every
  *     other path that renders `Not found`: no link current, no active class.
+ *   - secondary paths outside the primary nav (`/reviews`, `/onboarding`,
+ *     `/activity/:activityId`, `/Reviews`): no link current, no active class.
+ *
+ * Phase 09 F01 re-pin (DR-110 D / DR-111 C, QA-owned, exact and stricter): the
+ * nav is the seven primary links Home, Plan, Trends, Advice, Strength, Fitness,
+ * Settings; `/reviews` moved out of the primary nav and is pinned as a
+ * secondary path that marks no link current.
  *
  * Run: node --test tests/f04/*.test.mjs
  */
@@ -22,13 +30,24 @@ import { runHomeProbe } from './helpers.mjs';
 const NAV = [
   { label: 'Home', href: '/', title: 'Home' },
   { label: 'Plan', href: '/plan', title: 'Plan' },
-  { label: 'Reviews', href: '/reviews', title: 'Reviews' },
+  { label: 'Trends', href: '/trends', title: 'Trends' },
+  { label: 'Advice', href: '/advice', title: 'Advice' },
+  { label: 'Strength', href: '/strength', title: 'Strength' },
+  { label: 'Fitness', href: '/fitness', title: 'Fitness' },
   { label: 'Settings', href: '/settings', title: 'Settings' },
 ];
 
-const CANONICAL = { '/': 'Home', '/plan': 'Plan', '/reviews': 'Reviews', '/settings': 'Settings' };
-const TRAILING = { '/plan/': 'Plan', '/reviews/': 'Reviews', '/settings/': 'Settings' };
-const CASE_VARIANTS = { '/PLAN': 'Plan', '/PLAN/': 'Plan', '/Reviews': 'Reviews' };
+const CANONICAL = {
+  '/': 'Home',
+  '/plan': 'Plan',
+  '/trends': 'Trends',
+  '/advice': 'Advice',
+  '/strength': 'Strength',
+  '/fitness': 'Fitness',
+  '/settings': 'Settings',
+};
+const TRAILING = { '/plan/': 'Plan', '/trends/': 'Trends', '/settings/': 'Settings' };
+const CASE_VARIANTS = { '/PLAN': 'Plan', '/PLAN/': 'Plan', '/Trends': 'Trends' };
 const NOT_FOUND_PATHS = [
   '/nope',
   '/nope/deeper',
@@ -37,11 +56,18 @@ const NOT_FOUND_PATHS = [
   '/reviews/extra',
   '/settings/a/b',
 ];
+const SECONDARY_PATHS = [
+  '/reviews',
+  '/onboarding',
+  '/activity/01J000000000000000000000A1',
+  '/Reviews',
+];
 const ALL_PATHS = [
   ...Object.keys(CANONICAL),
   ...Object.keys(TRAILING),
   ...Object.keys(CASE_VARIANTS),
   ...NOT_FOUND_PATHS,
+  ...SECONDARY_PATHS,
 ];
 
 let probe;
@@ -120,11 +146,11 @@ describe('REQ-F04-10 nav contract is unchanged', () => {
     nav = probe.report.nav;
   });
 
-  it('every path renders one <main> and exactly the four contracted nav links', () => {
+  it('every path renders one <main> and exactly the seven contracted nav links', () => {
     for (const routePath of ALL_PATHS) {
       const entry = fact(routePath);
       assert.equal(entry.settled.mainCount, 1, `${routePath} must render exactly one <main>`);
-      assert.equal(entry.settled.navLinks.length, 4, `${routePath} must render four nav links`);
+      assert.equal(entry.settled.navLinks.length, 7, `${routePath} must render seven nav links`);
       assert.deepEqual(
         entry.settled.navLinks.map((link) => ({ label: link.text, href: link.href })),
         NAV.map((entry_) => ({ label: entry_.label, href: entry_.href })),
@@ -210,6 +236,21 @@ describe('REQ-F04-10 Not found renders with no current link and no active class'
       );
     }
   });
+});
+
+describe('REQ-F04-10 secondary paths outside the primary nav mark no link current', () => {
+  before(() => {
+    probe = runHomeProbe();
+    nav = probe.report.nav;
+  });
+
+  for (const routePath of SECONDARY_PATHS) {
+    it(`${routePath} renders one heading and marks no nav link current`, () => {
+      const entry = fact(routePath);
+      assert.equal(entry.settled.h1.length, 1, `${routePath} must render one h1`);
+      assertNoLinkCurrent(routePath);
+    });
+  }
 });
 
 describe('REQ-F04-10 active state never leaks between renders', () => {

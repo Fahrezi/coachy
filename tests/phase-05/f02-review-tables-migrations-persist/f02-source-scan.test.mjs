@@ -695,11 +695,18 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
     }
 
     assert.deepStrictEqual(storageImporters.sort(), [
+      'apps/web/src/App.test.tsx',
+      'apps/web/src/app/services.test.tsx',
+      'apps/web/src/app/services.tsx',
+      'apps/web/src/app/useResource.test.tsx',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
       'apps/web/src/reviews/services.tsx',
       'apps/web/src/reviews/store.test.ts',
       'apps/web/src/reviews/store.ts',
+      'apps/web/src/routes/SettingsPage.test.tsx',
+      'apps/web/src/routes/SettingsPage.tsx',
+      'apps/web/src/routes/pages.test.tsx',
       'apps/web/src/storage/localDb.ts',
     ]);
   });
@@ -775,19 +782,39 @@ describe('AC-F02-9 / AC-F02-10 — Settings page pins', () => {
   const raw = readRaw(SETTINGS_PAGE);
   const code = stripComments(raw);
 
-  it('renders exactly one role="status" region', () => {
+  it('renders the one persistence status region plus the real action status regions', () => {
     const regions = raw.match(/role=(?:"status"|'status'|\{\s*['"]status['"]\s*\})/g) ?? [];
 
-    assert.equal(regions.length, 1, 'exactly one role="status" element');
+    // Phase 09 F01 re-pin (DR-110 / DR-111 C, QA-owned, exact and stricter): the
+    // real Settings screen keeps the single persistence denial region
+    // (`storageDenied`, role="status") and adds one success status per action
+    // (export, import, delete-all, units, timezone) — six literal status regions
+    // in source; the dynamic one-at-a-time projection is pinned by
+    // `f02-persist-banner.test.mjs`.
+    assert.equal(regions.length, 6, 'one persistence denial + five action success status regions');
+    assert.match(
+      code,
+      /role="status"[\s\S]{0,160}UI_TRANSLATION_EN\.settings\.storageDenied/,
+      'the persistence denial region must render the translated banner text',
+    );
   });
 
-  it(`carries the fixed banner text exactly once, byte-identical`, () => {
+  it(`carries the fixed banner text exactly once, byte-identical, in the Phase 9 translation`, () => {
     const occurrences = webSourceFiles().filter((file) =>
       readSource(join(WEB_SRC, file)).includes(BANNER_TEXT),
     );
 
-    assert.deepStrictEqual(occurrences, ['routes/SettingsPage.tsx']);
-    assert.equal(readSource(SETTINGS_PAGE).split(BANNER_TEXT).length - 1, 1);
+    assert.deepStrictEqual(occurrences, ['ui/translation.ts']);
+    assert.equal(
+      readSource(join(WEB_SRC, 'ui', 'translation.ts')).split(BANNER_TEXT).length - 1,
+      1,
+    );
+    assert.equal(readSource(SETTINGS_PAGE).split(BANNER_TEXT).length - 1, 0);
+    assert.match(
+      code,
+      /storageDenied/,
+      'SettingsPage must render the translated persist-denied banner',
+    );
   });
 
   it('renders the banner text as literal text, never as HTML', () => {
@@ -813,28 +840,47 @@ describe('AC-F02-9 / AC-F02-10 — Settings page pins', () => {
     );
   });
 
-  it('keeps the existing page contract: one h1, the placeholder copy, no new controls', () => {
+  it('replaces the placeholder: one h1, translated copy, real controls, no unsafe sink', () => {
     assert.equal((code.match(/<h1\b/g) ?? []).length, 1, 'exactly one h1');
-    assert.match(code, /Settings arrive in a later phase/, 'the placeholder copy must remain');
+    assert.doesNotMatch(
+      code,
+      /Settings arrive in a later phase/,
+      'the Phase 01/05 placeholder copy must be gone (Phase 09 F01 real Settings screen)',
+    );
+    assert.match(code, /UI_TRANSLATION_EN/, 'every string comes from the Phase 9 translation file');
+    assert.match(code, /<button\b/, 'the real Settings screen renders its action buttons');
+    assert.match(code, /<input\b/, 'the real Settings screen renders its file/timezone inputs');
     for (const [pattern, label] of [
-      [/<button\b/, 'a button'],
-      [/<form\b/, 'a form'],
-      [/<input\b/, 'an input'],
-      [/<a\b/, 'an anchor'],
       [/\bdata-testid\b/, 'a data-testid'],
       [/\bconsole\s*\./, 'console output'],
       [/\bfetch\s*\(/, 'a network call'],
       [/\blocalStorage\b|\bsessionStorage\b/, 'browser storage'],
+      [/dangerouslySetInnerHTML|\.innerHTML\b/, 'an HTML sink'],
+      [/(^|[^.\w])eval\s*\(|\bnew\s+Function\s*\(/, 'dynamic code'],
+      [/\bdocument\.write\s*\(/, 'document.write'],
     ]) {
-      assert.equal(pattern.test(code), false, `the banner must add no ${label}`);
+      assert.equal(pattern.test(code), false, `SettingsPage must not add ${label}`);
     }
   });
 
-  it('adds no route or nav entry: App.tsx keeps exactly the four pages plus the fallback', () => {
+  it('adds the Phase 09 routes: App.tsx carries the eleven contracted paths in order', () => {
     const appSource = readSource(join(WEB_SRC, 'App.tsx'));
     const paths = [...appSource.matchAll(/<Route\s+path="([^"]*)"/g)].map((match) => match[1]);
 
-    assert.deepStrictEqual(paths, ['/', '/plan', '/reviews', '/settings', '*']);
+    // Phase 09 F01 re-pin (DR-110 D / DR-111 C, QA-owned, exact and stricter).
+    assert.deepStrictEqual(paths, [
+      '/',
+      '/plan',
+      '/activity/:activityId',
+      '/trends',
+      '/advice',
+      '/strength',
+      '/fitness',
+      '/settings',
+      '/onboarding',
+      '/reviews',
+      '*',
+    ]);
   });
 });
 
@@ -857,6 +903,9 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
     // two MIT parser libraries. Every previous name stays and the set is pinned
     // exactly, so no further dependency may appear.
     assert.deepStrictEqual(Object.keys(webManifest.dependencies ?? {}).sort(), [
+      '@coach/coach-engine',
+      '@coach/fitness',
+      '@coach/planner',
       '@coach/shared',
       '@coach/storage',
       'fast-xml-parser',
@@ -887,7 +936,7 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
     assert.equal(webManifest.optionalDependencies, undefined);
   });
 
-  it('apps/web keeps the same scripts and only the two DR-74 workspace links', () => {
+  it('apps/web keeps the same scripts and exactly the five DR-74 + Phase 09 workspace links', () => {
     assert.deepStrictEqual(webManifest.scripts, {
       build: 'vite build',
       deploy: 'wrangler pages deploy dist',
@@ -898,12 +947,20 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
     for (const section of ['dependencies', 'devDependencies']) {
       const names = Object.keys(webManifest[section] ?? {});
 
-      // Phase 06 QA-only re-pin (DR-74 §A item 3 / §D, DR-76 item 2): exactly
-      // two `workspace:*` links are sanctioned, both in `dependencies`, with no
+      // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact):
+      // five `workspace:*` links are sanctioned, all in `dependencies`, with no
       // `link:`/`file:` protocol anywhere.
       assert.deepStrictEqual(
         names.filter((name) => name.startsWith('@coach/')).sort(),
-        section === 'dependencies' ? ['@coach/shared', '@coach/storage'] : [],
+        section === 'dependencies'
+          ? [
+              '@coach/coach-engine',
+              '@coach/fitness',
+              '@coach/planner',
+              '@coach/shared',
+              '@coach/storage',
+            ]
+          : [],
       );
       for (const name of names) {
         assert.equal(
@@ -918,7 +975,13 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
         .filter(([, range]) => /^workspace:/.test(String(range)))
         .map(([name, range]) => `${name}=${range}`)
         .sort(),
-      ['@coach/shared=workspace:*', '@coach/storage=workspace:*'],
+      [
+        '@coach/coach-engine=workspace:*',
+        '@coach/fitness=workspace:*',
+        '@coach/planner=workspace:*',
+        '@coach/shared=workspace:*',
+        '@coach/storage=workspace:*',
+      ],
     );
   });
 });

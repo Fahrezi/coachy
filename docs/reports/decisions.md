@@ -6053,3 +6053,222 @@ moves.
   no code, test, config or git write. This record touches only the phase report/gate, `state.md`,
   `status.md`, `backlog.md`, `owner-actions.md`, `time-log.md`, this file and
   `memory-bank/{activeContext,progress}.md`.
+
+## DR-107: Phase 09 scope and card split — onboarding + dashboard UI + 7E, UI only, four cards
+
+- **A. Scope (2026-12-23).** Phase 09 is the M1 UI phase: `apps/web` only. In scope: onboarding wizard
+  steps 1-6 (goal, current fitness, availability, feasibility, template pick/upload + preview +
+  validation, plan preview), the screens Home, Plan, Activity detail, Trends, Strength log, Fitness,
+  Settings, **Advice** (rule-based, replaces the Coach tab per roadmap §4), the Review 7E displays
+  (Plan/Activity review markers; Trends felt-strength/RPE chart, pain map + timeline, challenge
+  frequency, per-exercise progress, readiness history; Advice tab with why + Accept/Reject/Undo; the
+  optional Sunday weekly review card), and a labelled Appendix A demo profile. **Out of scope, by
+  decision not omission:** Coach/AI tab, any AI call, gateway URL or AI setting (`FLAGS.ai_coach`
+  stays `false`), steps 7-9 of the wizard (Drive, Calendar, AI), Phase 11's demo-data generator,
+  `packages/**`, `apps/api/**`, `db/**`, `templates/**`, `README.md`.
+- **B. Cards (4, sequential F01 → F02 → F03 → F04, each its own gate, rework budget 3).**
+  **F01** app foundation (3 workspace links, `AppServices` seam + resource hook, route tree/nav, UI
+  primitives + translation, `ai_coach` flag, real Settings screen, `HomePage` render-body fix
+  `B-07-07`). **F02** onboarding wizard 1-6 + Fitness screen (edit results, re-baseline preview) +
+  demo profile. **F03** Home + Advice tab + engine integration (context builder, `evaluate` → advice
+  and adjustment records, Accept/Reject/Undo with diff). **F04** Plan, Activity detail, Strength log,
+  Trends and the 7E displays + Sunday weekly review card. QA authoring runs in parallel with each
+  developer build (`execution-rules.md`).
+- **C. Owner-overridable.** Every clause above is owner-overridable at the phase review (`OA-12`).
+
+## DR-108: Phase 09 dependencies — three internal workspace links in `apps/web`, **no new external dependency**
+
+- **A. Added (workspace only, `workspace:*`).** `apps/web/package.json` gains `@coach/fitness`,
+  `@coach/planner`, `@coach/coach-engine`. Justification: onboarding and Trends must call
+  `selectBaselineVdot`, `trainingPaces`, `feasibility`, `rebaselinePlan`, `diffPlans`,
+  `generatePlan`, `parseTemplate` (`@coach/fitness`, `@coach/planner`) and `evaluate`,
+  `computeReadiness`, `applyAdjustment`, `undoAdjustment`, `validateAdjustment`, `RULES`
+  (`@coach/coach-engine`); re-implementing any of them in the UI is forbidden (AGENTS.md invariants,
+  `plan.md` §"Derivations"). `pnpm-lock.yaml` changes in the `apps/web` importer only.
+- **B. Deliberately NOT added.** **TanStack Query** (build plan Phase 9 names it): an external
+  runtime dependency with a lockfile + allowlist change for what Phase 09 needs from it — one
+  cancellation-safe `useResource` hook (~40 lines) over `StorageAdapter` (DR-110). **No chart
+  library**: SVG chart primitives inside `ChartFrame`, following the Phase 7 `ExerciseChart` pattern.
+  **No date, i18n, form or router dependency.** No `@testing-library/user-event`, no Playwright
+  (DR-109).
+- **C. Pre-authorized pin updates (QA-owned, exact and additive only — no assertion removed, none
+  widened):** `tests/f01/lib.mjs` (`DR06_APP_DEPS.web` and `DR74_APP_DEPS_WEB` gain the three
+  workspace names), `tests/f01/workspace-contract.test.mjs`, `tests/f04/dependency-contract.test.mjs`
+  (the `dexie`-forbidden arm stays), the `apps/web` importer arm of any lockfile pin, and any README
+  inventory pin that counts `apps/web` files. Owner-overridable: adding TanStack Query or Playwright
+  at review costs the same class of pin change plus a lockfile change.
+
+## DR-109: **No Playwright in Phase 09** — smoke coverage stays Vitest + jsdom; root `test:e2e` placeholder untouched
+
+- **A. Decision.** Phase 09 adds **no browser harness**. `pnpm test:e2e` stays the Phase 1 placeholder
+  (`node scripts/test-e2e-placeholder.mjs`, one line, exit 0) and `tests/f07/e2e-placeholder.test.mjs`
+  keeps passing **unedited**. The build plan line "add Playwright smoke tests for onboarding, upload,
+  and plan view" is satisfied by **jsdom integration smoke tests** with `@testing-library/react`
+  (already installed): full onboarding from step 1 to a saved plan, template upload → preview →
+  validation → save, and the plan view, against fake services — the same substitution Phase 07 made
+  and the owner accepted (DR-85).
+- **B. Why (recorded so the owner can override).** Playwright is a new dev dependency plus a browser
+  download (hundreds of MB, network at install), a new CI step, and it invalidates a whole pin family
+  that exists to keep the placeholder honest: `tests/f07/e2e-placeholder.test.mjs` asserts the root
+  `test:e2e` script string, the single-line notice, the dependency-free/offline script source and the
+  "phase 1" wording; `tests/f01/lib.mjs` `ROOT_SCRIPTS['test:e2e']` pins the same string; the README
+  and phase-02/04/07 README pins mention it. The Phase 09 Step 7 budget (10 h) does not carry a
+  browser-harness migration on top of nine screens.
+- **C. Cost if overridden.** Add `@playwright/test` to root `devDependencies` (+ `playwright install`
+  in CI and on the owner machine), replace `scripts/test-e2e-placeholder.mjs` and the root script,
+  re-pin the f07 suite and `ROOT_SCRIPTS`, refresh the README lines, add an `e2e/` suite. PM estimate:
+  ~1.5-2 h plus network/browser install — recorded as backlog **`B-09-05`**, owner a later Playwright
+  milestone.
+- **D. Consequence.** `B-06-11` (real-browser `/plan` upload → preview → save against the real worker
+  + Dexie, plus the note-render pin) and `B-07-02` (real-browser run review ≤ 6 taps, strength session
+  ~1 minute, 44 px/375 px under a real layout engine, offline reload with an open draft) do **not**
+  close in Phase 09; their owner moves from "Phase 9" to **`B-09-05`** (a later Playwright milestone,
+  owner decision at review or Phase 11). Nothing in Phase 09 claims otherwise.
+
+## DR-110: Phase 09 UI plumbing defaults where the specs are silent
+
+- **A. `AppServices` seam** (`apps/web/src/app/services.tsx`): `{ adapter: StorageAdapter; now: () =>
+  string; timeZone: string }`, provider + `useAppServices` + `createBrowserAppServices` +
+  `getBrowserAppServices` lazy singleton — the DR-86 pattern. **No render body** constructs an
+  adapter, a clock or a store (fixes `B-07-07`). TanStack Query is replaced by `useResource<T>(load,
+  deps)` → `{ status: 'loading' | 'ready' | 'error' | 'empty', data, error, reload }`.
+- **B. Persistence without a schema change.** No new collection, no Dexie migration. `settings` →
+  `UserSettings`; **the `profile` collection holds both the `FitnessProfile` and the `Goal`** (the
+  adapter is generic; each read validates with its own zod schema and the newest `updatedAt` wins,
+  tie-break `id` ascending; a record validating as neither is ignored); `plans` → append-only plan
+  versions; `advice` → `Advice` (`source: 'engine'`); `adjustments` → `Adjustment`
+  (`status: 'proposed' | 'accepted' | 'rejected'`). **Templates are not stored**: the built-in
+  `templates/marathon-2day-v1.json` is imported once through
+  `apps/web/src/onboarding/builtinTemplates.ts` and validated with `parseTemplate`; if the
+  outside-root import breaks the build, a byte-identical copy under `apps/web/src/onboarding/` pinned
+  by a QA guard is the fallback (the dev report states which path was taken).
+- **C. Engine integration (F03).** One context builder `apps/web/src/advice/context.ts` feeds Home,
+  Advice and Trends; `template` is the built-in template when `plan.templateId` matches, else `null`.
+  `evaluate` runs on screen load and on `adapter.onChange`; **dedup** by `(ruleId, date,
+  plannedSessionId, activityId)` for advice and `(type, ruleId, targetWeekNo, targetSessionId, date)`
+  for adjustments, any status. **Accept** = `applyAdjustment` → new `plans` version + `accepted` +
+  `appliedAt`; a violation leaves the plan untouched and shows every `code`; Accept is disabled with a
+  text reason when `validateAdjustment` rejects. **Reject** = `rejected`, no plan write. **Undo** =
+  restore the previous `plans` row as a new version + back to `proposed` / `appliedAt: null`;
+  in-memory `AppliedAdjustment.diff` when present, else `diffPlans(previous, current)`.
+- **D. Routes and nav.** Routes `/`, `/plan`, `/activity/:activityId`, `/trends`, `/advice`,
+  `/strength`, `/fitness`, `/settings`, `/onboarding`, `/reviews`, `*`; nav = 7 primary links in that
+  order (Home, Plan, Trends, Advice, Strength, Fitness, Settings), `min-h-11`, wrapping at 375 px.
+  `/reviews` keeps the Phase 7 review flows (DR-84); `/plan` keeps the Phase 6 `ImportPanel` in a
+  labelled section. Supersedes DR-84's "no new nav entry" for Phase 09 only.
+- **E. AI.** `FLAGS = Object.freeze({ ai_coach: false })` in `apps/web/src/config/flags.ts`; no AI
+  tab, route, card, setting or gateway URL; Settings shows one static line ("AI coach is not part of
+  this build."); nothing writes an `ai` value beyond the `UserSettings` schema default. The wizard's
+  steps 7-9 are absent with one static note.
+- **F. Translation, theme, formatting.** One Phase 09 string file `apps/web/src/ui/translation.ts`
+  (English first, Indonesian-ready shape); review labels from `REVIEW_TRANSLATION_EN`. Dark/light
+  follows `prefers-color-scheme` via Tailwind `dark:` classes — **no toggle and no stored preference**
+  in Phase 09. Units and timezone come from `UserSettings`; `now` and the local date come from
+  `AppServices`; formatting delegates to `@coach/shared` units and date helpers.
+- **G. Demo profile.** Appendix A values as a labelled, synthetic "Load example profile (demo)" action
+  (onboarding step 1 and the Fitness screen). Not the Phase 11 generator; no seeded history.
+
+## DR-111: Phase 09 test layout, caps, pre-authorized QA pins and the phase-end pass
+
+- **A. Layout and caps (per `execution-rules.md`).** QA authoring runs in parallel with each developer
+  build; `tests/phase-09/fNN-*/**` + `tests/fixtures/phase-09/**`; **≤ 50 Vitest tests per feature**,
+  **≤ 15 `node --test` guard files per feature**; no mutation testing, no timezone matrix, no
+  per-feature fresh clone. Developer writes colocated `*.test.ts(x)`; QA writes acceptance only and
+  never edits production code.
+- **B. One phase-end pass after F04:** one cross-phase guard re-pin consolidation, **one** fresh clone
+  outside the repository, **one** full Phase 01-09 regression (isolated phase runners per DR-35 C /
+  `B-02-22`), then the phase report and gate. Stop for owner review.
+- **C. Pre-authorized pins (QA-owned; every one exact + stricter, nothing removed, lowered or
+  widened).** **Route/nav/placeholder pins broken by the new route tree and nav:** `tests/f03/helpers.mjs`,
+  `tests/f03/routes.test.mjs`, `tests/f03/viewport.test.mjs`, `tests/f03/source-guards.test.mjs`,
+  `tests/f03/build.test.mjs`, `tests/f04/helpers.mjs`, `tests/f04/nav-active.test.mjs`,
+  `tests/f04/source-guards.test.mjs`, `tests/f05/build-artifacts.test.mjs` (only if it enumerates
+  routes/assets), `tests/phase-05/f02-review-tables-migrations-persist/{f02-source-scan,f02-persist-banner}.test.mjs`,
+  `tests/phase-06/f03-import-ui/f03-source-pins.test.mjs`,
+  `tests/phase-06/f04-manual-entry-matching/f04-source-pins.test.mjs`,
+  `tests/phase-07/f01-review-data-seam/f01-{route-nav-pins,source-pins}.test.mjs`,
+  `tests/phase-07/f02-run-review/f02-source-pins.test.mjs`,
+  `tests/phase-07/f03-strength-logging/f03-source-pins.test.mjs`,
+  `tests/phase-07/f04-strength-review-followup/f04-source-pins.test.mjs`.
+  **Dependency pins broken by the three workspace links:** `tests/f01/lib.mjs`
+  (`DR06_APP_DEPS.web`, `DR74_APP_DEPS_WEB`), `tests/f01/workspace-contract.test.mjs`,
+  `tests/f04/dependency-contract.test.mjs`, any `apps/web` lockfile-importer arm. **Inventory pins:**
+  any README or guard that counts `apps/web/src` files. **Not pre-authorized:** `tests/f07/**`
+  (placeholder stays), `tests/f02/**`, every `packages/**` guard, and anything that would weaken a
+  privacy/no-network/no-AI assertion — those must stay green unedited.
+- **D. In-repo developer-owned pins** (updated inside the allowed files, not by QA):
+  `apps/web/src/{App,components/AppShell,routes/pages,routes/HomePage,routes/SettingsPage,source-scan}.test.tsx`.
+- **E. Interaction and time proxies.** "Onboarding under 5 minutes" = **≤ 60 interactions** from a
+  blank start with a minimal valid profile (pinned in the test name). "15 s / 60 s scripted" claims
+  stay interaction-count pins (DR-85). Wall-clock is not evidence in jsdom.
+
+## DR-112: Phase 09 backlog posture — what stays open, what is re-owned
+
+- **Open, re-owned (no Phase 09 action beyond the above):** `B-06-11` and `B-07-02` → owner
+  **`B-09-05`** (real-browser/Playwright milestone, DR-109 D); `B-07-07` → **closed in F01** when
+  `HomePage.tsx` moves its services out of the render body (the card names the file); `B-07-16`
+  (time-log discipline) is the standing rule for Phase 09's own log; `B-08-06` / `B-08-09`
+  (`ENGINE_CONFIG` threshold/pattern gap), `B-08-14` (`README.md` stale), `B-02-22` and `D-08-R-01`
+  (host-load timeout note) stay open with their existing owners.
+- **New, non-blocking:** `B-09-01` precedence/descope record for the TanStack Query line (DR-108 B);
+  `B-09-02` 2-year performance certification on a real phone profile stays a Phase 11 hardening item
+  (DR-113); `B-09-03` onboarding step persistence across a hard reload is proven by jsdom remount only
+  (no browser check, DR-109); `B-09-04` dark/light has no manual theme toggle (DR-110 F); `B-09-05`
+  the Playwright milestone (owner decision).
+- **Nothing reopens.** No Phase 01-08 item is reopened by Phase 09.
+
+## DR-113: Phase 09 performance measurement honesty (7E "2-year data renders within 1 second")
+
+- The 7E acceptance "a 2-year dataset renders within 1 second" is measured in the QA jsdom
+  environment on a deterministic 2-year fixture (104 weeks, ~200 activities, ~200 run reviews, ~100
+  strength reviews): `performance.now()` around the Trends render, three runs, **median reported**,
+  plus the DOM node count, plus a budget of **≤ 1000 ms** in that environment. jsdom is not a
+  mid-range phone, so Phase 09 claims only "≤ 1000 ms in the test environment"; a real-device
+  measurement is Phase 11 hardening (`B-09-02`). If the environment cannot meet 1000 ms, the dev/QA
+  report states the measured number and the PM records it as a backlog item rather than tuning the
+  fixture, the budget or the assertion (`AGENTS.md`: never weaken acceptance criteria).
+
+## DR-114: Phase 09 F01 gate — ACCEPT (rework loop 0), rule notes as-is, `B-07-07` closed
+
+- **Verdict.** F01 (app foundation) **ACCEPT at rework loop 0**: QA **PASS**, **0 defects**, **0
+  adaptations**; **AC-F01-1 … AC-F01-12 all PASS**; F01 Vitest **50/50** (5 files, cap 50) + F01
+  `node --test` pins **19/19 ×2** (2 files, cap 15); root `install --frozen-lockfile` / `lint` /
+  `format:check` / `build` 0, `typecheck` **8** `Done`, `pnpm test` **150 files / 2839 tests** under
+  `NODE_ENV` unset **and** `production`. Gate: `docs/reports/phase-09/features/F01-app-foundation-gate.md`.
+- **Rule notes as-is (recorded defaults, owner-overridable at review `OA-12`).** Import dry-run =
+  the validated `adapter.import()` summary counts (the adapter exposes no dry-run flag);
+  delete-all skips already-soft-deleted rows and reports live records removed (per-record `delete`
+  over `COLLECTION_NAMES` with `includeDeleted`, no `import`/`export` shortcut); timezone validated by
+  the bounded schema **plus** an IANA probe via the shared `toLocalDate`, one translated
+  `invalidTimezone` message and no write on failure (**Phase 9 half of `B-02-05` discharged**; the
+  AI-provider half stays open for Phase 21); `LoadDemoProfileStub` stays on Settings in DEV (DR-01
+  placeholder, real labelled demo profile in F02); browser timezone falls back to the runtime zone
+  until a stored `UserSettings.timezone` is read/saved.
+- **Pins: 26 `tests/**` files are re-pinned in the working tree (uncommitted), `+706 / −156`.** QA's
+  "no adaptations" means the pre-authorized re-pins were **already current in the working tree** and
+  measured green (19/19 ×2, root 2839 ×2); the dev report's line "No `tests/**` file is modified in the
+  working tree" is **wrong** (documentation-only, no rework — `B-09-07`, closed). The 26 files ride in
+  the F01 commit. **PM omission recorded:** twelve of them are outside DR-111 C's named list
+  (`tests/f03/{package-contract.test.mjs,probe/scenarios.tsx}`, `tests/f04/probe/home-scenarios.tsx`,
+  `tests/f05/{dependency-contract.test.mjs,shell-regression.test.mjs}`,
+  `tests/f06/{component,node-env-invariance,source-guards}.test.mjs`,
+  `tests/phase-02/f01-…/f01-workspace-manifest.test.mjs`,
+  `tests/phase-05/f01-…/f01-source-scan.test.mjs`, `tests/phase-05/f03-…/f03-source-scan.test.mjs`,
+  `tests/phase-06/f01-…/{f01-manifest-and-lockfile,f01-source-scan}.test.mjs`) but are the same class
+  (route/nav/placeholder copy, `apps/web` dependency allowlist + lockfile importer, `apps/web/src`
+  inventory), QA-owned, pin-only, `+1…+33` lines each, no `tests/f07/**`, `tests/f02/**`,
+  `packages/**` guard or privacy/no-network/no-AI assertion touched. **DR-111 C is read as the class of
+  pin, not only the enumerated paths**; the DR-111 B phase-end pass audits the diff exact/stricter
+  only. Any other pin change would still need PM.
+- **Closed.** **`B-07-07` CLOSED** at this gate — `HomePage.tsx` resolves the review services in an
+  effect (no store, adapter or clock in a render body) while keeping one `h1`, the health probe and
+  the pending-review card (QA source pins + the 9-test services/resource acceptance suite).
+- **Recorded.** Build baseline **973.70 → 994.20 KiB** (precache 8 entries; no byte pin exists, the
+  DR-111 B phase-end pass owns the record). DR-113 is measured at **F04**, not F01.
+- **New.** `B-09-06` = the F01 commit (`phase-09: app foundation [F01]`, explicit paths only, never
+  `git add -A`, keeping `.commandcode/taste/taste.md`, `.openidea/` and `phase-09/time-log.md` out).
+  `B-09-07` = the stale dev-report line plus the PM enumeration gap in DR-111 C (opened and closed,
+  documentation-only).
+- **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F01 of four
+  ACCEPT**, current feature **F02**, rework loop 0, not blocked, no escalation open. No code, test,
+  config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.

@@ -1,8 +1,36 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 08 `phase-08-engine`, COMPLETE, **`awaiting_owner`** (owner gate
-  **REQUIRED**; **`OA-11`**), `DR-106`, not blocked, no escalation open):** branch `phase-08-engine` at
-  HEAD **`e1cc151`** (`phase-08: guard allowlist consolidation and phase regression report [gate]` =
+- **Current (2026-12-23 — Phase 09 `phase-09-ui`, `in_progress`, **F01 of four ACCEPT**, current
+  feature **F02**, rework loop 0, not blocked, no escalation open, `DR-107 … DR-114`):** branch
+  `phase-09-ui` from `integration` at `d3e02e3`. **F01 gate ACCEPT (rework loop 0)** —
+  `docs/reports/phase-09/features/F01-app-foundation-gate.md` (**DR-114**): QA **PASS**, **0 defects**,
+  **0 adaptations**; **AC-F01-1 … AC-F01-12 all PASS**; F01 Vitest **50/50** (5 files, cap 50) + F01
+  `node --test` pins **19/19 ×2** (2 files, cap 15); root `install --frozen-lockfile` / `lint` /
+  `format:check` / `build` 0, `typecheck` **8** `Done`, `pnpm test` **150 files / 2839 tests** under
+  `NODE_ENV` unset and `production`; build precache 8 entries / **994.20 KiB** (was 973.70 — record
+  only, no byte pin). Shipped: the three `workspace:*` links (`@coach/fitness`, `@coach/planner`,
+  `@coach/coach-engine`, no external package, lockfile `apps/web` importer only); `AppServices`
+  provider/hook/factory/lazy singleton + cancellation-safe `useResource`; 11 routes + 7-link nav in
+  order (`min-h-11`, wrapping, `aria-current` on match only, one `h1` in one `<main>`); honest stub
+  pages; `FLAGS = Object.freeze({ ai_coach: false })` with no AI tab/route/setting/gateway URL and
+  `/api/health` as the only fetch site; real Settings screen (export, validated import counts,
+  two-step per-record delete-all, units, timezone, static AI line); UI primitives + `ChartFrame` +
+  formatters + one `ui/translation.ts`; `dark:` classes with no toggle/stored preference; barrel-only
+  `@coach/*` imports. **`B-07-07` CLOSED** (`HomePage` resolves the review services in an effect).
+  Notes ruled **as-is** (import dry-run = validated import summary counts; delete-all skips
+  already-soft-deleted rows; timezone IANA probe discharges the Phase 9 half of `B-02-05`;
+  `LoadDemoProfileStub` stays in DEV until F02; browser timezone fallback).
+  **26 `tests/**` pin files are re-pinned in the working tree (uncommitted, `+706 / −156`)**;
+  QA's "no adaptations" means they were already current and measured green, the dev report's "no
+  `tests/**` file is modified" is wrong (doc-only, `B-09-07` closed) and **twelve of the 26 sit
+  outside DR-111 C's named list (PM omission recorded; DR-111 C read as the class of pin, exact/
+  stricter only, audited at the DR-111 B phase-end pass)**. **F01 commit AUTHORIZED → `B-09-06`**
+  (explicit paths only incl. the 26 pin files, never `git add -A`; keep `.commandcode/taste/taste.md`,
+  `.openidea/` and `phase-09/time-log.md` out). Next: **F02 — onboarding wizard 1-6 + Fitness screen + labelled demo
+  profile**. No code, test, config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+- *(Superseded — Phase 08 `phase-08-engine`, COMPLETE, **`awaiting_owner`** (owner gate
+  **REQUIRED**; **`OA-11`**), `DR-106`, not blocked, no escalation open; kept as history):** branch
+  `phase-08-engine` at HEAD **`e1cc151`** (`phase-08: guard allowlist consolidation and phase regression report [gate]` =
   the QA re-pin diff + the regression report); features `51dc69d` F01 · `d6c8c29` F02 · `89f9de7` F03 ·
   `2166311` F04; range `4fdb887..2166311` = **157 files, +30 414 / −108**, plus the gate commit
   (`3 files, +283 / −17`). **4/4 features ACCEPT** — F01, F03, F04 at rework loop 0, **F02 at rework
@@ -3044,3 +3072,34 @@ than those are closed.
   `awaiting_owner` after F11 and the phase report.
 - Phase 02 is pure data code: no network, no UI, no Dexie, no secrets, no training data
   leaving the device.
+
+
+## Phase 09 (in progress — onboarding + dashboard UI + 7E, `apps/web` only)
+
+- **Plan (2026-12-23, PM):** `docs/reports/phase-09/plan.md`, `state.md` (status `in_progress`,
+  current feature F01), cards `features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
+  `F03-dashboard-home-advice.md`, `F04-plan-activity-trends-7e.md`. Branch `phase-09-ui` from
+  `integration` at `d3e02e3`; Phase 08 owner-approved 2026-12-23 (`OA-11` discharged; no tag).
+- **Decisions DR-107 … DR-113** (all owner-overridable at the phase review, `OA-12`): scope + four
+  cards (DR-107); three internal workspace links in `apps/web`, **no new external dependency** — no
+  TanStack Query (`useResource` hook instead), no chart library (DR-108, backlog `B-09-01`); **no
+  Playwright** — jsdom integration smoke tests, root `test:e2e` placeholder + `tests/f07/**` untouched,
+  `B-06-11`/`B-07-02` re-owned to `B-09-05` (DR-109); UI plumbing defaults — `AppServices` seam
+  `{ adapter, now, timeZone }`, no render-body construction (`B-07-07` fixed in F01), `profile`
+  collection holds both `FitnessProfile` and `Goal`, templates not stored (built-in JSON imported via
+  `builtinTemplates.ts` + `parseTemplate`), engine dedup + accept/reject/undo semantics, 7-item nav,
+  `FLAGS.ai_coach = false` with one static Settings line, wizard steps 7-9 absent, dark/light via
+  `prefers-color-scheme` only, Appendix A demo profile labelled (DR-110, `B-09-04`); test layout, caps
+  and the pre-authorized pin list (DR-111); backlog posture (DR-112, `B-09-01` … `B-09-05`); 2-year
+  render measured in jsdom with a ≤ 1000 ms budget and honest reporting (DR-113, `B-09-02`).
+- **Invariants to keep:** no AI/Coach tab, no AI call, no gateway URL, no AI setting; nothing leaves
+  the device (only the same-origin `/api/health` probe); `now`/timezone from `AppServices`; every
+  calculation from `@coach/fitness` / `@coach/planner` / `@coach/coach-engine`; all free text rendered
+  as text; 375 px, 44 px targets, keyboard, never color-only; one translation file
+  (`apps/web/src/ui/translation.ts`, review labels from `REVIEW_TRANSLATION_EN`).
+- **Pin risk (pre-authorized, DR-111):** the new route tree/nav and the removal of the Home/Settings
+  placeholder copy break the Phase 03/04 route+nav guards and the Phase 05/06/07 source pins; the three
+  `apps/web` workspace links break the dependency allowlists in `tests/f01/lib.mjs`
+  (`DR06_APP_DEPS.web`, `DR74_APP_DEPS_WEB`), `tests/f01/workspace-contract.test.mjs` and
+  `tests/f04/dependency-contract.test.mjs`. Every re-pin is exact + stricter; `tests/f07/**`, `tests/f02/**`
+  and every `packages/**` guard are **not** pre-authorized.

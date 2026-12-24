@@ -179,10 +179,31 @@ describe('AC-F03-11 — the /plan page and the route tree are unchanged', () => 
       (match) => match[1],
     );
 
-    assert.deepEqual(routePaths, ['/', '/plan', '/reviews', '/settings', '*']);
+    // Phase 09 F01 re-pin (DR-110 D / DR-111 C, QA-owned, exact and stricter):
+    // the route tree gains the contracted Phase 09 routes, including the one
+    // `/activity/:activityId` path parameter. No import/upload/manual route is
+    // added and the nav is exactly the seven primary links.
+    assert.deepEqual(routePaths, [
+      '/',
+      '/plan',
+      '/activity/:activityId',
+      '/trends',
+      '/advice',
+      '/strength',
+      '/fitness',
+      '/settings',
+      '/onboarding',
+      '/reviews',
+      '*',
+    ]);
+    assert.equal(
+      routePaths.filter((routePath) => /^\/activity\//.test(routePath)).length,
+      1,
+      'only the contracted /activity/:activityId route may carry the activity path',
+    );
     for (const routePath of routePaths) {
       assert.equal(
-        /import|upload|activity/i.test(routePath),
+        /import|upload|manual/i.test(routePath),
         false,
         `a new route "${routePath}" is out of scope (DR-75 item 10)`,
       );
@@ -190,7 +211,11 @@ describe('AC-F03-11 — the /plan page and the route tree are unchanged', () => 
 
     const shell = strippedSource('components/AppShell.tsx');
     const navTargets = [...shell.matchAll(/to:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    assert.deepEqual(navTargets, ['/', '/plan', '/reviews', '/settings'], 'nav entries');
+    assert.deepEqual(
+      navTargets,
+      ['/', '/plan', '/trends', '/advice', '/strength', '/fitness', '/settings'],
+      'nav entries',
+    );
   });
 });
 

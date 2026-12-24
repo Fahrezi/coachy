@@ -128,6 +128,14 @@ export const DR74_APP_DEPS_WEB = [
   '@coach/storage',
   'fit-file-parser',
   'fast-xml-parser',
+  // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact and
+  // additive): `apps/web` gains exactly the three internal workspace links the
+  // Phase 09 cards consume (`@coach/fitness`, `@coach/planner`,
+  // `@coach/coach-engine`), each `workspace:*`, no external package. The
+  // membership check is unchanged — no name outside this list is permitted.
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/coach-engine',
 ];
 
 /** DR-06 per-app dependency allowlist (runtime + dev combined), amended by DR-09. */

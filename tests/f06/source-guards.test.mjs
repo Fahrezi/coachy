@@ -358,6 +358,9 @@ describe('REQ-F06-8: no new dependency and no server/API change', () => {
     assert.deepEqual(
       runtime,
       [
+        '@coach/coach-engine',
+        '@coach/fitness',
+        '@coach/planner',
         '@coach/shared',
         '@coach/storage',
         'fast-xml-parser',
@@ -367,7 +370,7 @@ describe('REQ-F06-8: no new dependency and no server/API change', () => {
         'react-router-dom',
         'zod',
       ],
-      'F06 must not add a runtime dependency beyond the DR-74 set',
+      'F06 must not add a runtime dependency beyond the DR-74 + Phase 09 workspace-link set',
     );
     const allowedDev = [
       'vite',
