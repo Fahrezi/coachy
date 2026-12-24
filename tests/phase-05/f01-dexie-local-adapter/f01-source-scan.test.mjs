@@ -818,6 +818,10 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
       }
     }
 
+    // Phase 09 F02 QA-only re-pin (DR-110 B / DR-111 C, exact and additive):
+    // the onboarding/Fitness persistence module reads and writes `profile` and
+    // `plans` through the same `@coach/storage` link. Every earlier entry stays;
+    // any other importer still fails.
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/App.test.tsx',
       'apps/web/src/app/services.test.tsx',
@@ -825,6 +829,7 @@ describe('AC-F01-15 / REQ-F01-11 — no cross-feature scope', () => {
       'apps/web/src/app/useResource.test.tsx',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/onboarding/store.ts',
       'apps/web/src/reviews/services.tsx',
       'apps/web/src/reviews/store.test.ts',
       'apps/web/src/reviews/store.ts',

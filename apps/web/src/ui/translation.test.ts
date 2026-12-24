@@ -7,7 +7,9 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
     expect(Object.keys(UI_TRANSLATION_EN).sort()).toStrictEqual([
       'charts',
       'common',
+      'fitness',
       'nav',
+      'onboarding',
       'settings',
       'states',
     ]);

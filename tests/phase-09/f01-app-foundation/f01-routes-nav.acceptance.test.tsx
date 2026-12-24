@@ -61,9 +61,16 @@ const STUB_LINES: readonly (readonly [string, string])[] = [
   ['/trends', UI_TRANSLATION_EN.common.arrivesInFeature.trends],
   ['/advice', UI_TRANSLATION_EN.common.arrivesInFeature.advice],
   ['/strength', UI_TRANSLATION_EN.common.arrivesInFeature.strength],
-  ['/fitness', UI_TRANSLATION_EN.common.arrivesInFeature.fitness],
-  ['/onboarding', UI_TRANSLATION_EN.common.arrivesInFeature.onboarding],
   ['/activity/unknown-id', UI_TRANSLATION_EN.common.arrivesInFeature.activity],
+];
+
+const DELIVERED_F02_ROUTES: readonly (readonly [string, string, string])[] = [
+  [
+    '/onboarding',
+    UI_TRANSLATION_EN.common.arrivesInFeature.onboarding,
+    UI_TRANSLATION_EN.onboarding.intro,
+  ],
+  ['/fitness', UI_TRANSLATION_EN.common.arrivesInFeature.fitness, UI_TRANSLATION_EN.fitness.intro],
 ];
 
 function stubHealthFetch() {
@@ -153,7 +160,7 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
 });
 
 describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is safe', () => {
-  it('renders the translation-file F0N line and no fake data on every stub', () => {
+  it('renders the translation-file F0N line and no fake data on every stub', async () => {
     stubHealthFetch();
     for (const [path, line] of STUB_LINES) {
       renderAt(path);
@@ -163,6 +170,17 @@ describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is sa
       expect(mainText).not.toMatch(/\b\d+(?:\.\d+)?\s*(?:km|mi|bpm|kg|min\/km)\b/i);
       expect(mainText).not.toMatch(/\d{4}-\d{2}-\d{2}/);
       expect(mainText).not.toMatch(/\bSynthetic\b/);
+      cleanup();
+    }
+
+    // Phase 09 F02 re-pin: `/onboarding` and `/fitness` are no longer stubs, so
+    // they must render the real F02 screens and never the removed F0N line.
+    for (const [path, stubLine, intro] of DELIVERED_F02_ROUTES) {
+      renderAt(path);
+      await waitFor(() => {
+        expect(screen.getByRole('main').textContent ?? '').toContain(intro);
+      });
+      expect(screen.getByRole('main').textContent ?? '').not.toContain(stubLine);
       cleanup();
     }
   });

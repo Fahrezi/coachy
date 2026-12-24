@@ -229,9 +229,29 @@ describe('AC-F01-10 — crypto.subtle has exactly one call site', () => {
     const globalCryptoModules = listModules(WEB_SRC)
       .filter((module) => WEB_CRYPTO_GLOBAL_PATTERN.test(sourceOf(module)))
       .sort();
+    // Phase 09 F02 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the
+    // onboarding/Fitness persistence module seeds new ULIDs with
+    // `globalThis.crypto.getRandomValues`, like Settings, and never reaches
+    // `subtle`/digest (the digest surface stays exclusive to `import/duplicates.ts`).
+    const onboardingStore = sourceOf('onboarding/store.ts');
+    assert.match(
+      onboardingStore,
+      /globalThis\s*\.\s*crypto\s*\.\s*getRandomValues\s*\(/,
+      'onboarding/store may only seed a ULID with getRandomValues',
+    );
+    assert.doesNotMatch(
+      onboardingStore,
+      /subtle|digest\s*\(/,
+      'onboarding/store must not hash anything itself',
+    );
     assert.deepEqual(
       globalCryptoModules,
-      ['import/ImportPanel.tsx', 'import/duplicates.ts', 'routes/SettingsPage.tsx'],
+      [
+        'import/ImportPanel.tsx',
+        'import/duplicates.ts',
+        'onboarding/store.ts',
+        'routes/SettingsPage.tsx',
+      ],
       'globalThis.crypto call sites in apps/web/src',
     );
     const panel = sourceOf('import/ImportPanel.tsx');

@@ -694,6 +694,10 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
       }
     }
 
+    // Phase 09 F02 QA-only re-pin (DR-110 B / DR-111 C, exact additive): the
+    // onboarding/Fitness persistence module reads and writes `profile` and
+    // `plans` through the same `@coach/storage` link; every earlier entry stays
+    // and any other importer still fails.
     assert.deepStrictEqual(storageImporters.sort(), [
       'apps/web/src/App.test.tsx',
       'apps/web/src/app/services.test.tsx',
@@ -701,6 +705,7 @@ describe('AC-F02-11 / DR-10 — the persist helper is the only navigator.storage
       'apps/web/src/app/useResource.test.tsx',
       'apps/web/src/import/activityStore.test.ts',
       'apps/web/src/import/activityStore.ts',
+      'apps/web/src/onboarding/store.ts',
       'apps/web/src/reviews/services.tsx',
       'apps/web/src/reviews/store.test.ts',
       'apps/web/src/reviews/store.ts',

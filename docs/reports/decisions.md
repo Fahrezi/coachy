@@ -6272,3 +6272,38 @@ moves.
 - **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F01 of four
   ACCEPT**, current feature **F02**, rework loop 0, not blocked, no escalation open. No code, test,
   config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+
+## DR-115: Phase 09 F02 gate — ACCEPT (rework loop 0), `@coach/planner` `exports` gap backlogged, F02 commit authorized
+
+- **Verdict.** F02 (onboarding wizard 1-6 + Fitness screen + labelled Appendix A demo profile)
+  **ACCEPT at rework loop 0**: QA **PASS**, **0 production defects**, 0 open defects;
+  **AC-F02-1 … AC-F02-13 all PASS**; F02 Vitest **49/49** (9 files, cap 50) ×2 + F02 `node --test`
+  pins **11/11 ×2** (1 file, cap 15); F01 re-pin **50/50 ×2**, F01 pins **19/19 ×2**, affected
+  phase/root guards **510/510** (30 files); root `install --frozen-lockfile` / `lint` /
+  `format:check` / `build` 0, `typecheck` **8** `Done`, `pnpm test` **150 files / 2839 tests** under
+  `NODE_ENV` unset **and** `production`; build 329 modules, precache 8 entries / **1113.55 KiB**
+  (was 994.20 — record only). Gate: `docs/reports/phase-09/features/F02-onboarding-and-fitness-gate.md`.
+- **Rule note — `@coach/planner` `exports` map gap (no test fails).** `apps/web` imports the planner
+  through the relative bridge `../../../../packages/planner/src/index` plus one type-only
+  `@coach/planner` under `@ts-expect-error`, because `packages/planner/package.json` has no `exports`
+  key (`shared`, `fitness`, `coach-engine` all do) and the F02 card forbids `packages/**`. **Ruled
+  ACCEPT AS-IS → `B-09-09`** (owner: a later `packages/planner` manifest card adds
+  `"exports": { ".": "./src/index.ts" }` and deletes the bridge). **PM card gap recorded:** DR-108 A
+  required the import and no PM document checked the manifest. `@coach/coach-engine` declares
+  `exports`, so F03 needs no bridge.
+- **Pins.** QA re-pinned **9** `tests/**` files (exact/stricter: F01 stub-line removal + real-screen
+  checks, exact translation-group and barrel-import sets, four-package workspace allowlist,
+  `apps/web/src` + `globalThis.crypto` inventories). Three of them (`tests/phase-09/f01-app-foundation/**`)
+  and `tests/phase-06/f01-activity-write-path/f01-source-scan.test.mjs` sit outside DR-111 C's named
+  list — **PM enumeration gap recorded**, same class as DR-114, **DR-111 C read as the class of pin**,
+  audited at the DR-111 B phase-end pass. QA's `f02-fixtures.ts` jsdom fix (canonical template `?raw`)
+  and the `format:check` closure are QA-owned, no assertion changed.
+- **Recorded.** Resume rule: an unsaved step 5 resumes at step 4 (templates never stored, DR-110 B);
+  `B-09-03` (onboarding hard-reload / real layout engine) stays with `B-09-05`.
+- **New.** `B-09-08` = the F02 commit (`phase-09: onboarding wizard, fitness screen, demo profile
+  [F02]`, explicit paths only, never `git add -A`, keeping `.commandcode/taste/taste.md`,
+  `.openidea/`, `phase-09/time-log.md` and `apps/web/dist` out). `B-09-09` = the planner manifest
+  `exports` gap.
+- **No REQ, AC, interface, cap or threshold moved.** Phase 09 stays `in_progress`, **F02 of four
+  ACCEPT**, current feature **F03**, rework loop 0, not blocked, no escalation open. No code, test,
+  config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.

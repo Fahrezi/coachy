@@ -182,13 +182,11 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
     }
   });
 
-  it('REQ-F03-7 / AC-F04-9: honest F0N stubs, live /reviews copy and the real Settings screen', () => {
+  it('REQ-F03-7 / AC-F04-9 / F02: honest F0N stubs, live /reviews copy, the real Settings and F02 screens', () => {
     const stubLines = [
       ['/trends', 'This screen arrives in feature F04.'],
       ['/advice', 'This screen arrives in feature F03.'],
       ['/strength', 'This screen arrives in feature F04.'],
-      ['/fitness', 'This screen arrives in feature F02.'],
-      ['/onboarding', 'This screen arrives in feature F02.'],
       ['/activity/01J000000000000000000000A1', 'This screen arrives in feature F04.'],
     ];
     for (const [routePath, line] of stubLines) {
@@ -205,6 +203,31 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
         mainText,
         /later phase/i,
         `${routePath} must use the F0N stub line, not the old "later phase" copy`,
+      );
+    }
+
+    // Phase 09 F02 QA re-pin (DR-111 C, exact and stricter): F02 replaces the
+    // `/onboarding` and `/fitness` stubs with the real wizard and Fitness
+    // screen, so both routes must now render real screen content (never the
+    // F0N line) beyond their title.
+    for (const [routePath, title] of [
+      ['/onboarding', 'Onboarding'],
+      ['/fitness', 'Fitness'],
+    ]) {
+      const mainText = scenario(`route:${routePath}`).mainText.join(' ');
+      assert.ok(
+        mainText.length > title.length + 5,
+        `${routePath} must render real F02 screen content, got "${mainText}"`,
+      );
+      assert.doesNotMatch(
+        mainText,
+        /This screen arrives in feature F02\./,
+        `${routePath} must not render the removed F0N stub line, got "${mainText}"`,
+      );
+      assert.doesNotMatch(
+        mainText,
+        /later phase/i,
+        `${routePath} must not use the old "later phase" copy, got "${mainText}"`,
       );
     }
 

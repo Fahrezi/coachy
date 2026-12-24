@@ -1,6 +1,38 @@
 # Active Context
 
-- **Current (2026-12-23 — Phase 09 `phase-09-ui`, `in_progress`, **F01 of four ACCEPT**, current
+- **Current (2026-12-24 — Phase 09 `phase-09-ui`, `in_progress`, **F02 of four ACCEPT**, current
+  feature **F03**, rework loop 0, not blocked, no escalation open, `DR-107 … DR-115`):** branch
+  `phase-09-ui` from `integration` at `d3e02e3`. **F02 gate ACCEPT (rework loop 0)** —
+  `docs/reports/phase-09/features/F02-onboarding-and-fitness-gate.md` (**DR-115**): QA **PASS**,
+  **0 production defects**; **AC-F02-1 … AC-F02-13 all PASS**; F02 Vitest **49/49** (9 files, cap 50)
+  ×2 + F02 `node --test` pins **11/11 ×2** (1 file, cap 15); F01 re-pin **50/50 ×2**, F01 pins
+  **19/19 ×2**, affected phase/root guards **510/510** (30 files); root `install --frozen-lockfile` /
+  `lint` / `format:check` / `build` 0, `typecheck` **8** `Done`, `pnpm test` **150 files / 2839 tests**
+  under `NODE_ENV` unset **and** `production`; build 329 modules, precache 8 entries / **1113.55 KiB**
+  (was 994.20 — record only, no byte pin). Shipped: `/onboarding` 6-step wizard (Goal → Current
+  fitness → Availability → Feasibility → Template → Plan preview) with text step indicator, Back/Next
+  and resume from saved records; feasibility/Paces/predictions from `@coach/fitness`; built-in
+  `marathon-2day-v1` via the byte-identical in-root copy + `parseTemplate`, JSON upload with a 1 MB
+  pre-read limit and every `TemplateIssue` (`path`, `message`); plan preview = calendar + week list
+  equal `generatePlan()`, one `plans` record on save; steps 7-9 absent with the single static note;
+  labelled Appendix A "Load example profile (demo)"; `/fitness` edit/save + re-baseline preview equal
+  to `rebaselinePlan` + `diffPlans` (Apply writes one version, Cancel writes nothing, race date never
+  moved); ≤ 60 interactions pinned. **Rule note — `@coach/planner` has no `exports` map:** F02 imports
+  the planner barrel through a relative bridge (`../../../../packages/planner/src/index`) plus one
+  type-only `@coach/planner` under `@ts-expect-error`; **no test fails**, no manifest change, ruled
+  **ACCEPT AS-IS → `B-09-09`** (owner: a later `packages/planner` manifest card adds
+  `"exports": { ".": "./src/index.ts" }` and deletes the bridge); **PM card gap recorded**;
+  `@coach/coach-engine` does declare `exports`, so F03 needs no bridge. **9 QA-owned pin re-pins**
+  (exact/stricter; 4 outside DR-111 C's named list — PM enumeration gap recorded, **DR-111 C read as
+  the class of pin**, audited at the DR-111 B phase-end pass); QA's `f02-fixtures.ts` jsdom fix
+  (canonical template `?raw`) and `format:check` closure are QA-owned, no assertion changed.
+  **F02 commit AUTHORIZED → `B-09-08`** (`phase-09: onboarding wizard, fitness screen, demo profile
+  [F02]`, explicit paths only, never `git add -A`); **F01 commit (`B-09-06`) runs first if not landed**.
+  Next: **F03 — Home + Advice tab + engine integration** (`features/F03-dashboard-home-advice.md`),
+  QA authoring in parallel. Open non-blocking: `B-09-01`…`B-09-05` (`B-09-03` stays with `B-09-05`),
+  `B-09-09`, `B-02-05` (AI half), `B-08-06`, `B-08-09`, `B-08-14`. DR-113 measured at F04. No code,
+  test, config or git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`.
+- *(Superseded — Phase 09 F01 gate ACCEPT, DR-114; kept as history.)* - **Current (2026-12-23 — Phase 09 `phase-09-ui`, `in_progress`, **F01 of four ACCEPT**, current
   feature **F02**, rework loop 0, not blocked, no escalation open, `DR-107 … DR-114`):** branch
   `phase-09-ui` from `integration` at `d3e02e3`. **F01 gate ACCEPT (rework loop 0)** —
   `docs/reports/phase-09/features/F01-app-foundation-gate.md` (**DR-114**): QA **PASS**, **0 defects**,

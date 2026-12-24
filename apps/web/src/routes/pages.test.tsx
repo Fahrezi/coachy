@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -154,12 +154,6 @@ describe('route pages', () => {
 
   const STUBS = [
     {
-      name: 'OnboardingPage',
-      Component: OnboardingPage,
-      heading: 'Onboarding',
-      line: TEXT.common.arrivesInFeature.onboarding,
-    },
-    {
       name: 'TrendsPage',
       Component: TrendsPage,
       heading: 'Trends',
@@ -176,12 +170,6 @@ describe('route pages', () => {
       Component: StrengthPage,
       heading: 'Strength',
       line: TEXT.common.arrivesInFeature.strength,
-    },
-    {
-      name: 'FitnessPage',
-      Component: FitnessPage,
-      heading: 'Fitness',
-      line: TEXT.common.arrivesInFeature.fitness,
     },
   ] as const;
 
@@ -204,6 +192,36 @@ describe('route pages', () => {
       expect(screen.queryAllByRole('button')).toHaveLength(0);
     },
   );
+
+  it('OnboardingPage renders one h1 and the real wizard shell', async () => {
+    render(
+      <MemoryRouter>
+        <OnboardingPage services={appServices} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Onboarding',
+    ]);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(TEXT.onboarding.steps.goal);
+    });
+  });
+
+  it('FitnessPage renders one h1 and the real fitness screen', async () => {
+    render(
+      <MemoryRouter>
+        <FitnessPage services={appServices} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
+      'Fitness',
+    ]);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(TEXT.fitness.intro);
+    });
+  });
 
   it('ActivityPage renders the stub line and an honest not-found line for an unknown id', () => {
     render(

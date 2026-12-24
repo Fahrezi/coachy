@@ -9,8 +9,8 @@
 ## Phase Checklist
 
 ### M1
-- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F01 of four ACCEPT
-  (DR-114), current feature F02**, rework loop 0, not blocked (`phase-09-ui`, from
+- [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **in_progress**, **F02 of four ACCEPT
+  (DR-114, DR-115), current feature F03**, rework loop 0, not blocked (`phase-09-ui`, from
   `integration` at `d3e02e3`; Phase 08 owner-approved 2026-12-23 → `OWNER_APPROVED.md`, `OA-11`
   discharged, no milestone tag). **PM plan written (2026-12-23)**: `docs/reports/phase-09/plan.md`,
   `state.md`, four cards (`features/F01-app-foundation.md`, `F02-onboarding-and-fitness.md`,
@@ -48,7 +48,16 @@
   `.commandcode/taste/taste.md`, `.openidea/`, `phase-09/time-log.md` out). DR-113 measured at F04.
   **Next: F02 — onboarding wizard 1-6 + Fitness screen + labelled demo profile.** No code, test, config or
   git write by PM; nothing merged, no tag, no `OWNER_APPROVED.md`. (Superseded line: "no feature gated
-  yet" — F01 is gated, F02 of four now current.) + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
+  yet" — F01 is gated, F02 of four now current.)
+  **F02 gate ACCEPT (rework loop 0, DR-115)** — `docs/reports/phase-09/features/F02-onboarding-and-fitness-gate.md`:
+  QA **PASS**, **0 production defects**, AC-F02-1…13 all PASS; F02 Vitest **49/49** (cap 50) ×2, F02 pins
+  **11/11 ×2**, F01 re-pin 50/50 ×2, affected guards **510/510**, root **150 files / 2839 tests** ×2
+  `NODE_ENV`, lint/typecheck (8 `Done`)/format/build green, precache 8 / **1113.55 KiB** (record only).
+  Shipped `/onboarding` wizard 1-6, `/fitness` edit + re-baseline preview, labelled Appendix A demo.
+  **`B-09-09` opened** — `@coach/planner` has no `exports` map, so F02 uses a relative barrel bridge +
+  a type-only `@coach/planner` import under `@ts-expect-error` (no test fails; PM card gap recorded;
+  `@coach/coach-engine` declares `exports`, F03 needs no bridge). **`B-09-08`** = F02 commit
+  authorization (F01 `B-09-06` first if not landed). Next: **F03** Home + Advice tab + engine integration. + adjustment pipeline + 7D review rules R15-R22 — **COMPLETE, `awaiting_owner`
   (2026-12-23), owner gate REQUIRED (`DR-106`, `OA-11`); branch `phase-08-engine` at HEAD `e1cc151`
   (`phase-08: guard allowlist consolidation and phase regression report [gate]`); 4/4 features ACCEPT**
   (F01 `51dc69d`, F02 `d6c8c29` at rework loop 1 · spent and closed, F03 `89f9de7`, F04 `2166311`;
@@ -1282,6 +1291,7 @@
   extended with these two screens → Phase 9). **Next: commit F01, then developer builds F02 while QA authors
   `tests/phase-07/f02-run-review/**`**; DR-88 phase-end items still owed (one re-pin pass, one Phase 01–07
   regression, one fresh clone). No code, test, config or git write by PM; nothing merged, no tag.
+
 - [ ] 8 Rule engine + pipeline + 7D rules
 - [ ] 9 Onboarding + dashboard + 7E
 - [ ] 10 Calendar .ics

@@ -294,21 +294,32 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
     // agent, api) stay forbidden. The permitted specifiers are pinned exactly,
     // which is stricter than a blanket pattern. This is also the guard that
     // covers `apps/web/src/import/match.ts`'s type-only `@coach/shared` import.
+    // Phase 09 F02 QA re-pin (DR-108 A / DR-111 C, exact additive): F02
+    // delivers onboarding + Fitness and legitimately imports the sanctioned
+    // `@coach/fitness` and `@coach/planner` workspace links; every other
+    // `@coach/*` package stays forbidden and the imported set is still pinned
+    // exactly below.
+    const SANCTIONED_WORKSPACE_IMPORTS = [
+      '@coach/fitness',
+      '@coach/planner',
+      '@coach/shared',
+      '@coach/storage',
+    ];
     const workspaceImports = new Set();
     for (const source of production) {
       for (const match of source.text.matchAll(/from\s+['"](@coach\/[^'"]+)['"]/g)) {
         workspaceImports.add(match[1]);
         assert.ok(
-          ['@coach/shared', '@coach/storage'].includes(match[1]),
-          `${match[1]} imported by ${source.relative} is outside the DR-74 workspace links`,
+          SANCTIONED_WORKSPACE_IMPORTS.includes(match[1]),
+          `${match[1]} imported by ${source.relative} is outside the DR-74/DR-108 workspace links`,
         );
       }
     }
-    // Bite control: both sanctioned packages are really imported by web source.
+    // Bite control: all four sanctioned packages are really imported by web source.
     assert.deepEqual(
       [...workspaceImports].sort(),
-      ['@coach/shared', '@coach/storage'],
-      `expected exactly the two DR-74 workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
+      SANCTIONED_WORKSPACE_IMPORTS,
+      `expected exactly the four sanctioned workspace imports, got ${[...workspaceImports].sort().join(', ')}`,
     );
   });
 });
