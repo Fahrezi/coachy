@@ -228,8 +228,24 @@ const F09_EXPORTS = [
   'weeklyReviewSchema',
 ] as const;
 
+/**
+ * Phase 11 F01 extension (F01 card §"Pins" / DR-131 A / DR-133 C, pre-authorized,
+ * exact and additive, nothing removed or lowered): the barrel gains the four
+ * runtime symbols of `packages/shared/src/demo` (`DEMO_SEED`, `DEMO_PROFILE`,
+ * `generateDemoData`, `demoDatasetCounts`). The three demo types (`DemoData`,
+ * `DemoDataCounts`, `GenerateDemoDataInput`) are erased at runtime, like
+ * `Weekday` in F01. The assertion stays an exact set comparison — any export
+ * outside this list still fails (103 -> 107 symbols).
+ */
+const PHASE11_F01_EXPORTS = [
+  'DEMO_SEED',
+  'DEMO_PROFILE',
+  'generateDemoData',
+  'demoDatasetCounts',
+] as const;
+
 describe('AC-F01-10 — public barrel exports', () => {
-  it.each(CONTRACTED_EXPORTS)('re-exports %s', (name) => {
+  it.each([...CONTRACTED_EXPORTS, ...PHASE11_F01_EXPORTS])('re-exports %s', (name) => {
     expect(name in barrel, name).toBe(true);
     expect(barrel[name], name).toBeDefined();
   });
@@ -251,6 +267,7 @@ describe('AC-F01-10 — public barrel exports', () => {
         ...F07_EXPORTS,
         ...F08_EXPORTS,
         ...F09_EXPORTS,
+        ...PHASE11_F01_EXPORTS,
         'ULID_LENGTH',
       ].sort(),
     );

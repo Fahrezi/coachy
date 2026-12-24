@@ -1,5 +1,6 @@
 export * from './date/local-date';
 export * from './date/week';
+export * from './demo';
 export * from './domain/activity';
 export * from './domain/adjustment';
 export * from './domain/advice';

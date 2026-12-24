@@ -1006,9 +1006,16 @@ describe('REQ-F01-7 placeholder packages', () => {
     // extending this pin with `review/schemas.ts` plus its colocated
     // `review/schemas.test.ts` — 49 -> 51 files. The pin stays an exact,
     // recursive set; any extra, renamed or missing file still fails.
-    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 + F04 + F05 + F06 + F07 + F08 + F09 set, extended per feature)', () => {
+    //
+    // Phase 11 F01 extension (F01 card §"Pins" / DR-133 C, pre-authorized,
+    // exact and additive, nothing removed or lowered): the exact recursive set
+    // gains the flat `demo/` directory with its six files (`index.ts`,
+    // `prng.ts`, `generator.ts` plus one colocated `*.test.ts` each) —
+    // 51 -> 57 files, still an exact `deepStrictEqual`.
+    it('src contains only .ts files in the Phase 02 plan layout (F01 + F02 + F03 + F04 + F05 + F06 + F07 + F08 + F09 + Phase 11 F01 set, extended per feature)', () => {
       assert.deepStrictEqual(readdirSync(join(pkgDir, 'src')).sort(), [
         'date',
+        'demo',
         'domain',
         'index.test.ts',
         'index.ts',
@@ -1029,6 +1036,12 @@ describe('REQ-F01-7 placeholder packages', () => {
         'date/local-date.ts',
         'date/week.test.ts',
         'date/week.ts',
+        'demo/generator.test.ts',
+        'demo/generator.ts',
+        'demo/index.test.ts',
+        'demo/index.ts',
+        'demo/prng.test.ts',
+        'demo/prng.ts',
         'domain/activity.test.ts',
         'domain/activity.ts',
         'domain/adjustment.test.ts',
@@ -1090,10 +1103,12 @@ describe('REQ-F01-7 placeholder packages', () => {
       // F07 extension: the floor follows the exact 43-file set above (39 -> 43).
       // F08 extension: the floor follows the exact 49-file set above (43 -> 49).
       // F09 extension: the floor follows the exact 51-file set above (49 -> 51).
+      // Phase 11 F01 extension (DR-133 C, pre-authorized, exact and additive):
+      // the floor follows the exact 57-file set above (51 -> 57).
       const files = listSharedSrcFiles(pkgDir);
       assert.ok(
-        files.length >= 51,
-        `expected the F01 + F02 + F03 + F04 + F05 + F06 + F07 + F08 + F09 modules, found ${files.length}`,
+        files.length >= 57,
+        `expected the F01 + F02 + F03 + F04 + F05 + F06 + F07 + F08 + F09 + Phase 11 F01 modules, found ${files.length}`,
       );
       for (const file of files) {
         const source = readText(join(pkgDir, 'src', file));

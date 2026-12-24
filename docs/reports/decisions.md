@@ -6843,3 +6843,268 @@ moves.
   **nothing merged** into `integration` or `main`, **no milestone tag** (`m1-ready` is only eligible
   after the Phase 11 owner approval), no deploy or secret command; PM made **no code, test, config
   or git write** in this phase. Next action: **STOP — owner review of Phase 10** (`OA-13`).
+
+## DR-129: Phase 11 scope and card split — final M1 phase, four cards (F01 generator, F02 button, F03 M1 acceptance A, F04 M1 acceptance B + phase-end)
+
+Raised at **Phase 11 planning** (branch `phase-11-m1-hardening`, created from `integration` after
+`docs/reports/phase-10/OWNER_APPROVED.md`, 2026-12-24: "Approved. Continue to Phase 11. After
+Phase 11, owner will rework the plan.").
+
+- **A. Scope.** Final M1 phase per `docs/reports/phase-11/execution-rules.md`: a deterministic
+  seeded demo generator, a clearly labelled and easily removable "Load demo data" button, and the
+  M1 hardening/acceptance checks (every rule R01–R22 fires when expected and nothing fires when it
+  should not; dashboard charts; adjustment accept/reject/undo on the demo data; export/import keeps
+  every review field; no network calls in the M1 build; 2-year render budget; AI-readiness
+  checklist; clean-room + regression), then `docs/reports/m1-report.md` and a stop for owner
+  review. The `m1-ready` tag is the orchestrator's step **after** owner approval (WORKFLOW §4).
+- **B. Cards (max 4).** **F01** generator (`packages/shared/src/demo/**`, developer + QA parallel
+  authoring); **F02** "Load demo data" button (`apps/web/src/demoData/**` + one `/settings`
+  section, developer + QA parallel authoring); **F03** M1 acceptance A — rules R01–R22 matrix,
+  charts, accept/reject/undo, no-network proof (**QA-led**); **F04** M1 acceptance B — export/import
+  review fields, 2-year render budget, AI-readiness checklist, clean-room + full regression
+  (**QA-led**, doubles as the execution-rules phase-end pass). "Tester-led, with developers only
+  fixing assigned defects" (playbook Step 8) is implemented literally: F03/F04 carry **no**
+  production file; a defect needs a PM defect assignment (explicit file list, one rework loop).
+- **C. Spec readings (owner-overridable).** (1) The roadmap prompt says "every rule R01-R14" and
+  "use the generator in the Playwright tests"; the **roadmap M1 DoD + playbook Step 8 line "every
+  rule R01-R22 fires at least once on the demo data and nothing fires when it should not"** governs
+  the rule set (all 22 rules), and **DR-109** governs the harness (jsdom, no Playwright) — the
+  "Playwright tests" clause is read as "the automated test suite". (2) The review-spec addition's
+  "every rule R15-R22 fires at least once" is a subset of the same matrix. (3) "Mid-range phone
+  profile" is defined in **DR-133** (no device harness exists; DR-113 honesty rule applies).
+- **D. Scope out.** No AI, no Coach tab, no network beyond the same-origin `/api/health`, no
+  Strava, no accounts/Drive, **no Playwright**, no new dependency or workspace package, no schema /
+  rule / threshold / config change, no change to the Phase 01 F06 dev stub or the Phase 09
+  fixtures, no README refresh (`B-08-14` stays open), no deploy/secret/merge/tag/`OWNER_APPROVED.md`.
+- **E. PM writes docs only** (`docs/reports/phase-11/**`, `status.md`, `backlog.md`, `decisions.md`,
+  `owner-actions.md`, `time-log.md`, `memory-bank/*`); no code, test, config or git write.
+
+## DR-130: Phase 11 dependencies — **none new**; the generator lives inside `packages/shared/src/demo/**`, not a new package
+
+- **A. No dependency change.** No runtime or dev dependency is added in Phase 11. **No Playwright**
+  (`DR-109` stands; `jest`/`happy-dom`/`fast-check` are not added either — the seeded PRNG and the
+  existing Vitest + jsdom + `@testing-library/react` + `fake-indexeddb` stack cover every card).
+  Root `package.json`, `apps/*/package.json`, `packages/*/package.json` and `pnpm-lock.yaml` stay
+  byte-identical; the DR-06 / DR-14 / DR-65 dependency guards stay untouched.
+- **B. Generator location — `packages/shared/src/demo/**` (chosen) vs `packages/shared/demo/**`
+  (rejected) vs a new `packages/demo` workspace (rejected).**
+  - Chosen: `packages/shared/src/demo/`. `packages/shared/tsconfig.json` includes `["src"]` only, so
+    a sibling `demo/` directory would escape `pnpm typecheck` (and the `tests/f01` purity walk);
+    `src/demo/` is typechecked, covered by the existing scan and consistent with `src/review/`. It
+    needs **no manifest change**: the `exports` map stays `{ ".": "./src/index.ts" }` and the four
+    additive runtime symbols ride the existing barrel (the DR-14 / DR-27 A positive-pinning
+    pattern).
+  - Rejected: `packages/shared/demo/` (would need `tsconfig.include` + an `exports` subpath, both
+    manifest/tsconfig changes a Phase 11 hardening phase should not make); a new `packages/demo`
+    workspace (would move `tests/f01` `PACKAGES`, the DR-14 allowlists, `pnpm-workspace.yaml` and
+    the lockfile for one dev-only module).
+  - Consequence: the generator may only use **relative imports inside `packages/shared`** and
+    `zod` — the `tests/f01` purity scan forbids `@coach/*` and `node:*` in `packages/shared/src/**`,
+    so it cannot call `@coach/fitness` or `@coach/planner`; it builds a structurally valid `Plan`
+    itself through the shared schemas (a deliberate consequence, recorded here).
+- **C. No new dependency is needed for the perf measurement**: jsdom `performance.now()` (DR-113
+  precedent) and the existing Vitest runner.
+
+## DR-131: F01 generator contract defaults
+
+- **A. Public surface (exactly 4 runtime names, additive to the `@coach/shared` barrel):**
+  `DEMO_SEED`, `DEMO_PROFILE`, `generateDemoData({ seed, startDate, weeks })`,
+  `demoDatasetCounts(data)`. Types `DemoData`, `DemoDataCounts`, `GenerateDemoDataInput` are erased.
+- **B. Purity.** No clock, no `Math.random`, no I/O, no `node:*`, no `@coach/*`, no `process`, no
+  `crypto`; a local seeded PRNG (`prng.ts`) and `createUlid(nowMs, randomBytes)` with a seeded byte
+  source are the only randomness. Deterministic across runs, processes and host timezones.
+- **C. Shape.** `DemoData` = `profile` (Appendix A verbatim), `goal`, `settings` (metric,
+  `Asia/Jakarta`, Appendix B default session times), `plan` (Saturday quality, Sunday long,
+  Strength A/B/C Mon/Wed/Thu, every 4th week recovery), `activities`, `laps`, `strengthSessions`,
+  `runReviews`, `strengthReviews`, `followUps`, `weeklyReviews`. **No `advice`, no `adjustments`, no
+  `drafts`** — the app's own `evaluate` run produces advice and proposals from the loaded history
+  (that is the M1 proof).
+- **D. Weeks.** `12` (review dataset) and `104` (2-year dataset), same code path, no second fixture.
+  Any other `weeks`, a non-integer/negative `seed` or a non-Monday/malformed `startDate` throws a
+  `RangeError` naming the argument.
+- **E. Every record validates through its shared schema at generation time** (fail-closed
+  `RangeError` naming record + field); ids are canonical ULIDs, unique, stable per seed; envelopes
+  carry `schemaVersion: RECORD_SCHEMA_VERSION` and `deletedAt: null`; timestamps derive from the
+  record's own date, never a clock.
+- **F. Scenarios** (12-week dataset, documented week by week): normal block; missed long run; two
+  low-strength high-RPE weeks; left-calf niggle → pain entry + follow-up; recovery week (~70 %);
+  heat+stomach challenge pattern (R16); skipped session with reason pattern (R17); strength
+  sessions with RIR/extra sets reaching R18, R19, R20, R21; next-day soreness answers; and the
+  R01–R14 triggers read from `packages/coach-engine/src/rules/*` and `REVIEW_CONFIG` (**thresholds
+  are read, never guessed**). A trigger that cannot be reached honestly is reported in the dev
+  report, not forced.
+- **G. Synthetic only**: no real health data, no identifiers, no emails, no URL string, no AI
+  wording; free text synthetic ASCII within the schema caps.
+
+## DR-132: F02 "Load demo data" button defaults
+
+- **A. Not a dev stub.** The button **ships in the production build** (no `import.meta.env.DEV`
+  gate): the owner loads the sample in the installed PWA for the M1 trial. The Phase 01 F06
+  "Load demo profile" stub stays byte-identical and pinned (`tests/f06`, `tests/f03`, `tests/f04`);
+  the new label "Load demo data" is distinct from the F06 "Load demo profile" string, so the
+  `dist/**` F06 scan stays green unedited.
+- **B. Easily removed** = `apps/web/src/demoData/**` + **one import line** + **one JSX block** in
+  `apps/web/src/routes/SettingsPage.tsx` + the 8 `settings.demoData*` translation keys. No other
+  production module imports the directory (QA pin).
+- **C. Placement.** `/settings`, a new `<h2>` "Demo data" section, button accessible name
+  "Load demo data", honest intro line (12 weeks of synthetic sample data on this device; nothing
+  leaves the device). 8 additive keys in the existing `settings` group, no new group.
+- **D. Behaviour.** Loader `loadDemoData(services)` computes `startDate` (the Monday 12 weeks before
+  the local date of `services.now()` in `services.timeZone`) and writes the 12-week dataset through
+  `services.adapter` only to `profile`, `plans`, `activities`, `laps`, `strength`, `settings`,
+  `runReviews`, `strengthReviews`, `followUps`, `weeklyReviews` — nothing to `advice`, `adjustments`,
+  `drafts`, `syncQueue`. Ids/timestamps are the generator's; a repeat load upserts (no duplicates).
+- **E. Non-destructive.** If any record already exists in those collections, the first click only
+  shows a confirmation ("Load anyway" / "Cancel"); nothing is deleted, and no record is overwritten
+  except ids the loader wrote itself. Status line (`role="status"`) reports `demoDatasetCounts`; a
+  failure shows one fixed error line and logs nothing.
+- **F. No network, no `localStorage`/`sessionStorage`/`document.cookie`, no direct `indexedDB`, no
+  `dexie`, no `LocalAdapter`/`createLocalAdapter` name, no `@coach/*` deep import, no HTML sink, no
+  dynamic code, no console output, no URL. 375 px, 44 px target, keyboard reachable, dark classes.
+
+## DR-133: Phase 11 M1 acceptance measurement rules, test layout, caps and pre-authorized QA pins
+
+- **A. Test layout.** New QA runner `tests/phase-11/vitest.config.ts` (the Phase 10 alias pattern:
+  five `@coach/*` source barrels, `zod`, React/testing-library to `apps/web/node_modules`,
+  `NODE_ENV: 'test'`; per-file `// @vitest-environment jsdom` for UI suites) running
+  `tests/phase-11/f*/**` only. Root `vitest.config.ts`, the root `test` script and the 11-script
+  inventory stay untouched. Dirs: `f01-demo-data-generator/`, `f02-load-demo-data/`,
+  `f03-…/`, `f04-…/` (QA-owned). **Caps per feature** (execution rules): ≤ **50 Vitest** tests,
+  ≤ **15 `node --test` files**; no mutation suite, no TZ matrix, no per-feature fresh clone.
+- **B. Measurement rules.**
+  1. **Rules R01–R22:** every rule fires at least once on the 12-week demo data through the app's
+     engine path (`loadEngineRecords` → `buildEvaluateContext` → `evaluate`/`runEngine`); **nothing
+     fires when it should not** (clean-window absence set, trimmed-dataset absence set, empty
+     history, deterministic ordering). A rule that cannot fire is a **F01 generator defect**
+     reported by QA — never worked around in the test.
+  2. **Charts:** rendered through the real screens with the seeded demo services; each chart must
+     render a series (not the empty state) whose length matches the model from the same records.
+  3. **Accept / reject / undo:** exercised through `runEngine`, `acceptAdjustment`,
+     `rejectAdjustment`, `undoLastAccepted` on the demo data, including one guardrail-refused
+     proposal (disabled Accept + violations). Undo is offered for the most recent accepted
+     adjustment only.
+  4. **2-year performance ("within 1 second on a mid-range phone profile"):** no device harness
+     exists (DR-109), so the measurement is jsdom `performance.now()` around the render of
+     `TrendsScreen`, `HomeDashboard`, `PlanView` and `AdviceScreen` fed by
+     `generateDemoData({ weeks: 104 })` — three runs, **median** reported with min/max, DOM node
+     count, record counts and generator JSON size. **Acceptance: median ≤ 1000 ms per screen**;
+     **headroom target ≤ 250 ms** (a 4× slower device still fits 1 s). Between 250 ms and 1000 ms:
+     PASS, the measured number recorded, a backlog item and the owner action **`OA-14`** (real
+     mid-range-phone measurement) opened at the gate. Above 1000 ms: FAIL + backlog with the
+     measured number. **The fixture, the budget and the assertion are never tuned** (DR-113).
+  5. **No network in the M1 build:** `apps/web/src/**` (non-test) calls `fetch(` from exactly one
+     site (`apps/web/src/api/health.ts`, same-origin `/api/health`), no `XMLHttpRequest`/
+     `WebSocket`/`EventSource`/`sendBeacon`/`importScripts`, no external URL; the demo modules
+     carry no URL and no network call; `dist/**` (after `pnpm build`, run sequentially per
+     `B-03-05`) carries no second endpoint, no AI/coach route, no external origin and the PWA
+     runtime rules stay the Phase 01 set.
+  6. **Export/import:** `exportAll` → `importAll` into a fresh `fake-indexeddb` database is
+     deep-equal field by field for the five review collections and for `activities`, `laps`,
+     `strength`, `plans`, `profile`, `settings`; checksum stable; corrupt import leaves the DB
+     unchanged.
+  7. **AI-readiness checklist (roadmap §3):** verified item by item with evidence — (i) `Advice`
+     and `Adjustment` carry `source: 'rule'` in M1 (`'ai'` never written; source scan) plus
+     `status`, `reason`, `createdAt`, diff; (ii) check-ins stored per session and read by the
+     aggregation through the existing helpers; (iii) readiness **derived and reproducible** —
+     recomputing `computeReadiness` for any `readinessHistory` checkpoint returns the same status
+     and reasons; **PM ruling: M1 stores check-ins and recomputes readiness deterministically
+     instead of storing a readiness snapshot record; no new collection/schema/migration in Phase
+     11 (owner-overridable)**; (iv) every `Adjustment` comes from `proposeAdjustment` through the
+     single call site (`apps/web/src/advice/engine.ts` in `runEngine`) and is written only by
+     `writeAdjustmentRecord`.
+- **C. Pre-authorized QA-only pins (exact, additive, stricter only; no deletion, skip, `only`,
+  loosened tolerance or widened allowlist; report before → after per assertion in the QA report;
+  PM reviews the diff).**
+  - **F01:** `tests/f01/workspace-contract.test.mjs` — exact `packages/shared/src` set
+    **51 → 57** (`demo/index.ts`, `demo/index.test.ts`, `demo/prng.ts`, `demo/prng.test.ts`,
+    `demo/generator.ts`, `demo/generator.test.ts`), the top-level `readdirSync` array `+ 'demo'`,
+    floor **51 → 57**. `tests/phase-02/f01-record-envelope-and-ulid/barrel.test.ts` — exact runtime
+    surface **103 → 107** (`DEMO_SEED`, `DEMO_PROFILE`, `generateDemoData`, `demoDatasetCounts`)
+    plus the `it.each` entries.
+  - **F02:** `tests/phase-05/f01-dexie-local-adapter/f01-source-scan.test.mjs`,
+    `tests/phase-05/f02-review-tables-migrations-persist/f02-source-scan.test.mjs`,
+    `tests/phase-05/f03-file-export-import/f03-source-scan.test.mjs` — exact `storageImporters`
+    array **20 → 20 + k** (the new `apps/web/src/demoData/**` files importing `@coach/storage`, as
+    measured); the `LocalAdapter|createLocalAdapter` allowlist must **not** grow.
+    `tests/phase-09/f01-app-foundation/f01-source-pins.test.mjs` (exact module/section
+    enumerations only; the AI-copy, no-URL, no-console, no-`localStorage` and barrel-import arms
+    stay byte-identical); `tests/phase-09/f01-app-foundation/f01-ui-primitives.acceptance.test.tsx`
+    (exact translation-key count only if pinned; the group list must not change); any Phase 09/10
+    QA pin that enumerates `SettingsPage` sections/headings or the `apps/web/src` module list —
+    exact, additive, as measured.
+  - **F03/F04:** nothing pre-authorized; the phase-end pass audits the F01/F02 pins only.
+  - **Never pre-authorized:** `tests/f06/**`, `tests/f03/**`, `tests/f04/**`, `tests/f07/**`,
+    `tests/f02/**`, `tests/phase-03/**`, any no-network/no-AI/privacy guard, any AC, tolerance,
+    budget or threshold, `packages/**` manifests/tsconfig, root `package.json`, `pnpm-lock.yaml`.
+    A red pin outside this list: **QA stops and reports**; PM rules (fix now / rework / backlog).
+- **D. One cross-phase guard re-pin pass, one fresh clone, one full regression** at the phase end
+  (F04), then `docs/reports/phase-11/phase-report.md`, `phase-gate.md`,
+  `docs/reports/m1-report.md`, state `awaiting_owner`, stop for the owner.
+
+## DR-134: Phase 11 backlog posture
+
+- **Owned by Phase 11:** **`B-09-02`** (the 2-year render measured in jsdom rather than on a phone;
+  F04 measures with the generator and DR-133 §B4 decides pass/backlog + `OA-14` — it closes only
+  with the proxy evidence and the owner action opened, never with a device claim) and **`B-07-03`**
+  (strength weights start empty — **F01**'s demo data seeds a starting weight per exercise so the
+  demo strength sessions prefill like later ones; a Settings "current weights" UI stays out of
+  scope and stays open).
+- **`B-09-05` (Playwright milestone) — NOT owned by Phase 11:** DR-109 stands, no browser harness
+  is added, `pnpm test:e2e` stays the Phase 1 placeholder, and `B-09-03`, `B-06-11`, `B-07-02` stay
+  with `B-09-05`. Owner decision (the M1 review is the next natural point).
+- **Unchanged and carried (open, non-blocking):** `B-09-09` (planner `exports` gap), `B-09-13`
+  (`SettingsPage` timing flake / concurrency), `B-08-14` (README stale — a later README card),
+  `B-03-05` (build-bearing suites sequential), `B-03-06` (guard `TypeError` class), `B-02-22`,
+  `B-01-10` (bundle size) and every earlier carried item; **nothing reopens**.
+- **No new backlog item at phase start.** A defect found in a gate is added there.
+
+## DR-135: F01 gate — ACCEPT; phase-end QA-only exact/stricter re-pin AUTHORIZED for 6 older cross-phase guards (DR-133 C enumeration gap)
+
+Raised at the **Phase 11 F01 gate** (2026-12-24, `features/F01-demo-data-generator-gate.md`).
+
+- **A. Gate.** F01 **ACCEPT at rework loop 0**, 0 open defects, 0 rework consumed; QA verdict
+  **PASS**, **0 production defects**, 49/49 F01 Vitest acceptance tests (cap 50), 18/18 F01
+  `node --test` static guards (cap 15), `tests/f01` 66/66, `pnpm test` 175 files / 3045 tests under
+  `NODE_ENV` unset and `production`, `pnpm typecheck` **8** `Done`, install/lint/format/build 0,
+  barrel runtime surface **103 → 107**, `packages/shared/src` **51 → 57**. **AC-F01-1 … AC-F01-11
+  all PASS.** F01 commit **AUTHORIZED** → `B-11-01` (`phase-11: deterministic demo-data generator
+  [F01]`, explicit paths only, never `git add -A`).
+- **B. The 7 red assertions in 6 older cross-phase guard files are a PM enumeration gap, not a QA
+  or developer defect.** `packages/shared/src/demo/generator.ts` is a legitimate new consumer and
+  emits the contracted synthetic values: the `['A','B','C']` template-order literal, an import +
+  validation reference to `activityLapSchema` (REQ-F01-7) and the `'sharp'` pain character
+  (scenarios 4/8). Each red arm is a pre-`demo/` **single-definition or point-in-time** pin (five
+  phase-02 `f0*-source-scan` regexes and the phase-08 `f01-source-pins` shared-`src` file count
+  57 vs 51). QA correctly stopped and reported under DR-133 C rather than editing them; **no
+  production data is changed to satisfy a guard.**
+- **C. Authorization — QA-only, exact/stricter, in the ONE phase-end pass (DR-133 D) →
+  `B-11-02`, must close before the Phase 11 gate.** Files: `tests/phase-02/f04-activity-and-strength-schemas/f04-source-scan.test.mjs`
+  (2 arms), `tests/phase-02/f05-template-plan-session-schemas/f05-source-scan.test.mjs` (1),
+  `tests/phase-02/f07-review-enums-and-translation/f07-source-scan.test.mjs` (1),
+  `tests/phase-02/f08-review-config-pain-late-helpers/f08-source-scan.test.mjs` (1),
+  `tests/phase-02/f09-review-schemas/f09-source-scan.test.mjs` (1),
+  `tests/phase-08/f01-engine-foundation/f01-source-pins.test.mjs` (`packages/shared/src` **51 → 57**
+  — the exact values DR-133 C already pre-authorized for `tests/f01`). Terms: the five source scans
+  are re-pinned by naming `packages/shared/src/demo/generator.ts` as an explicit allow-listed
+  **consumer** site (imported, never redeclared) for the `activityLapSchema` / `'A' | 'B' | 'C'` /
+  `'sharp'` arms — exact path, exact value, `deepStrictEqual`/equal-or-stricter; nothing deleted,
+  skipped, focused or regex-widened; every other arm byte-identical; a **bite control** per
+  re-pinned arm (a second definition appearing outside the allow-list still fails); before → after
+  reported per assertion in the QA report and the PM reviews the diff. **Same authorization covers
+  any other same-class Phase 11 pin found red at phase end** (a point-in-time/single-definition pin
+  the demo generator or the F02 loader legitimately invalidates) — QA-only, exact/stricter,
+  reported; if a red is not that class, QA stops and PM rules. **Never** authorized:
+  `tests/f06/**`, `tests/f03/**`, `tests/f04/**`, `tests/f07/**`, `tests/f02/**`,
+  `tests/phase-03/**`, any no-network/no-AI/privacy guard, any AC/tolerance/budget/threshold,
+  manifests, tsconfig, `pnpm-lock.yaml`, production code.
+- **D. Rulings on F01 notes.** The two optional Appendix A fields (`restingHr: 58`, `maxHr: 188`)
+  are **ACCEPTED as recorded**: `maxHr` is required for R04 to be reachable honestly (DR-97 §8) and
+  every Appendix A value is verbatim. QA's two guard-bite self-test fixes (semicolon-tolerant barrel
+  grammar; `node:` import token in `FORBIDDEN_TOKENS`) are accepted — QA-owned, nothing lowered, bite
+  preserved. The dev-flagged `pnpm format:check` red was a QA-owned F01 acceptance file and is
+  fixed; `pnpm format:check` is green.
+- **E. Backlog.** New `B-11-01` (F01 commit, AUTHORIZED) and `B-11-02` (DR-135 re-pin, due before
+  the Phase 11 gate). `B-09-02` (F04) and `B-07-03` demo-data half (F01 — generator seeds a starting
+  weight per exercise) unchanged; everything else carried stays open and non-blocking. **Next:
+  F02** (`features/F02-load-demo-data-button.md`). No REQ, AC, interface, cap or threshold moved.
+  PM wrote docs only — no code, test, config or git write.
