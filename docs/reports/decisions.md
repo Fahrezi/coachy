@@ -6762,3 +6762,84 @@ moves.
 - **D. No REQ, AC, interface, cap or threshold moved.** Phase 10 stays `in_progress`, rework loop
   0, not blocked, no escalation open; the Google/Apple manual `.ics` import stays a pending owner
   action opened at the Phase 10 gate (DR-123 E).
+
+## DR-127: Phase 10 phase-end regression FAIL — QA-only exact/additive `storageImporters` re-pin (3 files, 17 → 20) AUTHORIZED
+
+- **A. QA phase-end regression FAIL on `D-10-R-01` only** (`docs/reports/phase-10/phase-regression-report.md`,
+  one fresh clone at `9c0762d`): **3 deterministic stale exact pins** — one in each Phase 05
+  source-scan file: `tests/phase-05/f01-dexie-local-adapter/f01-source-scan.test.mjs:825`,
+  `tests/phase-05/f02-review-tables-migrations-persist/f02-source-scan.test.mjs:701`,
+  `tests/phase-05/f03-file-export-import/f03-source-scan.test.mjs:594`. Each sorted
+  `deepStrictEqual` `storageImporters` array pins **17** files; the tree has **20** — the missing
+  three are the new F02 test files `apps/web/src/calendar/IcsDownloadButton.test.tsx`,
+  `apps/web/src/calendar/planIcsExport.test.ts`, `apps/web/src/routes/PlanPage.test.tsx`.
+  Phase-05 node family **145/148**; isolated rerun **114 tests / 111 pass / 3 fail** (deterministic,
+  no concurrency). **0 production defects**; everything else green: root **4 × (172 files / 3013
+  tests)**, `typecheck` **8** `Done`, install/lint/format/build (389 modules, precache 8 / 1300.66
+  KiB – record only)/e2e/wrangler dry-run exit 0, all 9 isolated Vitest runners (Phase 10 **15 files /
+  91/91**), Phase 10 node **46/46**, every other node family zero `not ok` (1446/1449 overall).
+- **B. Ruling: PM enumeration gap, not a QA overreach.** The three files were last re-pinned by
+  Phase 09 F04 and were **not** in Phase 10's re-pin set — the same class as `D-09-R-01` /
+  `B-10-02`. **No production defect, no rework (loop 0)**; F01 and F02 ACCEPT stand.
+- **C. AUTHORIZED — QA-only, exact/additive, these three files only.** Insert the three file names
+  into each sorted `deepStrictEqual` `storageImporters` array (**17 → 20**) with a one-line Phase 10
+  F02 comment; nothing removed, skipped, lowered or widened (no regex/glob, no `>=`); no other
+  test, production, config or dependency file. No code/git write by PM.
+- **D. QA then reruns the isolated phase-05 node family to 148/148** and updates
+  `docs/reports/phase-10/phase-regression-report.md` (`D-10-R-01` **CLOSED**, verdict **PASS**).
+  **`B-10-04` stays open**; next PM `phase-report.md` + `phase-gate.md`, state `awaiting_owner`,
+  owner review opened (pending Google/Apple manual `.ics` import check, DR-123 E); **no milestone
+  tag**, no merge, no deploy or secret command.
+
+## DR-128: Phase 10 gate — COMPLETE, 2/2 ACCEPT, regression PASS, `awaiting_owner`; `OA-13` opened
+
+- **A. Phase 10 is COMPLETE and stopped for owner review** — branch `phase-10-ics` at HEAD
+  **`341e580`** (`phase-10: phase 5 importer pin update and phase regression [gate]` = the DR-127
+  three-file re-pin + the regression report); features `c5f4702` F01 · `9c0762d` F02; range
+  `e7ad9e7..341e580` = **82 files, +11 226 / −58**; gate commit 6 files, `+291 / −1`.
+  **2/2 feature gates ACCEPT at rework loop 0** (phase rework budget unspent; **0 blocker /
+  0 major / 0 minor open**); not blocked; no escalation open. State file
+  `docs/reports/phase-10/state.md` → **`awaiting_owner`**; reports
+  `docs/reports/phase-10/phase-report.md` + `phase-gate.md`.
+- **B. QA full Phase 01–10 regression PASS — 0 product defects**
+  (`docs/reports/phase-10/phase-regression-report.md`): one fresh clone outside the repository,
+  clean before and after; the DR-127 QA-only exact/additive three-file re-pin is committed at
+  `341e580`, so the committed state is the measured state. `D-10-R-01` **CLOSED** (phase-05 node
+  **148/148 exit 0**); node guards **1449 / 1449** zero `not ok` (`tests/f01…f07` 533 +
+  `tests/phase-02…08` 805 + `tests/phase-09` 65 + `tests/phase-10` 46); root **172 files / 3013
+  tests** under `NODE_ENV` unset, `development`, `test` and `production`; `typecheck` **8** `Done`;
+  install / lint / format / `test:e2e` / `wrangler deploy --dry-run` 0; build 389 modules, JS
+  956.81 kB, CSS 12.01 kB, precache **8 / 1300.66 KiB** (record only, no byte pin); isolated
+  runners phase-02 **2372** · phase-03 **742** · phase-04 **1102** · phase-05 **553** · phase-06
+  **142** · phase-07 **184** · phase-08 **164** · phase-09 **190** · phase-10 **91**. **Production
+  defects: 0 confirmed.** No flake reproduced (`SettingsPage` green in all four root runs;
+  phase-02 `f10-merge-property` no timeout); no test tuned or retried until green.
+- **C. All Phase 10 acceptance criteria PASS** (`AC-F01-1…11`, `AC-F02-1…10`): RFC 5545 parse with
+  `ical.js`; event counts/times/`TZID`/`VTIMEZONE`; stable UIDs; `VALARM` on long runs only;
+  `DESCRIPTION` structure + paces; framing/escaping; fail-closed `RangeError`; the download UI on
+  `/plan` and `/settings` with failure modes; offline local data only; 375 px / 44 px / a11y /
+  dark-light; **no Google permission / OAuth scope / calendar API / sync and no network**;
+  `ical.js` root devDependency only, no runtime dependency, no new `apps/web` dependency. **One
+  acceptance line is NOT automatable — the manual Google/Apple `.ics` import — and it is the owner
+  action `OA-13` at this gate (DR-123 E).**
+- **D. Backlog closed:** `B-10-04` (the DR-123 B phase-end pass), `B-10-01` / `B-10-03` (F01 / F02
+  commits landed and in the clone ancestry), `B-10-02` (closed DR-126). **Open, non-blocking,
+  unchanged:** `B-09-09` (planner `exports` gap), `B-09-13` (`SettingsPage` flake), `B-09-05`
+  (Playwright milestone — no Playwright in Phase 10), `B-08-14` (README stale), and every earlier
+  carried item. **No earlier item reopens**; no new item opened at this gate.
+- **E. `OA-13` opened** (`docs/reports/owner-actions.md` §"Phase 10 owner review"): the manual
+  Google/Apple `.ics` import check (long run + easy/quality + strength; local dates/times, two
+  alarms on the long run) and accept or override **DR-120 … DR-128** (recommended default: accept
+  as recorded), acknowledging the four open non-blocking items and the time-log result.
+- **F. Time — recorded honestly:** measured wall span `2026-12-24T14:16:13+07:00` → closeout
+  `2026-12-24T16:19:42+07:00` = **2 h 3 min 29 s**, same day, no overnight gap; logged rows
+  `14:16:13` → `16:00:48` = 1 h 44 min 35 s; the QA phase-end pass and this closeout had no row
+  before closeout. Active time is **not certifiable** (durations on 3 of 6 rows; both dev+QA rows
+  are wall spans only with `~` starts). Combined with Phase 08's measured 4 h 22 min 36 s =
+  **6 h 26 min 5 s** on wall spans — the **6 h combined Phase 8 + Phase 10 cap is exceeded by
+  26 min 5 s** on the measured clock and can be certified neither way. No check, test or command
+  was skipped because of time.
+- **G. Withholding:** **no `docs/reports/phase-10/OWNER_APPROVED.md`** (PM never creates it),
+  **nothing merged** into `integration` or `main`, **no milestone tag** (`m1-ready` is only eligible
+  after the Phase 11 owner approval), no deploy or secret command; PM made **no code, test, config
+  or git write** in this phase. Next action: **STOP — owner review of Phase 10** (`OA-13`).

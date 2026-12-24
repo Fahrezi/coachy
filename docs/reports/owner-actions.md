@@ -16,6 +16,116 @@ Only the owner performs these. Agents never deploy, set secrets, or use producti
 | OA-10 | 7 | Accept or override the recorded Phase 07 defaults, acknowledge the six open non-blocking items and the time-log result | No command needed — read `docs/reports/phase-07/phase-gate.md`, `phase-report.md` (incl. §Time) and `docs/reports/decisions.md` **DR-83 … DR-94**, then accept as-is or record an override: (a) **DR-83** — scope is **7B + 7C only** (7A was already delivered, DR-03), four cards, and **no `packages/**` change**: every schema, enum, translation string, threshold and the Dexie schema is consumed read-only; (b) **DR-84** — no new route and no new nav entry: `/reviews` hosts both flows via `?review=`/`?strength=`, Home hosts the pending cards; (c) **DR-85** — **Verification is Vitest + jsdom, not Playwright** (the repo has no browser harness by decision): 375 px / 44 px / keyboard / no colour-only are asserted structurally, and the spec's 15 s / 60 s scripted times are carried as interaction counts (≤ 6 taps for a run review, 27 interactions for a three-exercise strength session). **Real-browser e2e stays Phase 9** (`B-07-02` / `B-06-11`); (d) **DR-86** — the `ReviewServices`/`ReviewStore` seam over the existing Phase 5 adapter, the `ReviewDraft` record shape (`targetKey` `run:<id|adhoc>` / `strength:<id|adhoc>`, one row per target), autosave on change, delete on save, malformed draft rows fail closed; (e) **DR-87** — **the pending-review window is anchored on the session's local noon** because `PlannedSession` carries a date but no time of day (pending from local `00:00`, `late` once more than 12 h past the anchor, 7-day window); `STRENGTH_TEMPLATES` (Appendix D) lives in `apps/web`; one chrome translation file + `REVIEW_TRANSLATION_EN` for every option label. **Consequence to note: `late` in the UI and the stored 2-dp `lateByHours` can disagree for under 18 ms** (`B-07-05`), and a DST switch at local midnight can open the window 1 h early (`B-07-06`, no test zone affected); (f) **DR-88 / DR-89** — test layout `tests/phase-07/**` + `tests/fixtures/phase-07/**`, caps (≤ 50 Vitest / ≤ 15 guard files per feature), one guard re-pin pass, one full regression, one fresh clone; the F01 flags (QA-only additive zod-importer re-pin, QA's own lint/format fix, `translation.ts` shared additively by F02-F04); (g) **DR-90 / DR-91 / DR-92 / DR-93** — the four feature gates and their rulings, including **`B-07-07` accepted as-is and moved to Phase 9** (`HomePage.tsx:78` still builds the browser review services in its render body; no AC fails, no user-visible defect), `D-07-F03-1` fixed at F04 (`B-07-10`), the weak route pin tightened (`B-07-11`) and the stale `tests/f03/source-guards.test.mjs` zod pin closed in the phase-end pass (`B-07-14`); (h) **DR-94** — this phase gate. **Acknowledge:** the six open non-blocking items (`B-07-01` noon anchor — Phase 9/10, `B-07-02` **Phase 9** real-browser e2e, `B-07-03` strength weights start empty — Phase 11, `B-07-05`, `B-07-06`, `B-07-07` **Phase 9**) **and** the time-log result (measured wall span 18 h 23 min 47 s incl. an unattended overnight gap, logged span 17 h 37 min 14 s, phase-end tail uninstrumented, **0 of 13 pre-closeout rows carry active minutes** → the 4 h active target is not certifiable; process item `B-07-16` for Phase 08). Optional local look (all local; **never** run `deploy:api`/`deploy:web`): `pnpm install && pnpm dev`, open `/reviews`, complete a run review in ≤ 6 taps, then log a strength session from template A/B/C; or `pnpm install && pnpm lint && pnpm typecheck && pnpm test`, `pnpm vitest run --config tests/phase-07/vitest.config.ts` (isolated, 31 files / 184 tests) and `pnpm build`. | `docs/reports/owner-feedback.md` | **pending — due at the Phase 07 review** (`awaiting_owner`). Recommended default: **accept as recorded**; non-blocking |
 | OA-11 | 8 | Accept or override the recorded Phase 08 defaults, acknowledge the three open non-blocking items and the time-log result | No command needed — read `docs/reports/phase-08/phase-gate.md`, `phase-report.md` (incl. §Time) and `docs/reports/decisions.md` **DR-95 … DR-106**, then accept as-is or record an override: (a) **DR-95** — scope is the pure rule engine + non-AI adjustment pipeline + Review 7D (R01–R14, readiness §6.1, R15–R22, `evaluate`), four cards, **no AI, no UI, no network, no clock, no unseeded randomness**; (b) **DR-96** — `packages/coach-engine` links exactly `@coach/shared` + `@coach/fitness` (`workspace:*`), **no new external dependency**, `pnpm-lock.yaml` coach-engine importer only, plus pre-authorized exact/additive QA pins; (c) **DR-97** — the contract defaults where the specs are silent: 12-type `adjustmentTypeSchema` mapping, guardrail codes, pace-allowance formula, rule boundary numbers, strength guardrails, `ENGINE_CONFIG` reusing `REVIEW_CONFIG` by identity; (d) **DR-98** — test layout `tests/phase-08/**`, caps (≤ 50 Vitest / ≤ 15 guard files per feature, no mutation testing, no timezone matrix, no per-feature clone), one guard re-pin pass, one fresh clone, one regression; (e) **DR-99 / DR-100** — F01 amendments and F01 ACCEPT; the **`repeat_week` pace/intensity exemption** (`B-08-04`, closed at F04) and DR-99 B scope; (f) **DR-101 / DR-102** — F02 SEND BACK and ACCEPT after rework loop 1 (both majors closed in `rule-helpers.ts`, all 14 rule modules untouched, 5 red QA tests flipped PASS unedited); (g) **DR-103 / DR-104** — F03 pre-gate pins and F03 ACCEPT; **`B-08-06` / `B-08-09` accepted as-is**: R01–R22 thresholds/patterns live once in frozen module-local objects (`RULE_THRESHOLDS`, `REVIEW_SERIES_THRESHOLDS`, `STRENGTH_THRESHOLDS`) and `LOWER_BODY_EXERCISE_PATTERN` in `rules/strength-helpers.ts` rather than in `ENGINE_CONFIG`, **owner a later F01/PM config pass**; (h) **DR-105** — F04 ACCEPT, all four features ACCEPT, **REQ-F04-3 draft pass-through accepted as documented**, `B-08-04` closed; (i) **DR-106** — this phase gate. **Acknowledge:** the three open non-blocking items (`B-08-06` `ENGINE_CONFIG` threshold gap, `B-08-09` `LOWER_BODY_EXERCISE_PATTERN`, **`B-08-14`** `README.md` stale — still says "no UI flow, local database, activity import, rule engine evaluation … ships yet"; owner a later README refresh card), the note **`D-08-R-01`** (pre-existing phase-02 10,000-case test vs Vitest's 5000 ms default on a loaded host; 980 ms alone; no test tuned), and the time-log result (wall span 4 h 22 min 36 s, same day, no overnight gap; active time not certifiable; 3 rows still carry `~`). **Recommended default: accept as recorded.** No new browser, 375 px or offline check applies (Phase 08 ships no UI). | `docs/reports/owner-feedback.md` | **discharged — Phase 08 owner approval 2026-12-23** (`docs/reports/phase-08/OWNER_APPROVED.md`: "Approved. Continue to next phase. Keep fast execution rules and time logging.") |
 | OA-12 | 9 | Accept or override the recorded Phase 09 defaults, acknowledge the eight open non-blocking items and the time-log result | No command needed — read `docs/reports/phase-09/phase-gate.md`, `phase-report.md` (incl. §Time) and `docs/reports/decisions.md` **DR-107 … DR-118**: scope and the four cards (DR-107); the three internal workspace links and **no new external dependency** — no TanStack Query, no chart library (DR-108 / `B-09-01`); **no Playwright**, jsdom smoke tests, `B-06-11`/`B-07-02` re-owned to `B-09-05` (DR-109 / `B-09-05`); the UI plumbing defaults — `AppServices` seam, `profile` collection holding the `Goal` too, the 7-item nav, `ai_coach` false, dark/light via `prefers-color-scheme` only (DR-110 / `B-09-04`); the pre-authorized QA pins and the phase-end pass (DR-111); the backlog posture (DR-112); the jsdom 2-year render measurement (DR-113 / `B-09-02`); plus the four feature-gate records **DR-114 … DR-117** — including the F04 notes: the perf claim is **test-environment only** (QA jsdom median 225.5 ms / 1316 nodes, budget ≤ 1000; real-device stays `B-09-02`), **Trends presentation** (per-week km and VDOT as SVG series + text summary, not a per-value text table) is an owner-overridable presentation choice, and the pre-existing `SettingsPage` timing flake is backlogged (`B-09-13`); plus **DR-118** — the phase-end regression's one deterministic stale Phase 06 `/plan` acceptance pin (`D-09-R-01`) ruled a PM enumeration gap, no production defect, no rework, closed by the QA-only exact/stricter one-file re-pin (phase-06 runner 27 files / 142 tests). Confirm as recorded or write overrides in `docs/reports/owner-feedback.md`. | `docs/reports/owner-feedback.md` | **pending — open at the Phase 09 gate (2026-12-24); PM never self-approves** |
+| OA-13 | 10 | **Manual check: import the generated `.ics` into Google Calendar and Apple Calendar**, and accept or override the recorded Phase 10 defaults | **Manual check (the one acceptance line that cannot be automated in this repo):** `pnpm install && pnpm dev`, open `/plan` with a saved plan, click **Download .ics** (or use the Calendar section on `/settings`) → `running-coach-plan.ics`; import that file into **Google Calendar** and into **Apple Calendar** and confirm each event lands on the plan's **local date and time** for a long run (two alarms 12 h / 1 h before), an easy/quality run and a strength session. Report the result in `docs/reports/owner-feedback.md`. Then, no command needed, read `docs/reports/phase-10/phase-gate.md`, `phase-report.md` (incl. §Time) and `docs/reports/decisions.md` **DR-120 … DR-128** and accept as-is or record an override: (a) **DR-120** — scope is build plan Phase 10 **option 2 only** (`.ics` download), two cards, **no Google permission / OAuth scope / calendar API / sync** (M2 Phase 14), no network, no new route or nav, no new runtime dependency, no Playwright (DR-109), no README refresh (`B-08-14`); (b) **DR-121** — **`ical.js` `^2.2.1` (resolved 2.2.1) is a root `devDependencies` entry, test-only** (no production import, no `apps/*` or `packages/*` manifest reference); the builder uses `Intl.DateTimeFormat` + `Date.UTC` only; (c) **DR-122** — the `.ics` contract defaults where the spec is silent: `PRODID`/`X-WR-CALNAME`/`X-WR-TIMEZONE`, `UID` `<session.id>@coach-app.local`, `DTSTART` = date + `defaultSessionTimes[slot]` (05:30 / 05:00 / 18:00 fallbacks), `DTEND` = contract duration (420 s/km fallback, 60 s…28 800 s clamp, strength 3 600 s), exactly two `VALARM`s (`-PT12H`, `-PT1H`) on long runs only, `DESCRIPTION` line 1 from `plannedDistanceM`, `no target pace` for a null pace, Appendix D strength names frozen in `ics.ts`, truncation before escaping; (d) **DR-123** — test layout `tests/phase-10/**`, caps (50 Vitest / 15 guard files per feature, no mutation, no TZ matrix, no per-feature clone), pre-authorized pins, the single phase-end pass; (e) **DR-124** — backlog posture; (f) **DR-125 / DR-126** — F01 and F02 ACCEPT at rework loop 0, DR-125 C readings accepted as-is, **`B-10-02` closed**; (g) **DR-127** — `D-10-R-01` (3 deterministic stale exact Phase 05 `storageImporters` pins, 17 → 20) ruled a **PM enumeration gap**, no production defect, no rework, closed by QA-only exact/additive re-pin; (h) **DR-128** — this phase gate. **Acknowledge:** the four open non-blocking items (`B-09-09`, `B-09-13`, `B-09-05`, `B-08-14`) and the time-log result (the 6 h combined Phase 8 + Phase 10 cap is exceeded on the measured clock and cannot be certified either way). | `docs/reports/owner-feedback.md` | **pending — open at the Phase 10 gate (2026-12-24); PM never self-approves** |
+
+## Phase 10 owner review
+
+Phase 10 is **complete and awaiting owner approval** (`docs/reports/phase-10/state.md` status
+`awaiting_owner`, `DR-128`; branch `phase-10-ics` at **`341e580`** —
+`phase-10: phase 5 importer pin update and phase regression [gate]`, features at `c5f4702` F01 ·
+`9c0762d` F02 = **82 files, `+11 226/−58`**, plus the gate commit: 3 `tests/**` pin files `+4` each,
+the regression report, two memory-bank files, 6 files `+291/−1`). Workflow stops here
+(`docs/workflow/WORKFLOW.md` §3-4). Nothing is merged into `integration` or `main`, no tag exists
+(`m1-ready` is only eligible after the Phase 11 owner approval), no deploy or secret command was
+run, and **no `docs/reports/phase-10/OWNER_APPROVED.md` exists — PM never creates it.**
+
+### 1. Read (in this order)
+
+1. `docs/reports/phase-10/phase-gate.md` — the gate: **2/2 feature gates ACCEPT at rework loop 0**
+   (phase rework budget unspent), regression **PASS** (**0 product defects**, `D-10-R-01` closed by
+   DR-127), owner gate **REQUIRED**, milestone tag **not yet**, and the time record.
+2. `docs/reports/phase-10/phase-report.md` — what was delivered (`packages/planner/src/ics.ts`
+   `buildPlanIcs`, barrel runtime surface 9 → 10, root `ical.js` test-only;
+   `apps/web/src/calendar/{planIcsExport.ts,downloadIcs.ts,IcsDownloadButton.tsx}`, the button on
+   `/plan` and the Calendar section on `/settings`), the acceptance rows, the command matrix, the
+   backlog, the review checklist and **§Time**.
+3. `docs/reports/phase-10/phase-regression-report.md` — QA's independent full Phase 01–10 regression
+   (one fresh clone outside the repo, **0 product defects**, `D-10-R-01` closed).
+4. `docs/reports/phase-10/plan.md` and `state.md` — the contracted scope and the phase record.
+5. `docs/reports/backlog.md` and `docs/reports/decisions.md` (**DR-120 … DR-128**) — the open
+   non-blocking items and every PM decision taken during the phase.
+6. Feature detail as needed: `docs/reports/phase-10/features/F01…F02` cards, dev reports, QA test
+   reports and gates.
+
+### 2. Run the manual check and answer `OA-13` (one manual check IS due)
+
+**This phase carries the one acceptance line that cannot be automated** — "importing the `.ics` into
+Google and Apple Calendar shows correct local times". **Manual check (local only; nothing touches
+the network or an account):** `pnpm install && pnpm dev`, open `/plan` with a saved plan, click
+**Download .ics** (or use the Calendar section on `/settings`) → `running-coach-plan.ics`; import
+that file into **Google Calendar** and into **Apple Calendar** and confirm each event lands on the
+plan's **local date and time** (long run: two alarms, 12 h and 1 h before; an easy/quality run; a
+strength session). Report the outcome in `docs/reports/owner-feedback.md`. (`OA-01` / `OA-02` /
+`OA-03` remain **pending — not yet reported by the owner**, optional; `OA-04` stays open for
+Phase 12.)
+
+The owner item is **`OA-13`**: accept or override **DR-120 … DR-128** — **recommended default:
+accept as recorded** — paying particular attention to:
+
+- **No Google permission, no OAuth scope, no calendar API, no sync** (`DR-120`) — Phase 10 is
+  **download only**; Google Calendar sync (option 1) stays M2 Phase 14. No network at all: the only
+  fetch site in `apps/web/src` is `/api/health`.
+- **`ical.js` is a root devDependency, test-only** (`DR-121`) — `^2.2.1`, resolved 2.2.1; the builder
+  uses `Intl.DateTimeFormat` + `Date.UTC` only; no runtime dependency, no production import.
+- **The recorded `.ics` contract defaults** (`DR-122`): `PRODID`/`X-WR-*`, `UID`
+  `<session.id>@coach-app.local`, `DTSTART` from `session.date` + `defaultSessionTimes[slot]`
+  (05:30 / 05:00 / 18:00 fallbacks), `DTEND` from the contract duration (420 s/km fallback, 60 s …
+  28 800 s clamp, strength 3 600 s), two `VALARM`s on **long runs only**, `DESCRIPTION` line 1 from
+  `plannedDistanceM`, `no target pace` for a null pace, Appendix D exercise names frozen in `ics.ts`.
+- **The two pin findings, both ruled PM enumeration gaps** (`DR-125 B` → `B-10-02`; `DR-127` →
+  `D-10-R-01`): two Phase 02/04 pins after F01 (fixed at F02 QA) and three Phase 05
+  `storageImporters` pins after F02 (fixed by QA-only exact/additive re-pin, 17 → 20). **No product
+  defect, no rework, no acceptance criterion moved.**
+- **`B-09-09` (`@coach/planner` has no `exports` map)** — F02 imports the planner barrel through the
+  same relative bridge as Phase 09; non-blocking, owner a later manifest card.
+- **No Playwright** (`B-09-05`) and **no README refresh** (`B-08-14`) in this phase.
+- **The time-log result** — measured wall span **2 h 3 min 29 s**; combined with Phase 08's measured
+  4 h 22 min 36 s = **6 h 26 min 5 s**, i.e. the **6 h combined cap is exceeded by 26 min 5 s** on
+  the measured clock, and active time is **not certifiable**, so the cap can be certified **neither
+  way**.
+
+Also acknowledge the four open non-blocking items (`B-09-09`, `B-09-13`, `B-09-05`, `B-08-14`) —
+`B-09-13` (`SettingsPage` flake) did not recur in any of the four root runs.
+
+Optional local verification (all local; **never** run `deploy:api`/`deploy:web`):
+`pnpm install && pnpm lint && pnpm typecheck && pnpm test` (expect **172 files / 3013 tests**),
+`pnpm vitest run --config tests/phase-10/vitest.config.ts` (isolated, **15 files / 91 tests**), and
+`pnpm build` (precache 8 / 1300.66 KiB).
+
+### 3. Record the decision in `docs/reports/owner-feedback.md`
+
+- **Approve:** write `docs/reports/phase-10/OWNER_APPROVED.md` (template in
+  `docs/workflow/TEMPLATES.md`: date, `Decision: APPROVED`, owner notes, `Authorized next phase: 11`).
+  The orchestrator then merges `phase-10-ics` into `integration` (**no milestone tag**) and
+  `/phase 11` becomes allowed.
+- **Reject / request changes:** write the notes in `docs/reports/owner-feedback.md`. The phase stays
+  on the branch; PM opens a rework loop from your feedback.
+
+### Notes for the owner
+
+- **Every Phase 10 number is measured, not tuned.** At the regression: install / lint / format /
+  `test:e2e` / `wrangler deploy --dry-run` 0, `pnpm typecheck` **8** `Done`, `pnpm test` **172 files /
+  3013 tests** in all four `NODE_ENV` values, build 0 (389 modules; JS 956.81 kB, CSS 12.01 kB;
+  precache 8 / **1300.66 KiB**), **1449 / 1449 `node --test` assertions with zero `not ok`**,
+  isolated runners 2372 / 742 / 1102 / 553 / 142 / 184 / 164 / 190 / **91**; the fresh clone outside
+  the repo was clean before the first command and after all runs.
+- **No rework loop was consumed in this phase** (2/2 features at loop 0) and **no acceptance
+  criterion, threshold, tolerance or test was weakened** anywhere.
+- **One thing was red and is now closed (`D-10-R-01`, DR-127):** the fresh-clone pass failed on three
+  deterministic stale Phase 05 source-scan pins (each pinned 17 `@coach/storage` importers while the
+  tree had 20 — the three new F02 test files were absent). A **PM enumeration gap**, not a product
+  defect; QA's exact/additive re-pin closed it: phase-05 node **148/148**, node guards **1449/1449**,
+  committed at `341e580`.
+- **No Google permission, no network, no new runtime dependency:** `ical.js` is a root devDependency
+  only; `apps/api/**`, `db/**`, `templates/**`, `scripts/**`, the `apps/web` manifest and the root
+  config are unchanged; the only fetch site is `/api/health`.
+- **The one non-automatable acceptance line is yours**: importing the `.ics` into Google and Apple
+  Calendar and confirming local times (`OA-13`).
+- **Time**: the Step 5 / **6 h combined with Phase 8** cap is **exceeded on the measured clock** —
+  Phase 08 measured 4 h 22 min 36 s, Phase 10 measured 2 h 3 min 29 s = **6 h 26 min 5 s**; active
+  time is not certifiable (durations on 3 of 6 rows; both dev+QA rows are wall spans only with `~`
+  starts; the QA phase-end tail has no row), so the cap can be certified neither way. Recorded
+  honestly.
 
 ## Phase 09 owner review
 
