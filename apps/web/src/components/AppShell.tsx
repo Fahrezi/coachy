@@ -36,35 +36,38 @@ function isCurrentPage(pathname: string, to: string): boolean {
 /**
  * Shared shell: app name in a header, the seven-item navigation, and the page content inside
  * `<main>`. Layout is fluid so it works from 375 px upwards: no fixed widths, wrapping nav, and
- * nav tap targets of at least 44 px. Dark/light follows `prefers-color-scheme` through `dark:`
+ * nav tap targets of at least 44 px. Below `sm` the nav is docked to the bottom edge (four links,
+ * then three) by CSS order only, so there is a single nav and the DOM order does not change.
+ * Padding includes the safe-area insets for notched phones. Dark/light follows `prefers-color-scheme` through `dark:`
  * classes; there is no toggle and no stored preference.
  */
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const { pathname } = useLocation();
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+    <div className="flex min-h-dvh flex-col bg-orange-50 text-stone-900 dark:bg-stone-900 dark:text-stone-50">
+      <header className="glass-panel rounded-none border-x-0 border-t-0 pt-[calc(0.75rem+var(--safe-area-top))] pr-[calc(1rem+var(--safe-area-right))] pb-3 pl-[calc(1rem+var(--safe-area-left))]">
         <span className="text-base font-semibold">{UI_TRANSLATION_EN.common.appName}</span>
       </header>
       <nav
         aria-label={UI_TRANSLATION_EN.nav.primaryLabel}
-        className="border-b border-slate-200 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
+        className="glass-panel sticky bottom-0 z-10 order-last rounded-none border-x-0 border-b-0 pt-1 pr-[calc(0.5rem+var(--safe-area-right))] pb-[calc(0.25rem+var(--safe-area-bottom))] pl-[calc(0.5rem+var(--safe-area-left))] sm:static sm:order-none sm:border-t-0 sm:border-b sm:pb-1"
       >
         <ul className="flex flex-wrap items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const isActive = isCurrentPage(pathname, item.to);
 
             return (
-              <li key={item.to}>
+              <li key={item.to} className="grow basis-[22%] sm:grow-0 sm:basis-auto">
                 <Link
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
                   className={[
-                    'flex min-h-11 items-center rounded px-3 text-sm font-medium',
+                    'flex min-h-11 items-center justify-center rounded-lg px-1 text-sm font-medium sm:px-3',
+                    'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--glass-primary)]',
                     isActive
-                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
+                      ? 'bg-slate-900 text-white shadow-[inset_0_-3px_0_var(--glass-primary)] dark:bg-slate-100 dark:text-slate-900'
+                      : 'text-slate-700 hover:bg-orange-100 dark:text-slate-200 dark:hover:bg-stone-700',
                   ].join(' ')}
                 >
                   {item.label}
@@ -74,7 +77,9 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           })}
         </ul>
       </nav>
-      <main className="w-full flex-1 px-4 py-6">{children}</main>
+      <main className="w-full flex-1 py-6 pr-[calc(1rem+var(--safe-area-right))] pl-[calc(1rem+var(--safe-area-left))]">
+        {children}
+      </main>
     </div>
   );
 }

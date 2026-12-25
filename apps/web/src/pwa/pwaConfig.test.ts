@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import indexHtml from '../../index.html?raw';
+import { GLASS_TOKENS } from '../ui/theme';
 import {
   PWA_API_NAVIGATE_DENYLIST,
   PWA_API_URL_PATTERN,
@@ -45,6 +47,19 @@ describe('pwaManifest (REQ-F05-1, REQ-F05-4)', () => {
     expect(pwaManifest.background_color).toBe(PWA_BACKGROUND_COLOR);
     expect(HEX_COLOR.test(PWA_THEME_COLOR)).toBe(true);
     expect(HEX_COLOR.test(PWA_BACKGROUND_COLOR)).toBe(true);
+  });
+
+  it('uses the orange theme color and white-orange background from the glass tokens', () => {
+    expect(PWA_THEME_COLOR).toBe(GLASS_TOKENS.light.primary);
+    expect(PWA_BACKGROUND_COLOR).toBe(GLASS_TOKENS.light.background);
+  });
+
+  it('matches index.html, which opts into safe areas and loads no external origin', () => {
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${PWA_THEME_COLOR}" />`);
+    expect(indexHtml).toContain(
+      'content="width=device-width, initial-scale=1, viewport-fit=cover"',
+    );
+    expect(indexHtml).not.toMatch(/https?:|="\/\//i);
   });
 
   it('lists exactly the two local PNG icons with sizes, type and purpose', () => {

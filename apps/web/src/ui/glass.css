@@ -47,6 +47,13 @@
   }
 }
 
+/* Below Tailwind's `sm` the shell nav sticks to the bottom; keep focused content above it. */
+@media (width < 40rem) {
+  html {
+    scroll-padding-bottom: calc(7rem + var(--safe-area-bottom));
+  }
+}
+
 /* In the components layer so Tailwind utilities can still override these classes. */
 @layer components {
   .glass-card,

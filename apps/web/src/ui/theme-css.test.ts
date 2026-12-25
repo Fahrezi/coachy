@@ -64,6 +64,12 @@ describe('glass.css', () => {
     }
   });
 
+  it('keeps focused content clear of the phone bottom nav', () => {
+    expect(glassCss).toMatch(
+      /@media \(width < 40rem\) \{\s*html \{\s*scroll-padding-bottom: calc\(7rem \+ var\(--safe-area-bottom\)\);/,
+    );
+  });
+
   it('references no external font or URL', () => {
     expect(glassCss).not.toMatch(/https?:|\/\/|url\(|@font-face/i);
   });
