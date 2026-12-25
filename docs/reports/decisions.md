@@ -7264,3 +7264,58 @@ Raised at the **Phase 11 F04 gate** (2026-12-25,
   (`B-11-06`), one fresh clone, full Phase 01–11 regression, `phase-regression-report.md`, then
   `docs/reports/m1-report.md`, `phase-report.md`, `phase-gate.md`, state `awaiting_owner`, stop
   for owner review. PM wrote docs only — no code, test, config or git write.
+
+---
+
+## DR-139: Phase 11 gate — **ACCEPT 4/4, COMPLETE, `awaiting_owner`**; regression PASS after `D-11-R-01` / `D-11-R-02`; owner gate REQUIRED, `OA-15`; `m1-ready` only after owner approval
+
+- **A. Phase 11 closed at rework loop 0.** All **4/4** features **ACCEPT** (F01 DR-135, F02 DR-136,
+  F03 DR-137, F04 DR-138), rework budget unspent, **0 blocker / 0 major / 0 minor open**; not
+  blocked; no escalation open. Branch `phase-11-m1-hardening`, HEAD **`04bb5b0`** (phase-end commit
+  carrying the two regression fixes and these reports), features `58e38e6` F01, `703836c` F02,
+  `4b06d6a` F03, `bfe3e31` F04.
+- **B. Regression PASS — 0 production-behaviour defects** (`docs/reports/phase-11/phase-regression-report.md`,
+  one fresh clone outside the repository at `bfe3e31`). Root **177 files / 3080 tests ×4
+  `NODE_ENV`**, typecheck **8** `Done`, install / lint / format / build / `test:e2e` / `wrangler
+  deploy --dry-run` 0 (394 modules, JS 981.38 kB, CSS 12.01 kB, precache **8 / 1325.06 KiB** —
+  record only); node guards **1499 / 1499 zero `not ok`** (122 files, 16 families); isolated
+  runners phase-02 **2376** · phase-03 **742** · phase-04 **1102** · phase-05 **553** · phase-06
+  **142** · phase-07 **184** · phase-08 **164** · phase-09 **190** · phase-10 **91** · phase-11
+  **161**. The fresh clone was FAIL on exactly two findings, both **CLOSED**: **`D-11-R-01`** — the
+  two Phase 04 out-of-tree CommonJS compile probes could not compile the F01 generator (`TS2339`
+  at the `result.success` narrowing without `strictNullChecks`); **developer fix** narrows on
+  `'error' in result` (identical behaviour and `RangeError`), both specs **24/24** → phase-04
+  runner **48 files / 1102**; **`D-11-R-02`** — stale exact Settings pins in one phase-05 banner
+  test (`headingCount` 3 → 4, two `buttons` arrays gain `'Load demo data'`); **QA-only
+  exact/stricter re-pin**, phase-05 node **148 / 148 exit 0**. No test weakened, no fixture, budget
+  or assertion tuned, no config/manifest/tsconfig/lockfile/schema/rule/threshold change.
+- **C. Perf proxy, unchanged.** 104-week medians (jsdom + fake-indexeddb, 3 runs): Trends **228.6**
+  isolated / **269.0–294.8** parallel, Home **120.2**, Plan **145.6**, Advice **94.6** — all ≤ 1000;
+  headroom ≤ 250 met except Trends under parallel load → PASS band, recorded; **`OA-14`** carries
+  the real-device measurement. No device claim.
+- **D. M1.** `docs/reports/m1-report.md` written from the QA evidence: M1 definition of done **MET**
+  (every roadmap item PASS), phases 1–11 summary (56 features, 7 rework loops), demo data (F01/F02),
+  rules **R01–R22** on the demo data + negatives, charts / 7E, Accept / Reject / Undo, export /
+  import, perf, no-network, AI-readiness items 1–4, open items, **M1 acceptance verdict: PASS on
+  evidence, owner acceptance pending**.
+- **E. Owner gate REQUIRED → state `awaiting_owner`.** **`OA-15`** opened —
+  `docs/reports/owner-actions.md` §"Phase 11 / M1 owner review": accept or override **DR-129 …
+  DR-139**, decide **`B-09-05`** (real-browser Playwright milestone — not in M1), report `OA-13`
+  (manual `.ics` import into Google/Apple Calendar — still no owner report) and `OA-14` (2-year
+  render on a real mid-range phone) if pending; approve → `docs/reports/phase-11/OWNER_APPROVED.md`.
+  **The `m1-ready` tag is the orchestrator's step after that file only — no tag, no merge, no
+  deploy, no `OWNER_APPROVED.md` exists.**
+- **F. Backlog.** **CLOSED:** `B-11-08` (the phase-end pass: clone, full regression, regression
+  report, `m1-report.md`, phase report, gate, state `awaiting_owner`), `B-11-01` / `B-11-03` /
+  `B-11-05` / `B-11-06` (feature commits present in the clone: `58e38e6`, `703836c`, `4b06d6a`,
+  `bfe3e31`), `B-11-09` (phase-end fix commit at `04bb5b0`), `B-11-02` / `B-11-04` re-verified in
+  the clone (`tests/phase-02` 271/271, `tests/phase-08` 60/60, `tests/f06` 56/56), `B-09-02`.
+  **Open, non-blocking:** `B-11-07` (future AI-source card routes proposals through
+  `proposeAdjustment`), `B-09-05` (Playwright — owner; sole owner of `B-09-03`, `B-06-11`,
+  `B-07-02`), `B-09-09`, `B-09-13`, `B-08-14`, `B-07-03` Settings "current weights" UI half,
+  `B-03-05`, `B-03-06`, `B-02-22`, `B-01-10` and every earlier carried item; nothing reopens.
+- **G. Next action.** **STOP — owner review of Phase 11 and M1** (`phase-gate.md`, `m1-report.md`,
+  `owner-actions.md` §"Phase 11 / M1 owner review"). PM wrote `docs/**` and `memory-bank/**` only —
+  no code, test or git write by PM; no `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or
+  secret command. Time not certifiable (wall span 32 h 43 min 37 s incl. unattended gaps; QA
+  phase-end tail unlogged) — `phase-report.md` §Time.

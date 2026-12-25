@@ -2,20 +2,57 @@
 
 - Phase: 11
 - Title: demo-data generator and M1 hardening (final M1 phase)
-- Status: in_progress (**F01 + F02 + F03 + F04 ACCEPT — rework loop 0, 0 open defects; F04
-  acceptance B accepted, phase-end pass pending**; **DR-129 … DR-138**)
-- Current feature: **F04 phase-end pass** (F01, F02, F03, F04 accepted)
+- Status: **`awaiting_owner`** — **COMPLETE**; **F01 + F02 + F03 + F04 ACCEPT at rework loop 0,
+  0 open defects**; QA full Phase 01–11 regression **PASS** (0 production-behaviour defects);
+  owner gate **REQUIRED** (`OA-15`); **DR-129 … DR-139**
+- Current feature: none (phase complete; F01, F02, F03, F04 accepted)
 - Feature order: F01, F02, F03, F04
 - Rework loop: 0 (phase rework budget unspent)
-- Blocked: no
+- Blocked: no; escalations open: none
 - Branch: `phase-11-m1-hardening` (from `integration` after Phase 10 owner approval 2026-12-24,
   `docs/reports/phase-10/OWNER_APPROVED.md` "Approved. Continue to Phase 11. After Phase 11, owner
-  will rework the plan.")
-- Next: **phase-end pass (F04 remainder, DR-133 D → `B-11-08`)**: commit F04 tests/report + the
-  DR-135 C / DR-136 B re-pins (`B-11-06`), one fresh clone, full Phase 01–11 regression,
-  `phase-regression-report.md`, then `docs/reports/m1-report.md`, `phase-report.md`,
-  `phase-gate.md`, state `awaiting_owner`, stop for owner review. Orchestrator commits F01
-  (`B-11-01`), F02 (`B-11-03`), F03 (`B-11-05`) if not yet landed.
+  will rework the plan."), HEAD **`04bb5b0`** (phase-end commit), features `58e38e6` F01,
+  `703836c` F02, `4b06d6a` F03, `bfe3e31` F04
+- Next: **STOP — owner review of Phase 11 and M1** (`docs/reports/phase-11/phase-gate.md`,
+  `docs/reports/m1-report.md`, `docs/reports/owner-actions.md` §"Phase 11 / M1 owner review").
+  Only the owner writes `docs/reports/phase-11/OWNER_APPROVED.md`; the orchestrator then merges
+  `phase-11-m1-hardening` into `integration` and writes the **`m1-ready`** tag. **No
+  `OWNER_APPROVED.md`, no merge, no tag exists.**
+
+## Phase 11 gate record (2026-12-26 — DR-139)
+
+- **Phase 11 COMPLETE, `awaiting_owner`** — `docs/reports/phase-11/phase-gate.md`: **4/4 features
+  ACCEPT at rework loop 0** (F01, F02, F03, F04; rework budget unspent; **0 open defects**); QA
+  full Phase 01–11 regression **PASS**, **0 production-behaviour defects**
+  (`docs/reports/phase-11/phase-regression-report.md`); owner gate **REQUIRED**; milestone tag
+  **not yet**.
+- **Regression PASS after the two fixes.** Fresh clone outside the repo at `bfe3e31`: root
+  **177 files / 3080 tests ×4 `NODE_ENV`**, typecheck **8 `Done`**, install / lint / format /
+  build 0 (394 modules, JS 981.38 kB, CSS 12.01 kB, precache **8 / 1325.06 KiB** — record only),
+  `test:e2e` 0, `wrangler deploy --dry-run` 0; node guards **1499 / 1499 zero `not ok`** (122
+  files, 16 families); isolated runners phase-02 **2376** · phase-03 **742** · phase-04 **1102** ·
+  phase-05 **553** · phase-06 **142** · phase-07 **184** · phase-08 **164** · phase-09 **190** ·
+  phase-10 **91** · phase-11 **161**. **`D-11-R-01`** closed by the developer fix (generator
+  narrows on `'error' in result`; both Phase 04 probe specs 24/24) and **`D-11-R-02`** closed by
+  the QA-only exact/stricter phase-05 pins (phase-05 node 148/148 exit 0); both in the phase-end
+  commit at HEAD `04bb5b0`.
+- **Perf proxy:** 104-week medians Trends **228.6** isolated / **269.0–294.8** parallel, Home
+  **120.2**, Plan **145.6**, Advice **94.6** — all ≤ 1000; headroom ≤ 250 met except Trends
+  parallel → PASS band, recorded, **`OA-14`** opened (real phone, owner).
+- **Deliverables:** `docs/reports/m1-report.md` (M1 definition of done, phases 1–11, demo
+  R01–R22, charts/7E, accept/reject/undo, export/import, perf, no-network, AI-readiness, open
+  items, M1 acceptance verdict), `phase-report.md`, `phase-gate.md`, state `awaiting_owner`.
+- **`B-11-08` CLOSED** (phase-end pass done); `B-11-01`, `B-11-03`, `B-11-05`, `B-11-06` CLOSED
+  (commits landed); `B-11-09` CLOSED (phase-end fix commit at `04bb5b0`); `B-11-02`, `B-11-04`
+  re-verified in the clone; `B-09-02` CLOSED. Open, non-blocking: `B-11-07`, `B-09-05`, `B-09-09`,
+  `B-09-13`, `B-08-14`, `B-07-03` Settings UI half, `B-03-05`, `B-03-06`, `B-02-22`, `B-01-10` and
+  every earlier carried item; nothing reopens.
+- **Owner actions:** **`OA-15`** opened (accept/override DR-129 … DR-139, decide `B-09-05`,
+  approve Phase 11 → `OWNER_APPROVED.md`); **`OA-14`** (real-phone 2-year render) open;
+  **`OA-13`** (manual `.ics` import into Google/Apple Calendar) still has no owner report — report
+  at this review if pending; `OA-01`/`OA-02`/`OA-03` optional, `OA-04` for Phase 12.
+- **`m1-ready` tag NOT written** — it follows `docs/reports/phase-11/OWNER_APPROVED.md` only.
+  No merge, no tag, no deploy, no secret command; PM wrote `docs/**` and `memory-bank/**` only.
 
 ## F04 gate record (2026-12-25 — DR-138)
 

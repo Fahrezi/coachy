@@ -2,13 +2,33 @@
 
 ## Milestones
 
-- [ ] M1 Monitor MVP (phases 1-11) — owner gate each phase
+- [ ] M1 Monitor MVP (phases 1-11) — owner gate each phase — **phases 1–11 complete; Phase 11 `awaiting_owner` (`OA-15`); definition of done MET, `m1-ready` tag only after owner approval**
 - [ ] M2 Accounts and cloud (phases 12-17) — owner gate each phase
 - [ ] M3 AI coach (phases 18-23) — owner gate each phase
 
 ## Phase Checklist
 
 ### M1
+- [ ] **11 Demo-data generator + M1 hardening (final M1 phase) — COMPLETE, `awaiting_owner`** (owner
+  gate **REQUIRED**, **`OA-15`**; **`DR-139`**), **4/4 features ACCEPT at rework loop 0**
+  (F01 DR-135, F02 DR-136, F03 DR-137, F04 DR-138; 0 open defects, rework budget unspent);
+  **QA full Phase 01–11 regression PASS, 0 production-behaviour defects** (`D-11-R-01` developer
+  fix — generator narrows on `'error' in result`, phase-04 runner **1102/1102**; `D-11-R-02`
+  QA-only exact/stricter phase-05 Settings pins, phase-05 node **148/148**; both in the phase-end
+  commit at HEAD `04bb5b0`); branch `phase-11-m1-hardening` (features `58e38e6` F01, `703836c` F02,
+  `4b06d6a` F03, `bfe3e31` F04); fresh clone outside the repo at `bfe3e31`; root **177 files /
+  3080 tests ×4 `NODE_ENV`**, typecheck **8 `Done`**, build 394 modules / precache 8 /
+  **1325.06 KiB**, node guards **1499/1499 zero `not ok`**, isolated runners 2376 / 742 / 1102 /
+  553 / 142 / 184 / 164 / 190 / 91 / **161**; perf proxy Trends **228.6** isolated / 269.0–294.8
+  parallel, Home 120.2, Plan 145.6, Advice 94.6 (all ≤ 1000; `OA-14`); acceptance
+  `AC-F01-1…11`, `AC-F02-1…11`, `AC-F03-1…8`, `AC-F04-1…8` all PASS; M1 definition of done and the
+  AI-readiness checklist verified. Reports: **`docs/reports/m1-report.md`**, `phase-11/phase-report.md`,
+  `phase-11/phase-gate.md`, state `phase-11/state.md` (`awaiting_owner`), decisions **DR-129 … DR-139**.
+  Closed: `B-11-01/02/03/04/05/06/08/09`, `B-09-02`. Open non-blocking: `B-11-07`, `B-09-05`
+  (Playwright — owner), `B-09-09`, `B-09-13`, `B-08-14`, `B-07-03` Settings UI half, `B-03-05`,
+  `B-03-06`, `B-02-22`, `B-01-10` and every earlier carried item. **No `OWNER_APPROVED.md`, no
+  merge, no tag (`m1-ready` only after owner approval), no deploy.** Time not certifiable — wall span
+  32 h 43 min 37 s incl. unattended gaps, QA phase-end tail unlogged.
 - [ ] 9 Onboarding + dashboard UI + 7E review displays (no AI) — **COMPLETE, `awaiting_owner`**
   (owner gate **REQUIRED**, **`OA-12`**; **`DR-119`**), **4/4 features ACCEPT at rework loop 0**
   (DR-114, DR-115, DR-116, DR-117); **QA full Phase 01–09 regression PASS, 0 product defects**
