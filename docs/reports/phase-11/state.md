@@ -2,19 +2,53 @@
 
 - Phase: 11
 - Title: demo-data generator and M1 hardening (final M1 phase)
-- Status: in_progress (**F01 + F02 + F03 ACCEPT — rework loop 0, 0 open defects; current feature
-  F04**; **DR-129 … DR-137**)
-- Current feature: **F04** (F01, F02, F03 accepted)
+- Status: in_progress (**F01 + F02 + F03 + F04 ACCEPT — rework loop 0, 0 open defects; F04
+  acceptance B accepted, phase-end pass pending**; **DR-129 … DR-138**)
+- Current feature: **F04 phase-end pass** (F01, F02, F03, F04 accepted)
 - Feature order: F01, F02, F03, F04
 - Rework loop: 0 (phase rework budget unspent)
 - Blocked: no
 - Branch: `phase-11-m1-hardening` (from `integration` after Phase 10 owner approval 2026-12-24,
   `docs/reports/phase-10/OWNER_APPROVED.md` "Approved. Continue to Phase 11. After Phase 11, owner
   will rework the plan.")
-- Next: **F04 — M1 acceptance B + phase-end pass**
-  (`features/F04-m1-export-import-perf-ai-readiness.md`, QA-led); orchestrator commits F01
-  (`B-11-01`), F02 (`B-11-03`) and F03 (`B-11-05`) if not yet landed; the DR-135 C / DR-136 B
-  re-pin diff commits with the F04 phase-end pass
+- Next: **phase-end pass (F04 remainder, DR-133 D → `B-11-08`)**: commit F04 tests/report + the
+  DR-135 C / DR-136 B re-pins (`B-11-06`), one fresh clone, full Phase 01–11 regression,
+  `phase-regression-report.md`, then `docs/reports/m1-report.md`, `phase-report.md`,
+  `phase-gate.md`, state `awaiting_owner`, stop for owner review. Orchestrator commits F01
+  (`B-11-01`), F02 (`B-11-03`), F03 (`B-11-05`) if not yet landed.
+
+## F04 gate record (2026-12-25 — DR-138)
+
+- **F04 ACCEPT at rework loop 0** — `features/F04-m1-export-import-perf-ai-readiness-gate.md`:
+  QA **PASS**, **0 production defects**, **AC-F04-1 … AC-F04-4 PASS** (AC-F04-5 fresh clone and
+  AC-F04-6 full Phase 01–11 regression are the phase-end pass, not this round); F04 Vitest
+  **29 / 50** (4 files), F04 `node --test` **1 / 15** files (8 tests); export/import **229
+  records** deep-equal across 14 collections (104-week boundary 2,078 records, 1,815,134 B);
+  perf medians Trends **228.6** isolated / **269.0–294.8** parallel, Home **120.2**, Plan
+  **145.6**, Advice **94.6** — all **≤ 1000**; headroom ≤ 250 ms met except Trends in the two
+  parallel runs (PASS band, recorded); AI-readiness items 1–4 PASS; DR-135 C / DR-136 B re-pin
+  audit exact/stricter, no further pin edits; root lint / format:check / build 0, typecheck
+  **8** `Done`, `pnpm test` **177 files / 3080 tests** under `NODE_ENV` unset and `production`
+  (known `B-09-13` flake, standalone 3/3, rerun green). QA-only delivery:
+  `tests/phase-11/f04-*/**` (6 files) + the QA report; no production/config/dependency/rule/
+  threshold change.
+- **Rulings (DR-138):** D-F04-1 checklist wording `'rule'` → `'engine'` corrected in the card
+  (schema frozen, no production change); D-F04-2 frozen DR-105 pipeline accepted as satisfying
+  checklist item 4 (`proposeAdjustment` 0 production call sites; card wording corrected; future
+  AI-source card routes through it → `B-11-07`); D-F04-3 frozen disabled `ai` settings placeholder
+  accepted as "no AI configuration surface", no defect.
+- **`OA-14` opened** (real mid-range-phone measurement; Trends parallel 269–295 ms, no device
+  claim); **`B-09-02` CLOSED** on the proxy evidence + `OA-14` opened.
+- Commit **AUTHORIZED → `B-11-06`** (`phase-11: M1 acceptance B export/import, 2-year render,
+  AI-readiness [F04]`, explicit paths only, never `git add -A`): `tests/phase-11/f04-*/**`, the
+  F04 reports, PM docs, **and the DR-135 C / DR-136 B re-pinned guard files** (6 guard files /
+  7 arms + `tests/f06/component.test.mjs`).
+- **`B-11-08`** new — phase-end pass pending (fresh clone, full Phase 01–11 regression,
+  `phase-regression-report.md`, `m1-report.md`, `phase-report.md`, `phase-gate.md`, state
+  `awaiting_owner`, stop for owner); must close before the Phase 11 gate.
+- Records: **DR-138** (decisions.md); `B-11-06`, `B-11-07`, `B-11-08` new, `B-09-02` CLOSED
+  (backlog.md); `OA-14` (owner-actions.md). `B-11-01`, `B-11-03`, `B-11-05` stand; `B-07-03`
+  demo-data half closed / Settings UI open; nothing reopens.
 
 ## F03 gate record (2026-12-24 — DR-137)
 

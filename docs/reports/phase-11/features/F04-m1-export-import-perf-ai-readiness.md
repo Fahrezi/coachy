@@ -51,9 +51,11 @@ owner.
 - **REQ-F04-4 AI-readiness checklist verification (roadmap §3).** Every item verified with
   evidence on the demo data, table in the QA report:
   1. **`source` on Advice and Adjustment.** Every `Advice` and `Adjustment` record produced on the
-     demo data carries `source: 'rule'` (the `'ai'` branch exists in the schema and is never
-     produced in M1), plus `status`, `reason`, `createdAt` and — for an accepted adjustment — a
-     diff. Also: no M1 module writes `source: 'ai'` (source scan).
+     demo data carries `source: 'engine'` (the frozen DR-17/DR-18 schema value; the `'ai'` branch
+     exists in the schema and is never produced in M1), plus `status`, `reason`, `createdAt` and —
+     for an accepted adjustment — a diff. Also: no M1 module writes `source: 'ai'` (source scan).
+     *(PM wording correction, DR-138 / D-F04-1: the card and roadmap §3 said `'rule'`; the frozen
+     schema is `'engine' | 'ai'` — no production change.)*
   2. **Check-ins stored per session and readable by the aggregation module.** Every executed
      session in the demo data has its check-in stored under the session's own ids
      (`activityId`/`plannedSessionId` links) and the aggregation reads
@@ -65,10 +67,12 @@ owner.
      (DR-133): M1 stores per-session check-ins and recomputes readiness deterministically rather
      than storing a readiness snapshot record; no new collection/schema/migration is added in
      Phase 11 — recorded as owner-overridable.
-  4. **One proposal function.** Every `Adjustment` record on the demo data comes from
-     `proposeAdjustment` through the single call site (`apps/web/src/advice/engine.ts` in
-     `runEngine`) and is written only by `writeAdjustmentRecord` — pinned by a source scan (no
-     second producer, no second writer).
+  4. **One proposal function.** Every `Adjustment` record on the demo data comes from the frozen
+     DR-105 rule pipeline (`makeDraft` → `evaluate` → `runEngine`) and is written only by
+     `writeAdjustmentRecord` — pinned by a source scan (no second producer, no second writer).
+     `proposeAdjustment` is defined and exported once; it has **0** production call sites in M1
+     (PM wording correction, DR-138 / D-F04-2; a future AI-source card must route through it —
+     `B-11-07`).
 - **REQ-F04-5 Phase-end pass (execution rules) — one of each.**
   1. **One cross-phase guard re-pin pass**: every point-in-time pin Phase 11 moved (the F01/F02
      pins in DR-133) audited exact/additive; anything still stale **inside the DR-133 scope**

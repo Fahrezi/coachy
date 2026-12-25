@@ -174,10 +174,17 @@ describe('DR-17 — one definition per enum, no re-declared vocabulary', () => {
   it('the escalating pain ids stay in review/enums.ts and review/pain.ts only (no F09 copy)', () => {
     for (const literal of ['sharp', 'burning', 'slowed', 'stopped']) {
       const matching = modulesMatching(new RegExp(`['"]${literal}['"]`));
+      // DR-135 C (QA-only exact re-pin, B-11-02): packages/shared/src/demo/generator.ts is the
+      // allow-listed consumer of the `'sharp'` pain character and the `'stopped'` effect/status
+      // values (synthetic scenario week 8 data only; no schema copy). The exact array keeps the
+      // bite: any other site fails.
+      const allowDemoConsumer = literal === 'sharp' || literal === 'stopped';
       assert.deepStrictEqual(
         matching,
-        ['review/enums.ts', 'review/pain.ts'],
-        `${literal} must appear only in review/enums.ts and review/pain.ts (found in ${
+        allowDemoConsumer
+          ? ['demo/generator.ts', 'review/enums.ts', 'review/pain.ts']
+          : ['review/enums.ts', 'review/pain.ts'],
+        `${literal} must appear only in review/enums.ts and review/pain.ts plus the allow-listed demo generator consumer for synthetic scenario values (found in ${
           matching.join(', ') || 'none'
         })`,
       );

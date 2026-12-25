@@ -62,7 +62,10 @@ function modulesMatching(pattern) {
 describe('AC-F04-9 — single definitions across the package', () => {
   it('the A/B/C template literal is defined in exactly one module, and it is strength.ts', () => {
     const matches = modulesMatching(/\[\s*'A'\s*,\s*'B'\s*,\s*'C'\s*\]/);
-    assert.deepStrictEqual(matches, ['domain/strength.ts']);
+    // DR-135 C (QA-only exact re-pin, B-11-02): packages/shared/src/demo/generator.ts is the
+    // allow-listed consumer of the template order literal (reads it during generation; it never
+    // re-declares `strengthTemplateSchema`). The exact array keeps the bite: any third site fails.
+    assert.deepStrictEqual(matches, ['demo/generator.ts', 'domain/strength.ts']);
   });
 
   it('the template enum is declared as strengthTemplateSchema = z.enum([...])', () => {
@@ -102,7 +105,13 @@ describe('AC-F04-9 — single definitions across the package', () => {
   });
 
   it('activityLapSchema and the ActivityLap type are declared only in activity.ts (REQ-F04-7)', () => {
-    assert.deepStrictEqual(modulesMatching(/\bactivityLapSchema\b/), ['domain/activity.ts']);
+    // DR-135 C (QA-only exact re-pin, B-11-02): packages/shared/src/demo/generator.ts is the
+    // allow-listed consumer site importing `activityLapSchema` for generation validation; it
+    // never re-declares the schema or the `ActivityLap` type. The exact array keeps the bite.
+    assert.deepStrictEqual(modulesMatching(/\bactivityLapSchema\b/), [
+      'demo/generator.ts',
+      'domain/activity.ts',
+    ]);
     assert.deepStrictEqual(modulesMatching(/export\s+type\s+ActivityLap\b/), [
       'domain/activity.ts',
     ]);

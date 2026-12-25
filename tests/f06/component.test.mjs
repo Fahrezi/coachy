@@ -439,7 +439,12 @@ describe('REQ-F06-6 / AC-F06-7: Settings page structure and stub placement', () 
     for (const phase of ['initial', 'afterFirst', 'afterSecond']) {
       const facts = devProbe.report.settings[phase];
       assert.deepEqual(facts.h1, ['Settings'], `${phase}: h1 must be exactly Settings`);
-      assert.equal(facts.headingCount, 3, `${phase}: h1 + Storage + AI section headings`);
+      // DR-136 B (QA-only exact re-pin, B-11-04): F02 adds the "Demo data" <h2> section.
+      assert.equal(
+        facts.headingCount,
+        4,
+        `${phase}: h1 + Storage + AI + Demo data section headings`,
+      );
       assert.equal(facts.mainCount, 1, `${phase}: one <main>`);
       assert.equal(facts.navCount, 1);
       assert.equal(facts.headerCount, 1);

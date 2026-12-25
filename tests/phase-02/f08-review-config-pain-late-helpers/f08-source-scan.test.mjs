@@ -201,10 +201,17 @@ describe('AC-F08-3 — the thresholds come from REVIEW_CONFIG, not literals', ()
     for (const literal of ['sharp', 'burning', 'slowed', 'stopped']) {
       const literalPattern = new RegExp(`['"]${literal}['"]`);
       const matching = modulesMatching(literalPattern);
+      // DR-135 C (QA-only exact re-pin, B-11-02): packages/shared/src/demo/generator.ts is the
+      // allow-listed consumer of the `'sharp'` pain character and the `'stopped'` effect/status
+      // values (synthetic scenario week 8 data only; never a helper or threshold). The exact
+      // array keeps the bite: any other site fails.
+      const allowDemoConsumer = literal === 'sharp' || literal === 'stopped';
       assert.deepStrictEqual(
         matching,
-        ['review/enums.ts', 'review/pain.ts'],
-        `${literal} must appear only in review/enums.ts and review/pain.ts (found in ${matching.join(', ') || 'none'})`,
+        allowDemoConsumer
+          ? ['demo/generator.ts', 'review/enums.ts', 'review/pain.ts']
+          : ['review/enums.ts', 'review/pain.ts'],
+        `${literal} must appear only in review/enums.ts and review/pain.ts plus the allow-listed demo generator consumer for synthetic scenario values (found in ${matching.join(', ') || 'none'})`,
       );
       assert.ok(
         stringLiterals(readSource(PAIN_MODULE)).includes(literal),

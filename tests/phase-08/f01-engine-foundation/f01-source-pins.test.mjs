@@ -222,7 +222,9 @@ describe('REQ-F01-5 — shared adjustment enum is 12 types with no new file or s
     ]);
 
     const files = listFilesRecursive(SHARED_SRC);
-    assert.equal(files.length, 51, 'packages/shared/src file count must stay unchanged (51)');
+    // DR-135 C (QA-only exact re-pin, B-11-02; same count DR-133 C pre-authorized for tests/f01):
+    // F01 adds the six `demo/` files (51 -> 57). Exact count keeps the bite.
+    assert.equal(files.length, 57, 'packages/shared/src file count must stay unchanged (57)');
     assert.ok(files.includes('domain/adjustment.ts'));
     assert.ok(files.includes('domain/adjustment.test.ts'));
     assert.equal(

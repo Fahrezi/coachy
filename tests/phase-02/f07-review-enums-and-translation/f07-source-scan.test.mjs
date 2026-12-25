@@ -308,7 +308,11 @@ describe('AC-F07-7 / REQ-F07-6 — no English label or tip text in enums.ts', ()
   });
 
   it('the A/B/C template literal is still defined only in domain/strength.ts', () => {
+    // DR-135 C (QA-only exact re-pin, B-11-02): packages/shared/src/demo/generator.ts is the
+    // allow-listed consumer of the template order literal (reads it; never re-declares the enum
+    // or the union). The exact array keeps the bite: any third site fails.
     assert.deepStrictEqual(modulesMatching(/\[\s*'A'\s*,\s*'B'\s*,\s*'C'\s*\]/), [
+      'demo/generator.ts',
       'domain/strength.ts',
     ]);
   });
