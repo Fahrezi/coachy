@@ -352,16 +352,19 @@ interface SchemaLike<T> {
 export function assertDemoRecord<T>(name: string, schema: SchemaLike<T>, value: unknown): T {
   const result = schema.safeParse(value);
 
-  if (result.success) {
-    return result.data;
+  // Narrow on the `error` property rather than the `success` discriminant: under `strict: false`
+  // (the Phase 04 out-of-tree CommonJS probe) the discriminant does not narrow a boolean literal
+  // union after the early return, while `in` narrowing works under both compiler modes.
+  if ('error' in result) {
+    const issue = result.error.issues[0];
+    const field =
+      issue === undefined || issue.path.length === 0 ? '(root)' : issue.path.map(String).join('.');
+    const message = issue === undefined ? 'schema validation failed' : issue.message;
+
+    throw new RangeError(`generateDemoData: ${name}.${field} is invalid: ${message}`);
   }
 
-  const issue = result.error.issues[0];
-  const field =
-    issue === undefined || issue.path.length === 0 ? '(root)' : issue.path.map(String).join('.');
-  const message = issue === undefined ? 'schema validation failed' : issue.message;
-
-  throw new RangeError(`generateDemoData: ${name}.${field} is invalid: ${message}`);
+  return result.data;
 }
 
 /* ---------------------------------------------------------------------------------------------

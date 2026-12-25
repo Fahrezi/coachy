@@ -143,17 +143,20 @@ describe('AC-F02-9 — denied renders exactly one fixed warning region', () => {
     assert.deepEqual(denied.facts.h1, ['Settings']);
     // Phase 09 F01 re-pin (DR-110 C, exact): the real Settings screen renders the
     // h1 plus its section headings (Storage, AI coach) in this error-path probe.
-    assert.equal(denied.facts.headingCount, 3);
+    // Phase 11 F02 re-pin (DR-136 B, QA-only exact/stricter): the new "Demo data"
+    // <h2> section adds a fourth heading.
+    assert.equal(denied.facts.headingCount, 4);
     // The direct mount has no AppShell, so the `<main>` wrapper (pinned to exactly
     // one by the route-tree scenario below) is absent here.
     assert.equal(denied.facts.mainCount, 0);
     assertRealSettingsCopy(denied.facts, 'denied');
     // In this probe environment (no IndexedDB) the real Settings resource renders
-    // its ErrorLine Retry button; the banner itself adds no button.
+    // its ErrorLine Retry button, and the shipped Phase 11 F02 section adds its own
+    // "Load demo data" button; the banner itself adds no button.
     assert.deepEqual(
       denied.facts.buttons.map((button) => button.text),
-      ['Retry'],
-      'the real Settings screen renders only its resource Retry control here',
+      ['Retry', 'Load demo data'],
+      'the real Settings screen renders its resource Retry control plus Load demo data',
     );
     assert.deepEqual(denied.facts.testIds, [], 'the banner adds no data-testid');
     assert.equal(denied.facts.forms, 0);
@@ -265,7 +268,9 @@ describe('AC-F02-10 — the route tree keeps the existing Settings contract', ()
 
   it('/settings with a denial keeps one h1, the seven-link nav and the real Settings copy', () => {
     assert.deepEqual(route.facts.h1, ['Settings']);
-    assert.equal(route.facts.headingCount, 3);
+    // Phase 11 F02 re-pin (DR-136 B, QA-only exact/stricter): h1 + Storage, AI coach
+    // and Demo data section headings.
+    assert.equal(route.facts.headingCount, 4);
     assert.equal(route.facts.mainCount, 1);
     assert.equal(route.facts.headerCount, 1);
     assert.equal(route.facts.navCount, 1);
@@ -278,8 +283,8 @@ describe('AC-F02-10 — the route tree keeps the existing Settings contract', ()
     assert.equal(route.facts.statusRegions[0].inMain, true);
     assert.deepEqual(
       route.facts.buttons.map((button) => button.text),
-      ['Retry'],
-      'the real Settings screen renders only its resource Retry control here',
+      ['Retry', 'Load demo data'],
+      'the real Settings screen renders its resource Retry control plus Load demo data',
     );
     assert.deepEqual(route.facts.testIds, []);
     assert.equal(route.facts.forms, 0);
@@ -310,10 +315,12 @@ describe('AC-F02-10 — the route tree keeps the existing Settings contract', ()
     assertSingleBanner(devFacts, 'DEV true denied', { insideMain: true });
     assert.deepEqual(
       devFacts.buttons.map((button) => button.text),
-      ['Retry', 'Load demo profile'],
-      'the real Settings resource Retry plus the pre-existing DEV stub button',
+      ['Retry', 'Load demo data', 'Load demo profile'],
+      'the real Settings resource Retry, the shipped F02 Load demo data button and the pre-existing DEV stub button',
     );
-    assert.equal(devFacts.headingCount, 3);
+    // Phase 11 F02 re-pin (DR-136 B, QA-only exact/stricter): h1 + Storage, AI coach
+    // and Demo data section headings.
+    assert.equal(devFacts.headingCount, 4);
     assertRealSettingsCopy(devFacts, 'DEV true denied');
     assert.deepEqual(devFacts.h1, ['Settings']);
     assertNav(devFacts, 'DEV true denied', 'Settings');

@@ -112,3 +112,38 @@ adjustments only, matching the rules; every rule id is present in `advice ∪ ad
 - DR-133 pre-authorized QA pins in `tests/f01/workspace-contract.test.mjs` (shared `src` 51 → 57,
   `+ 'demo'`) and `tests/phase-02/…/barrel.test.ts` (103 → 107) remain QA-owned; no `tests/**` edit
   was made here.
+
+## Post-gate hardening note (phase-11 M1, `strict: false` probe)
+
+**Issue.** The Phase 04 environment-matrix probe (`tests/phase-04/f04-generate-plan/f04-environment-matrix.test.ts`)
+compiles `packages/planner/src/generate-plan.ts` (and therefore `@coach/shared`) out of tree with
+`strict: false`. `packages/shared/src/demo/generator.ts:359` failed with
+`TS2339: Property 'error' does not exist on type '{ success: false; error } | { success: true; data }'`:
+under `strict: false` the `success` boolean-literal discriminant does not narrow the union after the
+early return, so `result.error` stayed inaccessible. Root `--strict` was unaffected.
+
+**Fix (only `packages/shared/src/demo/generator.ts`, `assertDemoRecord`).** Replaced the discriminant
+early return with `in` narrowing, which works under both compiler modes:
+
+```ts
+const result = schema.safeParse(value);
+if ('error' in result) {
+  // existing RangeError construction from result.error.issues[0]
+}
+return result.data;
+```
+
+No behavior, message text, error type (`RangeError`), exported signature (`SchemaLike<T>` unchanged),
+schema, generated data or record shape changed; the colocated test was not modified.
+
+**Verification (after the fix).**
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | PASS — **8 `Done`** |
+| `pnpm vitest run packages/shared/src/demo` (×2) | PASS — 3 files / 31 tests both runs |
+| `pnpm lint` | PASS — exit 0 |
+| `pnpm format:check` | PASS — all matched files use Prettier code style |
+| `npx vitest run --config tests/phase-04/vitest.config.ts f04-generate-plan/f04-environment-matrix.test.ts` | PASS — 2/2 (was 1 failed suite, `expected 2 to be +0`) |
+
+No `tests/**`, other source, or config files were edited.
