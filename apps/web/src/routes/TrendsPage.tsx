@@ -38,7 +38,7 @@ export default function TrendsPage({ services }: TrendsPageProps = {}): ReactEle
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h1 className="text-2xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {UI_TRANSLATION_EN.nav.trends}
       </h1>
       {resolved === null ? (

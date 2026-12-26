@@ -64,9 +64,9 @@ export function ChipGroup<T extends string>({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-base font-medium glass-text">{legend}</legend>
+      <legend className="text-base font-medium text-[var(--foreground)]">{legend}</legend>
       {hint === undefined ? null : (
-        <p id={hintId} className="text-sm glass-muted">
+        <p id={hintId} className="text-sm text-[var(--muted-foreground)]">
           {hint}
         </p>
       )}
@@ -81,7 +81,7 @@ export function ChipGroup<T extends string>({
               aria-pressed={isSelected}
               aria-disabled={!isSelected && atLimit}
               aria-describedby={hintId}
-              className="glass-button glass-button-secondary min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--glass-primary-strong)] aria-pressed:font-semibold"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
               onClick={() => {
                 select(option.id);
               }}
@@ -91,7 +91,12 @@ export function ChipGroup<T extends string>({
           );
         })}
       </div>
-      <p id={statusId} role="status" aria-live="polite" className="text-sm glass-muted">
+      <p
+        id={statusId}
+        role="status"
+        aria-live="polite"
+        className="text-sm text-[var(--muted-foreground)]"
+      >
         {refused === null ? '' : limitMessage}
       </p>
     </fieldset>

@@ -161,13 +161,16 @@ export function SessionActualSummary({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.dashboard.actualSummaryHeading}
       </h2>
       <ul className="flex flex-col gap-2">
         {rows.map((row) => (
-          <li key={row.id} className="glass-card flex flex-col gap-1 p-3">
-            <p className="text-sm glass-text dark:text-[var(--glass-text)]">
+          <li
+            key={row.id}
+            className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
+          >
+            <p className="text-sm text-[var(--foreground)] dark:text-[var(--foreground)]">
               {formatUiText(TEXT.dashboard.actualSummaryLine, {
                 title: row.title,
                 actualDuration: formatDuration(row.actualDurationS),

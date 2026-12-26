@@ -31,9 +31,9 @@ const TEXT = UI_TRANSLATION_EN;
 
 const STATUS_TONE: Readonly<Record<SessionStatus, string>> = {
   done: 'text-emerald-700 dark:text-emerald-300',
-  partial: 'text-amber-700 dark:text-amber-300',
+  partial: 'text-[var(--warning)] text-[var(--warning)]',
   missed: 'text-red-700 dark:text-red-300',
-  pending: 'glass-muted dark:text-[var(--glass-text-muted)]',
+  pending: 'text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]',
 };
 
 export interface PlanViewProps {
@@ -58,12 +58,12 @@ export function PlanView({
   if (plan === null) {
     return (
       <section className="flex flex-col gap-2">
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {TEXT.plan.empty}
         </p>
         <a
           href="/onboarding"
-          className="glass-button glass-button-primary min-h-11 w-fit px-4 text-base font-semibold"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-4 text-base font-semibold"
         >
           {TEXT.plan.onboardingLink}
         </a>
@@ -75,11 +75,11 @@ export function PlanView({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.plan.weeksHeading}
       </h2>
       {skipped > 0 ? (
-        <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
+        <p role="status" className="text-sm text-[var(--warning)] text-[var(--warning)]">
           {TEXT.plan.malformed}
         </p>
       ) : null}
@@ -87,11 +87,14 @@ export function PlanView({
         const sessions = weeksSessionsByMatchOrder(week.sessions, matches);
 
         return (
-          <section key={week.weekNo} className="glass-card flex flex-col gap-2 p-3">
-            <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+          <section
+            key={week.weekNo}
+            className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3"
+          >
+            <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
               {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
             </h3>
-            <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+            <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
               {formatUiText(TEXT.plan.phaseLabel, {
                 phase: phaseLabel(week.phase),
               })}{' '}
@@ -99,7 +102,7 @@ export function PlanView({
               {week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}
             </p>
             {sessions.length === 0 ? (
-              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {TEXT.plan.noSessions}
               </p>
             ) : (
@@ -114,7 +117,7 @@ export function PlanView({
                       <button
                         type="button"
                         aria-expanded={selected}
-                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 glass-card px-3 py-2 text-left text-sm glass-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] px-3 py-2 text-left text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                         onClick={() => {
                           setSelectedId(selected ? null : session.id);
                         }}
@@ -269,7 +272,7 @@ function SessionDetail({
   const linkedActivity = linkedActivityOf(match, activities);
 
   return (
-    <section className="glass-card flex flex-col gap-2 p-3 text-sm glass-muted">
+    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 text-sm text-[var(--muted-foreground)]">
       <p>{formatUiText(TEXT.plan.sessionDate, { date: session.date })}</p>
       <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
       <p>
@@ -278,7 +281,7 @@ function SessionDetail({
         })}
       </p>
 
-      <h4 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.plan.targetsHeading}
       </h4>
       {session.targets.length === 0 ? (
@@ -307,7 +310,7 @@ function SessionDetail({
         </div>
       )}
 
-      <h4 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.plan.linkedActivityHeading}
       </h4>
       {linkedActivity === null ? (
@@ -323,14 +326,14 @@ function SessionDetail({
           </p>
           <a
             href={`/activity/${encodeURIComponent(linkedActivity.id)}`}
-            className="glass-button glass-button-secondary min-h-11 w-fit px-3 text-sm font-medium"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 w-fit px-3 text-sm font-medium"
           >
             {TEXT.plan.openActivity}
           </a>
         </>
       )}
 
-      <h4 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.plan.linkedReviewHeading}
       </h4>
       {fields === null ? (
@@ -345,7 +348,7 @@ function SessionDetail({
       )}
       <a
         href={linkedReviewLink}
-        className="glass-button glass-button-primary min-h-11 w-fit px-3 text-sm font-semibold"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-3 text-sm font-semibold"
       >
         {hasReview
           ? TEXT.plan.openReview

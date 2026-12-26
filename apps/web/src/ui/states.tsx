@@ -17,7 +17,10 @@ export function LoadingLine({
   text = UI_TRANSLATION_EN.states.loading,
 }: LoadingLineProps = {}): ReactElement {
   return (
-    <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+    <p
+      role="status"
+      className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+    >
       {text}
     </p>
   );
@@ -36,13 +39,13 @@ export function ErrorLine({
 }: ErrorLineProps): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+      <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
         {text}
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium dark:border-[var(--glass-border)] dark:bg-[var(--glass-surface)] dark:text-[var(--glass-text)] dark:hover:bg-[var(--glass-surface)]"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium dark:border-[var(--border)] dark:bg-[var(--card)] dark:text-[var(--foreground)] dark:hover:bg-[var(--card)]"
       >
         {retryLabel}
       </button>
@@ -57,5 +60,9 @@ export interface EmptyLineProps {
 export function EmptyLine({
   text = UI_TRANSLATION_EN.states.empty,
 }: EmptyLineProps = {}): ReactElement {
-  return <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text}</p>;
+  return (
+    <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+      {text}
+    </p>
+  );
 }

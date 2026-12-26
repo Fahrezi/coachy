@@ -6,8 +6,9 @@ import type { TemplateIssue } from '../../../../packages/planner/src/index';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import { TemplatePreview } from './TemplatePreview';
 
-const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
-const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
+const INPUT_CLASS =
+  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]';
 
 export interface StepTemplateProps {
   readonly template: Template | null;
@@ -33,10 +34,12 @@ export function StepTemplate({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {text.heading}
       </h2>
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {text.intro}
+      </p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="onboarding-template-builtin" className={LABEL_CLASS}>
@@ -51,7 +54,7 @@ export function StepTemplate({
               onSelectBuiltin();
             }
           }}
-          className={INPUT_CLASS}
+          className={`${INPUT_CLASS} active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <option value="">{text.builtinPlaceholder}</option>
           <option value="builtin">{text.builtinOption}</option>
@@ -75,30 +78,30 @@ export function StepTemplate({
               onUploadFile(file);
             }
           }}
-          className="glass-input min-h-11 w-full text-base"
+          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 min-h-11 w-full text-base"
         />
         <p
           id="onboarding-template-upload-hint"
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
           {text.uploadHint}
         </p>
       </div>
 
       {loadFailed ? (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {text.builtinFailed}
         </p>
       ) : null}
 
       {issues.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-base font-semibold text-amber-800 dark:text-amber-300">
+          <h3 className="text-base font-semibold text-[var(--warning)] text-[var(--warning)]">
             {text.issuesHeading}
           </h3>
           <ul
             role="alert"
-            className="flex list-disc flex-col gap-1 pl-5 text-base text-amber-800 dark:text-amber-300"
+            className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--warning)] text-[var(--warning)]"
           >
             {issues.map((issue, index) => (
               <li key={`${issue.path}:${index}`}>
@@ -111,13 +114,16 @@ export function StepTemplate({
 
       {template !== null ? (
         <>
-          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+          <p
+            role="status"
+            className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+          >
             {formatUiText(text.selected, { name: template.name })}
           </p>
           <TemplatePreview template={template} />
         </>
       ) : (
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {text.noTemplate}
         </p>
       )}

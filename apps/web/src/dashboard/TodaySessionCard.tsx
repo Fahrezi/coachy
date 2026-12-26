@@ -76,50 +76,52 @@ export function TodaySessionCard({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">{heading}</h2>
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        {heading}
+      </h2>
       {plan === null ? (
         <EmptyLine text={TEXT.dashboard.noPlan} />
       ) : (
         <>
-          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+          <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {formatUiText(TEXT.dashboard.todayDate, { date: todayLocalDate })}
           </p>
           {todaySessions.length === 0 ? <EmptyLine text={TEXT.dashboard.noSessionToday} /> : null}
           {selected === null ? (
             <EmptyLine text={TEXT.dashboard.noUpcomingSession} />
           ) : (
-            <div className="glass-card flex flex-col gap-2 p-3">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
               {isToday ? null : (
-                <p className="text-sm font-medium glass-muted dark:text-[var(--glass-text-muted)]">
+                <p className="text-sm font-medium text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                   {formatUiText(TEXT.dashboard.nextSessionLabel, { date: selected.date })}
                 </p>
               )}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+                <p className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
                   {selected.title}
                 </p>
                 <GlassChip tone={STATUS_TONE[status]}>
                   {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
                 </GlassChip>
               </div>
-              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionKind, { kind: selected.kind })}
               </p>
-              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionDistance, {
                   distance: formatDistanceKm(selected.plannedDistanceM),
                 })}
               </p>
               {selected.targets.length === 0 ? null : (
                 <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium glass-text dark:text-[var(--glass-text)]">
+                  <p className="text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
                     {TEXT.dashboard.targetsHeading}
                   </p>
                   <ul className="flex flex-col gap-1">
                     {selected.targets.map((target, index) => (
                       <li
                         key={`${target.label}-${String(index)}`}
-                        className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+                        className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
                       >
                         {target.paceSecPerKm === null
                           ? formatUiText(TEXT.dashboard.targetNoPace, {

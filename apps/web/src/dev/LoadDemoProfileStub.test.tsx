@@ -5,7 +5,7 @@ import LoadDemoProfileStub from './LoadDemoProfileStub';
 
 const MARKER_KEY = 'coach.dev.demoProfileStub';
 const BUTTON_LABEL = 'Load demo profile';
-const CONFIRMATION = 'Demo profile stub loaded — placeholder only, no training data';
+const CONFIRMATION = 'Demo profile stub loaded. Placeholder only, no training data.';
 
 beforeEach(() => {
   localStorage.clear();

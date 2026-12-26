@@ -118,7 +118,10 @@ export function ActivityDetail({ activityId, services }: ActivityDetailProps): R
 
   if (state.status === 'unknown') {
     return (
-      <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+      <p
+        role="status"
+        className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+      >
         {TEXT.activity.notFound}
       </p>
     );
@@ -197,16 +200,16 @@ function ActivityContent({
   return (
     <section className="flex flex-col gap-4">
       {skipped > 0 ? (
-        <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
+        <p role="status" className="text-sm text-[var(--warning)] text-[var(--warning)]">
           {TEXT.activity.malformed}
         </p>
       ) : null}
 
-      <section className="glass-card flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {TEXT.activity.summaryHeading}
         </h2>
-        <dl className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <dl className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           <SummaryRow label={TEXT.activity.dateLabel} value={activity.localDate} />
           <SummaryRow
             label={TEXT.activity.distanceLabel}
@@ -257,14 +260,14 @@ function ActivityContent({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {TEXT.activity.lapsHeading}
         </h2>
         {sortedLaps.length === 0 ? (
           <EmptyLine text={TEXT.activity.lapsEmpty} />
         ) : (
-          <table className="w-full table-auto border-collapse text-left text-sm glass-muted dark:text-[var(--glass-text-muted)]">
-            <caption className="pb-1 text-left text-sm font-medium glass-text dark:text-[var(--glass-text)]">
+          <table className="w-full table-auto border-collapse text-left text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+            <caption className="pb-1 text-left text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
               {TEXT.activity.lapsCaption}
             </caption>
             <thead>
@@ -334,45 +337,45 @@ function ActivityContent({
         seriesId="hr"
       />
 
-      <section className="glass-card flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {TEXT.activity.reviewHeading}
         </h2>
-        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {activity.rpe === null
             ? TEXT.activity.rpeMissing
             : formatUiText(TEXT.activity.rpeLabel, { value: String(activity.rpe) })}
         </p>
-        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {formatUiText(TEXT.activity.painFlagLabel, {
             value: activity.painFlag ? TEXT.engine.yes : TEXT.engine.no,
           })}
         </p>
         <ReviewMarkers fields={fields} />
         {activity.plannedSessionId === null ? (
-          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+          <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {TEXT.activity.reviewNone}
           </p>
         ) : (
           <a
             href={`/reviews?review=${encodeURIComponent(activity.plannedSessionId)}`}
-            className="glass-button glass-button-secondary min-h-11 w-fit px-3 text-sm font-medium"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 w-fit px-3 text-sm font-medium"
           >
             {TEXT.activity.openReview}
           </a>
         )}
       </section>
 
-      <section className="glass-card flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {TEXT.activity.noteHeading}
         </h2>
-        <p className="whitespace-pre-wrap text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="whitespace-pre-wrap text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {activity.note === null || activity.note === '' ? TEXT.activity.noteEmpty : activity.note}
         </p>
         <label
           htmlFor="activity-note"
-          className="text-base font-medium glass-text dark:text-[var(--glass-text)]"
+          className="text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]"
         >
           {TEXT.activity.noteLabel}
         </label>
@@ -382,7 +385,7 @@ function ActivityContent({
           rows={3}
           maxLength={NOTE_MAX}
           aria-describedby="activity-note-hint"
-          className="glass-input min-h-11 w-full p-2 text-base"
+          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full p-2 text-base"
           onChange={(event) => {
             setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
             setNoteState('idle');
@@ -390,9 +393,9 @@ function ActivityContent({
         />
         <p
           id="activity-note-hint"
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
-          {formatUiText(TEXT.activity.noteHint, { max: String(NOTE_MAX) })} —{' '}
+          {formatUiText(TEXT.activity.noteHint, { max: String(NOTE_MAX) })},{' '}
           {formatUiText(TEXT.activity.noteCounter, {
             count: String(note.length),
             max: String(NOTE_MAX),
@@ -401,7 +404,7 @@ function ActivityContent({
         <button
           type="button"
           disabled={noteState === 'saving'}
-          className="glass-button glass-button-primary min-h-11 w-fit px-4 text-base font-semibold"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-4 text-base font-semibold"
           onClick={() => {
             void saveNote();
           }}
@@ -409,12 +412,15 @@ function ActivityContent({
           {noteState === 'saving' ? TEXT.activity.noteSaving : TEXT.activity.noteSave}
         </button>
         {noteState === 'saved' ? (
-          <p role="status" className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+          <p
+            role="status"
+            className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+          >
             {TEXT.activity.noteSaved}
           </p>
         ) : null}
         {noteState === 'failed' ? (
-          <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">
+          <p role="alert" className="text-sm text-[var(--warning)] text-[var(--warning)]">
             {TEXT.activity.noteFailed}
           </p>
         ) : null}
@@ -467,7 +473,9 @@ function LapsChart({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">{legend}</p>
+      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {legend}
+      </p>
       <ChartFrame
         title={title}
         ariaLabel={ariaLabel}

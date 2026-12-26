@@ -167,19 +167,23 @@ export function ExerciseHistory({ reviews, exerciseId }: ExerciseHistoryProps): 
   const attempts = exerciseAttempts(reviews, exerciseId).slice(0, 2);
 
   return (
-    <section className="glass-card flex flex-col gap-2 p-3 glass-text">
-      <p className="text-sm font-semibold glass-text">{REVIEW_UI_EN.strengthHistory.heading}</p>
+    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 text-[var(--foreground)]">
+      <p className="text-sm font-semibold text-[var(--foreground)]">
+        {REVIEW_UI_EN.strengthHistory.heading}
+      </p>
 
       {attempts.length === 0 ? (
-        <p className="text-sm glass-muted">{REVIEW_UI_EN.strengthHistory.empty}</p>
+        <p className="text-sm text-[var(--muted-foreground)]">
+          {REVIEW_UI_EN.strengthHistory.empty}
+        </p>
       ) : (
         <ul className="flex flex-col gap-2">
           {attempts.map((attempt) => (
             <li key={attempt.reviewId} className="flex flex-col gap-1">
-              <p className="text-sm font-medium glass-text">{attempt.date}</p>
+              <p className="text-sm font-medium text-[var(--foreground)]">{attempt.date}</p>
               <ul className="flex flex-col gap-1">
                 {attempt.sets.map((set) => (
-                  <li key={set.setNo} className="text-sm glass-muted">
+                  <li key={set.setNo} className="text-sm text-[var(--muted-foreground)]">
                     {formatReviewUi(REVIEW_UI_EN.strengthHistory.setLine, {
                       set: String(set.setNo),
                       reps: String(set.reps),
@@ -190,7 +194,7 @@ export function ExerciseHistory({ reviews, exerciseId }: ExerciseHistoryProps): 
               </ul>
 
               {attempt.repsInReserve === undefined ? null : (
-                <p className="text-sm glass-muted">
+                <p className="text-sm text-[var(--muted-foreground)]">
                   {formatReviewUi(REVIEW_UI_EN.strengthHistory.repsInReserveLine, {
                     value: repsInReserveLabel(attempt.repsInReserve),
                   })}
@@ -198,7 +202,7 @@ export function ExerciseHistory({ reviews, exerciseId }: ExerciseHistoryProps): 
               )}
 
               {attempt.extraSetsPossible === undefined ? null : (
-                <p className="text-sm glass-muted">
+                <p className="text-sm text-[var(--muted-foreground)]">
                   {formatReviewUi(REVIEW_UI_EN.strengthHistory.extraSetsLine, {
                     value: extraSetsLabel(attempt.extraSetsPossible),
                   })}
@@ -206,7 +210,7 @@ export function ExerciseHistory({ reviews, exerciseId }: ExerciseHistoryProps): 
               )}
 
               {attempt.form === undefined ? null : (
-                <p className="text-sm glass-muted">
+                <p className="text-sm text-[var(--muted-foreground)]">
                   {formatReviewUi(REVIEW_UI_EN.strengthHistory.formLine, {
                     form: REVIEW_TRANSLATION_EN.strengthForm[attempt.form],
                   })}

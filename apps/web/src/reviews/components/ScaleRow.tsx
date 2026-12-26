@@ -45,9 +45,9 @@ export function ScaleRow<T extends string | number>({
 }: ScaleRowProps<T>): ReactElement {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-base font-medium glass-text">{legend}</legend>
+      <legend className="text-base font-medium text-[var(--foreground)]">{legend}</legend>
       {hint === undefined ? null : (
-        <p id={hintId} className="text-sm glass-muted">
+        <p id={hintId} className="text-sm text-[var(--muted-foreground)]">
           {hint}
         </p>
       )}
@@ -59,7 +59,7 @@ export function ScaleRow<T extends string | number>({
             aria-pressed={value === option.value}
             aria-describedby={hintId}
             disabled={disabled}
-            className="glass-button glass-button-secondary flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-3 py-2 text-base aria-pressed:border-[var(--glass-primary-strong)] aria-pressed:font-semibold"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
             onClick={() => {
               onChange(option.value);
             }}
@@ -68,7 +68,7 @@ export function ScaleRow<T extends string | number>({
             {option.description === undefined ? null : (
               <>
                 {/* The space keeps the accessible name readable: "4 Strong", not "4Strong". */}{' '}
-                <span className="text-sm glass-muted">{option.description}</span>
+                <span className="text-sm text-[var(--muted-foreground)]">{option.description}</span>
               </>
             )}
           </button>

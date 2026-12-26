@@ -328,7 +328,7 @@ export function CompleteSessionSheet({
     >
       {session === null ? null : (
         <div className="flex flex-col gap-3">
-          <p className="text-base font-semibold glass-text">{session.title}</p>
+          <p className="text-base font-semibold text-[var(--foreground)]">{session.title}</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <GlassField id="complete-session-date" label={TEXT.dateLabel}>
               <input
@@ -340,7 +340,7 @@ export function CompleteSessionSheet({
                   setLocalDate(event.target.value);
                   setError(null);
                 }}
-                className="glass-input min-h-11 w-full"
+                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
               />
             </GlassField>
             <GlassField id="complete-session-distance" label={TEXT.distanceLabel}>
@@ -354,7 +354,7 @@ export function CompleteSessionSheet({
                   setDistanceKm(event.target.value);
                   setError(null);
                 }}
-                className="glass-input min-h-11 w-full"
+                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
               />
             </GlassField>
             <GlassField id="complete-session-duration" label={TEXT.durationLabel}>
@@ -368,7 +368,7 @@ export function CompleteSessionSheet({
                   setDuration(event.target.value);
                   setError(null);
                 }}
-                className="glass-input min-h-11 w-full"
+                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
               />
             </GlassField>
             <GlassField id="complete-session-avg-hr" label={TEXT.avgHrLabel}>
@@ -382,7 +382,7 @@ export function CompleteSessionSheet({
                   setAvgHr(event.target.value);
                   setError(null);
                 }}
-                className="glass-input min-h-11 w-full"
+                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
               />
             </GlassField>
           </div>
@@ -419,12 +419,12 @@ export function CompleteSessionSheet({
                 setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
                 setError(null);
               }}
-              className="glass-input min-h-11 w-full"
+              className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
             />
           </GlassField>
 
           {error === null ? null : (
-            <p role="alert" className="text-base font-medium text-[var(--glass-primary-strong)]">
+            <p role="alert" className="text-base font-medium text-[var(--primary-strong)]">
               {error}
             </p>
           )}

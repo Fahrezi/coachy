@@ -148,14 +148,20 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
   }
 
   return (
-    <section data-week={weekNo} className="glass-card flex flex-col gap-3 p-3 glass-text">
+    <section
+      data-week={weekNo}
+      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]"
+    >
       <h2 className="text-lg font-semibold">{TEXT.weeklyReview.heading}</h2>
-      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         {TEXT.weeklyReview.intro}
       </p>
 
       {saved ? (
-        <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p
+          role="status"
+          className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+        >
           {TEXT.weeklyReview.saved}
         </p>
       ) : (
@@ -198,7 +204,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             <select
               id="weekly-top-challenge"
               value={topChallenge}
-              className="glass-input min-h-11 w-full px-2 text-base"
+              className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 text-base"
               onChange={(event) => {
                 setTopChallenge(event.target.value);
               }}
@@ -222,14 +228,14 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
               rows={3}
               maxLength={NOTE_MAX}
               aria-describedby="weekly-note-hint"
-              className="glass-input min-h-11 w-full p-2 text-base"
+              className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full p-2 text-base"
               onChange={(event) => {
                 setNote(event.target.value.slice(0, NOTE_MAX));
               }}
             />
             <p
               id="weekly-note-hint"
-              className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+              className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
             >
               {formatUiText(TEXT.weeklyReview.noteHint, { max: String(NOTE_MAX) })}
             </p>
@@ -239,7 +245,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             <button
               type="button"
               disabled={saving}
-              className="glass-button glass-button-primary min-h-11 px-4 text-base font-semibold"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-base font-semibold"
               onClick={() => {
                 void save();
               }}
@@ -248,7 +254,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             </button>
             <button
               type="button"
-              className="glass-button glass-button-secondary min-h-11 px-4 text-base"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-base"
               onClick={() => {
                 setDismissed(true);
               }}
@@ -258,7 +264,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
           </div>
 
           {error === null ? null : (
-            <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">
+            <p role="alert" className="text-sm text-[var(--warning)] text-[var(--warning)]">
               {error === 'required'
                 ? TEXT.weeklyReview.errorRequired
                 : error === 'schema'

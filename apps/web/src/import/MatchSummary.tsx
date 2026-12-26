@@ -33,18 +33,18 @@ const EMPTY_MESSAGE = 'No planned sessions to match yet.';
 
 export function MatchSummary({ matches }: MatchSummaryProps): ReactElement {
   if (matches.length === 0) {
-    return <p className="text-sm glass-muted">{EMPTY_MESSAGE}</p>;
+    return <p className="text-sm text-[var(--muted-foreground)]">{EMPTY_MESSAGE}</p>;
   }
 
   return (
-    <ul className="flex flex-col gap-1 text-sm glass-muted">
+    <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
       {matches.map((match) => (
         <li
           key={match.plannedSessionId}
           className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between"
         >
-          <span className="glass-text">{`${match.date} · ${match.title}`}</span>
-          <span className="glass-muted">{detailText(match)}</span>
+          <span className="text-[var(--foreground)]">{`${match.date} · ${match.title}`}</span>
+          <span className="text-[var(--muted-foreground)]">{detailText(match)}</span>
         </li>
       ))}
     </ul>

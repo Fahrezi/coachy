@@ -393,7 +393,7 @@ describe('LoadDemoDataButton — failures (REQ-F02-6, AC-F02-7)', () => {
     const errorLine = await screen.findByText(TEXT.demoDataError);
     expect(errorLine.textContent).toBe('Demo data was not loaded. Try again.');
     expect(errorLine.getAttribute('role')).toBe('alert');
-    expect(errorLine.className).toContain('dark:');
+    expect(errorLine.className).toContain('text-[var(--warning)]');
     expect(document.body.textContent).not.toContain('storage offline');
     expect(memory.writes).toHaveLength(0);
     expect(screen.queryByRole('status')).toBeNull();

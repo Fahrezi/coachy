@@ -111,18 +111,20 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold glass-text">{UI_TRANSLATION_EN.nav.settings}</h1>
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+      <h1 className="text-2xl font-semibold text-[var(--foreground)]">
+        {UI_TRANSLATION_EN.nav.settings}
+      </h1>
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         {UI_TRANSLATION_EN.settings.intro}
       </p>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{UI_TRANSLATION_EN.settings.storageHeading}</h2>
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {UI_TRANSLATION_EN.settings.whereDataLives}
         </p>
         {persistenceDenied ? (
-          <p role="status" className="text-base text-amber-700 dark:text-amber-300">
+          <p role="status" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {UI_TRANSLATION_EN.settings.storageDenied}
           </p>
         ) : null}
@@ -138,7 +140,7 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{UI_TRANSLATION_EN.settings.aiHeading}</h2>
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {UI_TRANSLATION_EN.settings.aiNotInBuild}
         </p>
       </section>
@@ -385,7 +387,7 @@ function SettingsContent({
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{text.exportHeading}</h2>
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {text.exportDescription}
         </p>
         <div>
@@ -393,20 +395,23 @@ function SettingsContent({
             type="button"
             onClick={() => void handleExport()}
             disabled={exportStatus.status === 'loading'}
-            className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]"
           >
             {text.exportAction}
           </button>
         </div>
         {exportStatus.status === 'loading' ? <LoadingLine text={text.exportLoading} /> : null}
         {exportStatus.status === 'success' ? (
-          <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <p
+            role="status"
+            className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+          >
             {formatUiText(text.exportSuccess, { filename: exportStatus.filename })}
           </p>
         ) : null}
         {exportStatus.status === 'empty' ? <EmptyLine text={text.exportEmpty} /> : null}
         {exportStatus.status === 'error' ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.exportFailed}
           </p>
         ) : null}
@@ -419,12 +424,12 @@ function SettingsContent({
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{text.importHeading}</h2>
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {text.importDescription}
         </p>
         <label
           htmlFor="settings-import-file"
-          className="text-base font-medium glass-text dark:text-[var(--glass-text)]"
+          className="text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]"
         >
           {text.importLabel}
         </label>
@@ -433,12 +438,15 @@ function SettingsContent({
           type="file"
           accept="application/json,.json"
           onChange={(event) => void handleImportFile(event)}
-          className="glass-input min-h-11 w-full text-base"
+          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full text-base"
         />
         {importStatus.status === 'loading' ? <LoadingLine text={text.importLoading} /> : null}
         {importStatus.status === 'idle' ? <EmptyLine text={text.importEmpty} /> : null}
         {importStatus.status === 'success' ? (
-          <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <p
+            role="status"
+            className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+          >
             {formatUiText(text.importSuccess, {
               added: String(importStatus.result.added),
               updated: String(importStatus.result.updated),
@@ -448,12 +456,12 @@ function SettingsContent({
           </p>
         ) : null}
         {importStatus.status === 'invalid' ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.importInvalid}
           </p>
         ) : null}
         {importStatus.status === 'error' ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.importFailed}
           </p>
         ) : null}
@@ -461,26 +469,26 @@ function SettingsContent({
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{text.deleteHeading}</h2>
-        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {text.deleteDescription}
         </p>
         {deleteStatus.status === 'confirm' ? (
           <div className="flex flex-col gap-2">
-            <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+            <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
               {text.deleteConfirmQuestion}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => void handleDeleteAll()}
-                className="glass-button min-h-11 border border-amber-600 px-3 text-sm font-medium text-amber-800 hover:bg-amber-50 dark:border-amber-400 dark:bg-[var(--glass-surface)] dark:text-amber-300"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] min-h-11 border border-[var(--warning-border)] px-3 text-sm font-medium text-[var(--warning)] hover:bg-[var(--warning-surface)] dark:border-[var(--warning-border)] dark:bg-[var(--card)] text-[var(--warning)]"
               >
                 {text.deleteConfirmAction}
               </button>
               <button
                 type="button"
                 onClick={() => setDeleteStatus(DELETE_IDLE)}
-                className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium dark:border-[var(--glass-border)] dark:bg-[var(--glass-surface)] dark:text-[var(--glass-text)] dark:hover:bg-[var(--glass-surface)]"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium dark:border-[var(--border)] dark:bg-[var(--card)] dark:text-[var(--foreground)] dark:hover:bg-[var(--card)]"
               >
                 {text.deleteCancelAction}
               </button>
@@ -492,7 +500,7 @@ function SettingsContent({
               type="button"
               onClick={() => setDeleteStatus({ status: 'confirm' })}
               disabled={deleteStatus.status === 'loading'}
-              className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]"
             >
               {text.deleteAction}
             </button>
@@ -500,13 +508,16 @@ function SettingsContent({
         )}
         {deleteStatus.status === 'loading' ? <LoadingLine text={text.deleteLoading} /> : null}
         {deleteStatus.status === 'success' ? (
-          <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <p
+            role="status"
+            className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+          >
             {formatUiText(text.deleteSuccess, { count: String(deleteStatus.count) })}
           </p>
         ) : null}
         {deleteStatus.status === 'empty' ? <EmptyLine text={text.deleteEmpty} /> : null}
         {deleteStatus.status === 'error' ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.deleteFailed}
           </p>
         ) : null}
@@ -515,10 +526,10 @@ function SettingsContent({
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{text.unitsHeading}</h2>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <legend className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {text.unitsLegend}
           </legend>
-          <label className="flex min-h-11 items-center gap-2 text-base glass-text dark:text-[var(--glass-text)]">
+          <label className="flex min-h-11 items-center gap-2 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
             <input
               type="radio"
               name="settings-units"
@@ -529,7 +540,7 @@ function SettingsContent({
             />
             <span>{text.unitsMetric}</span>
           </label>
-          <label className="flex min-h-11 items-center gap-2 text-base glass-text dark:text-[var(--glass-text)]">
+          <label className="flex min-h-11 items-center gap-2 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
             <input
               type="radio"
               name="settings-units"
@@ -545,19 +556,22 @@ function SettingsContent({
               type="button"
               onClick={() => void saveSettings('units')}
               disabled={unitsStatus === 'loading'}
-              className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]"
             >
               {text.saveUnits}
             </button>
           </div>
           {unitsStatus === 'loading' ? <LoadingLine text={text.saveLoading} /> : null}
           {unitsStatus === 'success' ? (
-            <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+            <p
+              role="status"
+              className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+            >
               {text.saveSuccess}
             </p>
           ) : null}
           {unitsStatus === 'error' ? (
-            <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+            <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
               {text.saveFailed}
             </p>
           ) : null}
@@ -568,7 +582,7 @@ function SettingsContent({
         <h2 className="text-lg font-semibold">{text.timezoneHeading}</h2>
         <label
           htmlFor="settings-timezone"
-          className="text-base font-medium glass-text dark:text-[var(--glass-text)]"
+          className="text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]"
         >
           {text.timezoneLabel}
         </label>
@@ -578,11 +592,11 @@ function SettingsContent({
           value={timezone}
           aria-describedby="settings-timezone-hint"
           onChange={(event) => setTimezone(event.target.value)}
-          className="glass-input min-h-11 w-full px-3 text-base"
+          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-3 text-base"
         />
         <p
           id="settings-timezone-hint"
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
           {text.timezoneHint}
         </p>
@@ -591,24 +605,27 @@ function SettingsContent({
             type="button"
             onClick={() => void saveSettings('timezone')}
             disabled={timezoneStatus === 'loading'}
-            className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]"
           >
             {text.saveTimezone}
           </button>
         </div>
         {timezoneStatus === 'loading' ? <LoadingLine text={text.saveLoading} /> : null}
         {timezoneStatus === 'success' ? (
-          <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <p
+            role="status"
+            className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+          >
             {text.saveSuccess}
           </p>
         ) : null}
         {timezoneStatus === 'error' && timezoneError === null ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.saveFailed}
           </p>
         ) : null}
         {timezoneError === null ? null : (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {timezoneError}
           </p>
         )}

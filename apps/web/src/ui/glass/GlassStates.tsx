@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { Card } from '../../components/ui/card';
 import { EmptyLine, ErrorLine, LoadingLine } from '../states';
 import { UI_TRANSLATION_EN } from '../translation';
 
@@ -13,7 +14,7 @@ export interface GlassStatesProps {
   readonly className?: string;
 }
 
-/** Legacy state wrapper over the token-backed card surface. */
+/** Legacy state wrapper kept as a bridge over the shadcn `Card` surface. */
 export function GlassStates({
   state,
   text,
@@ -22,7 +23,7 @@ export function GlassStates({
   className,
 }: GlassStatesProps): ReactElement {
   return (
-    <div className={['glass-card p-4', className].filter(Boolean).join(' ')}>
+    <Card className={['glass-card p-4', className].filter(Boolean).join(' ')}>
       {state === 'loading' ? <LoadingLine text={text} /> : null}
       {state === 'error' ? (
         onRetry === undefined ? (
@@ -34,6 +35,6 @@ export function GlassStates({
         )
       ) : null}
       {state === 'empty' ? <EmptyLine text={text} /> : null}
-    </div>
+    </Card>
   );
 }

@@ -28,9 +28,9 @@ import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 
 const SECONDARY_BUTTON_CLASS =
-  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]';
 const PRIMARY_BUTTON_CLASS =
-  'glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--primary)]';
 
 function defaultForm(profile: FitnessProfile): ProfileFormValues {
   return profileFormFromInput({
@@ -82,7 +82,9 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {text.intro}
+      </p>
 
       <div className="flex flex-col gap-2">
         <div>
@@ -90,18 +92,21 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
             type="button"
             onClick={() => void handleLoadDemo()}
             disabled={demoStatus === 'saving'}
-            className={SECONDARY_BUTTON_CLASS}
+            className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {text.loadDemo}
           </button>
         </div>
         {demoStatus === 'loaded' ? (
-          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+          <p
+            role="status"
+            className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+          >
             <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
           </p>
         ) : null}
         {demoStatus === 'error' ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.demoFailed}
           </p>
         ) : null}
@@ -232,26 +237,26 @@ function FitnessContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="glass-card flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {text.profileHeading}
         </h2>
-        <p className="text-base glass-text dark:text-[var(--glass-text)]">
+        <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
           {text.currentVdotLabel}:{' '}
           {baseline === null ? text.notSet : formatNumber(baseline.vdot, 1)}
         </p>
-        <p className="text-base glass-text dark:text-[var(--glass-text)]">
+        <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
           {text.confidenceLabel}: {confidenceText}
         </p>
-        <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+        <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {text.resultsHeading}
         </h3>
         {currentProfile.results.length === 0 ? (
-          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {text.resultsEmpty}
           </p>
         ) : (
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-base glass-text dark:text-[var(--glass-text)]">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
             {currentProfile.results.map((result, index) => (
               <li key={`${result.date}:${index}`}>
                 {result.date}: {formatDistanceKm(result.distance_m)}{' '}
@@ -264,81 +269,81 @@ function FitnessContent({
           </ul>
         )}
         <dl className="flex flex-col gap-1 text-base">
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.longestRunLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {formatNumber(currentProfile.longestRecentRunKm, 1)} km
           </dd>{' '}
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.weeklyKmLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {formatNumber(currentProfile.avgWeeklyKm4w, 1)} km
           </dd>{' '}
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.experienceLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {formatUiText(text.experienceValue, {
               years: String(experienceYears),
               months: String(experienceMonths),
             })}
           </dd>{' '}
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.injuryLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.injuryValues[currentProfile.injuryHistory]}
           </dd>{' '}
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.runsPerWeekLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {String(currentProfile.runsPerWeek)}
           </dd>
           {currentProfile.restingHr === undefined ? null : (
             <>
-              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+              <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
                 {text.restingHrLabel}
               </dt>{' '}
-              <dd className="glass-text dark:text-[var(--glass-text)]">
+              <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
                 {String(currentProfile.restingHr)}
               </dd>
             </>
           )}
           {currentProfile.maxHr === undefined ? null : (
             <>
-              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+              <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
                 {text.maxHrLabel}
               </dt>{' '}
-              <dd className="glass-text dark:text-[var(--glass-text)]">
+              <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
                 {String(currentProfile.maxHr)}
               </dd>
             </>
           )}
           {currentProfile.age === undefined ? null : (
             <>
-              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+              <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
                 {text.ageLabel}
               </dt>{' '}
-              <dd className="glass-text dark:text-[var(--glass-text)]">
+              <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
                 {String(currentProfile.age)}
               </dd>
             </>
           )}
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.runDaysLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {currentProfile.runDays.length === 0
               ? text.notSet
               : currentProfile.runDays.map((day) => weekdayLabel(day)).join(', ')}
           </dd>{' '}
-          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          <dt className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.strengthDaysLabel}
           </dt>{' '}
-          <dd className="glass-text dark:text-[var(--glass-text)]">
+          <dd className="text-[var(--foreground)] dark:text-[var(--foreground)]">
             {currentProfile.strengthDays.length === 0
               ? text.notSet
               : currentProfile.strengthDays.map((day) => weekdayLabel(day)).join(', ')}
@@ -347,7 +352,7 @@ function FitnessContent({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {text.editHeading}
         </h2>
         <ProfileEditor
@@ -363,7 +368,7 @@ function FitnessContent({
             type="button"
             onClick={() => void handleSaveProfile()}
             disabled={saveStatus === 'saving'}
-            className={PRIMARY_BUTTON_CLASS}
+            className={`${PRIMARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {text.saveProfile}
           </button>
@@ -371,19 +376,22 @@ function FitnessContent({
             type="button"
             onClick={() => void handlePreview()}
             disabled={saveStatus === 'saving' || applyStatus === 'saving'}
-            className={SECONDARY_BUTTON_CLASS}
+            className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {text.previewAction}
           </button>
         </div>
         {saveStatus === 'saving' ? <LoadingLine text={text.profileSaving} /> : null}
         {saveStatus === 'saved' ? (
-          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+          <p
+            role="status"
+            className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+          >
             {text.profileSaved}
           </p>
         ) : null}
         {saveStatus === 'error' ? (
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.profileSaveFailed}
           </p>
         ) : null}
@@ -391,18 +399,20 @@ function FitnessContent({
 
       {previewMessage === 'missing' ? <p role="alert">{text.previewMissing}</p> : null}
       {previewMessage === 'failed' ? (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {text.previewFailed}
         </p>
       ) : null}
 
       {preview !== null ? (
-        <section className="glass-card flex flex-col gap-2 p-3">
-          <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+        <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+          <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.previewHeading}
           </h2>
-          <p className="text-base glass-text dark:text-[var(--glass-text)]">{text.raceDateNote}</p>
-          <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+          <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
+            {text.raceDateNote}
+          </p>
+          <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.diffHeading}
           </h3>
           <RebaselineDiff diff={preview.diff} />
@@ -411,7 +421,7 @@ function FitnessContent({
               type="button"
               onClick={() => void handleApply()}
               disabled={applyStatus === 'saving'}
-              className={PRIMARY_BUTTON_CLASS}
+              className={`${PRIMARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {text.apply}
             </button>
@@ -419,7 +429,7 @@ function FitnessContent({
               type="button"
               onClick={handleCancel}
               disabled={applyStatus === 'saving'}
-              className={SECONDARY_BUTTON_CLASS}
+              className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {text.cancel}
             </button>
@@ -428,23 +438,29 @@ function FitnessContent({
       ) : null}
 
       {previewMessage === 'identical' && preview === null ? (
-        <p className="text-base glass-text dark:text-[var(--glass-text)]">
+        <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
           {text.previewIdentical}
         </p>
       ) : null}
       {applyStatus === 'saving' ? <LoadingLine text={text.applySaving} /> : null}
       {applyStatus === 'applied' ? (
-        <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+        <p
+          role="status"
+          className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+        >
           {text.applied}
         </p>
       ) : null}
       {applyStatus === 'error' ? (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {text.applyFailed}
         </p>
       ) : null}
       {applyStatus === 'cancelled' ? (
-        <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+        <p
+          role="status"
+          className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+        >
           {text.cancelled}
         </p>
       ) : null}

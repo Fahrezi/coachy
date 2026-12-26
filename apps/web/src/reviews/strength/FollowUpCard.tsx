@@ -42,7 +42,8 @@ const AREA_OPTIONS = NEXT_DAY_AREAS.map((area) => ({
   label: REVIEW_TRANSLATION_EN.nextDayAreas[area],
 }));
 
-const BUTTON_CLASS = 'glass-button glass-button-secondary min-h-11 px-3 py-2 text-base';
+const BUTTON_CLASS =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base';
 
 type LoadState =
   | { readonly status: 'reading' }
@@ -204,10 +205,10 @@ function FollowUpContent({
   return (
     <section
       aria-label={REVIEW_UI_EN.followUp.question}
-      className="glass-card flex flex-col gap-3 p-3 glass-text"
+      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]"
     >
       <h2 className="text-lg font-semibold">{REVIEW_UI_EN.followUp.question}</h2>
-      <p className="text-sm glass-muted">
+      <p className="text-sm text-[var(--muted-foreground)]">
         {formatReviewUi(REVIEW_UI_EN.followUp.sessionDate, { date: current.sessionDate })}
       </p>
 
@@ -222,7 +223,7 @@ function FollowUpContent({
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-base font-medium glass-text">
+        <legend className="text-base font-medium text-[var(--foreground)]">
           {REVIEW_UI_EN.followUp.areasLegend}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -250,7 +251,7 @@ function FollowUpContent({
         <button
           type="button"
           disabled={saving || legSoreness === null}
-          className="glass-button glass-button-primary min-h-11 px-4 py-2 text-base font-semibold"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 py-2 text-base font-semibold"
           onClick={() => {
             void save();
           }}
@@ -263,7 +264,7 @@ function FollowUpContent({
       </div>
 
       {errorText === null ? null : (
-        <p role="alert" className="text-base text-amber-700">
+        <p role="alert" className="text-base text-[var(--warning)]">
           {errorText}
         </p>
       )}

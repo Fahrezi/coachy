@@ -28,28 +28,28 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.dashboard.lastActivityHeading}
       </h2>
       {activity === null ? (
         <EmptyLine text={TEXT.dashboard.lastActivityEmpty} />
       ) : (
-        <div className="glass-card flex flex-col gap-1 p-3">
-          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3">
+          <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {formatUiText(TEXT.dashboard.activityDate, { date: activity.localDate })}
           </p>
-          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+          <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {formatUiText(TEXT.dashboard.activityDistance, {
               distance: formatDistanceKm(activity.distanceM),
             })}
           </p>
-          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+          <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {formatUiText(TEXT.dashboard.activityDuration, {
               duration: formatDuration(activity.movingTimeS),
             })}
           </p>
           <div className="flex flex-wrap items-center gap-1">
-            <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+            <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
               {formatUiText(TEXT.dashboard.activityAvgHr, {
                 value:
                   activity.avgHr === null
@@ -63,14 +63,14 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
           </div>
           {reviewRpe === null ? null : (
             <div className="flex flex-wrap items-center gap-1">
-              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.activityRpe, { value: String(reviewRpe) })}
               </p>
               <InfoTip term="rpe" />
             </div>
           )}
           <a
-            className="inline-flex min-h-11 items-center rounded text-sm font-medium glass-text underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
+            className="inline-flex min-h-11 items-center rounded text-sm font-medium text-[var(--foreground)] underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
             href={activityHref(activity.id)}
           >
             {TEXT.dashboard.activityLink}

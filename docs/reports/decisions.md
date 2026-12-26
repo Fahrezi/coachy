@@ -7338,3 +7338,25 @@ CSS transform/opacity with a reduced-motion fallback. shadcn components are copi
 `packages/*`, or the root. The full web/source test suites and the final build must stay green
 after the install; the pre-existing `SettingsPage` parallel-load flake is tracked separately and is
 not waived here.
+
+## DR-141: Rework v3 Phase 18 — guard re-pin, token migration and test stabilization
+
+- **Legacy Phase 09 source pins (authorized re-pin):** the Phase 09 source-pin suites are updated
+  additively to the rework contract delivered in Phases 14–17: the route tree has 12 routes including
+  `/plan/update`; the primary navigation is the 5-slot bottom dock (`BottomNav.tsx` + `MoreSheet.tsx`:
+  Home, Plan, center Update-plan CTA, Progress, More); `apps/web` runtime dependencies match the
+  manifest and lockfile after DR-140; and the onboarding template fallback is byte-identical to
+  `templates/marathon-2day-v1.json`. No accessibility, privacy, no-network, no-fake-data or honesty
+  assertion was weakened.
+- **Screen token migration:** direct `glass-*` utility class names and `--glass-*` variables in web
+  screens/modules were replaced with the semantic shadcn-token utilities/variables (`--background`,
+  `--foreground`, `--muted-foreground`, `--card`, `--border`, `--primary`, `--ring`, etc.).
+  `GlassButton`/`GlassCard`/`GlassChip`/`GlassField`/`GlassStates` remain compatibility bridges over
+  shadcn primitives; `GlassSheet`/`GlassSegmented` keep token-backed legacy markup until removed.
+  Semantic `--warning`, `--warning-border` and `--warning-surface` tokens replace the remaining
+  Tailwind `amber-*` alert palette classes.
+- **SettingsPage export test stabilization:** the test spies on `HTMLAnchorElement.prototype.click`
+  during export so jsdom does not emit an async “Not implemented: navigation to another Document”
+  warning that raced under parallel load. No assertion was changed.
+- **Template line endings:** the built-in template working-tree copies are normalized to LF so the
+  planner LF-only pins pass on Windows checkouts (git index was already LF).

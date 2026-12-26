@@ -28,8 +28,8 @@ export function ChartFrame({
   viewBox = '0 0 320 180',
 }: ChartFrameProps): ReactElement {
   return (
-    <figure className="glass-card flex flex-col gap-2 p-3 dark:bg-[var(--glass-surface)]">
-      <figcaption className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+    <figure className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 dark:bg-[var(--card)]">
+      <figcaption className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {title}
       </figcaption>
       <svg
@@ -41,7 +41,7 @@ export function ChartFrame({
       >
         {children}
       </svg>
-      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         <span className="sr-only">{UI_TRANSLATION_EN.charts.summaryLabel}: </span>
         {summary}
       </p>
@@ -49,7 +49,7 @@ export function ChartFrame({
         <div
           role="group"
           aria-label={UI_TRANSLATION_EN.charts.tableCaption}
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
           {table}
         </div>

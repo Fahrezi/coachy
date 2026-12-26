@@ -135,14 +135,14 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
 
   return (
     <section className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold glass-text">Home</h1>
+      <h1 className="text-2xl font-semibold text-[var(--foreground)]">Home</h1>
       {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
       {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}
       {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
       <div
         role="status"
         aria-live="polite"
-        className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+        className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
       >
         <HealthStatus health={health} />
       </div>

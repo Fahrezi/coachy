@@ -98,3 +98,9 @@
 - Verification: full web suite 121 files / 1142 tests pass; focused web+package new suites 8 files / 59 tests pass; eslint + typecheck + build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) across 10 production files.
 - Carryover: no unsaved-changes browser-back prompt; other training uses existing strength days (no crossTrainingDays schema field); legacy route/nav/dependency pins await Phase 18 re-pin; template CRLF tests pre-existing environment failures.
 - Commit: `feat: add phased plan update flow` (local only, not pushed). No Phase 18 work started.
+- Phase 17 owner gate: APPROVED by owner (2026-12-26). Phase 18 in progress.
+- Phase 18 status: COMPLETE — AWAITING FINAL OWNER APPROVAL. Report: `docs/superpowers/plans/2026-12-26-home-white-orange-shadcn-plan-update-rework-phase-18-report.md`.
+- Task 18.1 complete: 62 production screen files migrated from glass-* utilities/vars to semantic shadcn tokens; warning tokens added + amber palette migrated; GlassStates bridged to Card; DR-141 records the Phase 09 guard re-pin (routes, 5-slot dock, deps, template fallback); Settings export test anchor-click stub stabilizes the jsdom flake; template working-tree LF normalized.
+- Task 18.2 complete: full workspace 215 files / 3280 tests pass; Phase 09 node suite 65/65; eslint + typecheck + build clean; sloplint sweep clean (0 FAIL / 0 REFLEX / 0 WARN across 96 production files).
+- Carryover: token-level migration + shared wrappers (not every raw tag rewritten to shadcn component); GlassSheet/GlassSegmented remain legacy token-backed; older historical acceptance pins archived; Plan Update browser-back prompt/crossTrainingDays remain backlog.
+- Commit: `feat: migrate screens to design tokens and re-pin phase 09 guards` (local only, not pushed). Rework v3 timeline complete pending final owner sign-off.

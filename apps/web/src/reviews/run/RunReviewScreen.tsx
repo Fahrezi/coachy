@@ -260,7 +260,11 @@ export function RunReviewScreen({
   }
 
   if (loadState === 'unavailable') {
-    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>;
+    return (
+      <p className="text-base text-[var(--muted-foreground)]">
+        {REVIEW_UI_EN.homeCard.unavailable}
+      </p>
+    );
   }
 
   const skipped = isSkippedRunReview(form);
@@ -272,10 +276,12 @@ export function RunReviewScreen({
       <h2 className="text-xl font-semibold">
         {formatReviewUi(REVIEW_UI_EN.homeCard.title, { title: displayTitle(session.title) })}
       </h2>
-      <p className="text-sm glass-muted">{session.date}</p>
+      <p className="text-sm text-[var(--muted-foreground)]">{session.date}</p>
 
       {skipped ? (
-        <p className="text-base glass-muted">{REVIEW_UI_EN.runReview.skippedNotice}</p>
+        <p className="text-base text-[var(--muted-foreground)]">
+          {REVIEW_UI_EN.runReview.skippedNotice}
+        </p>
       ) : (
         <>
           <ScaleRow
@@ -303,7 +309,7 @@ export function RunReviewScreen({
         <button
           type="button"
           disabled={saveDisabled}
-          className="glass-button glass-button-primary min-h-11 px-4 py-2 text-base font-semibold"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 py-2 text-base font-semibold"
           onClick={() => {
             void save();
           }}
@@ -314,7 +320,7 @@ export function RunReviewScreen({
           type="button"
           aria-expanded={detailsOpen}
           aria-controls={detailsId}
-          className="glass-button glass-button-secondary min-h-11 px-4 py-2 text-base"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 py-2 text-base"
           onClick={() => {
             setDetailsOpen((open) => !open);
           }}
@@ -330,13 +336,13 @@ export function RunReviewScreen({
       ) : null}
 
       {errorText === null ? null : (
-        <p role="alert" className="text-base text-amber-700">
+        <p role="alert" className="text-base text-[var(--warning)]">
           {errorText}
         </p>
       )}
 
       {saved ? (
-        <p role="status" className="text-base glass-muted">
+        <p role="status" className="text-base text-[var(--muted-foreground)]">
           {REVIEW_UI_EN.runReview.saved}
         </p>
       ) : null}

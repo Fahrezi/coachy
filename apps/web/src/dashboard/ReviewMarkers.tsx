@@ -152,7 +152,7 @@ export function ReviewMarkers({ fields }: ReviewMarkersProps): ReactElement | nu
   }
 
   return (
-    <div className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+    <div className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
       {word === null || fields.feltStrength === null ? null : (
         <p>
           {formatUiText(TEXT.reviewMarkers.feltStrength, {
@@ -183,7 +183,7 @@ export function ReviewMarkers({ fields }: ReviewMarkersProps): ReactElement | nu
           {chips.map((label, index) => (
             <span
               key={`${label}-${String(index)}`}
-              className="rounded-full border border-[var(--glass-border)] bg-[var(--glass-surface)] px-2 py-0.5"
+              className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-0.5"
             >
               {label}
             </span>

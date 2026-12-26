@@ -17,8 +17,9 @@ type PreviewState =
   | { readonly kind: 'saved'; readonly plan: Plan }
   | { readonly kind: 'error'; readonly code: 'missing' | 'plan' };
 
-const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
-const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
+const INPUT_CLASS =
+  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]';
 
 export interface StepPlanPreviewProps {
   readonly services: AppServices;
@@ -77,10 +78,10 @@ export function StepPlanPreview({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {text.preview.heading}
       </h2>
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         {text.preview.intro}
       </p>
 
@@ -103,24 +104,24 @@ export function StepPlanPreview({
         />
         <p
           id="onboarding-plan-start-date-hint"
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
           {text.preview.startDateHint}
         </p>
       </div>
 
       {preview.kind === 'error' ? (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {preview.code === 'missing' ? text.preview.missingInputs : text.preview.planError}
         </p>
       ) : null}
 
       {preview.kind === 'saved' ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+          <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
             {text.preview.savedPlanHeading}
           </h3>
-          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {text.preview.savedPlanIntro}
           </p>
         </section>
@@ -141,7 +142,7 @@ export function StepPlanPreview({
               type="button"
               disabled={saveStatus === 'saving'}
               onClick={() => void handleSave(preview.result.plan)}
-              className="glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--primary)]"
             >
               {text.savePlanAction}
             </button>
@@ -151,17 +152,22 @@ export function StepPlanPreview({
 
       {saveStatus === 'saving' ? <LoadingLine text={text.saving} /> : null}
       {saveStatus === 'saved' ? (
-        <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+        <p
+          role="status"
+          className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+        >
           {text.planSaved}
         </p>
       ) : null}
       {saveStatus === 'error' ? (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {text.planSaveFailed}
         </p>
       ) : null}
 
-      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">{text.notInBuild}</p>
+      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {text.notInBuild}
+      </p>
     </section>
   );
 }

@@ -22,10 +22,12 @@ export function StepFitness({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {text.heading}
       </h2>
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {text.intro}
+      </p>
       <ProfileEditor
         idPrefix="onboarding-fitness"
         values={values}

@@ -3,8 +3,9 @@ import type { ReactElement } from 'react';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { GOAL_DISTANCE_PRESETS, type GoalErrorCode, type GoalFormValues } from './goalForm';
 
-const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
-const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
+const INPUT_CLASS =
+  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]';
 
 function goalErrorText(code: GoalErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.goal.errors;
@@ -44,10 +45,12 @@ export function StepGoal({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {text.goal.heading}
       </h2>
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.goal.intro}</p>
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {text.goal.intro}
+      </p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="onboarding-goal-distance" className={LABEL_CLASS}>
@@ -110,7 +113,7 @@ export function StepGoal({
         />
         <p
           id="onboarding-goal-time-hint"
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
           {text.goal.timeHint}
         </p>
@@ -146,7 +149,7 @@ export function StepGoal({
         />
         <p
           id="onboarding-goal-b-goal-hint"
-          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
         >
           {text.goal.bGoalPlaceholder}
         </p>
@@ -155,7 +158,7 @@ export function StepGoal({
       {errors.length > 0 ? (
         <ul
           role="alert"
-          className="flex flex-col gap-1 text-base text-amber-800 dark:text-amber-300"
+          className="flex flex-col gap-1 text-base text-[var(--warning)] text-[var(--warning)]"
         >
           {errors.map((code) => (
             <li key={code}>{goalErrorText(code)}</li>
@@ -168,12 +171,15 @@ export function StepGoal({
           type="button"
           onClick={onLoadDemo}
           disabled={disabled}
-          className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]"
         >
           {text.loadDemo}
         </button>
         {demoLoaded ? (
-          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
+          <p
+            role="status"
+            className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+          >
             <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
           </p>
         ) : null}

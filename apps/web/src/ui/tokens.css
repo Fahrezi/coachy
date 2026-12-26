@@ -21,6 +21,9 @@
   --accent-foreground: #7c2d12;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
+  --warning: #92400e;
+  --warning-border: #b45309;
+  --warning-surface: #fffbeb;
   --border: #e7e5e4;
   --input: #78716c;
   --ring: #c2410c;
@@ -92,6 +95,9 @@
     --accent-foreground: #fafaf9;
     --destructive: #fca5a5;
     --destructive-foreground: #1c1917;
+    --warning: #fcd34d;
+    --warning-border: #fbbf24;
+    --warning-surface: #292524;
     --border: #44403c;
     --input: #a8a29e;
     --ring: #fdba74;

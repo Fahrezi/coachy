@@ -32,7 +32,7 @@ export function NoteField({ value, onChange, max = 200 }: NoteFieldProps): React
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-base font-medium glass-text">
+      <label htmlFor={inputId} className="text-base font-medium text-[var(--foreground)]">
         {REVIEW_UI_EN.note.label}
       </label>
       <textarea
@@ -41,14 +41,14 @@ export function NoteField({ value, onChange, max = 200 }: NoteFieldProps): React
         rows={3}
         aria-invalid={overLimit}
         aria-describedby={hintId}
-        className="glass-input min-h-11 w-full p-2 text-base"
+        className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full p-2 text-base"
         onChange={(event) => {
           onChange(stripControlChars(event.target.value));
         }}
       />
-      <p id={hintId} className="text-sm glass-muted">
-        {formatReviewUi(REVIEW_UI_EN.note.hint, { max: String(max) })} — {counter}
-        {overLimit ? ` — ${overLimitMessage}` : ''}
+      <p id={hintId} className="text-sm text-[var(--muted-foreground)]">
+        {formatReviewUi(REVIEW_UI_EN.note.hint, { max: String(max) })}, {counter}
+        {overLimit ? `, ${overLimitMessage}` : ''}
       </p>
     </div>
   );

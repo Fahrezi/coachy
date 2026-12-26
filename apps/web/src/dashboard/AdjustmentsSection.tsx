@@ -23,9 +23,9 @@ import { DiffRows } from './DiffRows';
 const TEXT = UI_TRANSLATION_EN;
 
 const PRIMARY_BUTTON_CLASS =
-  'glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--primary)]';
 const SECONDARY_BUTTON_CLASS =
-  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]';
 
 type NoticeKind = 'accepted' | 'rejected' | 'undone' | 'violations' | 'failed' | 'undoUnavailable';
 
@@ -81,33 +81,42 @@ export function AdjustmentCard({
   const blockedId = `adjustment-blocked-${adjustment.id}`;
 
   return (
-    <li className="glass-card flex flex-col gap-2 p-3">
+    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
+        <span className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {adjustmentTypeLabel(adjustment.type)}
         </span>
-        <span className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <span className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {TEXT.engine.statuses[adjustment.status]}
         </span>
       </div>
-      <p className="text-base glass-text dark:text-[var(--glass-text)]">
+      <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
         {adjustmentSummary(adjustment)}
       </p>
       {adjustment.ruleId === null ? null : (
-        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {formatUiText(TEXT.engine.rule, { ruleId: adjustment.ruleId })}
         </p>
       )}
-      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">{adjustment.reason}</p>
+      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {adjustment.reason}
+      </p>
 
       {violations.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <p id={blockedId} className="text-sm text-amber-800 dark:text-amber-300" role="alert">
+          <p
+            id={blockedId}
+            className="text-sm text-[var(--warning)] text-[var(--warning)]"
+            role="alert"
+          >
             {blocked ? TEXT.engine.acceptBlocked : TEXT.engine.violationsHeading}
           </p>
           <ul className="flex flex-col gap-1">
             {violations.map((violation) => (
-              <li key={violation.code} className="text-sm text-amber-800 dark:text-amber-300">
+              <li
+                key={violation.code}
+                className="text-sm text-[var(--warning)] text-[var(--warning)]"
+              >
                 {violation.code}
               </li>
             ))}
@@ -118,7 +127,10 @@ export function AdjustmentCard({
       <DiffRows adjustment={adjustment} diff={diff} />
 
       {notice === null ? null : (
-        <p role="status" className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <p
+          role="status"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+        >
           {notice}
         </p>
       )}
@@ -247,9 +259,14 @@ export function AdjustmentsSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">{heading}</h2>
+      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        {heading}
+      </h2>
       {sectionNotice === null ? null : (
-        <p role="status" className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        <p
+          role="status"
+          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+        >
           {noticeText(sectionNotice)}
         </p>
       )}

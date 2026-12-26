@@ -112,7 +112,9 @@ function PendingReviewCards({ services }: { services: ReviewServices }): ReactEl
   if (state.status === 'unavailable') {
     return (
       <section className="flex flex-col gap-2">
-        <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>
+        <p className="text-base text-[var(--muted-foreground)]">
+          {REVIEW_UI_EN.homeCard.unavailable}
+        </p>
       </section>
     );
   }
@@ -122,7 +124,7 @@ function PendingReviewCards({ services }: { services: ReviewServices }): ReactEl
   if (pending.length === 0) {
     return (
       <section className="flex flex-col gap-2">
-        <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.empty}</p>
+        <p className="text-base text-[var(--muted-foreground)]">{REVIEW_UI_EN.homeCard.empty}</p>
       </section>
     );
   }
@@ -133,12 +135,12 @@ function PendingReviewCards({ services }: { services: ReviewServices }): ReactEl
 
   return (
     <section className="flex flex-col gap-2">
-      <div className="text-sm font-medium glass-muted">{badge}</div>
+      <div className="text-sm font-medium text-[var(--muted-foreground)]">{badge}</div>
       <ul className="flex flex-col gap-2">
         {pending.map((review) => (
           <li key={review.plannedSessionId}>
             <a
-              className="glass-card flex min-h-11 flex-col gap-1 p-3 glass-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex min-h-11 flex-col gap-1 p-3 text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
               href={reviewHref(review)}
             >
               <span className="text-base font-semibold">
@@ -147,7 +149,9 @@ function PendingReviewCards({ services }: { services: ReviewServices }): ReactEl
               {review.isLate ? (
                 <>
                   {' '}
-                  <span className="text-sm glass-muted">{REVIEW_UI_EN.homeCard.late}</span>
+                  <span className="text-sm text-[var(--muted-foreground)]">
+                    {REVIEW_UI_EN.homeCard.late}
+                  </span>
                 </>
               ) : null}
             </a>

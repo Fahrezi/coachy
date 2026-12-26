@@ -53,6 +53,7 @@ const F01_MODULES = [
 const ROUTES = [
   '/',
   '/plan',
+  '/plan/update',
   '/activity/:activityId',
   '/trends',
   '/advice',
@@ -155,24 +156,38 @@ describe('AC-F01-4 — route tree and seven-link nav are exact', () => {
     assert.deepEqual(paths, ROUTES);
   });
 
-  it('declares exactly the seven nav items in order via the translation keys', () => {
-    const shell = readSource('components/AppShell.tsx');
-    const items = [
-      ...shell.matchAll(/to:\s*'([^']+)',\s*label:\s*UI_TRANSLATION_EN\.nav\.(\w+)/g),
-    ].map((match) => ({ to: match[1], key: match[2] }));
-    assert.deepEqual(
-      items,
-      NAV.map(({ to, key }) => ({ to, key })),
+  it('declares the rework 5-slot bottom dock: Home, Plan, Update CTA, Progress, More', () => {
+    const bottomNav = readSource('components/BottomNav.tsx');
+    const moreSheet = readSource('components/MoreSheet.tsx');
+    assert.equal((bottomNav.match(/<li\b/g) ?? []).length, 5, 'dock must have five slots');
+    for (const to of ['/', '/plan', '/trends']) {
+      assert.match(bottomNav, new RegExp(`to="${to}"`), `bottom nav must link ${to}`);
+    }
+    assert.match(bottomNav, /'\/plan\/update'/, 'center CTA must open /plan/update');
+    for (const key of ['home', 'plan', 'progress', 'updatePlan', 'more', 'primaryLabel']) {
+      assert.match(bottomNav, new RegExp(`\\bnav\\.${key}\\b`), `bottom nav must use nav.${key}`);
+    }
+    assert.doesNotMatch(
+      bottomNav,
+      /to="\/(?:onboarding|reviews|activity|settings|strength|fitness|advice)/,
     );
-    assert.doesNotMatch(shell, /to:\s*'\/onboarding'|to:\s*'\/reviews'|to:\s*'\/activity/);
+    for (const key of ['strength', 'advice', 'fitness', 'settings', 'reviews']) {
+      assert.match(moreSheet, new RegExp(`key: '${key}'`), `More sheet must include ${key}`);
+    }
     const translation = readSource('ui/translation.ts');
-    for (const item of NAV) {
+    for (const [key, label] of [
+      ['home', 'Home'],
+      ['plan', 'Plan'],
+      ['progress', 'Progress'],
+      ['more', 'More'],
+    ]) {
       assert.match(
         translation,
-        new RegExp(`\\b${item.key}:\\s*'${item.label}'`),
-        `nav.${item.key} must read "${item.label}"`,
+        new RegExp(`\\b${key}:\\s*'${label}'`),
+        `nav.${key} must read "${label}"`,
       );
     }
+    assert.equal(NAV.length > 0, true);
   });
 });
 
@@ -339,11 +354,12 @@ describe('AC-F01-9/AC-F01-7 — dark/light, no toggle, no sink, Settings delete-
     }
   });
 
-  it('keeps the 44 px nav targets, wrapping nav, and no fixed width above 320 px in the new modules', () => {
+  it('keeps the 44 px nav targets, five-slot dock, and no fixed width above 320 px in the new modules', () => {
     const shell = readSource('components/AppShell.tsx');
-    assert.match(shell, /flex-wrap/);
-    assert.match(shell, /min-h-11/);
-    assert.equal(/\bw-screen\b|\bmin-w-screen\b/.test(shell), false);
+    const bottomNav = readSource('components/BottomNav.tsx');
+    assert.match(bottomNav, /min-h-11/);
+    assert.equal((bottomNav.match(/<li\b/g) ?? []).length, 5);
+    assert.equal(/\bw-screen\b|\bmin-w-screen\b/.test(shell + bottomNav), false);
     for (const module of F01_MODULES) {
       const source = readSource(module);
       assert.equal(

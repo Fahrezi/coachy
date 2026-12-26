@@ -45,9 +45,9 @@ import { ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 
 const SECONDARY_BUTTON_CLASS =
-  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]';
 const PRIMARY_BUTTON_CLASS =
-  'glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--primary)]';
 
 /** The onboarding wizard: steps 1-6 with local save at every step (REQ-F02-1 .. REQ-F02-9). */
 export function OnboardingWizard({ services }: { readonly services: AppServices }): ReactElement {
@@ -276,7 +276,9 @@ function WizardBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        {text.intro}
+      </p>
       <WizardStepIndicator current={step} />
 
       {step === 1 ? (
@@ -342,7 +344,7 @@ function WizardBody({
       ) : null}
 
       {stepError === null ? null : (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {stepError}
         </p>
       )}

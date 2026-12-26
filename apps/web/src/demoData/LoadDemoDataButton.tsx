@@ -40,7 +40,7 @@ type LoadStatus =
   | { readonly status: 'error' };
 
 const BUTTON_CLASS =
-  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]';
 
 export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}): ReactElement {
   const text = UI_TRANSLATION_EN.settings;
@@ -143,15 +143,15 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {text.demoDataHeading}
       </h2>
-      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         {text.demoDataIntro}
       </p>
       {confirmShown ? (
         <div className="flex flex-col gap-2">
-          <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+          <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
             {text.demoDataConfirm}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
               onClick={() => void handleConfirm()}
               disabled={busy}
               aria-busy={busy ? true : undefined}
-              className="glass-button min-h-11 border border-amber-600 px-3 text-sm font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-60 dark:border-amber-400 dark:bg-[var(--glass-surface)] dark:text-amber-300"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] min-h-11 border border-[var(--warning-border)] px-3 text-sm font-medium text-[var(--warning)] hover:bg-[var(--warning-surface)] disabled:opacity-60 dark:border-[var(--warning-border)] dark:bg-[var(--card)] text-[var(--warning)]"
             >
               {text.demoDataConfirmButton}
             </button>
@@ -182,7 +182,10 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
       )}
       {busy ? <LoadingLine /> : null}
       {state.status === 'success' ? (
-        <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        <p
+          role="status"
+          className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+        >
           {formatUiText(text.demoDataStatus, {
             weeks: String(state.counts.planWeeks),
             activities: String(state.counts.activities),
@@ -192,7 +195,7 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
         </p>
       ) : null}
       {state.status === 'error' ? (
-        <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
+        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
           {text.demoDataError}
         </p>
       ) : null}

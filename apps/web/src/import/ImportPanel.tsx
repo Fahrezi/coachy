@@ -225,12 +225,12 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
   }
 
   return (
-    <section className="glass-card flex flex-col gap-3 p-4">
-      <p className="text-base glass-muted">{HINT}</p>
+    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-4">
+      <p className="text-base text-[var(--muted-foreground)]">{HINT}</p>
 
       {state === 'idle' ? (
         <div className="flex flex-col gap-1">
-          <label htmlFor="import-file" className="text-sm font-medium glass-text">
+          <label htmlFor="import-file" className="text-sm font-medium text-[var(--foreground)]">
             Activity file
           </label>
           <input
@@ -240,14 +240,14 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
             onChange={(event) => {
               void selectFile(event);
             }}
-            className="glass-input min-h-11 w-full px-2 py-2 text-sm"
+            className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
           />
-          <span className="text-sm glass-muted">{INPUT_HINT}</span>
+          <span className="text-sm text-[var(--muted-foreground)]">{INPUT_HINT}</span>
         </div>
       ) : null}
 
       {state === 'parsing' || state === 'checking' ? (
-        <p role="status" className="text-base glass-muted">
+        <p role="status" className="text-base text-[var(--muted-foreground)]">
           {state === 'parsing' ? PARSING_TEXT : CHECKING_TEXT}
         </p>
       ) : null}
@@ -260,7 +260,7 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
           <button
             type="button"
             onClick={reset}
-            className="glass-button glass-button-primary min-h-11 px-4 text-sm font-medium"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-sm font-medium"
           >
             Start over
           </button>
@@ -280,13 +280,13 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
 
       {state === 'saved' ? (
         <div className="flex flex-col gap-2">
-          <p role="status" className="text-base glass-muted">
+          <p role="status" className="text-base text-[var(--muted-foreground)]">
             {SAVE_SUCCESS_MESSAGE}
           </p>
           <button
             type="button"
             onClick={reset}
-            className="glass-button glass-button-secondary min-h-11 px-4 text-sm font-medium"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-sm font-medium"
           >
             Import another
           </button>
@@ -295,7 +295,7 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
 
       {/* The manual entry path (REQ-F04-1): one reveal control while it is closed, so the file
           flow keeps its F03 idle shape, and the form itself once it is open. */}
-      <div className="flex flex-col gap-3 border-t border-[var(--glass-border)] pt-3">
+      <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-3">
         <h2 className="text-lg font-semibold">{MANUAL_HEADING}</h2>
         {manualOpen ? (
           <ManualEntryForm
@@ -310,14 +310,14 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
             onClick={() => {
               setManualOpen(true);
             }}
-            className="glass-button glass-button-secondary min-h-11 px-4 text-sm font-medium"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-sm font-medium"
           >
             {MANUAL_REVEAL_LABEL}
           </button>
         )}
 
         {manualFeedback === null ? null : manualFeedback.tone === 'status' ? (
-          <p role="status" className="text-base glass-muted">
+          <p role="status" className="text-base text-[var(--muted-foreground)]">
             {manualFeedback.text}
           </p>
         ) : (

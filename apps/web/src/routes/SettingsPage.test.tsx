@@ -129,6 +129,9 @@ beforeEach(() => {
       value: vi.fn(),
     });
   }
+  // jsdom does not implement anchor navigation; the export test would otherwise emit an async
+  // "Not implemented: navigation to another Document" warning that can race under parallel load.
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
 });
 
 afterEach(() => {

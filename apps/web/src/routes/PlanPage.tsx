@@ -57,7 +57,10 @@ function PlanUpdateBanner(): ReactElement | null {
   }
 
   return (
-    <p role="status" className="glass-card p-3 text-base glass-text dark:text-[var(--glass-text)]">
+    <p
+      role="status"
+      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] p-3 text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+    >
       {UI_TRANSLATION_EN.planUpdate.review.updatedBanner}
     </p>
   );
@@ -72,7 +75,7 @@ export default function PlanPage({ services, appServices }: PlanPageProps = {}):
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
+        <h1 className="text-2xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {UI_TRANSLATION_EN.nav.plan}
         </h1>
         <a
@@ -171,15 +174,15 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
             skipped={state.data.records.skipped}
           />
           {state.data.records.plan === null ? null : (
-            <div className="glass-card p-4">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] p-4">
               <IcsDownloadButton services={appServices} />
             </div>
           )}
         </>
       ) : null}
 
-      <section className="glass-card flex flex-col gap-2 p-4">
-        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-4">
+        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {UI_TRANSLATION_EN.plan.importHeading}
         </h2>
         <ImportPanel onSaved={afterSave} />

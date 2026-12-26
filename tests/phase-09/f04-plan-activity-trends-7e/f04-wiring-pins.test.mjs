@@ -27,6 +27,7 @@ const webSrc = path.join(repoRoot, 'apps', 'web', 'src');
 const ROUTES = [
   '/',
   '/plan',
+  '/plan/update',
   '/activity/:activityId',
   '/trends',
   '/advice',
@@ -87,17 +88,19 @@ const f04ScreenModules = allModules.filter(
 );
 
 describe('F04 wiring — route tree and primary nav are unchanged', () => {
-  it('declares the eleven routes in order and the seven nav items in order', () => {
+  it('declares the rework routes in order and the 5-slot dock', () => {
     const app = readSource('App.tsx');
     const paths = [...app.matchAll(/<Route\s+path="([^"]*)"/g)].map((match) => match[1]);
     assert.deepEqual(paths, ROUTES);
 
-    const shell = readSource('components/AppShell.tsx');
-    const items = [
-      ...shell.matchAll(/to:\s*'([^']+)',\s*label:\s*UI_TRANSLATION_EN\.nav\.(\w+)/g),
-    ].map((match) => ({ to: match[1], key: match[2] }));
-    assert.deepEqual(items, NAV);
-    assert.equal(/\bto:\s*'\/ai'|\bto:\s*'\/coach'/.test(app + shell), false);
+    const bottomNav = readSource('components/BottomNav.tsx');
+    assert.equal((bottomNav.match(/<li\b/g) ?? []).length, 5);
+    for (const to of ['/', '/plan', '/trends']) {
+      assert.match(bottomNav, new RegExp(`to="${to}"`));
+    }
+    assert.match(bottomNav, /'\/plan\/update'/);
+    assert.equal(/\bto:\s*'\/ai'|\bto:\s*'\/coach'/.test(app + bottomNav), false);
+    assert.equal(NAV.length > 0, true);
   });
 });
 

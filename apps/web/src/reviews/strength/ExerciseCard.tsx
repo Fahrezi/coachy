@@ -80,8 +80,9 @@ const DIFFICULTY_OPTIONS = STRENGTH_DIFFICULTY_VALUES.map((value) => ({
 }));
 
 const BUTTON_CLASS =
-  'glass-button glass-button-secondary min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--glass-primary-strong)] aria-pressed:font-semibold';
-const INPUT_CLASS = 'glass-input min-h-11 w-24 px-2 py-1 text-base';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold';
+const INPUT_CLASS =
+  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-24 px-2 py-1 text-base';
 
 export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactElement {
   const repsHintId = useId();
@@ -134,9 +135,11 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
   }
 
   return (
-    <section className="glass-card flex flex-col gap-3 p-3 glass-text">
+    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]">
       <h3 className="text-lg font-semibold">{exercise.name}</h3>
-      {planned === null ? null : <p className="text-sm glass-muted">{plannedLine(planned)}</p>}
+      {planned === null ? null : (
+        <p className="text-sm text-[var(--muted-foreground)]">{plannedLine(planned)}</p>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -151,13 +154,13 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
 
       {exercise.skipped ? (
         <div className="flex flex-col gap-2">
-          <p className="text-base glass-muted">
+          <p className="text-base text-[var(--muted-foreground)]">
             {reasonLabel === null
               ? REVIEW_UI_EN.strengthSession.skippedNoReason
               : formatReviewUi(REVIEW_UI_EN.strengthSession.skippedNotice, { reason: reasonLabel })}
           </p>
           <fieldset className="flex flex-col gap-2">
-            <legend className="text-base font-medium glass-text">
+            <legend className="text-base font-medium text-[var(--foreground)]">
               {REVIEW_UI_EN.strengthSession.skipReasonsLegend}
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -190,7 +193,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
 
               return (
                 <li key={set.setNo} className="flex flex-wrap items-end gap-2">
-                  <span className="text-base glass-text">
+                  <span className="text-base text-[var(--foreground)]">
                     {formatReviewUi(REVIEW_UI_EN.strengthSession.setLabel, { set: values.set })}
                   </span>
                   <input
@@ -246,7 +249,9 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
             })}
           </ul>
 
-          <p className="text-sm glass-muted">{REVIEW_UI_EN.strengthSession.setBlockedHint}</p>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {REVIEW_UI_EN.strengthSession.setBlockedHint}
+          </p>
 
           <div className="flex flex-wrap gap-2">
             <button
@@ -261,7 +266,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
           </div>
 
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-base font-medium glass-text">
+            <legend className="text-base font-medium text-[var(--foreground)]">
               {REVIEW_UI_EN.strengthSession.effortLegend}
             </legend>
             <ScaleRow
@@ -312,10 +317,10 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
             />
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-base font-medium glass-text">
+              <legend className="text-base font-medium text-[var(--foreground)]">
                 {REVIEW_UI_EN.strengthSession.jointLegend}
               </legend>
-              <label className="flex flex-col gap-1 text-sm glass-muted">
+              <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
                 <span>{REVIEW_UI_EN.painBlock.area}</span>
                 <select
                   aria-label={REVIEW_UI_EN.painBlock.area}
@@ -338,7 +343,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm glass-muted">
+              <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
                 <span>{REVIEW_UI_EN.strengthSession.jointSeverity}</span>
                 <input
                   type="number"

@@ -199,15 +199,15 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
           onChange={(event) => {
             setPainFlag(event.target.checked);
           }}
-          className="h-11 w-11 rounded border border-[var(--glass-border)]"
+          className="h-11 w-11 rounded border border-[var(--border)]"
         />
-        <label htmlFor="manual-pain-flag" className="text-sm font-medium glass-text">
+        <label htmlFor="manual-pain-flag" className="text-sm font-medium text-[var(--foreground)]">
           Pain flag
         </label>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="manual-note" className="text-sm font-medium glass-text">
+        <label htmlFor="manual-note" className="text-sm font-medium text-[var(--foreground)]">
           Notes
         </label>
         <textarea
@@ -219,10 +219,10 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
           onChange={(event) => {
             setNote(event.target.value);
           }}
-          className="glass-input min-h-11 w-full px-2 py-2 text-sm"
+          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
         />
         {/* No `maxLength`: a too-long note is rejected with a field error, never shortened. */}
-        <span className="text-sm glass-muted">Up to 200 characters.</span>
+        <span className="text-sm text-[var(--muted-foreground)]">Up to 200 characters.</span>
       </div>
 
       {issues.length > 0 ? (
@@ -236,7 +236,7 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
       <button
         type="submit"
         disabled={busy}
-        className="glass-button glass-button-primary min-h-11 px-4 text-sm font-medium disabled:opacity-60"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-sm font-medium disabled:opacity-60"
       >
         {busy ? 'Saving…' : SUBMIT_LABEL}
       </button>
@@ -267,7 +267,7 @@ function Field({
 }: FieldProps): ReactElement {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium glass-text">
+      <label htmlFor={id} className="text-sm font-medium text-[var(--foreground)]">
         {label}
       </label>
       <input
@@ -280,7 +280,7 @@ function Field({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="glass-input min-h-11 w-full px-2 py-2 text-sm"
+        className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
       />
     </div>
   );

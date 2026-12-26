@@ -90,7 +90,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
   return (
     <section
       aria-label={REVIEW_UI_EN.afterSession.heading}
-      className="glass-card flex flex-col gap-4 p-3 glass-text"
+      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-4 p-3 text-[var(--foreground)]"
     >
       <h2 className="text-lg font-semibold">{REVIEW_UI_EN.afterSession.heading}</h2>
 
@@ -123,7 +123,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-base font-medium glass-text">
+        <legend className="text-base font-medium text-[var(--foreground)]">
           {REVIEW_UI_EN.afterSession.challengesLegend}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -137,7 +137,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
                 type="button"
                 aria-pressed={selected}
                 aria-disabled={!selected && atLimit}
-                className="glass-button glass-button-secondary min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--glass-primary-strong)] aria-pressed:font-semibold"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
                 onClick={() => {
                   toggleChallenge(option.id);
                 }}
@@ -147,7 +147,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
             );
           })}
         </div>
-        <p aria-live="polite" className="text-sm glass-muted">
+        <p aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
           {refused
             ? formatReviewUi(REVIEW_UI_EN.afterSession.challengesLimit, {
                 max: String(CHALLENGE_LIMIT),

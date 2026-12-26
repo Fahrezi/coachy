@@ -272,7 +272,11 @@ export function StrengthSessionScreen({
   }
 
   if (loadState === 'unavailable') {
-    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>;
+    return (
+      <p className="text-base text-[var(--muted-foreground)]">
+        {REVIEW_UI_EN.homeCard.unavailable}
+      </p>
+    );
   }
 
   const errorText = saveError === null ? null : errorMessage(saveError);
@@ -285,7 +289,7 @@ export function StrengthSessionScreen({
       <h2 className="text-xl font-semibold">
         {formatReviewUi(REVIEW_UI_EN.homeCard.title, { title: displayTitle(session.title) })}
       </h2>
-      <p className="text-sm glass-muted">{session.date}</p>
+      <p className="text-sm text-[var(--muted-foreground)]">{session.date}</p>
 
       {form.template === null ? (
         <ScaleRow
@@ -295,7 +299,7 @@ export function StrengthSessionScreen({
           onChange={chooseTemplate}
         />
       ) : (
-        <p className="text-base glass-text">
+        <p className="text-base text-[var(--foreground)]">
           {formatReviewUi(REVIEW_UI_EN.strengthSession.templateChosen, {
             template: form.template,
           })}
@@ -319,7 +323,7 @@ export function StrengthSessionScreen({
         <button
           type="button"
           disabled={saving}
-          className="glass-button glass-button-primary min-h-11 px-4 py-2 text-base font-semibold"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 py-2 text-base font-semibold"
           onClick={() => {
             void save();
           }}
@@ -329,13 +333,13 @@ export function StrengthSessionScreen({
       </div>
 
       {errorText === null ? null : (
-        <p role="alert" className="text-base text-amber-700">
+        <p role="alert" className="text-base text-[var(--warning)]">
           {errorText}
         </p>
       )}
 
       {status === null ? null : (
-        <p role="status" className="text-base glass-muted">
+        <p role="status" className="text-base text-[var(--muted-foreground)]">
           {status === 'saved'
             ? REVIEW_UI_EN.strengthSession.saved
             : REVIEW_UI_EN.strengthSession.staged}

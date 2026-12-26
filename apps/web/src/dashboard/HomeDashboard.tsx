@@ -77,7 +77,7 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   );
 
   return (
-    <div className="glass-text flex flex-col gap-4">
+    <div className="text-[var(--foreground)] flex flex-col gap-4">
       {snapshot.plan === null ? null : (
         <WeekStrip
           plan={snapshot.plan}
