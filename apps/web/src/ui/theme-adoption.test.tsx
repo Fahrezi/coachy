@@ -54,6 +54,8 @@ const PRIMARY_SURFACES = [
   './dashboard/HomeDashboard.tsx',
   './dashboard/TodaySessionCard.tsx',
   './dashboard/CompleteSessionSheet.tsx',
+  './dashboard/SessionActualSummary.tsx',
+  './dashboard/UpcomingSessions.tsx',
   './dashboard/LastActivitySection.tsx',
   './dashboard/AdviceCardsSection.tsx',
   './dashboard/AdjustmentsSection.tsx',

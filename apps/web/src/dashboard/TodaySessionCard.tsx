@@ -32,6 +32,7 @@ export interface TodaySessionCardProps {
   readonly todayLocalDate: string;
   readonly onComplete: (sessionId: string) => void;
   readonly onEdit: (sessionId: string) => void;
+  readonly heading?: string;
 }
 
 function allSessions(plan: Plan | null): readonly PlannedSession[] {
@@ -58,6 +59,7 @@ export function TodaySessionCard({
   todayLocalDate,
   onComplete,
   onEdit,
+  heading = TEXT.dashboard.todayHeading,
 }: TodaySessionCardProps): ReactElement {
   const sessions = allSessions(plan);
   const todaySessions = sessions.filter((session) => session.date === todayLocalDate);
@@ -74,9 +76,7 @@ export function TodaySessionCard({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
-        {TEXT.dashboard.todayHeading}
-      </h2>
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">{heading}</h2>
       {plan === null ? (
         <EmptyLine text={TEXT.dashboard.noPlan} />
       ) : (

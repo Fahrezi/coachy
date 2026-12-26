@@ -7,7 +7,9 @@ import { AdjustmentsSection } from './AdjustmentsSection';
 import { AdviceCardsSection } from './AdviceCardsSection';
 import { CompleteSessionSheet } from './CompleteSessionSheet';
 import { LastActivitySection } from './LastActivitySection';
+import { SessionActualSummary } from './SessionActualSummary';
 import { TodaySessionCard } from './TodaySessionCard';
+import { UpcomingSessions } from './UpcomingSessions';
 import { useDashboard } from './useDashboard';
 
 /**
@@ -23,6 +25,12 @@ const TEXT = UI_TRANSLATION_EN;
 
 export interface HomeDashboardProps {
   readonly services: AppServices;
+}
+
+function openPlanScreen(): void {
+  if (typeof window !== 'undefined') {
+    window.location.assign('/plan');
+  }
 }
 
 export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
@@ -73,6 +81,16 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
         todayLocalDate={snapshot.today}
         onComplete={setActiveSessionId}
         onEdit={setActiveSessionId}
+      />
+      <SessionActualSummary
+        plan={snapshot.plan}
+        activities={snapshot.activities}
+        todayLocalDate={snapshot.today}
+      />
+      <UpcomingSessions
+        plan={snapshot.plan}
+        todayLocalDate={snapshot.today}
+        onEdit={openPlanScreen}
       />
       <LastActivitySection activity={snapshot.lastActivity} review={snapshot.lastActivityReview} />
       <AdviceCardsSection
