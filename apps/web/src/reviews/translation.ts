@@ -68,6 +68,24 @@ export interface ReviewUiEn {
       readonly '5': string;
     };
   };
+  /** The Home inline completion sheet chrome (Phase 13 Tasks 6-7). */
+  readonly completeSession: {
+    readonly heading: string;
+    readonly editHeading: string;
+    readonly dateLabel: string;
+    readonly distanceLabel: string;
+    readonly durationLabel: string;
+    readonly avgHrLabel: string;
+    readonly save: string;
+    readonly saving: string;
+    readonly undo: string;
+    readonly undoing: string;
+    readonly errorInvalid: string;
+    readonly errorDuplicate: string;
+    readonly errorNotFound: string;
+    readonly errorStore: string;
+    readonly errorUndo: string;
+  };
   /** The 7C strength session logging chrome (REQ-F03-1 … REQ-F03-9). */
   readonly strengthSession: {
     /** Legend of the A/B/C template picker shown when the session carries no template. */
@@ -269,6 +287,23 @@ export const REVIEW_UI_EN: ReviewUiEn = Object.freeze({
       '4': 'Good',
       '5': 'Very good',
     }),
+  }),
+  completeSession: Object.freeze({
+    heading: 'Complete session',
+    editHeading: 'Update session',
+    dateLabel: 'Date',
+    distanceLabel: 'Distance (km)',
+    durationLabel: 'Duration (mm:ss or h:mm:ss)',
+    avgHrLabel: 'Average heart rate (optional)',
+    save: 'Save session',
+    saving: 'Saving…',
+    undo: 'Undo completion',
+    undoing: 'Undoing…',
+    errorInvalid: 'Check the session fields before saving.',
+    errorDuplicate: 'This session is already logged on this device.',
+    errorNotFound: 'That session could not be found. Nothing was changed.',
+    errorStore: 'The session could not be saved on this device. Nothing was changed.',
+    errorUndo: 'The completion could not be undone. Nothing was changed.',
   }),
   strengthSession: Object.freeze({
     templateLegend: 'Strength template',

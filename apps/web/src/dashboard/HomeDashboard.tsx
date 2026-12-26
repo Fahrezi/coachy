@@ -5,6 +5,7 @@ import { ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AdjustmentsSection } from './AdjustmentsSection';
 import { AdviceCardsSection } from './AdviceCardsSection';
+import { CompleteSessionSheet } from './CompleteSessionSheet';
 import { LastActivitySection } from './LastActivitySection';
 import { TodaySessionCard } from './TodaySessionCard';
 import { useDashboard } from './useDashboard';
@@ -26,7 +27,7 @@ export interface HomeDashboardProps {
 
 export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   const { status, snapshot, reload } = useDashboard(services);
-  const [, setActiveSessionId] = useState<string | null>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   if (status === 'loading') {
     return <LoadingLine />;
@@ -35,6 +36,29 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   if (status === 'error' || snapshot === null) {
     return <ErrorLine onRetry={reload} />;
   }
+
+  const sessions =
+    snapshot.plan === null ? [] : snapshot.plan.weeks.flatMap((week) => week.sessions);
+  const activeSession =
+    activeSessionId === null
+      ? null
+      : (sessions.find((session) => session.id === activeSessionId) ?? null);
+  const existingActivity =
+    activeSession === null
+      ? null
+      : (snapshot.activities.find(
+          (activity) =>
+            activity.deletedAt === null && activity.plannedSessionId === activeSession.id,
+        ) ?? null);
+  const existingReview =
+    activeSession === null
+      ? null
+      : (snapshot.runReviews.find(
+          (review) =>
+            review.deletedAt === null &&
+            (review.plannedSessionId === activeSession.id ||
+              (existingActivity !== null && review.activityId === existingActivity.id)),
+        ) ?? null);
 
   const homeAdjustments = snapshot.adjustments.filter(
     (adjustment) =>
@@ -67,6 +91,23 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
         emptyText={TEXT.dashboard.adjustmentsEmpty}
         onChanged={reload}
       />
+      {activeSession === null ? null : (
+        <CompleteSessionSheet
+          open
+          planId={snapshot.plan?.id ?? null}
+          session={activeSession}
+          todayLocalDate={snapshot.today}
+          services={services}
+          existingActivity={existingActivity}
+          existingReview={existingReview}
+          onClose={() => {
+            setActiveSessionId(null);
+          }}
+          onSaved={() => {
+            reload();
+          }}
+        />
+      )}
     </div>
   );
 }

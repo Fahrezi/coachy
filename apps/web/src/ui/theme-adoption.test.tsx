@@ -53,6 +53,7 @@ const PRIMARY_SURFACES = [
   './routes/NotFoundPage.tsx',
   './dashboard/HomeDashboard.tsx',
   './dashboard/TodaySessionCard.tsx',
+  './dashboard/CompleteSessionSheet.tsx',
   './dashboard/LastActivitySection.tsx',
   './dashboard/AdviceCardsSection.tsx',
   './dashboard/AdjustmentsSection.tsx',

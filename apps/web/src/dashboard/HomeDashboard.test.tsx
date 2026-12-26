@@ -5,6 +5,7 @@ import { RULES } from '@coach/coach-engine';
 
 import { loadPlanRows } from '../advice/context';
 import { clearAppliedInSession } from '../advice/engine';
+import { REVIEW_UI_EN } from '../reviews/translation';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { HomeDashboard } from './HomeDashboard';
 import {
@@ -284,6 +285,44 @@ describe('HomeDashboard proposed adjustments (REQ-F03-4..6, AC-F03-6)', () => {
     // Every row is plain text with the arrow; no inline colour or style is used for meaning.
     expect(card.getAttribute('style')).toBeNull();
     expect(within(card).getByText('Distance: 8 km → 7.2 km')).toBeTruthy();
+  });
+});
+
+describe('HomeDashboard inline completion (Phase 13 Task 6)', () => {
+  it('opens the completion sheet from Complete, saves the activity and quick review, then reloads', async () => {
+    const { services, fake } = createSeededServices({ activities: [] });
+    render(<HomeDashboard services={services} />);
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: UI_TRANSLATION_EN.dashboard.completeAction }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: REVIEW_UI_EN.completeSession.heading,
+    });
+    const rpeGroup = within(dialog).getByRole('group', {
+      name: REVIEW_UI_EN.runReview.rpeLegend,
+    });
+    fireEvent.click(within(rpeGroup).getByRole('button', { name: '7' }));
+    const feltGroup = within(dialog).getByRole('group', {
+      name: REVIEW_UI_EN.runReview.feltStrengthLegend,
+    });
+    fireEvent.click(within(feltGroup).getByRole('button', { name: '4' }));
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: REVIEW_UI_EN.completeSession.save }),
+    );
+
+    await waitFor(() => {
+      expect(fake.writes.filter((entry) => entry.collection === 'activities')).toHaveLength(1);
+      expect(fake.writes.filter((entry) => entry.collection === 'runReviews')).toHaveLength(1);
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('dialog', { name: REVIEW_UI_EN.completeSession.heading }),
+      ).toBeNull();
+    });
+    expect(
+      await screen.findByRole('button', { name: UI_TRANSLATION_EN.dashboard.updateAction }),
+    ).toBeTruthy();
   });
 });
 
