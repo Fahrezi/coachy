@@ -90,4 +90,88 @@
       backdrop-filter: blur(var(--glass-blur-panel));
     }
   }
+
+  .glass-text {
+    color: var(--glass-text);
+  }
+
+  .glass-muted {
+    color: var(--glass-text-muted);
+  }
+
+  .glass-button {
+    display: inline-flex;
+    min-height: var(--glass-space-touch);
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--glass-radius-sm);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .glass-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .glass-button:disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  .glass-button-primary {
+    border: 1px solid transparent;
+    background-color: var(--glass-primary);
+    color: var(--glass-on-primary);
+  }
+
+  .glass-button-primary:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+
+  .glass-button-secondary {
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-surface);
+    color: var(--glass-text);
+  }
+
+  .glass-button-secondary:hover:not(:disabled) {
+    background-color: var(--glass-background);
+  }
+
+  .glass-button-ghost {
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--glass-text);
+  }
+
+  .glass-input {
+    min-height: var(--glass-space-touch);
+    width: 100%;
+    border-radius: var(--glass-radius-sm);
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-surface);
+    color: var(--glass-text);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .glass-input::placeholder {
+    color: var(--glass-text-muted);
+  }
+
+  .glass-input:focus-visible {
+    outline: 2px solid var(--glass-primary-strong);
+    outline-offset: 2px;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--glass-background);
+    color: var(--glass-text);
+    font-family: var(--glass-font-family);
+  }
 }

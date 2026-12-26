@@ -40,7 +40,7 @@ type LoadStatus =
   | { readonly status: 'error' };
 
 const BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
 
 export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}): ReactElement {
   const text = UI_TRANSLATION_EN.settings;
@@ -143,10 +143,12 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.demoDataHeading}
       </h2>
-      <p className="text-base text-slate-700 dark:text-slate-300">{text.demoDataIntro}</p>
+      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        {text.demoDataIntro}
+      </p>
       {confirmShown ? (
         <div className="flex flex-col gap-2">
           <p role="alert" className="text-base text-amber-800 dark:text-amber-300">
@@ -158,7 +160,7 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
               onClick={() => void handleConfirm()}
               disabled={busy}
               aria-busy={busy ? true : undefined}
-              className="min-h-11 rounded border border-amber-600 bg-white px-3 text-sm font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-60 dark:border-amber-400 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800"
+              className="glass-button min-h-11 border border-amber-600 px-3 text-sm font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-60 dark:border-amber-400 dark:bg-[var(--glass-surface)] dark:text-amber-300"
             >
               {text.demoDataConfirmButton}
             </button>
@@ -180,7 +182,7 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
       )}
       {busy ? <LoadingLine /> : null}
       {state.status === 'success' ? (
-        <p role="status" className="text-base text-slate-700 dark:text-slate-300">
+        <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
           {formatUiText(text.demoDataStatus, {
             weeks: String(state.counts.planWeeks),
             activities: String(state.counts.activities),

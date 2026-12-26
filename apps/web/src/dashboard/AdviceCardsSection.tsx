@@ -34,7 +34,7 @@ export function AdviceCardsSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {TEXT.dashboard.adviceHeading}
       </h2>
       {engineFailed ? (
@@ -49,18 +49,19 @@ export function AdviceCardsSection({
             const why = ruleWhy(record.ruleId);
 
             return (
-              <li
-                key={record.id}
-                className="flex flex-col gap-1 rounded border border-slate-200 p-3 dark:border-slate-700"
-              >
-                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+              <li key={record.id} className="glass-card flex flex-col gap-1 p-3">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium glass-text dark:text-[var(--glass-text)]">
                   <span aria-hidden="true">{severityIcon(record.severity)}</span>
                   <span>{severityWord(record.severity)}</span>
-                  <span className="text-slate-700 dark:text-slate-300">{record.date}</span>
+                  <span className="glass-muted dark:text-[var(--glass-text-muted)]">
+                    {record.date}
+                  </span>
                 </p>
-                <p className="text-base text-slate-900 dark:text-slate-100">{record.message}</p>
+                <p className="text-base glass-text dark:text-[var(--glass-text)]">
+                  {record.message}
+                </p>
                 {why === null ? null : (
-                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
                     {formatUiText(TEXT.engine.why, { why })}
                   </p>
                 )}

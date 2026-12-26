@@ -17,9 +17,8 @@ type PreviewState =
   | { readonly kind: 'saved'; readonly plan: Plan }
   | { readonly kind: 'error'; readonly code: 'missing' | 'plan' };
 
-const INPUT_CLASS =
-  'min-h-11 w-full rounded border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
-const LABEL_CLASS = 'text-base font-medium text-slate-800 dark:text-slate-200';
+const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
 
 export interface StepPlanPreviewProps {
   readonly services: AppServices;
@@ -78,10 +77,12 @@ export function StepPlanPreview({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.preview.heading}
       </h2>
-      <p className="text-base text-slate-700 dark:text-slate-300">{text.preview.intro}</p>
+      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+        {text.preview.intro}
+      </p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="onboarding-plan-start-date" className={LABEL_CLASS}>
@@ -102,7 +103,7 @@ export function StepPlanPreview({
         />
         <p
           id="onboarding-plan-start-date-hint"
-          className="text-sm text-slate-700 dark:text-slate-300"
+          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
         >
           {text.preview.startDateHint}
         </p>
@@ -116,10 +117,10 @@ export function StepPlanPreview({
 
       {preview.kind === 'saved' ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
             {text.preview.savedPlanHeading}
           </h3>
-          <p className="text-base text-slate-700 dark:text-slate-300">
+          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
             {text.preview.savedPlanIntro}
           </p>
         </section>
@@ -140,7 +141,7 @@ export function StepPlanPreview({
               type="button"
               disabled={saveStatus === 'saving'}
               onClick={() => void handleSave(preview.result.plan)}
-              className="min-h-11 rounded border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+              className="glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]"
             >
               {text.savePlanAction}
             </button>
@@ -150,7 +151,7 @@ export function StepPlanPreview({
 
       {saveStatus === 'saving' ? <LoadingLine text={text.saving} /> : null}
       {saveStatus === 'saved' ? (
-        <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+        <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
           {text.planSaved}
         </p>
       ) : null}
@@ -160,7 +161,7 @@ export function StepPlanPreview({
         </p>
       ) : null}
 
-      <p className="text-sm text-slate-700 dark:text-slate-300">{text.notInBuild}</p>
+      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">{text.notInBuild}</p>
     </section>
   );
 }

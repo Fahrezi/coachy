@@ -41,7 +41,7 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="glass-text flex flex-col gap-4">
       <TodaySection today={snapshot.today} plan={snapshot.plan} sessions={snapshot.todaySessions} />
       <LastActivitySection activity={snapshot.lastActivity} review={snapshot.lastActivityReview} />
       <AdviceCardsSection

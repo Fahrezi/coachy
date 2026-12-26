@@ -3,9 +3,8 @@ import type { ReactElement } from 'react';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { GOAL_DISTANCE_PRESETS, type GoalErrorCode, type GoalFormValues } from './goalForm';
 
-const INPUT_CLASS =
-  'min-h-11 w-full rounded border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
-const LABEL_CLASS = 'text-base font-medium text-slate-800 dark:text-slate-200';
+const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
 
 function goalErrorText(code: GoalErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.goal.errors;
@@ -45,10 +44,10 @@ export function StepGoal({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.goal.heading}
       </h2>
-      <p className="text-base text-slate-700 dark:text-slate-300">{text.goal.intro}</p>
+      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.goal.intro}</p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="onboarding-goal-distance" className={LABEL_CLASS}>
@@ -109,7 +108,10 @@ export function StepGoal({
           onChange={(event) => onChange({ ...values, time: event.target.value })}
           className={INPUT_CLASS}
         />
-        <p id="onboarding-goal-time-hint" className="text-sm text-slate-700 dark:text-slate-300">
+        <p
+          id="onboarding-goal-time-hint"
+          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+        >
           {text.goal.timeHint}
         </p>
       </div>
@@ -142,7 +144,10 @@ export function StepGoal({
           onChange={(event) => onChange({ ...values, bGoalTime: event.target.value })}
           className={INPUT_CLASS}
         />
-        <p id="onboarding-goal-b-goal-hint" className="text-sm text-slate-700 dark:text-slate-300">
+        <p
+          id="onboarding-goal-b-goal-hint"
+          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+        >
           {text.goal.bGoalPlaceholder}
         </p>
       </div>
@@ -163,12 +168,12 @@ export function StepGoal({
           type="button"
           onClick={onLoadDemo}
           disabled={disabled}
-          className="min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]"
         >
           {text.loadDemo}
         </button>
         {demoLoaded ? (
-          <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
             <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
           </p>
         ) : null}

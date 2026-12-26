@@ -132,8 +132,8 @@ export function ExerciseChart({ sessions, exerciseId }: ExerciseChartProps): Rea
 
   if (points.length === 0) {
     return (
-      <section className="flex flex-col gap-1 rounded border border-slate-200 bg-white p-3 text-slate-900">
-        <p className="text-sm text-slate-700">{REVIEW_UI_EN.exerciseChart.empty}</p>
+      <section className="glass-card flex flex-col gap-1 p-3 glass-text">
+        <p className="text-sm glass-muted">{REVIEW_UI_EN.exerciseChart.empty}</p>
       </section>
     );
   }
@@ -155,8 +155,8 @@ export function ExerciseChart({ sessions, exerciseId }: ExerciseChartProps): Rea
   ].join(' ');
 
   return (
-    <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 text-slate-900">
-      <ul className="flex flex-wrap gap-3 text-sm text-slate-700">
+    <section className="glass-card flex flex-col gap-2 p-3 glass-text">
+      <ul className="flex flex-wrap gap-3 text-sm glass-muted">
         <li>{REVIEW_UI_EN.exerciseChart.weightSeries}</li>
         <li>{REVIEW_UI_EN.exerciseChart.repsSeries}</li>
       </ul>

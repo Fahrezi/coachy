@@ -11,25 +11,27 @@ export function TemplatePreview({ template }: { readonly template: Template }): 
   const text = UI_TRANSLATION_EN.onboarding.template;
 
   return (
-    <section className="flex flex-col gap-2 rounded border border-slate-200 p-3 dark:border-slate-700">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+    <section className="glass-card flex flex-col gap-2 p-3">
+      <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.previewHeading}
       </h3>
       <dl className="flex flex-col gap-1 text-base">
-        <dt className="font-medium text-slate-800 dark:text-slate-200">{text.nameLabel}</dt>{' '}
-        <dd className="text-slate-900 dark:text-slate-100">{template.name}</dd>{' '}
-        <dt className="font-medium text-slate-800 dark:text-slate-200">{text.weeksLabel}</dt>{' '}
-        <dd className="text-slate-900 dark:text-slate-100">
+        <dt className="font-medium glass-text dark:text-[var(--glass-text)]">{text.nameLabel}</dt>{' '}
+        <dd className="glass-text dark:text-[var(--glass-text)]">{template.name}</dd>{' '}
+        <dt className="font-medium glass-text dark:text-[var(--glass-text)]">{text.weeksLabel}</dt>{' '}
+        <dd className="glass-text dark:text-[var(--glass-text)]">
           {formatUiText(text.weeksValue, {
             min: String(template.weeks.min),
             ideal: String(template.weeks.ideal),
             max: String(template.weeks.max),
           })}
         </dd>{' '}
-        <dt className="font-medium text-slate-800 dark:text-slate-200">{text.runsPerWeekLabel}</dt>{' '}
-        <dd className="text-slate-900 dark:text-slate-100">{String(template.runsPerWeek)}</dd>{' '}
-        <dt className="font-medium text-slate-800 dark:text-slate-200">{text.phasesLabel}</dt>{' '}
-        <dd className="text-slate-900 dark:text-slate-100">
+        <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          {text.runsPerWeekLabel}
+        </dt>{' '}
+        <dd className="glass-text dark:text-[var(--glass-text)]">{String(template.runsPerWeek)}</dd>{' '}
+        <dt className="font-medium glass-text dark:text-[var(--glass-text)]">{text.phasesLabel}</dt>{' '}
+        <dd className="glass-text dark:text-[var(--glass-text)]">
           <ul className="flex flex-wrap gap-2">
             {template.phases.map((phase) => (
               <li key={phase.name}>
@@ -41,8 +43,10 @@ export function TemplatePreview({ template }: { readonly template: Template }): 
             ))}
           </ul>
         </dd>{' '}
-        <dt className="font-medium text-slate-800 dark:text-slate-200">{text.weekPatternLabel}</dt>{' '}
-        <dd className="text-slate-900 dark:text-slate-100">
+        <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          {text.weekPatternLabel}
+        </dt>{' '}
+        <dd className="glass-text dark:text-[var(--glass-text)]">
           <ul className="flex flex-col gap-1">
             <li>
               {text.qualityDayLabel}: {weekdayLabel(template.weekPattern.quality)}
@@ -58,8 +62,12 @@ export function TemplatePreview({ template }: { readonly template: Template }): 
             </li>
           </ul>
         </dd>{' '}
-        <dt className="font-medium text-slate-800 dark:text-slate-200">{text.sessionCountLabel}</dt>{' '}
-        <dd className="text-slate-900 dark:text-slate-100">{String(template.sessions.length)}</dd>
+        <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+          {text.sessionCountLabel}
+        </dt>{' '}
+        <dd className="glass-text dark:text-[var(--glass-text)]">
+          {String(template.sessions.length)}
+        </dd>
       </dl>
     </section>
   );

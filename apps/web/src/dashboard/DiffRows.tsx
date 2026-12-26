@@ -33,14 +33,14 @@ function DiffRowItem({ row }: { readonly row: DiffRow }): ReactElement {
       : formatUiText(TEXT.engine.diffSession, { session: row.sessionId });
 
   return (
-    <li className="flex flex-col gap-1 rounded border border-slate-200 p-2 dark:border-slate-700">
-      <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{label}</span>
+    <li className="glass-card flex flex-col gap-1 p-2">
+      <span className="text-sm font-medium glass-text dark:text-[var(--glass-text)]">{label}</span>
       {row.field === 'session' ? (
-        <span className="text-sm text-slate-700 dark:text-slate-300">
+        <span className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {row.before === null ? TEXT.engine.sessionAdded : TEXT.engine.sessionRemoved}
         </span>
       ) : (
-        <span className="text-sm text-slate-700 dark:text-slate-300">
+        <span className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {formatUiText(TEXT.engine.diffField, {
             field: diffFieldLabel(row.field),
             before: rowValue(row.field, row.before),
@@ -62,15 +62,20 @@ export function DiffRows({ adjustment, diff }: DiffRowsProps): ReactElement | nu
 
     return (
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-slate-700 dark:text-slate-300">{TEXT.engine.noPlanChange}</p>
+        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+          {TEXT.engine.noPlanChange}
+        </p>
         {params.length === 0 ? null : (
           <>
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            <p className="text-sm font-medium glass-text dark:text-[var(--glass-text)]">
               {TEXT.engine.paramsHeading}
             </p>
             <ul className="flex flex-col gap-1">
               {params.map((param) => (
-                <li key={param.key} className="text-sm text-slate-700 dark:text-slate-300">
+                <li
+                  key={param.key}
+                  className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+                >
                   {formatUiText(TEXT.engine.paramLine, { key: param.key, value: param.value })}
                 </li>
               ))}
@@ -85,7 +90,7 @@ export function DiffRows({ adjustment, diff }: DiffRowsProps): ReactElement | nu
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+      <p className="text-sm font-medium glass-text dark:text-[var(--glass-text)]">
         {TEXT.engine.diffHeading}
       </p>
       <ul className="flex flex-col gap-1">

@@ -226,15 +226,15 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
           onChange={(event) => {
             setPainFlag(event.target.checked);
           }}
-          className="h-11 w-11 rounded border border-slate-300"
+          className="h-11 w-11 rounded border border-[var(--glass-border)]"
         />
-        <label htmlFor="preview-pain-flag" className="text-sm font-medium text-slate-800">
+        <label htmlFor="preview-pain-flag" className="text-sm font-medium glass-text">
           Pain flag
         </label>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="preview-note" className="text-sm font-medium text-slate-800">
+        <label htmlFor="preview-note" className="text-sm font-medium glass-text">
           Notes
         </label>
         <textarea
@@ -247,17 +247,17 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
           onChange={(event) => {
             setNote(event.target.value);
           }}
-          className="min-h-11 w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          className="glass-input min-h-11 w-full px-2 py-2 text-sm"
         />
-        <span className="text-sm text-slate-600">Up to 200 characters.</span>
+        <span className="text-sm glass-muted">Up to 200 characters.</span>
       </div>
 
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-slate-800">Laps (read-only)</p>
+        <p className="text-sm font-medium glass-text">Laps (read-only)</p>
         {parsed.laps.length === 0 ? (
-          <p className="text-sm text-slate-600">This file carries no laps.</p>
+          <p className="text-sm glass-muted">This file carries no laps.</p>
         ) : (
-          <ul className="flex flex-col gap-1 text-sm text-slate-700">
+          <ul className="flex flex-col gap-1 text-sm glass-muted">
             {parsed.laps.map((lap) => (
               <li key={lap.index}>
                 {`${String(lap.index)}. ${formatKm(lap.distanceM)} km · ${formatDuration(lap.durationS)}${
@@ -281,7 +281,7 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
         <button
           type="submit"
           disabled={busy}
-          className="min-h-11 rounded bg-slate-900 px-4 text-sm font-medium text-white disabled:opacity-60"
+          className="glass-button glass-button-primary min-h-11 px-4 text-sm font-medium disabled:opacity-60"
         >
           {busy ? 'Saving…' : 'Save activity'}
         </button>
@@ -289,7 +289,7 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
           type="button"
           disabled={busy}
           onClick={onCancel}
-          className="min-h-11 rounded border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 disabled:opacity-60"
+          className="glass-button glass-button-secondary min-h-11 px-4 text-sm font-medium disabled:opacity-60"
         >
           Cancel
         </button>
@@ -321,7 +321,7 @@ function Field({
 }: FieldProps): ReactElement {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="text-sm font-medium glass-text">
         {label}
       </label>
       <input
@@ -334,7 +334,7 @@ function Field({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="min-h-11 w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+        className="glass-input min-h-11 w-full px-2 py-2 text-sm"
       />
     </div>
   );

@@ -23,12 +23,12 @@ export default function LoadDemoProfileStub(): ReactElement {
       <button
         type="button"
         onClick={handleClick}
-        className="min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100"
+        className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium"
       >
         Load demo profile
       </button>
       {loaded ? (
-        <p role="status" className="text-sm text-slate-700">
+        <p role="status" className="text-sm glass-muted">
           Demo profile stub loaded — placeholder only, no training data
         </p>
       ) : null}

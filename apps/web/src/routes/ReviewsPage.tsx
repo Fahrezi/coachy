@@ -48,8 +48,8 @@ const MAX_TITLE_LENGTH = 200;
 export default function ReviewsPage({ services }: ReviewsPageProps = {}): ReactElement {
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-2xl font-semibold">Reviews</h1>
-      <p className="text-base text-slate-700">{REVIEW_UI_EN.reviewsPage.intro}</p>
+      <h1 className="text-2xl font-semibold glass-text">Reviews</h1>
+      <p className="text-base glass-muted">{REVIEW_UI_EN.reviewsPage.intro}</p>
       <ReviewsContent provided={services} />
     </section>
   );
@@ -155,13 +155,13 @@ function PendingReviewList({ services }: { services: ReviewServices }): ReactEle
   }
 
   if (state.status === 'unavailable') {
-    return <p className="text-base text-slate-700">{REVIEW_UI_EN.homeCard.unavailable}</p>;
+    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>;
   }
 
   const { pending } = state;
 
   if (pending.length === 0) {
-    return <p className="text-base text-slate-700">{REVIEW_UI_EN.homeCard.empty}</p>;
+    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.empty}</p>;
   }
 
   return (
@@ -183,13 +183,13 @@ function renderPendingEntry(entry: PendingReview): ReactElement {
 
   return (
     <Link
-      className="flex min-h-11 flex-col gap-1 rounded border border-slate-200 bg-white p-3 text-slate-900"
+      className="glass-card flex min-h-11 flex-col gap-1 p-3 glass-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
       to={`/reviews?${parameter}=${encodeURIComponent(entry.plannedSessionId)}`}
     >
       <span className="text-base font-semibold">{title}</span>{' '}
-      <span className="text-sm text-slate-700">{entry.sessionDate}</span>{' '}
+      <span className="text-sm glass-muted">{entry.sessionDate}</span>{' '}
       {entry.isLate ? (
-        <span className="text-sm text-slate-700">{REVIEW_UI_EN.homeCard.late}</span>
+        <span className="text-sm glass-muted">{REVIEW_UI_EN.homeCard.late}</span>
       ) : null}
     </Link>
   );
@@ -312,7 +312,7 @@ function ReviewRoute({
   }
 
   if (lookup.status === 'unavailable') {
-    return <p className="text-base text-slate-700">{REVIEW_UI_EN.homeCard.unavailable}</p>;
+    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>;
   }
 
   if (lookup.session === null) {

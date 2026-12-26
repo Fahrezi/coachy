@@ -33,7 +33,7 @@ const STATUS_TONE: Readonly<Record<SessionStatus, string>> = {
   done: 'text-emerald-700 dark:text-emerald-300',
   partial: 'text-amber-700 dark:text-amber-300',
   missed: 'text-red-700 dark:text-red-300',
-  pending: 'text-slate-600 dark:text-slate-300',
+  pending: 'glass-muted dark:text-[var(--glass-text-muted)]',
 };
 
 export interface PlanViewProps {
@@ -58,10 +58,12 @@ export function PlanView({
   if (plan === null) {
     return (
       <section className="flex flex-col gap-2">
-        <p className="text-base text-slate-700 dark:text-slate-300">{TEXT.plan.empty}</p>
+        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          {TEXT.plan.empty}
+        </p>
         <a
           href="/onboarding"
-          className="flex min-h-11 w-fit items-center rounded border border-slate-900 bg-slate-900 px-4 text-base font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+          className="glass-button glass-button-primary min-h-11 w-fit px-4 text-base font-semibold"
         >
           {TEXT.plan.onboardingLink}
         </a>
@@ -73,7 +75,7 @@ export function PlanView({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
         {TEXT.plan.weeksHeading}
       </h2>
       {skipped > 0 ? (
@@ -85,14 +87,11 @@ export function PlanView({
         const sessions = weeksSessionsByMatchOrder(week.sessions, matches);
 
         return (
-          <section
-            key={week.weekNo}
-            className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
-          >
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <section key={week.weekNo} className="glass-card flex flex-col gap-2 p-3">
+            <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
               {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
             </h3>
-            <p className="text-sm text-slate-700 dark:text-slate-300">
+            <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
               {formatUiText(TEXT.plan.phaseLabel, {
                 phase: phaseLabel(week.phase),
               })}{' '}
@@ -100,7 +99,9 @@ export function PlanView({
               {week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}
             </p>
             {sessions.length === 0 ? (
-              <p className="text-sm text-slate-700 dark:text-slate-300">{TEXT.plan.noSessions}</p>
+              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+                {TEXT.plan.noSessions}
+              </p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {sessions.map((session) => {
@@ -113,7 +114,7 @@ export function PlanView({
                       <button
                         type="button"
                         aria-expanded={selected}
-                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 glass-card px-3 py-2 text-left text-sm glass-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                         onClick={() => {
                           setSelectedId(selected ? null : session.id);
                         }}
@@ -268,7 +269,7 @@ function SessionDetail({
   const linkedActivity = linkedActivityOf(match, activities);
 
   return (
-    <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+    <section className="glass-card flex flex-col gap-2 p-3 text-sm glass-muted">
       <p>{formatUiText(TEXT.plan.sessionDate, { date: session.date })}</p>
       <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
       <p>
@@ -277,7 +278,7 @@ function SessionDetail({
         })}
       </p>
 
-      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h4 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {TEXT.plan.targetsHeading}
       </h4>
       {session.targets.length === 0 ? (
@@ -306,7 +307,7 @@ function SessionDetail({
         </div>
       )}
 
-      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h4 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {TEXT.plan.linkedActivityHeading}
       </h4>
       {linkedActivity === null ? (
@@ -322,14 +323,14 @@ function SessionDetail({
           </p>
           <a
             href={`/activity/${encodeURIComponent(linkedActivity.id)}`}
-            className="flex min-h-11 w-fit items-center rounded border border-slate-300 px-3 text-sm font-medium text-slate-900 dark:border-slate-600 dark:text-slate-100"
+            className="glass-button glass-button-secondary min-h-11 w-fit px-3 text-sm font-medium"
           >
             {TEXT.plan.openActivity}
           </a>
         </>
       )}
 
-      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h4 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {TEXT.plan.linkedReviewHeading}
       </h4>
       {fields === null ? (
@@ -344,7 +345,7 @@ function SessionDetail({
       )}
       <a
         href={linkedReviewLink}
-        className="flex min-h-11 w-fit items-center rounded border border-slate-900 bg-slate-900 px-3 text-sm font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+        className="glass-button glass-button-primary min-h-11 w-fit px-3 text-sm font-semibold"
       >
         {hasReview
           ? TEXT.plan.openReview

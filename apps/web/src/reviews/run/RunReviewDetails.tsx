@@ -82,7 +82,10 @@ export function RunReviewDetails({ value, onChange }: RunReviewDetailsProps): Re
   }
 
   return (
-    <section aria-label={REVIEW_UI_EN.runReview.detailsHeading} className="flex flex-col gap-4">
+    <section
+      aria-label={REVIEW_UI_EN.runReview.detailsHeading}
+      className="glass-text flex flex-col gap-4"
+    >
       <ScaleRow
         legend={REVIEW_UI_EN.runReview.completionLegend}
         options={COMPLETION_OPTIONS}

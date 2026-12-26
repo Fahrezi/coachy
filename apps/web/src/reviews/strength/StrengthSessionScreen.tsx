@@ -272,7 +272,7 @@ export function StrengthSessionScreen({
   }
 
   if (loadState === 'unavailable') {
-    return <p className="text-base text-slate-700">{REVIEW_UI_EN.homeCard.unavailable}</p>;
+    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>;
   }
 
   const errorText = saveError === null ? null : errorMessage(saveError);
@@ -285,7 +285,7 @@ export function StrengthSessionScreen({
       <h2 className="text-xl font-semibold">
         {formatReviewUi(REVIEW_UI_EN.homeCard.title, { title: displayTitle(session.title) })}
       </h2>
-      <p className="text-sm text-slate-700">{session.date}</p>
+      <p className="text-sm glass-muted">{session.date}</p>
 
       {form.template === null ? (
         <ScaleRow
@@ -295,7 +295,7 @@ export function StrengthSessionScreen({
           onChange={chooseTemplate}
         />
       ) : (
-        <p className="text-base text-slate-900">
+        <p className="text-base glass-text">
           {formatReviewUi(REVIEW_UI_EN.strengthSession.templateChosen, {
             template: form.template,
           })}
@@ -319,7 +319,7 @@ export function StrengthSessionScreen({
         <button
           type="button"
           disabled={saving}
-          className="flex min-h-11 items-center justify-center rounded border border-slate-900 bg-slate-900 px-4 py-2 text-base font-semibold text-white"
+          className="glass-button glass-button-primary min-h-11 px-4 py-2 text-base font-semibold"
           onClick={() => {
             void save();
           }}
@@ -335,7 +335,7 @@ export function StrengthSessionScreen({
       )}
 
       {status === null ? null : (
-        <p role="status" className="text-base text-slate-700">
+        <p role="status" className="text-base glass-muted">
           {status === 'saved'
             ? REVIEW_UI_EN.strengthSession.saved
             : REVIEW_UI_EN.strengthSession.staged}

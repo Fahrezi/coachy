@@ -23,9 +23,9 @@ import { DiffRows } from './DiffRows';
 const TEXT = UI_TRANSLATION_EN;
 
 const PRIMARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200';
+  'glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]';
 const SECONDARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
 
 type NoticeKind = 'accepted' | 'rejected' | 'undone' | 'violations' | 'failed' | 'undoUnavailable';
 
@@ -81,24 +81,24 @@ export function AdjustmentCard({
   const blockedId = `adjustment-blocked-${adjustment.id}`;
 
   return (
-    <li className="flex flex-col gap-2 rounded border border-slate-200 p-3 dark:border-slate-700">
+    <li className="glass-card flex flex-col gap-2 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <span className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
           {adjustmentTypeLabel(adjustment.type)}
         </span>
-        <span className="text-sm text-slate-700 dark:text-slate-300">
+        <span className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {TEXT.engine.statuses[adjustment.status]}
         </span>
       </div>
-      <p className="text-base text-slate-900 dark:text-slate-100">
+      <p className="text-base glass-text dark:text-[var(--glass-text)]">
         {adjustmentSummary(adjustment)}
       </p>
       {adjustment.ruleId === null ? null : (
-        <p className="text-sm text-slate-700 dark:text-slate-300">
+        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {formatUiText(TEXT.engine.rule, { ruleId: adjustment.ruleId })}
         </p>
       )}
-      <p className="text-sm text-slate-700 dark:text-slate-300">{adjustment.reason}</p>
+      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">{adjustment.reason}</p>
 
       {violations.length > 0 ? (
         <div className="flex flex-col gap-1">
@@ -118,7 +118,7 @@ export function AdjustmentCard({
       <DiffRows adjustment={adjustment} diff={diff} />
 
       {notice === null ? null : (
-        <p role="status" className="text-sm text-slate-700 dark:text-slate-300">
+        <p role="status" className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {notice}
         </p>
       )}
@@ -247,9 +247,9 @@ export function AdjustmentsSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{heading}</h2>
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">{heading}</h2>
       {sectionNotice === null ? null : (
-        <p role="status" className="text-sm text-slate-700 dark:text-slate-300">
+        <p role="status" className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {noticeText(sectionNotice)}
         </p>
       )}

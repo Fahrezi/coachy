@@ -32,7 +32,7 @@ export function NoteField({ value, onChange, max = 200 }: NoteFieldProps): React
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-base font-medium text-slate-900">
+      <label htmlFor={inputId} className="text-base font-medium glass-text">
         {REVIEW_UI_EN.note.label}
       </label>
       <textarea
@@ -41,12 +41,12 @@ export function NoteField({ value, onChange, max = 200 }: NoteFieldProps): React
         rows={3}
         aria-invalid={overLimit}
         aria-describedby={hintId}
-        className="min-h-11 w-full rounded border border-slate-300 bg-white p-2 text-base text-slate-900"
+        className="glass-input min-h-11 w-full p-2 text-base"
         onChange={(event) => {
           onChange(stripControlChars(event.target.value));
         }}
       />
-      <p id={hintId} className="text-sm text-slate-700">
+      <p id={hintId} className="text-sm glass-muted">
         {formatReviewUi(REVIEW_UI_EN.note.hint, { max: String(max) })} — {counter}
         {overLimit ? ` — ${overLimitMessage}` : ''}
       </p>

@@ -37,7 +37,7 @@ export default function OnboardingPage({ services }: OnboardingPageProps = {}): 
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+      <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {UI_TRANSLATION_EN.common.onboardingHeading}
       </h1>
       {resolved === null ? (

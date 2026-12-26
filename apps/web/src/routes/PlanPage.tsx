@@ -54,7 +54,7 @@ export default function PlanPage({ services, appServices }: PlanPageProps = {}):
 
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+      <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {UI_TRANSLATION_EN.nav.plan}
       </h1>
       <ImportServicesProvider value={resolved}>
@@ -145,15 +145,15 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
             skipped={state.data.records.skipped}
           />
           {state.data.records.plan === null ? null : (
-            <div className="rounded border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+            <div className="glass-card p-4">
               <IcsDownloadButton services={appServices} />
             </div>
           )}
         </>
       ) : null}
 
-      <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <section className="glass-card flex flex-col gap-2 p-4">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {UI_TRANSLATION_EN.plan.importHeading}
         </h2>
         <ImportPanel onSaved={afterSave} />

@@ -25,14 +25,14 @@ export interface TodaySectionProps {
 export function TodaySection({ today, plan, sessions }: TodaySectionProps): ReactElement {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {TEXT.dashboard.todayHeading}
       </h2>
       {plan === null ? (
         <EmptyLine text={TEXT.dashboard.noPlan} />
       ) : (
         <>
-          <p className="text-sm text-slate-700 dark:text-slate-300">
+          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
             {formatUiText(TEXT.dashboard.todayDate, { date: today })}
           </p>
           {sessions.length === 0 ? (
@@ -40,31 +40,28 @@ export function TodaySection({ today, plan, sessions }: TodaySectionProps): Reac
           ) : (
             <ul className="flex flex-col gap-3">
               {sessions.map((session) => (
-                <li
-                  key={session.id}
-                  className="flex flex-col gap-1 rounded border border-slate-200 p-3 dark:border-slate-700"
-                >
-                  <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <li key={session.id} className="glass-card flex flex-col gap-1 p-3">
+                  <p className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
                     {session.title}
                   </p>
-                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
                     {formatUiText(TEXT.dashboard.sessionKind, { kind: session.kind })}
                   </p>
-                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
                     {formatUiText(TEXT.dashboard.sessionDistance, {
                       distance: formatDistanceKm(session.plannedDistanceM),
                     })}
                   </p>
                   {session.targets.length === 0 ? null : (
                     <div className="flex flex-col gap-1">
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <p className="text-sm font-medium glass-text dark:text-[var(--glass-text)]">
                         {TEXT.dashboard.targetsHeading}
                       </p>
                       <ul className="flex flex-col gap-1">
                         {session.targets.map((target, index) => (
                           <li
                             key={`${target.label}-${index}`}
-                            className="text-sm text-slate-700 dark:text-slate-300"
+                            className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
                           >
                             {target.paceSecPerKm === null
                               ? formatUiText(TEXT.dashboard.targetNoPace, {

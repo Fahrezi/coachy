@@ -225,12 +225,12 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-4">
-      <p className="text-base text-slate-700">{HINT}</p>
+    <section className="glass-card flex flex-col gap-3 p-4">
+      <p className="text-base glass-muted">{HINT}</p>
 
       {state === 'idle' ? (
         <div className="flex flex-col gap-1">
-          <label htmlFor="import-file" className="text-sm font-medium text-slate-800">
+          <label htmlFor="import-file" className="text-sm font-medium glass-text">
             Activity file
           </label>
           <input
@@ -240,14 +240,14 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
             onChange={(event) => {
               void selectFile(event);
             }}
-            className="min-h-11 w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+            className="glass-input min-h-11 w-full px-2 py-2 text-sm"
           />
-          <span className="text-sm text-slate-600">{INPUT_HINT}</span>
+          <span className="text-sm glass-muted">{INPUT_HINT}</span>
         </div>
       ) : null}
 
       {state === 'parsing' || state === 'checking' ? (
-        <p role="status" className="text-base text-slate-700">
+        <p role="status" className="text-base glass-muted">
           {state === 'parsing' ? PARSING_TEXT : CHECKING_TEXT}
         </p>
       ) : null}
@@ -260,7 +260,7 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
           <button
             type="button"
             onClick={reset}
-            className="min-h-11 rounded bg-slate-900 px-4 text-sm font-medium text-white"
+            className="glass-button glass-button-primary min-h-11 px-4 text-sm font-medium"
           >
             Start over
           </button>
@@ -280,13 +280,13 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
 
       {state === 'saved' ? (
         <div className="flex flex-col gap-2">
-          <p role="status" className="text-base text-slate-700">
+          <p role="status" className="text-base glass-muted">
             {SAVE_SUCCESS_MESSAGE}
           </p>
           <button
             type="button"
             onClick={reset}
-            className="min-h-11 rounded border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800"
+            className="glass-button glass-button-secondary min-h-11 px-4 text-sm font-medium"
           >
             Import another
           </button>
@@ -295,7 +295,7 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
 
       {/* The manual entry path (REQ-F04-1): one reveal control while it is closed, so the file
           flow keeps its F03 idle shape, and the form itself once it is open. */}
-      <div className="flex flex-col gap-3 border-t border-slate-200 pt-3">
+      <div className="flex flex-col gap-3 border-t border-[var(--glass-border)] pt-3">
         <h2 className="text-lg font-semibold">{MANUAL_HEADING}</h2>
         {manualOpen ? (
           <ManualEntryForm
@@ -310,14 +310,14 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
             onClick={() => {
               setManualOpen(true);
             }}
-            className="min-h-11 rounded border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800"
+            className="glass-button glass-button-secondary min-h-11 px-4 text-sm font-medium"
           >
             {MANUAL_REVEAL_LABEL}
           </button>
         )}
 
         {manualFeedback === null ? null : manualFeedback.tone === 'status' ? (
-          <p role="status" className="text-base text-slate-700">
+          <p role="status" className="text-base glass-muted">
             {manualFeedback.text}
           </p>
         ) : (

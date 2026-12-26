@@ -83,23 +83,20 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
       ) : null}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.strengthLog.templatesHeading}
         </h2>
         {STRENGTH_TEMPLATE_IDS.map((template) => (
-          <section
-            key={template}
-            className="flex flex-col gap-1 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
-          >
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <section key={template} className="glass-card flex flex-col gap-1 p-3">
+            <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
               {formatUiText(TEXT.strengthLog.templateHeading, {
                 template: STRENGTH_TEMPLATES[template].template,
               })}
             </h3>
-            <ul className="flex flex-col gap-1 text-sm text-slate-700 dark:text-slate-300">
+            <ul className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
               {templateExercises(template).map((exercise) => (
                 <li key={exercise.exerciseId} className="flex flex-col">
-                  <span className="font-medium text-slate-900 dark:text-slate-100">
+                  <span className="font-medium glass-text dark:text-[var(--glass-text)]">
                     {formatUiText(TEXT.strengthLog.exerciseLine, { name: exercise.name })}
                   </span>
                   <span>
@@ -122,13 +119,15 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.strengthLog.plannedHeading}
         </h2>
         {records.plan === null ? (
-          <p className="text-base text-slate-700 dark:text-slate-300">{TEXT.strengthLog.noPlan}</p>
+          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+            {TEXT.strengthLog.noPlan}
+          </p>
         ) : plannedSessions.length === 0 ? (
-          <p className="text-base text-slate-700 dark:text-slate-300">
+          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
             {TEXT.strengthLog.plannedEmpty}
           </p>
         ) : (
@@ -136,9 +135,9 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
             {plannedSessions.map((session) => (
               <li
                 key={session.id}
-                className="flex flex-col gap-1 rounded border border-slate-200 bg-white p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                className="glass-card flex flex-col gap-1 p-3 text-sm glass-muted"
               >
-                <span className="font-medium text-slate-900 dark:text-slate-100">
+                <span className="font-medium glass-text dark:text-[var(--glass-text)]">
                   {formatUiText(TEXT.strengthLog.plannedDate, {
                     date: session.date,
                     title: session.title,
@@ -153,7 +152,7 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
                 )}
                 <a
                   href={`/reviews?strength=${encodeURIComponent(session.id)}`}
-                  className="flex min-h-11 w-fit items-center rounded border border-slate-900 bg-slate-900 px-3 text-sm font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+                  className="glass-button glass-button-primary min-h-11 w-fit px-3 text-sm font-semibold"
                 >
                   {TEXT.strengthLog.openSession}
                 </a>
@@ -164,11 +163,11 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.strengthLog.recentHeading}
         </h2>
         {recent.length === 0 ? (
-          <p className="text-base text-slate-700 dark:text-slate-300">
+          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
             {TEXT.strengthLog.recentEmpty}
           </p>
         ) : (
@@ -180,9 +179,9 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
               return (
                 <li
                   key={review.id}
-                  className="flex flex-col gap-1 rounded border border-slate-200 bg-white p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                  className="glass-card flex flex-col gap-1 p-3 text-sm glass-muted"
                 >
-                  <span className="font-medium text-slate-900 dark:text-slate-100">
+                  <span className="font-medium glass-text dark:text-[var(--glass-text)]">
                     {formatUiText(TEXT.strengthLog.recentLine, {
                       date: review.date,
                       template: review.template,

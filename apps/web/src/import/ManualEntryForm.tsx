@@ -199,15 +199,15 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
           onChange={(event) => {
             setPainFlag(event.target.checked);
           }}
-          className="h-11 w-11 rounded border border-slate-300"
+          className="h-11 w-11 rounded border border-[var(--glass-border)]"
         />
-        <label htmlFor="manual-pain-flag" className="text-sm font-medium text-slate-800">
+        <label htmlFor="manual-pain-flag" className="text-sm font-medium glass-text">
           Pain flag
         </label>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="manual-note" className="text-sm font-medium text-slate-800">
+        <label htmlFor="manual-note" className="text-sm font-medium glass-text">
           Notes
         </label>
         <textarea
@@ -219,10 +219,10 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
           onChange={(event) => {
             setNote(event.target.value);
           }}
-          className="min-h-11 w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          className="glass-input min-h-11 w-full px-2 py-2 text-sm"
         />
         {/* No `maxLength`: a too-long note is rejected with a field error, never shortened. */}
-        <span className="text-sm text-slate-600">Up to 200 characters.</span>
+        <span className="text-sm glass-muted">Up to 200 characters.</span>
       </div>
 
       {issues.length > 0 ? (
@@ -236,7 +236,7 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
       <button
         type="submit"
         disabled={busy}
-        className="min-h-11 rounded bg-slate-900 px-4 text-sm font-medium text-white disabled:opacity-60"
+        className="glass-button glass-button-primary min-h-11 px-4 text-sm font-medium disabled:opacity-60"
       >
         {busy ? 'Saving…' : SUBMIT_LABEL}
       </button>
@@ -267,7 +267,7 @@ function Field({
 }: FieldProps): ReactElement {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="text-sm font-medium glass-text">
         {label}
       </label>
       <input
@@ -280,7 +280,7 @@ function Field({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="min-h-11 w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+        className="glass-input min-h-11 w-full px-2 py-2 text-sm"
       />
     </div>
   );

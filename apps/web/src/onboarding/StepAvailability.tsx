@@ -22,7 +22,9 @@ export function StepAvailability({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{text.heading}</h2>
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+        {text.heading}
+      </h2>
       <ProfileEditor
         idPrefix="onboarding-availability"
         values={values}

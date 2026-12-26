@@ -148,15 +148,14 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
   }
 
   return (
-    <section
-      data-week={weekNo}
-      className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-    >
+    <section data-week={weekNo} className="glass-card flex flex-col gap-3 p-3 glass-text">
       <h2 className="text-lg font-semibold">{TEXT.weeklyReview.heading}</h2>
-      <p className="text-sm text-slate-700 dark:text-slate-300">{TEXT.weeklyReview.intro}</p>
+      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+        {TEXT.weeklyReview.intro}
+      </p>
 
       {saved ? (
-        <p role="status" className="text-base text-slate-700 dark:text-slate-300">
+        <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
           {TEXT.weeklyReview.saved}
         </p>
       ) : (
@@ -199,7 +198,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             <select
               id="weekly-top-challenge"
               value={topChallenge}
-              className="min-h-11 w-full rounded border border-slate-300 bg-white px-2 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+              className="glass-input min-h-11 w-full px-2 text-base"
               onChange={(event) => {
                 setTopChallenge(event.target.value);
               }}
@@ -223,12 +222,15 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
               rows={3}
               maxLength={NOTE_MAX}
               aria-describedby="weekly-note-hint"
-              className="min-h-11 w-full rounded border border-slate-300 bg-white p-2 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+              className="glass-input min-h-11 w-full p-2 text-base"
               onChange={(event) => {
                 setNote(event.target.value.slice(0, NOTE_MAX));
               }}
             />
-            <p id="weekly-note-hint" className="text-sm text-slate-700 dark:text-slate-300">
+            <p
+              id="weekly-note-hint"
+              className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+            >
               {formatUiText(TEXT.weeklyReview.noteHint, { max: String(NOTE_MAX) })}
             </p>
           </div>
@@ -237,7 +239,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             <button
               type="button"
               disabled={saving}
-              className="flex min-h-11 items-center rounded border border-slate-900 bg-slate-900 px-4 text-base font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+              className="glass-button glass-button-primary min-h-11 px-4 text-base font-semibold"
               onClick={() => {
                 void save();
               }}
@@ -246,7 +248,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             </button>
             <button
               type="button"
-              className="flex min-h-11 items-center rounded border border-slate-300 px-4 text-base text-slate-900 dark:border-slate-600 dark:text-slate-100"
+              className="glass-button glass-button-secondary min-h-11 px-4 text-base"
               onClick={() => {
                 setDismissed(true);
               }}

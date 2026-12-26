@@ -136,12 +136,12 @@ export function PainBlock({ value, onChange }: PainBlockProps): ReactElement {
           <button
             type="button"
             aria-disabled={atLimit}
-            className="flex min-h-11 items-center justify-center rounded border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
+            className="glass-button glass-button-secondary min-h-11 px-3 py-2 text-base"
             onClick={addEntry}
           >
             {REVIEW_UI_EN.painBlock.addEntry}
           </button>
-          <p id={statusId} role="status" aria-live="polite" className="text-sm text-slate-700">
+          <p id={statusId} role="status" aria-live="polite" className="text-sm glass-muted">
             {refused
               ? formatReviewUi(REVIEW_UI_EN.painBlock.limit, { max: String(PAIN_ENTRY_LIMIT) })
               : ''}
@@ -171,8 +171,8 @@ function PainEntryFields({
   const severityTextId = `${idPrefix}-severity-text`;
 
   return (
-    <fieldset className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3">
-      <legend className="text-base font-medium text-slate-900">
+    <fieldset className="glass-card flex flex-col gap-2 p-3">
+      <legend className="text-base font-medium glass-text">
         {formatReviewUi(REVIEW_UI_EN.painBlock.entryLegend, { index: String(index + 1) })}
       </legend>
 
@@ -201,7 +201,7 @@ function PainEntryFields({
       />
 
       <div className="flex flex-col gap-1">
-        <label htmlFor={severityId} className="text-base font-medium text-slate-900">
+        <label htmlFor={severityId} className="text-base font-medium glass-text">
           {REVIEW_UI_EN.painBlock.severity}
         </label>
         <input
@@ -218,7 +218,7 @@ function PainEntryFields({
             onChange({ severity: Number(event.target.value) });
           }}
         />
-        <p id={severityTextId} className="text-sm text-slate-700">
+        <p id={severityTextId} className="text-sm glass-muted">
           {`${String(severity)} — ${REVIEW_UI_EN.painBlock.severityBands[painSeverityBand(severity)]}`}
         </p>
       </div>
@@ -268,7 +268,7 @@ function PainEntryFields({
 
       <button
         type="button"
-        className="flex min-h-11 items-center justify-center rounded border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
+        className="glass-button glass-button-secondary min-h-11 px-3 py-2 text-base"
         onClick={onRemove}
       >
         {formatReviewUi(REVIEW_UI_EN.painBlock.removeEntry, { index: String(index + 1) })}
@@ -295,13 +295,13 @@ function OptionSelect<T extends string>({
 }): ReactElement {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-base font-medium text-slate-900">
+      <label htmlFor={id} className="text-base font-medium glass-text">
         {label}
       </label>
       <select
         id={id}
         value={value ?? ''}
-        className="min-h-11 w-full rounded border border-slate-300 bg-white p-2 text-base text-slate-900"
+        className="glass-input min-h-11 w-full p-2 text-base"
         onChange={(event) => {
           const next = event.target.value;
           onChange(next === '' ? null : (next as T));

@@ -99,12 +99,14 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
 }
 
 function SectionHeading({ children }: { readonly children: string }): ReactElement {
-  return <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{children}</h2>;
+  return (
+    <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">{children}</h2>
+  );
 }
 
 function Legend({ labels }: { readonly labels: readonly string[] }): ReactElement {
   return (
-    <ul className="flex flex-wrap gap-3 text-sm text-slate-700 dark:text-slate-300">
+    <ul className="flex flex-wrap gap-3 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
       {labels.map((label) => (
         <li key={label}>{label}</li>
       ))}
@@ -213,7 +215,7 @@ function EasyPaceSection({ model }: { readonly model: TrendsModel }): ReactEleme
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.easyPaceTitle}</SectionHeading>
       {paces === null ? null : (
-        <p className="text-sm text-slate-700 dark:text-slate-300">
+        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {formatUiText(TEXT.trends.easyRangeNote, {
             fast: formatPace(paces.easyFast),
             slow: formatPace(paces.easySlow),
@@ -310,25 +312,27 @@ function ReadinessSection({ model }: { readonly model: TrendsModel }): ReactElem
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.readinessHeading}</SectionHeading>
       {current === null ? (
-        <p className="text-base text-slate-700 dark:text-slate-300">{TEXT.trends.readinessEmpty}</p>
+        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          {TEXT.trends.readinessEmpty}
+        </p>
       ) : (
         <section
           data-status={current.status}
-          className={`flex flex-col gap-1 rounded border bg-white p-3 dark:bg-slate-900 ${READINESS_TONE[current.status]}`}
+          className={`glass-card flex flex-col gap-1 p-3 ${READINESS_TONE[current.status]}`}
         >
           <p className="text-base font-semibold">
             <span aria-hidden="true">{`${READINESS_ICON[current.status]} `}</span>
             {formatUiText(TEXT.trends.statusLine, { status: readinessWord(current.status) })}
           </p>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
             {TEXT.trends.readinessReasonsHeading}
           </h3>
           {current.reasons.length === 0 ? (
-            <p className="text-sm text-slate-700 dark:text-slate-300">
+            <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
               {TEXT.trends.readinessNoReasons}
             </p>
           ) : (
-            <ul className="flex flex-col gap-1 text-sm text-slate-700 dark:text-slate-300">
+            <ul className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
               {current.reasons.map((reason) => (
                 <li key={`${reason.code}-${reason.message}`}>{reason.message}</li>
               ))}
@@ -404,7 +408,9 @@ function PainMapSection({ model }: { readonly model: TrendsModel }): ReactElemen
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.painMapTitle}</SectionHeading>
       {groups.length === 0 ? (
-        <p className="text-base text-slate-700 dark:text-slate-300">{TEXT.trends.painMapEmpty}</p>
+        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          {TEXT.trends.painMapEmpty}
+        </p>
       ) : (
         <>
           <div className="flex flex-col gap-2">
@@ -413,15 +419,15 @@ function PainMapSection({ model }: { readonly model: TrendsModel }): ReactElemen
                 key={group.key}
                 data-area={group.area}
                 data-side={group.side}
-                className="flex flex-col gap-1 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+                className="glass-card flex flex-col gap-1 p-3"
               >
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
                   {formatUiText(TEXT.trends.painGroupHeading, {
                     area: areaText(group.area),
                     side: sideText(group.side),
                   })}
                 </h3>
-                <ul className="flex flex-col gap-1 text-sm text-slate-700 dark:text-slate-300">
+                <ul className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
                   {group.entries.map((entry) => (
                     <li
                       key={`${entry.reviewKind}-${entry.reviewId}-${entry.date}-${String(entry.index)}`}
@@ -452,7 +458,7 @@ function PainMapSection({ model }: { readonly model: TrendsModel }): ReactElemen
 
             return (
               <section key={timeline.area} className="flex flex-col gap-1">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
                   {title}
                 </h3>
                 <ChartFrame
@@ -481,7 +487,7 @@ function ChallengeSection({ model }: { readonly model: TrendsModel }): ReactElem
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.challengeTitle}</SectionHeading>
       {hasData ? (
-        <ul className="flex flex-col gap-1 text-sm text-slate-700 dark:text-slate-300">
+        <ul className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {entries.map((entry) => (
             <li key={`${entry.kind}:${entry.id}`}>
               {formatUiText(TEXT.trends.challengeLine, {
@@ -526,7 +532,9 @@ function ExerciseProgressSection({ model }: { readonly model: TrendsModel }): Re
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.exerciseHeading}</SectionHeading>
       {exerciseIds.length === 0 ? (
-        <p className="text-base text-slate-700 dark:text-slate-300">{TEXT.trends.exerciseEmpty}</p>
+        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          {TEXT.trends.exerciseEmpty}
+        </p>
       ) : (
         exerciseIds.map((exerciseId) => {
           const attempts = exerciseAttempts(live, exerciseId);
@@ -534,7 +542,7 @@ function ExerciseProgressSection({ model }: { readonly model: TrendsModel }): Re
 
           return (
             <section key={exerciseId} className="flex flex-col gap-1">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
                 {formatUiText(TEXT.trends.exerciseHeadingName, {
                   name: exerciseName(exerciseId),
                 })}
@@ -543,7 +551,7 @@ function ExerciseProgressSection({ model }: { readonly model: TrendsModel }): Re
                 sessions={exerciseSessions(live, exerciseId)}
                 exerciseId={exerciseId}
               />
-              <p className="text-sm text-slate-700 dark:text-slate-300">
+              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
                 {latestRir === undefined
                   ? TEXT.trends.exerciseRepsInReserveNone
                   : formatUiText(TEXT.trends.exerciseRepsInReserve, {
@@ -610,7 +618,7 @@ function ReadinessHistorySection({ model }: { readonly model: TrendsModel }): Re
       </ChartFrame>
       {hasData ? (
         <>
-          <ul className="flex flex-wrap gap-3 text-sm text-slate-700 dark:text-slate-300">
+          <ul className="flex flex-wrap gap-3 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
             {(['green', 'amber', 'red'] as const).map((status) => (
               <li key={status}>
                 {formatUiText(TEXT.trends.readinessCount, {
@@ -620,14 +628,14 @@ function ReadinessHistorySection({ model }: { readonly model: TrendsModel }): Re
               </li>
             ))}
           </ul>
-          <p className="text-sm text-slate-700 dark:text-slate-300">
+          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
             {reasonWords.length === 0
               ? TEXT.trends.readinessNoReasons
               : formatUiText(TEXT.trends.readinessHistoryReasons, {
                   reasons: reasonWords.join('; '),
                 })}
           </p>
-          <ul className="flex flex-col gap-1 text-sm text-slate-700 dark:text-slate-300">
+          <ul className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
             {recent.map((checkpoint: ReadinessCheckpoint) => (
               <li key={checkpoint.date}>
                 {formatUiText(TEXT.trends.readinessCheckpointLine, {

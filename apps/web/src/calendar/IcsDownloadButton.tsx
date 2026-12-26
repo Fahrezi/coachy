@@ -145,7 +145,7 @@ export function IcsDownloadButton(props: IcsDownloadButtonProps = {}): ReactElem
 
   return (
     <div className="flex flex-col gap-2">
-      <p id={hintId} className="text-sm text-slate-700 dark:text-slate-300">
+      <p id={hintId} className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
         {hint}
       </p>
       <button
@@ -154,12 +154,12 @@ export function IcsDownloadButton(props: IcsDownloadButtonProps = {}): ReactElem
         disabled={disabled}
         aria-describedby={hintId}
         aria-busy={busy ? true : undefined}
-        className="min-h-11 w-full rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 sm:w-auto dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+        className="glass-button glass-button-secondary min-h-11 w-full px-3 text-sm font-medium disabled:opacity-60 sm:w-auto dark:bg-[var(--glass-surface)]"
       >
         {busy ? text.preparing : text.button}
       </button>
       {status === 'saved' ? (
-        <p role="status" className="text-base text-slate-700 dark:text-slate-300">
+        <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
           {text.saved}
         </p>
       ) : null}

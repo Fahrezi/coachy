@@ -45,9 +45,9 @@ import { ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 
 const SECONDARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
 const PRIMARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200';
+  'glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]';
 
 /** The onboarding wizard: steps 1-6 with local save at every step (REQ-F02-1 .. REQ-F02-9). */
 export function OnboardingWizard({ services }: { readonly services: AppServices }): ReactElement {
@@ -276,7 +276,7 @@ function WizardBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base text-slate-700 dark:text-slate-300">{text.intro}</p>
+      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
       <WizardStepIndicator current={step} />
 
       {step === 1 ? (

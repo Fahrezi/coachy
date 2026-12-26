@@ -90,7 +90,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
   return (
     <section
       aria-label={REVIEW_UI_EN.afterSession.heading}
-      className="flex flex-col gap-4 rounded border border-slate-200 bg-white p-3 text-slate-900"
+      className="glass-card flex flex-col gap-4 p-3 glass-text"
     >
       <h2 className="text-lg font-semibold">{REVIEW_UI_EN.afterSession.heading}</h2>
 
@@ -123,7 +123,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-base font-medium text-slate-900">
+        <legend className="text-base font-medium glass-text">
           {REVIEW_UI_EN.afterSession.challengesLegend}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -137,7 +137,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
                 type="button"
                 aria-pressed={selected}
                 aria-disabled={!selected && atLimit}
-                className="flex min-h-11 items-center justify-center rounded border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 aria-pressed:border-slate-900 aria-pressed:font-semibold"
+                className="glass-button glass-button-secondary min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--glass-primary-strong)] aria-pressed:font-semibold"
                 onClick={() => {
                   toggleChallenge(option.id);
                 }}
@@ -147,7 +147,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
             );
           })}
         </div>
-        <p aria-live="polite" className="text-sm text-slate-700">
+        <p aria-live="polite" className="text-sm glass-muted">
           {refused
             ? formatReviewUi(REVIEW_UI_EN.afterSession.challengesLimit, {
                 max: String(CHALLENGE_LIMIT),

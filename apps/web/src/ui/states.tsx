@@ -17,7 +17,7 @@ export function LoadingLine({
   text = UI_TRANSLATION_EN.states.loading,
 }: LoadingLineProps = {}): ReactElement {
   return (
-    <p role="status" className="text-base text-slate-700 dark:text-slate-300">
+    <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
       {text}
     </p>
   );
@@ -42,7 +42,7 @@ export function ErrorLine({
       <button
         type="button"
         onClick={onRetry}
-        className="min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+        className="glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium dark:border-[var(--glass-border)] dark:bg-[var(--glass-surface)] dark:text-[var(--glass-text)] dark:hover:bg-[var(--glass-surface)]"
       >
         {retryLabel}
       </button>
@@ -57,5 +57,5 @@ export interface EmptyLineProps {
 export function EmptyLine({
   text = UI_TRANSLATION_EN.states.empty,
 }: EmptyLineProps = {}): ReactElement {
-  return <p className="text-base text-slate-700 dark:text-slate-300">{text}</p>;
+  return <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text}</p>;
 }

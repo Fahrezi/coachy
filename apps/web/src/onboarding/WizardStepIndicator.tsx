@@ -22,7 +22,7 @@ export function WizardStepIndicator({
     <div className="flex flex-col gap-2">
       <ol
         aria-label={text.stepIndicatorLabel}
-        className="flex flex-wrap gap-2 text-sm text-slate-700 dark:text-slate-300"
+        className="flex flex-wrap gap-2 text-sm glass-muted dark:text-[var(--glass-text-muted)]"
       >
         {ONBOARDING_STEPS.map((step) => {
           const isCurrent = step.id === current;
@@ -33,8 +33,8 @@ export function WizardStepIndicator({
               aria-current={isCurrent ? 'step' : undefined}
               className={`rounded border px-2 py-1 ${
                 isCurrent
-                  ? 'border-slate-900 font-semibold text-slate-900 dark:border-slate-100 dark:text-slate-100'
-                  : 'border-slate-300 dark:border-slate-600'
+                  ? 'border-[var(--glass-primary-strong)] font-semibold glass-text'
+                  : 'border-[var(--glass-border)] glass-muted'
               }`}
             >
               {step.id}. {text.steps[step.key]}{' '}
@@ -42,7 +42,7 @@ export function WizardStepIndicator({
           );
         })}
       </ol>
-      <p className="text-base font-medium text-slate-900 dark:text-slate-100">
+      <p className="text-base font-medium glass-text dark:text-[var(--glass-text)]">
         {formatUiText(text.stepNumber, {
           current: String(current),
           label: text.steps[currentDefinition.key],

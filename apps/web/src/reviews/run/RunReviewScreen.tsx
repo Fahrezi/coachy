@@ -260,7 +260,7 @@ export function RunReviewScreen({
   }
 
   if (loadState === 'unavailable') {
-    return <p className="text-base text-slate-700">{REVIEW_UI_EN.homeCard.unavailable}</p>;
+    return <p className="text-base glass-muted">{REVIEW_UI_EN.homeCard.unavailable}</p>;
   }
 
   const skipped = isSkippedRunReview(form);
@@ -272,10 +272,10 @@ export function RunReviewScreen({
       <h2 className="text-xl font-semibold">
         {formatReviewUi(REVIEW_UI_EN.homeCard.title, { title: displayTitle(session.title) })}
       </h2>
-      <p className="text-sm text-slate-700">{session.date}</p>
+      <p className="text-sm glass-muted">{session.date}</p>
 
       {skipped ? (
-        <p className="text-base text-slate-700">{REVIEW_UI_EN.runReview.skippedNotice}</p>
+        <p className="text-base glass-muted">{REVIEW_UI_EN.runReview.skippedNotice}</p>
       ) : (
         <>
           <ScaleRow
@@ -303,7 +303,7 @@ export function RunReviewScreen({
         <button
           type="button"
           disabled={saveDisabled}
-          className="flex min-h-11 items-center justify-center rounded border border-slate-900 bg-slate-900 px-4 py-2 text-base font-semibold text-white"
+          className="glass-button glass-button-primary min-h-11 px-4 py-2 text-base font-semibold"
           onClick={() => {
             void save();
           }}
@@ -314,7 +314,7 @@ export function RunReviewScreen({
           type="button"
           aria-expanded={detailsOpen}
           aria-controls={detailsId}
-          className="flex min-h-11 items-center justify-center rounded border border-slate-300 bg-white px-4 py-2 text-base text-slate-900"
+          className="glass-button glass-button-secondary min-h-11 px-4 py-2 text-base"
           onClick={() => {
             setDetailsOpen((open) => !open);
           }}
@@ -336,7 +336,7 @@ export function RunReviewScreen({
       )}
 
       {saved ? (
-        <p role="status" className="text-base text-slate-700">
+        <p role="status" className="text-base glass-muted">
           {REVIEW_UI_EN.runReview.saved}
         </p>
       ) : null}

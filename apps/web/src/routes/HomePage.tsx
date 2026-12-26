@@ -135,8 +135,12 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
 
   return (
     <section className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold">Home</h1>
-      <div role="status" aria-live="polite" className="text-sm text-slate-700 dark:text-slate-300">
+      <h1 className="text-2xl font-semibold glass-text">Home</h1>
+      <div
+        role="status"
+        aria-live="polite"
+        className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+      >
         <HealthStatus health={health} />
       </div>
       {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}

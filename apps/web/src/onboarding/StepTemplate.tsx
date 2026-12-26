@@ -6,9 +6,8 @@ import type { TemplateIssue } from '../../../../packages/planner/src/index';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import { TemplatePreview } from './TemplatePreview';
 
-const INPUT_CLASS =
-  'min-h-11 w-full rounded border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
-const LABEL_CLASS = 'text-base font-medium text-slate-800 dark:text-slate-200';
+const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
 
 export interface StepTemplateProps {
   readonly template: Template | null;
@@ -34,8 +33,10 @@ export function StepTemplate({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{text.heading}</h2>
-      <p className="text-base text-slate-700 dark:text-slate-300">{text.intro}</p>
+      <h2 className="text-xl font-semibold glass-text dark:text-[var(--glass-text)]">
+        {text.heading}
+      </h2>
+      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="onboarding-template-builtin" className={LABEL_CLASS}>
@@ -74,11 +75,11 @@ export function StepTemplate({
               onUploadFile(file);
             }
           }}
-          className="min-h-11 w-full text-base text-slate-700 dark:text-slate-300"
+          className="glass-input min-h-11 w-full text-base"
         />
         <p
           id="onboarding-template-upload-hint"
-          className="text-sm text-slate-700 dark:text-slate-300"
+          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
         >
           {text.uploadHint}
         </p>
@@ -110,13 +111,15 @@ export function StepTemplate({
 
       {template !== null ? (
         <>
-          <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
             {formatUiText(text.selected, { name: template.name })}
           </p>
           <TemplatePreview template={template} />
         </>
       ) : (
-        <p className="text-base text-slate-700 dark:text-slate-300">{text.noTemplate}</p>
+        <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+          {text.noTemplate}
+        </p>
       )}
     </section>
   );

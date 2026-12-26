@@ -42,8 +42,7 @@ const AREA_OPTIONS = NEXT_DAY_AREAS.map((area) => ({
   label: REVIEW_TRANSLATION_EN.nextDayAreas[area],
 }));
 
-const BUTTON_CLASS =
-  'flex min-h-11 items-center justify-center rounded border border-slate-300 bg-white px-3 py-2 text-base text-slate-900';
+const BUTTON_CLASS = 'glass-button glass-button-secondary min-h-11 px-3 py-2 text-base';
 
 type LoadState =
   | { readonly status: 'reading' }
@@ -205,10 +204,10 @@ function FollowUpContent({
   return (
     <section
       aria-label={REVIEW_UI_EN.followUp.question}
-      className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-3 text-slate-900"
+      className="glass-card flex flex-col gap-3 p-3 glass-text"
     >
       <h2 className="text-lg font-semibold">{REVIEW_UI_EN.followUp.question}</h2>
-      <p className="text-sm text-slate-700">
+      <p className="text-sm glass-muted">
         {formatReviewUi(REVIEW_UI_EN.followUp.sessionDate, { date: current.sessionDate })}
       </p>
 
@@ -223,7 +222,7 @@ function FollowUpContent({
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-base font-medium text-slate-900">
+        <legend className="text-base font-medium glass-text">
           {REVIEW_UI_EN.followUp.areasLegend}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -251,7 +250,7 @@ function FollowUpContent({
         <button
           type="button"
           disabled={saving || legSoreness === null}
-          className="flex min-h-11 items-center justify-center rounded border border-slate-900 bg-slate-900 px-4 py-2 text-base font-semibold text-white"
+          className="glass-button glass-button-primary min-h-11 px-4 py-2 text-base font-semibold"
           onClick={() => {
             void save();
           }}

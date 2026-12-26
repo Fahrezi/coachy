@@ -123,11 +123,13 @@ export function RebaselineDiff({ diff }: { readonly diff: PlanDiff }): ReactElem
   const lines = diffToLines(diff);
 
   if (diff.identical || lines.length === 0) {
-    return <p className="text-base text-slate-800 dark:text-slate-200">{text.previewIdentical}</p>;
+    return (
+      <p className="text-base glass-text dark:text-[var(--glass-text)]">{text.previewIdentical}</p>
+    );
   }
 
   return (
-    <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-slate-900 dark:text-slate-100">
+    <ul className="flex list-disc flex-col gap-1 pl-5 text-base glass-text dark:text-[var(--glass-text)]">
       {lines.map((line, index) => (
         <li key={`${line.weekNo}:${line.session}:${line.field}:${index}`}>
           {formatUiText(text.diffItem, {

@@ -29,11 +29,10 @@ export interface ProfileEditorProps {
   readonly disabled?: boolean;
 }
 
-const INPUT_CLASS =
-  'min-h-11 w-full rounded border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
-const LABEL_CLASS = 'text-base font-medium text-slate-800 dark:text-slate-200';
+const INPUT_CLASS = 'glass-input min-h-11 w-full px-3 text-base';
+const LABEL_CLASS = 'text-base font-medium glass-text dark:text-[var(--glass-text)]';
 const SECONDARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
 
 function errorTemplate(code: ProfileErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.fitness.errors;
@@ -122,16 +121,15 @@ export function ProfileEditor({
       {showFitness ? (
         <>
           <section className="flex flex-col gap-2">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
               {text.fitness.resultsHeading}
             </h3>
-            <p className="text-sm text-slate-700 dark:text-slate-300">{text.fitness.resultsHint}</p>
+            <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+              {text.fitness.resultsHint}
+            </p>
             {values.results.map((row, index) => (
-              <fieldset
-                key={index}
-                className="flex flex-col gap-2 rounded border border-slate-200 p-3 dark:border-slate-700"
-              >
-                <legend className="px-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
+              <fieldset key={index} className="glass-card flex flex-col gap-2 p-3">
+                <legend className="px-1 text-sm font-semibold glass-text dark:text-[var(--glass-text)]">
                   {formatUiText(text.fitness.resultNumber, { index: String(index + 1) })}
                 </legend>
                 <label htmlFor={`${idPrefix}-result-${index}-distance`} className={LABEL_CLASS}>
@@ -177,7 +175,7 @@ export function ProfileEditor({
                   }
                   className={INPUT_CLASS}
                 />
-                <label className="flex min-h-11 items-center gap-2 text-base text-slate-800 dark:text-slate-200">
+                <label className="flex min-h-11 items-center gap-2 text-base glass-text dark:text-[var(--glass-text)]">
                   <input
                     type="checkbox"
                     checked={row.allOut}
@@ -350,16 +348,18 @@ export function ProfileEditor({
 
       {showAvailability ? (
         <section className="flex flex-col gap-3">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
             {text.availability.heading}
           </h3>
-          <p className="text-sm text-slate-700 dark:text-slate-300">{text.availability.intro}</p>
+          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+            {text.availability.intro}
+          </p>
           <fieldset className="flex flex-col gap-2">
             <legend className={LABEL_CLASS}>{text.availability.runDaysLegend}</legend>
             {WEEKDAYS.map((day) => (
               <label
                 key={`run-${day}`}
-                className="flex min-h-11 items-center gap-2 text-base text-slate-800 dark:text-slate-200"
+                className="flex min-h-11 items-center gap-2 text-base glass-text dark:text-[var(--glass-text)]"
               >
                 <input
                   type="checkbox"
@@ -374,7 +374,7 @@ export function ProfileEditor({
               </label>
             ))}
           </fieldset>
-          <p className="text-base text-slate-800 dark:text-slate-200">
+          <p className="text-base glass-text dark:text-[var(--glass-text)]">
             {formatUiText(text.availability.runsPerWeek, {
               count: String(values.runDays.length),
             })}
@@ -384,7 +384,7 @@ export function ProfileEditor({
             {WEEKDAYS.map((day) => (
               <label
                 key={`strength-${day}`}
-                className="flex min-h-11 items-center gap-2 text-base text-slate-800 dark:text-slate-200"
+                className="flex min-h-11 items-center gap-2 text-base glass-text dark:text-[var(--glass-text)]"
               >
                 <input
                   type="checkbox"

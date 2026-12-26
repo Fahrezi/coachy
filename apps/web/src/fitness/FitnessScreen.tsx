@@ -28,9 +28,9 @@ import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 
 const SECONDARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'glass-button glass-button-secondary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-surface)]';
 const PRIMARY_BUTTON_CLASS =
-  'min-h-11 rounded border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200';
+  'glass-button glass-button-primary min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--glass-primary)]';
 
 function defaultForm(profile: FitnessProfile): ProfileFormValues {
   return profileFormFromInput({
@@ -82,7 +82,7 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base text-slate-700 dark:text-slate-300">{text.intro}</p>
+      <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">{text.intro}</p>
 
       <div className="flex flex-col gap-2">
         <div>
@@ -96,7 +96,7 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
           </button>
         </div>
         {demoStatus === 'loaded' ? (
-          <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
             <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
           </p>
         ) : null}
@@ -232,24 +232,26 @@ function FitnessContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-2 rounded border border-slate-200 p-3 dark:border-slate-700">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <section className="glass-card flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {text.profileHeading}
         </h2>
-        <p className="text-base text-slate-900 dark:text-slate-100">
+        <p className="text-base glass-text dark:text-[var(--glass-text)]">
           {text.currentVdotLabel}:{' '}
           {baseline === null ? text.notSet : formatNumber(baseline.vdot, 1)}
         </p>
-        <p className="text-base text-slate-800 dark:text-slate-200">
+        <p className="text-base glass-text dark:text-[var(--glass-text)]">
           {text.confidenceLabel}: {confidenceText}
         </p>
-        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
           {text.resultsHeading}
         </h3>
         {currentProfile.results.length === 0 ? (
-          <p className="text-base text-slate-700 dark:text-slate-300">{text.resultsEmpty}</p>
+          <p className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
+            {text.resultsEmpty}
+          </p>
         ) : (
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-slate-900 dark:text-slate-100">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-base glass-text dark:text-[var(--glass-text)]">
             {currentProfile.results.map((result, index) => (
               <li key={`${result.date}:${index}`}>
                 {result.date}: {formatDistanceKm(result.distance_m)}{' '}
@@ -262,63 +264,81 @@ function FitnessContent({
           </ul>
         )}
         <dl className="flex flex-col gap-1 text-base">
-          <dt className="font-medium text-slate-800 dark:text-slate-200">{text.longestRunLabel}</dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+            {text.longestRunLabel}
+          </dt>{' '}
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {formatNumber(currentProfile.longestRecentRunKm, 1)} km
           </dd>{' '}
-          <dt className="font-medium text-slate-800 dark:text-slate-200">{text.weeklyKmLabel}</dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+            {text.weeklyKmLabel}
+          </dt>{' '}
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {formatNumber(currentProfile.avgWeeklyKm4w, 1)} km
           </dd>{' '}
-          <dt className="font-medium text-slate-800 dark:text-slate-200">{text.experienceLabel}</dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+            {text.experienceLabel}
+          </dt>{' '}
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {formatUiText(text.experienceValue, {
               years: String(experienceYears),
               months: String(experienceMonths),
             })}
           </dd>{' '}
-          <dt className="font-medium text-slate-800 dark:text-slate-200">{text.injuryLabel}</dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+            {text.injuryLabel}
+          </dt>{' '}
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {text.injuryValues[currentProfile.injuryHistory]}
           </dd>{' '}
-          <dt className="font-medium text-slate-800 dark:text-slate-200">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
             {text.runsPerWeekLabel}
           </dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {String(currentProfile.runsPerWeek)}
           </dd>
           {currentProfile.restingHr === undefined ? null : (
             <>
-              <dt className="font-medium text-slate-800 dark:text-slate-200">
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
                 {text.restingHrLabel}
               </dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">
+              <dd className="glass-text dark:text-[var(--glass-text)]">
                 {String(currentProfile.restingHr)}
               </dd>
             </>
           )}
           {currentProfile.maxHr === undefined ? null : (
             <>
-              <dt className="font-medium text-slate-800 dark:text-slate-200">{text.maxHrLabel}</dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">{String(currentProfile.maxHr)}</dd>
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+                {text.maxHrLabel}
+              </dt>{' '}
+              <dd className="glass-text dark:text-[var(--glass-text)]">
+                {String(currentProfile.maxHr)}
+              </dd>
             </>
           )}
           {currentProfile.age === undefined ? null : (
             <>
-              <dt className="font-medium text-slate-800 dark:text-slate-200">{text.ageLabel}</dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">{String(currentProfile.age)}</dd>
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+                {text.ageLabel}
+              </dt>{' '}
+              <dd className="glass-text dark:text-[var(--glass-text)]">
+                {String(currentProfile.age)}
+              </dd>
             </>
           )}
-          <dt className="font-medium text-slate-800 dark:text-slate-200">{text.runDaysLabel}</dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+            {text.runDaysLabel}
+          </dt>{' '}
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {currentProfile.runDays.length === 0
               ? text.notSet
               : currentProfile.runDays.map((day) => weekdayLabel(day)).join(', ')}
           </dd>{' '}
-          <dt className="font-medium text-slate-800 dark:text-slate-200">
+          <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
             {text.strengthDaysLabel}
           </dt>{' '}
-          <dd className="text-slate-900 dark:text-slate-100">
+          <dd className="glass-text dark:text-[var(--glass-text)]">
             {currentProfile.strengthDays.length === 0
               ? text.notSet
               : currentProfile.strengthDays.map((day) => weekdayLabel(day)).join(', ')}
@@ -327,7 +347,7 @@ function FitnessContent({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {text.editHeading}
         </h2>
         <ProfileEditor
@@ -358,7 +378,7 @@ function FitnessContent({
         </div>
         {saveStatus === 'saving' ? <LoadingLine text={text.profileSaving} /> : null}
         {saveStatus === 'saved' ? (
-          <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+          <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
             {text.profileSaved}
           </p>
         ) : null}
@@ -377,12 +397,12 @@ function FitnessContent({
       ) : null}
 
       {preview !== null ? (
-        <section className="flex flex-col gap-2 rounded border border-slate-200 p-3 dark:border-slate-700">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <section className="glass-card flex flex-col gap-2 p-3">
+          <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
             {text.previewHeading}
           </h2>
-          <p className="text-base text-slate-800 dark:text-slate-200">{text.raceDateNote}</p>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <p className="text-base glass-text dark:text-[var(--glass-text)]">{text.raceDateNote}</p>
+          <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
             {text.diffHeading}
           </h3>
           <RebaselineDiff diff={preview.diff} />
@@ -408,11 +428,13 @@ function FitnessContent({
       ) : null}
 
       {previewMessage === 'identical' && preview === null ? (
-        <p className="text-base text-slate-800 dark:text-slate-200">{text.previewIdentical}</p>
+        <p className="text-base glass-text dark:text-[var(--glass-text)]">
+          {text.previewIdentical}
+        </p>
       ) : null}
       {applyStatus === 'saving' ? <LoadingLine text={text.applySaving} /> : null}
       {applyStatus === 'applied' ? (
-        <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+        <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
           {text.applied}
         </p>
       ) : null}
@@ -422,7 +444,7 @@ function FitnessContent({
         </p>
       ) : null}
       {applyStatus === 'cancelled' ? (
-        <p role="status" className="text-base text-slate-800 dark:text-slate-200">
+        <p role="status" className="text-base glass-text dark:text-[var(--glass-text)]">
           {text.cancelled}
         </p>
       ) : null}

@@ -118,7 +118,7 @@ export function ActivityDetail({ activityId, services }: ActivityDetailProps): R
 
   if (state.status === 'unknown') {
     return (
-      <p role="status" className="text-base text-slate-700 dark:text-slate-300">
+      <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
         {TEXT.activity.notFound}
       </p>
     );
@@ -202,11 +202,11 @@ function ActivityContent({
         </p>
       ) : null}
 
-      <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <section className="glass-card flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.activity.summaryHeading}
         </h2>
-        <dl className="flex flex-col gap-1 text-sm text-slate-700 dark:text-slate-300">
+        <dl className="flex flex-col gap-1 text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           <SummaryRow label={TEXT.activity.dateLabel} value={activity.localDate} />
           <SummaryRow
             label={TEXT.activity.distanceLabel}
@@ -257,14 +257,14 @@ function ActivityContent({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.activity.lapsHeading}
         </h2>
         {sortedLaps.length === 0 ? (
           <EmptyLine text={TEXT.activity.lapsEmpty} />
         ) : (
-          <table className="w-full table-auto border-collapse text-left text-sm text-slate-700 dark:text-slate-300">
-            <caption className="pb-1 text-left text-sm font-medium text-slate-900 dark:text-slate-100">
+          <table className="w-full table-auto border-collapse text-left text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+            <caption className="pb-1 text-left text-sm font-medium glass-text dark:text-[var(--glass-text)]">
               {TEXT.activity.lapsCaption}
             </caption>
             <thead>
@@ -334,43 +334,45 @@ function ActivityContent({
         seriesId="hr"
       />
 
-      <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <section className="glass-card flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.activity.reviewHeading}
         </h2>
-        <p className="text-sm text-slate-700 dark:text-slate-300">
+        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {activity.rpe === null
             ? TEXT.activity.rpeMissing
             : formatUiText(TEXT.activity.rpeLabel, { value: String(activity.rpe) })}
         </p>
-        <p className="text-sm text-slate-700 dark:text-slate-300">
+        <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {formatUiText(TEXT.activity.painFlagLabel, {
             value: activity.painFlag ? TEXT.engine.yes : TEXT.engine.no,
           })}
         </p>
         <ReviewMarkers fields={fields} />
         {activity.plannedSessionId === null ? (
-          <p className="text-sm text-slate-700 dark:text-slate-300">{TEXT.activity.reviewNone}</p>
+          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+            {TEXT.activity.reviewNone}
+          </p>
         ) : (
           <a
             href={`/reviews?review=${encodeURIComponent(activity.plannedSessionId)}`}
-            className="flex min-h-11 w-fit items-center rounded border border-slate-300 px-3 text-sm font-medium text-slate-900 dark:border-slate-600 dark:text-slate-100"
+            className="glass-button glass-button-secondary min-h-11 w-fit px-3 text-sm font-medium"
           >
             {TEXT.activity.openReview}
           </a>
         )}
       </section>
 
-      <section className="flex flex-col gap-2 rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <section className="glass-card flex flex-col gap-2 p-3">
+        <h2 className="text-lg font-semibold glass-text dark:text-[var(--glass-text)]">
           {TEXT.activity.noteHeading}
         </h2>
-        <p className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">
+        <p className="whitespace-pre-wrap text-sm glass-muted dark:text-[var(--glass-text-muted)]">
           {activity.note === null || activity.note === '' ? TEXT.activity.noteEmpty : activity.note}
         </p>
         <label
           htmlFor="activity-note"
-          className="text-base font-medium text-slate-900 dark:text-slate-100"
+          className="text-base font-medium glass-text dark:text-[var(--glass-text)]"
         >
           {TEXT.activity.noteLabel}
         </label>
@@ -380,13 +382,16 @@ function ActivityContent({
           rows={3}
           maxLength={NOTE_MAX}
           aria-describedby="activity-note-hint"
-          className="min-h-11 w-full rounded border border-slate-300 bg-white p-2 text-base text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+          className="glass-input min-h-11 w-full p-2 text-base"
           onChange={(event) => {
             setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
             setNoteState('idle');
           }}
         />
-        <p id="activity-note-hint" className="text-sm text-slate-700 dark:text-slate-300">
+        <p
+          id="activity-note-hint"
+          className="text-sm glass-muted dark:text-[var(--glass-text-muted)]"
+        >
           {formatUiText(TEXT.activity.noteHint, { max: String(NOTE_MAX) })} —{' '}
           {formatUiText(TEXT.activity.noteCounter, {
             count: String(note.length),
@@ -396,7 +401,7 @@ function ActivityContent({
         <button
           type="button"
           disabled={noteState === 'saving'}
-          className="flex min-h-11 w-fit items-center rounded border border-slate-900 bg-slate-900 px-4 text-base font-semibold text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+          className="glass-button glass-button-primary min-h-11 w-fit px-4 text-base font-semibold"
           onClick={() => {
             void saveNote();
           }}
@@ -404,7 +409,7 @@ function ActivityContent({
           {noteState === 'saving' ? TEXT.activity.noteSaving : TEXT.activity.noteSave}
         </button>
         {noteState === 'saved' ? (
-          <p role="status" className="text-sm text-slate-700 dark:text-slate-300">
+          <p role="status" className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
             {TEXT.activity.noteSaved}
           </p>
         ) : null}
@@ -462,7 +467,7 @@ function LapsChart({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm text-slate-700 dark:text-slate-300">{legend}</p>
+      <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">{legend}</p>
       <ChartFrame
         title={title}
         ariaLabel={ariaLabel}

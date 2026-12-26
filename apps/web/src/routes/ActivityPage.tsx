@@ -42,11 +42,11 @@ export default function ActivityPage({ services }: ActivityPageProps = {}): Reac
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+      <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
         {UI_TRANSLATION_EN.common.activityHeading}
       </h1>
       {!hasId ? (
-        <p role="status" className="text-base text-slate-700 dark:text-slate-300">
+        <p role="status" className="text-base glass-muted dark:text-[var(--glass-text-muted)]">
           {UI_TRANSLATION_EN.activity.notFound}
         </p>
       ) : resolved === null ? (

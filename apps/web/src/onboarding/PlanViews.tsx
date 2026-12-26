@@ -22,12 +22,12 @@ export function PlanCalendar({ plan }: { readonly plan: Plan }): ReactElement {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.calendarHeading}
       </h3>
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse text-left text-sm text-slate-900 dark:text-slate-100">
-          <caption className="pb-1 text-left text-sm text-slate-700 dark:text-slate-300">
+        <table className="min-w-full border-collapse text-left text-sm glass-text dark:text-[var(--glass-text)]">
+          <caption className="pb-1 text-left text-sm glass-muted dark:text-[var(--glass-text-muted)]">
             {text.calendarCaption}
           </caption>
           <thead>
@@ -45,10 +45,7 @@ export function PlanCalendar({ plan }: { readonly plan: Plan }): ReactElement {
               <tr key={week.weekNo}>
                 <th scope="row">{formatUiText(text.weekCell, { week: String(week.weekNo) })} </th>
                 {CALENDAR_DAYS.map((day) => (
-                  <td
-                    key={day}
-                    className="border border-slate-200 p-1 align-top dark:border-slate-700"
-                  >
+                  <td key={day} className="border border-[var(--glass-border)] p-1 align-top">
                     {week.sessions
                       .filter((session) => session.day === day)
                       .map((session) => (
@@ -71,37 +68,36 @@ export function PlanWeekList({ plan }: { readonly plan: Plan }): ReactElement {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.weekListHeading}
       </h3>
       <ol className="flex flex-col gap-3">
         {plan.weeks.map((week) => (
-          <li
-            key={week.weekNo}
-            className="flex flex-col gap-1 rounded border border-slate-200 p-3 text-base dark:border-slate-700"
-          >
-            <p className="font-semibold text-slate-900 dark:text-slate-100">
+          <li key={week.weekNo} className="glass-card flex flex-col gap-1 p-3 text-base">
+            <p className="font-semibold glass-text dark:text-[var(--glass-text)]">
               {formatUiText(text.weekHeading, { week: String(week.weekNo) })}{' '}
             </p>
             <dl className="flex flex-col gap-1">
-              <dt className="font-medium text-slate-800 dark:text-slate-200">{text.phaseLabel}</dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">{week.phase}</dd>{' '}
-              <dt className="font-medium text-slate-800 dark:text-slate-200">
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
+                {text.phaseLabel}
+              </dt>{' '}
+              <dd className="glass-text dark:text-[var(--glass-text)]">{week.phase}</dd>{' '}
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
                 {text.plannedKmLabel}
               </dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">
+              <dd className="glass-text dark:text-[var(--glass-text)]">
                 {formatNumber(week.plannedKm, 1)}
               </dd>{' '}
-              <dt className="font-medium text-slate-800 dark:text-slate-200">
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
                 {text.recoveryLabel}
               </dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">
+              <dd className="glass-text dark:text-[var(--glass-text)]">
                 {week.isRecovery ? text.recoveryLabel : text.normalLabel}
               </dd>{' '}
-              <dt className="font-medium text-slate-800 dark:text-slate-200">
+              <dt className="font-medium glass-text dark:text-[var(--glass-text)]">
                 {text.sessionsLabel}
               </dt>{' '}
-              <dd className="text-slate-900 dark:text-slate-100">
+              <dd className="glass-text dark:text-[var(--glass-text)]">
                 {week.sessions.length === 0 ? (
                   text.sessionsNone
                 ) : (
@@ -141,7 +137,7 @@ export function PlanWarnings({
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h3 className="text-base font-semibold glass-text dark:text-[var(--glass-text)]">
         {text.warningsHeading}
       </h3>
       <ul className="list-disc pl-5 text-base text-amber-800 dark:text-amber-300">
