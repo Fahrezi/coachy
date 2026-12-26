@@ -301,11 +301,14 @@ function assertNotDuplicate(
   distanceM: number,
   existing: { readonly activities: readonly Activity[]; readonly reviews: readonly RunReview[] },
   excludeActivityId: string | null = null,
+  excludeReviewId: string | null = null,
 ): void {
   const liveActivities = existing.activities.filter(
     (activity) => activity.deletedAt === null && activity.id !== excludeActivityId,
   );
-  const liveReviews = existing.reviews.filter((review) => review.deletedAt === null);
+  const liveReviews = existing.reviews.filter(
+    (review) => review.deletedAt === null && review.id !== excludeReviewId,
+  );
 
   const linkedActivity = liveActivities.some(
     (activity) => activity.plannedSessionId === input.plannedSessionId,
@@ -321,6 +324,85 @@ function assertNotDuplicate(
   if (linkedActivity || linkedReview || similar) {
     throw new SessionCompletionError('duplicate', DUPLICATE_MESSAGE);
   }
+}
+
+function lateByHoursFor(startTime: string, now: string): number {
+  try {
+    return computeLateByHours(startTime, now);
+  } catch {
+    throw new SessionCompletionError('invalid', INVALID_MESSAGE);
+  }
+}
+
+function buildUpdatedActivity(
+  validated: ValidatedInput,
+  services: AppServices,
+  startTime: string,
+  existing: Activity,
+): Activity {
+  const now = services.now();
+  const candidate = {
+    ...existing,
+    schemaVersion: RECORD_SCHEMA_VERSION,
+    createdAt: existing.createdAt,
+    updatedAt: now,
+    deletedAt: null,
+    startTime,
+    localDate: validated.input.localDate,
+    distanceM: validated.distanceM,
+    movingTimeS: validated.input.durationS,
+    avgHr: validated.input.avgHr ?? null,
+    rpe: validated.input.rpe,
+    note: validated.note,
+    plannedSessionId: validated.input.plannedSessionId,
+  };
+  const parsed = activitySchema.safeParse(candidate);
+
+  if (!parsed.success) {
+    throw new SessionCompletionError('invalid', INVALID_MESSAGE);
+  }
+
+  return parsed.data;
+}
+
+function buildUpdatedReview(
+  validated: ValidatedInput,
+  services: AppServices,
+  activity: Activity,
+  startTime: string,
+  existing: RunReview | null,
+): RunReview {
+  if (existing === null) {
+    return buildReview(validated, services, activity, startTime);
+  }
+
+  const now = services.now();
+  const lateByHours = lateByHoursFor(startTime, now);
+  const base: Record<string, unknown> = { ...existing };
+  delete base.note;
+
+  const candidate = {
+    ...base,
+    schemaVersion: RECORD_SCHEMA_VERSION,
+    createdAt: existing.createdAt,
+    updatedAt: now,
+    deletedAt: null,
+    plannedSessionId: validated.input.plannedSessionId,
+    activityId: activity.id,
+    sessionDate: validated.input.localDate,
+    reviewedAt: now,
+    lateByHours,
+    feltStrength: validated.input.feltStrength,
+    rpe: validated.input.rpe,
+    ...(validated.note === null ? {} : { note: validated.note }),
+  };
+  const parsed = runReviewSchema.safeParse(candidate);
+
+  if (!parsed.success) {
+    throw new SessionCompletionError('invalid', INVALID_MESSAGE);
+  }
+
+  return parsed.data;
 }
 
 async function writeRecords(
@@ -367,4 +449,126 @@ export async function saveSessionCompletion(
   await writeRecords(services, activity, review);
 
   return { activity, review };
+}
+
+/**
+ * Update an existing completion in place: the stored activity and review keep their ids and
+ * creation times, their content is replaced, and updatedAt is bumped to the injected clock.
+ *
+ * @throws {SessionCompletionError} invalid input, duplicate, no completion to update, or storage failure.
+ */
+export async function updateSessionCompletion(
+  services: AppServices,
+  input: CompleteSessionInput,
+): Promise<{ readonly activity: Activity; readonly review: RunReview }> {
+  const validated = validateInput(input);
+  await readPlanSession(services, input.planId, input.weekNo, input.plannedSessionId);
+  const startTime = startTimeFor(validated.input.localDate, services.timeZone);
+  const existing = await readLiveActivitiesAndReviews(services);
+
+  const targetActivity = existing.activities.find(
+    (activity) =>
+      activity.deletedAt === null && activity.plannedSessionId === input.plannedSessionId,
+  );
+
+  if (targetActivity === undefined) {
+    throw new SessionCompletionError('not-found', NOT_FOUND_MESSAGE);
+  }
+
+  const targetReview =
+    existing.reviews.find(
+      (review) =>
+        review.deletedAt === null &&
+        (review.activityId === targetActivity.id ||
+          review.plannedSessionId === input.plannedSessionId),
+    ) ?? null;
+
+  assertNotDuplicate(
+    input,
+    startTime,
+    validated.distanceM,
+    existing,
+    targetActivity.id,
+    targetReview?.id ?? null,
+  );
+
+  const activity = buildUpdatedActivity(validated, services, startTime, targetActivity);
+  const review = buildUpdatedReview(validated, services, activity, startTime, targetReview);
+
+  try {
+    await services.adapter.write('activities', activity);
+  } catch {
+    throw new SessionCompletionError('store', STORE_MESSAGE);
+  }
+
+  try {
+    await services.adapter.write('runReviews', review);
+  } catch {
+    try {
+      await services.adapter.write('activities', targetActivity);
+    } catch {
+      // Best-effort restore: the original failure is still reported.
+    }
+    throw new SessionCompletionError('store', STORE_MESSAGE);
+  }
+
+  return { activity, review };
+}
+
+/**
+ * Undo a completion: tombstone the activity and its linked quick run review. An unknown or already
+ * tombstoned activity is a no-op so a repeated Undo never fails.
+ *
+ * @throws {SessionCompletionError} when the adapter cannot be read or written.
+ */
+export async function undoSessionCompletion(
+  services: AppServices,
+  activityId: string,
+): Promise<void> {
+  let activityRow: unknown;
+
+  try {
+    activityRow = await services.adapter.read('activities', activityId);
+  } catch {
+    throw new SessionCompletionError('store', STORE_MESSAGE);
+  }
+
+  if (activityRow === null) {
+    return;
+  }
+
+  const parsedActivity = activitySchema.safeParse(activityRow);
+
+  if (parsedActivity.success && parsedActivity.data.deletedAt !== null) {
+    return;
+  }
+
+  const plannedSessionId = parsedActivity.success ? parsedActivity.data.plannedSessionId : null;
+  const localDate = parsedActivity.success ? parsedActivity.data.localDate : null;
+  let reviewRows: readonly unknown[];
+
+  try {
+    reviewRows = await services.adapter.list('runReviews');
+  } catch {
+    throw new SessionCompletionError('store', STORE_MESSAGE);
+  }
+
+  const reviews = parseRows<RunReview>(reviewRows, runReviewSchema).filter(
+    (review) =>
+      review.deletedAt === null &&
+      (review.activityId === activityId ||
+        (plannedSessionId !== null &&
+          review.plannedSessionId === plannedSessionId &&
+          (localDate === null || review.sessionDate === localDate))),
+  );
+
+  try {
+    await services.adapter.delete('activities', activityId);
+
+    for (const review of reviews) {
+      await services.adapter.delete('runReviews', review.id);
+    }
+  } catch {
+    throw new SessionCompletionError('store', STORE_MESSAGE);
+  }
 }

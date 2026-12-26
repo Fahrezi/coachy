@@ -11,6 +11,8 @@ import {
 import {
   SessionCompletionError,
   saveSessionCompletion,
+  undoSessionCompletion,
+  updateSessionCompletion,
   type CompleteSessionInput,
 } from '../activity/completeSession';
 import type { AppServices } from '../app/services';
@@ -57,6 +59,7 @@ export interface CompleteSessionSheetProps {
   readonly existingReview?: RunReview | null;
   readonly onClose: () => void;
   readonly onSaved: (result: { readonly activity: Activity; readonly review: RunReview }) => void;
+  readonly onUndone?: () => void;
 }
 
 function formatKmInput(meters: number): string {
@@ -165,6 +168,7 @@ export function CompleteSessionSheet({
   existingReview = null,
   onClose,
   onSaved,
+  onUndone,
 }: CompleteSessionSheetProps): ReactElement {
   const [localDate, setLocalDate] = useState(
     () => existingActivity?.localDate ?? session?.date ?? todayLocalDate,
@@ -192,6 +196,7 @@ export function CompleteSessionSheet({
   );
   const [note, setNote] = useState(() => existingActivity?.note ?? existingReview?.note ?? '');
   const [saving, setSaving] = useState(false);
+  const [undoing, setUndoing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -227,7 +232,14 @@ export function CompleteSessionSheet({
   )}`;
 
   async function handleSave(): Promise<void> {
-    if (saving || planId === null || session === null || rpe === null || feltStrength === null) {
+    if (
+      saving ||
+      undoing ||
+      planId === null ||
+      session === null ||
+      rpe === null ||
+      feltStrength === null
+    ) {
       setError(TEXT.errorInvalid);
       return;
     }
@@ -276,13 +288,35 @@ export function CompleteSessionSheet({
     setError(null);
 
     try {
-      const result = await saveSessionCompletion(services, input);
+      const result =
+        existingActivity === null
+          ? await saveSessionCompletion(services, input)
+          : await updateSessionCompletion(services, input);
       onSaved(result);
       onClose();
     } catch (caught) {
       setError(errorMessageFor(caught));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleUndo(): Promise<void> {
+    if (existingActivity === null || saving || undoing) {
+      return;
+    }
+
+    setUndoing(true);
+    setError(null);
+
+    try {
+      await undoSessionCompletion(services, existingActivity.id);
+      onUndone?.();
+      onClose();
+    } catch {
+      setError(TEXT.errorUndo);
+    } finally {
+      setUndoing(false);
     }
   }
 
@@ -398,13 +432,24 @@ export function CompleteSessionSheet({
           <div className="flex flex-wrap gap-2">
             <GlassButton
               variant="primary"
-              disabled={saving || rpe === null || feltStrength === null}
+              disabled={saving || undoing || rpe === null || feltStrength === null}
               onClick={() => {
                 void handleSave();
               }}
             >
               {saving ? TEXT.saving : TEXT.save}
             </GlassButton>
+            {existingActivity === null ? null : (
+              <GlassButton
+                variant="secondary"
+                disabled={saving || undoing}
+                onClick={() => {
+                  void handleUndo();
+                }}
+              >
+                {undoing ? TEXT.undoing : TEXT.undo}
+              </GlassButton>
+            )}
           </div>
         </div>
       )}

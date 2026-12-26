@@ -106,6 +106,9 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
           onSaved={() => {
             reload();
           }}
+          onUndone={() => {
+            reload();
+          }}
         />
       )}
     </div>

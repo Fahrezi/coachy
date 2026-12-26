@@ -326,6 +326,76 @@ describe('HomeDashboard inline completion (Phase 13 Task 6)', () => {
   });
 });
 
+describe('HomeDashboard update and undo completion (Phase 13 Task 7)', () => {
+  it('updates a completed session from Update and undoes it back to Complete', async () => {
+    const linked = makeActivity({
+      id: sid(930),
+      localDate: TEST_TODAY,
+      startTime: '2026-12-06T05:00:00.000Z',
+      distanceM: 6000,
+      movingTimeS: 2160,
+      avgHr: 142,
+      rpe: 7,
+      plannedSessionId: sid(111),
+    });
+    const review = makeRunReview({
+      id: sid(931),
+      plannedSessionId: sid(111),
+      activityId: sid(930),
+      sessionDate: TEST_TODAY,
+      feltStrength: 4,
+      rpe: 7,
+    });
+    const { services, fake } = createSeededServices({
+      activities: [linked],
+      runReviews: [review],
+    });
+    render(<HomeDashboard services={services} />);
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: UI_TRANSLATION_EN.dashboard.updateAction }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: REVIEW_UI_EN.completeSession.editHeading,
+    });
+    fireEvent.change(within(dialog).getByLabelText(REVIEW_UI_EN.completeSession.distanceLabel), {
+      target: { value: '7' },
+    });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: REVIEW_UI_EN.completeSession.save }),
+    );
+
+    await waitFor(() => {
+      const stored = fake.rows.get('activities')?.find((row) => row['id'] === sid(930));
+      expect(stored?.['distanceM']).toBe(7000);
+    });
+    expect(fake.rows.get('activities')).toHaveLength(1);
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('dialog', { name: REVIEW_UI_EN.completeSession.editHeading }),
+      ).toBeNull();
+    });
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: UI_TRANSLATION_EN.dashboard.updateAction }),
+    );
+    const editDialog = await screen.findByRole('dialog', {
+      name: REVIEW_UI_EN.completeSession.editHeading,
+    });
+    fireEvent.click(
+      within(editDialog).getByRole('button', { name: REVIEW_UI_EN.completeSession.undo }),
+    );
+
+    await waitFor(() => {
+      const stored = fake.rows.get('activities')?.find((row) => row['id'] === sid(930));
+      expect(stored?.['deletedAt']).not.toBeNull();
+    });
+    expect(
+      await screen.findByRole('button', { name: UI_TRANSLATION_EN.dashboard.completeAction }),
+    ).toBeTruthy();
+  });
+});
+
 describe('HomeDashboard engine failure and live refresh (REQ-F03-2, REQ-F03-3)', () => {
   it('reruns the engine when an activity write is observed through adapter.onChange', async () => {
     const { services, fake } = createSeededServices({
