@@ -57,7 +57,7 @@
 ## Task Progress
 
 - Task 1: complete (commits 7c1f4bf..9046c06, review clean; minor notes: unprefixed blur test could be stricter, parity one-way, focus ring use primaryStrong, visual check later).
-- Task 2: code committed c332e0b (feat: mobile pwa shell) + uncommitted focus-ring change in AppShell/AppShell.mobile.test (checkpoint commit); review not yet run; task not marked complete in SDD ledger.
-- Task 3: pending.
+- Task 2: complete (commits c332e0b..612bfc3, base 9046c06). Review: spec compliant — 7 nav links + one `<main>` unchanged, docked bottom nav below `sm` with safe-area padding, 44 px targets, active-state indicator, orange/white theme-color, no external origin. Focus ring uses `outline-current` per checkpoint. Focused tests: 5 files / 75 tests pass.
+- Task 3: complete (`apps/web/src/ui/glass/*`, `feat: add glass ui primitives`). Tests-first (8 suites / 32 tests). Exports `GlassCard`, `GlassButton` (primary|secondary|ghost), `GlassField`, `GlassSheet` (open/onClose/title, Esc, backdrop, focus trap/restore), `GlassSegmented`, `GlassChip`, `GlassStates` (loading|error|empty). Lint + web typecheck clean.
 - Task 4: pending.
 - Phase 12 owner gate: pending after Tasks 1-4.
