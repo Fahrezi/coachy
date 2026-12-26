@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
+import { Badge } from '../../components/ui/badge';
+
 export type GlassChipTone = 'neutral' | 'info' | 'warn' | 'danger' | 'success';
 
 const TONE_GLYPH: Record<GlassChipTone, string> = {
@@ -11,11 +13,11 @@ const TONE_GLYPH: Record<GlassChipTone, string> = {
 };
 
 const TONE_CLASS: Record<GlassChipTone, string> = {
-  neutral: 'border-[var(--glass-border)] text-[var(--glass-text)]',
-  info: 'border-[var(--glass-border)] text-[var(--glass-primary-strong)]',
-  warn: 'border-amber-400 text-amber-800 dark:text-amber-300',
-  danger: 'border-red-500 text-red-700 dark:text-red-300',
-  success: 'border-green-600 text-green-700 dark:text-green-300',
+  neutral: '',
+  info: 'text-[var(--foreground)]',
+  warn: 'border-[var(--primary-strong)] text-[var(--primary-strong)]',
+  danger: '',
+  success: 'border-[var(--ring)] text-[var(--ring)]',
 };
 
 export interface GlassChipProps {
@@ -24,21 +26,20 @@ export interface GlassChipProps {
   readonly className?: string;
 }
 
-/** A status pill. Each tone also carries a glyph so status is never encoded by color alone. */
+/** Legacy status pill bridge over the shadcn `Badge`; every tone keeps its text glyph. */
 export function GlassChip({ children, tone = 'neutral', className }: GlassChipProps): ReactElement {
+  const variant = tone === 'danger' ? 'destructive' : tone === 'neutral' ? 'outline' : 'outline';
+
   return (
-    <span
+    <Badge
       data-tone={tone}
-      className={[
-        'inline-flex min-h-7 items-center gap-1 rounded-full border bg-[var(--glass-surface)] px-2 text-xs font-medium',
-        TONE_CLASS[tone],
-        className,
-      ]
+      variant={variant}
+      className={['min-h-7 gap-1 rounded-full px-2', TONE_CLASS[tone], className]
         .filter(Boolean)
         .join(' ')}
     >
       <span aria-hidden="true">{TONE_GLYPH[tone]}</span>
       <span>{children}</span>
-    </span>
+    </Badge>
   );
 }

@@ -1,6 +1,8 @@
 import { cloneElement, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
+import { Label } from '../../components/ui/label';
+
 type FieldControlProps = {
   id?: string;
   'aria-describedby'?: string;
@@ -16,8 +18,9 @@ export interface GlassFieldProps {
 }
 
 /**
- * A labelled form field. One control child is expected: it receives the `id` and, when present,
- * `aria-describedby`/`aria-invalid` so the label, hint and error are announced together.
+ * Legacy labelled field bridge over the shadcn `Label`. One control child is expected: it receives
+ * the `id` and, when present, `aria-describedby`/`aria-invalid` so the label, hint and error are
+ * announced together.
  */
 export function GlassField({ id, label, hint, error, children }: GlassFieldProps): ReactElement {
   const describedBy = [
@@ -37,12 +40,12 @@ export function GlassField({ id, label, hint, error, children }: GlassFieldProps
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-[var(--glass-text)]">
+      <Label htmlFor={id} className="text-[var(--foreground)]">
         {label}
-      </label>
+      </Label>
       {control}
       {hint === undefined ? null : (
-        <p id={`${id}-hint`} className="text-xs text-[var(--glass-text-muted)]">
+        <p id={`${id}-hint`} className="text-xs text-[var(--muted-foreground)]">
           {hint}
         </p>
       )}
@@ -50,7 +53,7 @@ export function GlassField({ id, label, hint, error, children }: GlassFieldProps
         <p
           id={`${id}-error`}
           role="alert"
-          className="text-sm font-medium text-[var(--glass-primary-strong)]"
+          className="text-sm font-medium text-[var(--primary-strong)]"
         >
           {error}
         </p>

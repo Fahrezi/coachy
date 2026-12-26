@@ -13,7 +13,7 @@ export interface GlassStatesProps {
   readonly className?: string;
 }
 
-/** Glass-wrapped loading/error/empty states over the existing state primitives. */
+/** Legacy state wrapper over the token-backed card surface. */
 export function GlassStates({
   state,
   text,
@@ -26,7 +26,7 @@ export function GlassStates({
       {state === 'loading' ? <LoadingLine text={text} /> : null}
       {state === 'error' ? (
         onRetry === undefined ? (
-          <p role="alert" className="text-base font-medium text-[var(--glass-primary-strong)]">
+          <p role="alert" className="text-base font-medium text-[var(--primary-strong)]">
             {text ?? UI_TRANSLATION_EN.states.error}
           </p>
         ) : (

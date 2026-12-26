@@ -1,0 +1,142 @@
+/* Hallmark · tokens: white/orange · scope: app · surface: absolute · v2.0.0 */
+/* White/orange design tokens (rework v3). Semantic shadcn names are the source of truth;
+   --glass-* names remain as aliases for screens awaiting the Phase 18 migration. */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #f97316;
+  --primary-foreground: #1c1917;
+  --primary-hover: #ea580c;
+  --primary-strong: #c2410c;
+  --secondary: #fff7ed;
+  --secondary-foreground: #7c2d12;
+  --muted: #f5f5f4;
+  --muted-foreground: #57534e;
+  --accent: #ffedd5;
+  --accent-foreground: #7c2d12;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e7e5e4;
+  --input: #78716c;
+  --ring: #c2410c;
+  --overlay: rgba(28, 25, 23, 0.45);
+
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --shadow-panel: 0 8px 24px rgba(28, 25, 23, 0.12);
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-touch: 44px;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+
+  --glass-primary: var(--primary);
+  --glass-primary-strong: var(--primary-strong);
+  --glass-on-primary: var(--primary-foreground);
+  --glass-background: var(--background);
+  --glass-surface: var(--card);
+  --glass-surface-glass: var(--card);
+  --glass-surface-fallback: var(--card);
+  --glass-border: var(--border);
+  --glass-text: var(--foreground);
+  --glass-text-muted: var(--muted-foreground);
+  --glass-radius-sm: var(--radius-sm);
+  --glass-radius-md: var(--radius-md);
+  --glass-radius-lg: var(--radius-lg);
+  --glass-radius-pill: var(--radius-pill);
+  --glass-shadow-card: var(--shadow-card);
+  --glass-shadow-panel: var(--shadow-panel);
+  --glass-space-xs: var(--space-xs);
+  --glass-space-sm: var(--space-sm);
+  --glass-space-md: var(--space-md);
+  --glass-space-lg: var(--space-lg);
+  --glass-space-touch: var(--space-touch);
+  --glass-font-family: var(--font-body);
+
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #1c1917;
+    --foreground: #fafaf9;
+    --card: #292524;
+    --card-foreground: #fafaf9;
+    --popover: #292524;
+    --popover-foreground: #fafaf9;
+    --primary: #fb923c;
+    --primary-foreground: #1c1917;
+    --primary-hover: #fdba74;
+    --primary-strong: #fdba74;
+    --secondary: #44403c;
+    --secondary-foreground: #fafaf9;
+    --muted: #292524;
+    --muted-foreground: #d6d3d1;
+    --accent: #44403c;
+    --accent-foreground: #fafaf9;
+    --destructive: #fca5a5;
+    --destructive-foreground: #1c1917;
+    --border: #44403c;
+    --input: #a8a29e;
+    --ring: #fdba74;
+    --overlay: rgba(0, 0, 0, 0.6);
+  }
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    line-height: 1.5;
+  }
+
+  :where(button, a, input, select, textarea, [role='button']):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Below Tailwind's `sm` the shell nav sticks to the bottom; keep focused content above it. */
+@media (width < 40rem) {
+  html {
+    scroll-padding-bottom: calc(7rem + var(--safe-area-bottom));
+  }
+}

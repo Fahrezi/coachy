@@ -23,20 +23,21 @@ function isDeepFrozen(value: unknown): boolean {
   return Object.isFrozen(value) && Object.values(value).every(isDeepFrozen);
 }
 
-describe('GLASS_TOKENS', () => {
-  it('uses the orange primary on white surfaces in the light palette', () => {
+describe('GLASS_TOKENS (white/orange rework v3)', () => {
+  it('uses the white ground and orange primary in the light palette', () => {
     expect(GLASS_TOKENS.light.primary).toBe('#f97316');
+    expect(GLASS_TOKENS.light.background).toBe('#ffffff');
     expect(GLASS_TOKENS.light.surface).toBe('#ffffff');
     expect(GLASS_TOKENS.light.surfaceFallback).toBe('#ffffff');
-    expect(GLASS_TOKENS.light.surfaceGlass).toBe('rgba(255, 255, 255, 0.72)');
+    expect(GLASS_TOKENS.light.surfaceGlass).toBe('#ffffff');
   });
 
-  it('uses deep charcoal with orange accents and a solid fallback in the dark palette', () => {
+  it('uses deep charcoal with orange accents in the dark palette', () => {
     expect(GLASS_TOKENS.dark.primary).toBe('#fb923c');
     expect(GLASS_TOKENS.dark.background).toBe('#1c1917');
     expect(GLASS_TOKENS.dark.surface).toBe('#292524');
     expect(GLASS_TOKENS.dark.surfaceFallback).toBe('#292524');
-    expect(GLASS_TOKENS.dark.surfaceGlass).toBe('rgba(41, 37, 36, 0.72)');
+    expect(GLASS_TOKENS.dark.surfaceGlass).toBe('#292524');
   });
 
   it('defines a 44 px touch target alongside the spacing scale', () => {

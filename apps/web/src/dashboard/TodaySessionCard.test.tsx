@@ -38,7 +38,7 @@ describe('TodaySessionCard', () => {
 
     const complete = screen.getByRole('button', { name: TEXT.completeAction });
     expect(complete.className).toContain('min-h-11');
-    expect(complete.className).toContain('bg-[var(--glass-primary)]');
+    expect(complete.className).toContain('bg-[var(--primary)]');
     expect(complete.className).toContain('focus-visible:outline');
     complete.focus();
     expect(document.activeElement).toBe(complete);

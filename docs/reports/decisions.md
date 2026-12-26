@@ -7319,3 +7319,22 @@ Raised at the **Phase 11 F04 gate** (2026-12-25,
   no code, test or git write by PM; no `OWNER_APPROVED.md`, nothing merged, no tag, no deploy or
   secret command. Time not certifiable (wall span 32 h 43 min 37 s incl. unattended gaps; QA
   phase-end tail unlogged) — `phase-report.md` §Time.
+
+## DR-140: Rework v3 — shadcn/ui dependency allowlist for `apps/web`
+
+The owner's rework plan v3 (`docs/superpowers/plans/2026-12-26-home-white-orange-shadcn-plan-update-rework.md`,
+approved 2026-12-26) replaces the glass primitives with shadcn/ui components and a white/orange
+token system. This record amends the DR-06 `apps/web` runtime dependency allowlist by adding:
+
+| Package | Why |
+|---|---|
+| `class-variance-authority`, `clsx`, `tailwind-merge` | shadcn `cn()` helper and variant styling; no runtime service |
+| `lucide-react` | the single icon library for the 5-slot bottom nav, tooltips and controls (no emoji icons) |
+| `@radix-ui/react-slot`, `@radix-ui/react-dialog`, `@radix-ui/react-tooltip`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-tabs`, `@radix-ui/react-separator`, `@radix-ui/react-progress`, `@radix-ui/react-radio-group`, `@radix-ui/react-switch`, `@radix-ui/react-scroll-area`, `@radix-ui/react-label` | accessible primitives behind the copied-in shadcn components |
+
+No `tw-animate-css`, framer-motion, Tailwind config file or paid service is added; motion stays
+CSS transform/opacity with a reduced-motion fallback. shadcn components are copied into
+`apps/web/src/components/ui/` and remain repo-owned. No new dependency is added to `apps/api`,
+`packages/*`, or the root. The full web/source test suites and the final build must stay green
+after the install; the pre-existing `SettingsPage` parallel-load flake is tracked separately and is
+not waived here.

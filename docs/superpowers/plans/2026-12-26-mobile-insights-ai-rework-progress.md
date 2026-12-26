@@ -66,3 +66,13 @@
 - Task 7: complete (`updateSessionCompletion` updates ids in place + `undoSessionCompletion` tombstones activity/review; sheet Update mode, undo button, duplicate conflict message; Home reloads on update/undo). 7 service tests + 4 sheet tests + Home update/undo integration. Commit `feat: edit and undo session completion`.
 - Task 8: complete (`SessionActualSummary` + `UpcomingSessions`, mounted on Home; Home actual-vs-planned delta rows and next-3 future sessions with Edit). 5 + 5 component tests; `TodaySessionCard` heading prop keeps legacy F03/F04 source pins green (22/22). Full web suite 1064/1065 (same pre-existing `SettingsPage` timing flake), web build passes, lint/typecheck clean. Commit `feat: home actual summary and upcoming sessions`.
 - Phase 13 owner gate: AWAITING OWNER APPROVAL after Tasks 5-8. No Phase 14 work started.
+
+## Rework plan v3 (2026-12-26, owner /hallmark request)
+
+- Plan authored and approved: `docs/superpowers/plans/2026-12-26-home-white-orange-shadcn-plan-update-rework.md`. Supersedes the remaining Phase 14-17 cards of the 2026-12-26 rework plan for now (old cards deferred, not deleted).
+- Phase 14 status: COMPLETE — AWAITING OWNER APPROVAL. Report: `docs/superpowers/plans/2026-12-26-home-white-orange-shadcn-plan-update-rework-phase-14-report.md`.
+- Task 14.1 complete: DR-140 records the shadcn/ui dependency allowlist; installed cva/clsx/tailwind-merge, lucide-react and Radix primitives; added `apps/web/components.json`, `@/*` tsconfig/vite alias, `src/lib/utils.ts` + tests.
+- Task 14.2 complete: `ui/tokens.css` white/orange semantic + legacy glass aliases, Hallmark stamp in `index.css` and `tokens.css`, solid surfaces (no backdrop blur), PWA background white, updated theme/theme-css/tokens/glass-fallback tests. Sloplint clean (0 FAIL / 0 REFLEX / 0 WARN across 20 files).
+- Task 14.3 complete (subset per plan): shadcn primitives button/card/badge/input/label/textarea/tooltip/popover/dialog/sheet/separator + tests; bridged GlassButton/GlassCard/GlassChip/GlassField onto them. GlassSheet/GlassSegmented/GlassStates and remaining primitives (select, tabs, progress, radio-group, switch, scroll-area) follow in Phases 15-18.
+- Verification: focused 22 files / 146 tests pass; full web suite 112 files / 1091 tests pass; eslint + web typecheck clean; web build passes. Legacy phase-09 F03/F04 source pins: 20/22 pass; the two dependency-allowlist pins await the Phase 18 authorized re-pin pass (DR-140).
+- Commit: `feat: add white/orange tokens and shadcn ui foundation` (local only, not pushed). No Phase 15 work started.

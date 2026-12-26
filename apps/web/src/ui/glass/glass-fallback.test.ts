@@ -6,13 +6,18 @@ const readCss = (relative: string): string =>
   readFileSync(new URL(relative, import.meta.url), 'utf8');
 
 const glassCss = readCss('../glass.css');
+const tokensCss = readCss('../tokens.css');
 
-describe('glass surface fallback', () => {
-  it('paints solid fallback surfaces before backdrop blur is supported', () => {
-    const [fallback = '', enhanced = ''] = glassCss.split('@supports');
+describe('glass surface fallback (rework v3 solid surfaces)', () => {
+  it('paints solid white token surfaces and never backdrop blur', () => {
+    expect(glassCss).toContain('.glass-card');
+    expect(glassCss).toContain('background-color: var(--glass-surface-fallback);');
+    expect(glassCss).not.toContain('backdrop-filter');
+    expect(glassCss).not.toContain('@supports');
+  });
 
-    expect(fallback).toContain('.glass-card');
-    expect(fallback).toContain('background-color: var(--glass-surface-fallback);');
-    expect(enhanced).toContain('background-color: var(--glass-surface-glass);');
+  it('resolves the legacy glass surface alias to the white card token', () => {
+    expect(tokensCss).toContain('--glass-surface-fallback: var(--card);');
+    expect(tokensCss).toContain('--card: #ffffff;');
   });
 });

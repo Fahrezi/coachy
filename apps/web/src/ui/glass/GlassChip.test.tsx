@@ -14,7 +14,7 @@ describe('GlassChip', () => {
     const chip = container.querySelector('[data-tone="neutral"]');
     expect(chip).toBeTruthy();
     expect(chip?.className).toContain('rounded-full');
-    expect(chip?.className).toContain('bg-[var(--glass-surface)]');
+    expect(chip?.className).toContain('bg-[var(--card)]');
     expect(screen.getByText('On track')).toBeTruthy();
   });
 

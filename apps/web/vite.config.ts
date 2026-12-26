@@ -5,6 +5,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 import { pwaManifest, pwaWorkboxOptions } from './src/pwa/pwaConfig';
 
+const srcPath = decodeURIComponent(new URL('./src', import.meta.url).pathname).replace(
+  /^\/([A-Za-z]:)/,
+  '$1',
+);
+
 // Tailwind v4 is wired through the first-party Vite plugin (CSS-first config);
 // there is no tailwind.config.js and no PostCSS setup.
 // Dev only: `/api/*` is proxied to the local Worker (`pnpm dev:api`, port 8787)
@@ -24,6 +29,11 @@ export default defineConfig({
       workbox: pwaWorkboxOptions,
     }),
   ],
+  resolve: {
+    alias: {
+      '@': srcPath,
+    },
+  },
   server: {
     proxy: {
       '/api': { target: 'http://127.0.0.1:8787', changeOrigin: false },

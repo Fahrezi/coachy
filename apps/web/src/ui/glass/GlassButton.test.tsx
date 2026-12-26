@@ -16,7 +16,7 @@ describe('GlassButton', () => {
     expect(button.getAttribute('type')).toBe('button');
     expect(button.className).toContain('min-h-11');
     expect(button.className).toContain('min-w-11');
-    expect(button.className).toContain('bg-[var(--glass-primary)]');
+    expect(button.className).toContain('bg-[var(--primary)]');
   });
 
   it('supports secondary and ghost variants and keeps the focus ring', () => {
@@ -29,7 +29,7 @@ describe('GlassButton', () => {
 
     const secondary = screen.getByRole('button', { name: 'Secondary' });
     const ghost = screen.getByRole('button', { name: 'Ghost' });
-    expect(secondary.className).toContain('border-[var(--glass-border)]');
+    expect(secondary.className).toContain('border-[var(--input)]');
     expect(ghost.className).toContain('bg-transparent');
     for (const button of [secondary, ghost]) {
       expect(button.className).toContain('focus-visible:outline-2');

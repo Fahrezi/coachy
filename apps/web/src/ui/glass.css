@@ -1,60 +1,5 @@
-/* Orange/white glass theme. Values mirror GLASS_TOKENS in ./theme.ts. */
-:root {
-  --glass-primary: #f97316;
-  --glass-primary-strong: #c2410c;
-  --glass-on-primary: #1c1917;
-  --glass-background: #fff7ed;
-  --glass-surface: #ffffff;
-  --glass-surface-glass: rgba(255, 255, 255, 0.72);
-  --glass-surface-fallback: #ffffff;
-  --glass-border: rgba(249, 115, 22, 0.2);
-  --glass-text: #1c1917;
-  --glass-text-muted: #57534e;
-
-  --glass-radius-sm: 0.5rem;
-  --glass-radius-md: 0.75rem;
-  --glass-radius-lg: 1.25rem;
-  --glass-radius-pill: 9999px;
-  --glass-blur-card: 12px;
-  --glass-blur-panel: 20px;
-  --glass-shadow-card: 0 4px 16px rgba(124, 45, 18, 0.08);
-  --glass-shadow-panel: 0 8px 32px rgba(124, 45, 18, 0.12);
-  --glass-space-xs: 0.25rem;
-  --glass-space-sm: 0.5rem;
-  --glass-space-md: 1rem;
-  --glass-space-lg: 1.5rem;
-  --glass-space-touch: 44px;
-  --glass-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --glass-primary: #fb923c;
-    --glass-primary-strong: #fdba74;
-    --glass-on-primary: #1c1917;
-    --glass-background: #1c1917;
-    --glass-surface: #292524;
-    --glass-surface-glass: rgba(41, 37, 36, 0.72);
-    --glass-surface-fallback: #292524;
-    --glass-border: rgba(251, 146, 60, 0.24);
-    --glass-text: #fafaf9;
-    --glass-text-muted: #d6d3d1;
-  }
-}
-
-/* Below Tailwind's `sm` the shell nav sticks to the bottom; keep focused content above it. */
-@media (width < 40rem) {
-  html {
-    scroll-padding-bottom: calc(7rem + var(--safe-area-bottom));
-  }
-}
-
-/* In the components layer so Tailwind utilities can still override these classes. */
+/* Legacy utility class names kept as token-backed aliases for screens awaiting the Phase 18
+   migration. Solid white surfaces only; no backdrop blur. */
 @layer components {
   .glass-card,
   .glass-panel {
@@ -73,24 +18,6 @@
     box-shadow: var(--glass-shadow-panel);
   }
 
-  /* Translucent only where blur works; otherwise the solid fallback above stays. */
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .glass-card,
-    .glass-panel {
-      background-color: var(--glass-surface-glass);
-    }
-
-    .glass-card {
-      -webkit-backdrop-filter: blur(var(--glass-blur-card));
-      backdrop-filter: blur(var(--glass-blur-card));
-    }
-
-    .glass-panel {
-      -webkit-backdrop-filter: blur(var(--glass-blur-panel));
-      backdrop-filter: blur(var(--glass-blur-panel));
-    }
-  }
-
   .glass-text {
     color: var(--glass-text);
   }
@@ -104,21 +31,33 @@
     min-height: var(--glass-space-touch);
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--space-sm);
     border-radius: var(--glass-radius-sm);
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-sm) 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
+    transition:
+      background-color var(--dur-short),
+      border-color var(--dur-short),
+      color var(--dur-short),
+      opacity var(--dur-short);
   }
 
   .glass-button:focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  .glass-button:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
   .glass-button:disabled {
     pointer-events: none;
+    cursor: not-allowed;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
     opacity: 0.6;
   }
 
@@ -129,17 +68,17 @@
   }
 
   .glass-button-primary:hover:not(:disabled) {
-    filter: brightness(0.95);
+    background-color: var(--primary-hover);
   }
 
   .glass-button-secondary {
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--input);
     background-color: var(--glass-surface);
     color: var(--glass-text);
   }
 
   .glass-button-secondary:hover:not(:disabled) {
-    background-color: var(--glass-background);
+    background-color: var(--muted);
   }
 
   .glass-button-ghost {
@@ -148,14 +87,19 @@
     color: var(--glass-text);
   }
 
+  .glass-button-ghost:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+
   .glass-input {
     min-height: var(--glass-space-touch);
     width: 100%;
     border-radius: var(--glass-radius-sm);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--input);
     background-color: var(--glass-surface);
     color: var(--glass-text);
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-sm) 0.75rem;
+    transition: border-color var(--dur-short);
   }
 
   .glass-input::placeholder {
@@ -163,15 +107,11 @@
   }
 
   .glass-input:focus-visible {
-    outline: 2px solid var(--glass-primary-strong);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-}
 
-@layer base {
-  body {
-    background-color: var(--glass-background);
-    color: var(--glass-text);
-    font-family: var(--glass-font-family);
+  .glass-input[aria-invalid='true'] {
+    border-color: var(--destructive);
   }
 }
