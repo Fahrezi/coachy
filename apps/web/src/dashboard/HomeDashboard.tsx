@@ -6,11 +6,12 @@ import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AdjustmentsSection } from './AdjustmentsSection';
 import { AdviceCardsSection } from './AdviceCardsSection';
 import { CompleteSessionSheet } from './CompleteSessionSheet';
+import { DaySchedule } from './DaySchedule';
 import { LastActivitySection } from './LastActivitySection';
 import { SessionActualSummary } from './SessionActualSummary';
-import { TodaySessionCard } from './TodaySessionCard';
 import { UpcomingSessions } from './UpcomingSessions';
 import { useDashboard } from './useDashboard';
+import { WeekStrip } from './WeekStrip';
 
 /**
  * The Home dashboard (REQ-F03-6): Today (today's session with its target paces), the last
@@ -36,6 +37,7 @@ function openPlanScreen(): void {
 export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   const { status, snapshot, reload } = useDashboard(services);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   if (status === 'loading') {
     return <LoadingLine />;
@@ -45,6 +47,7 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
     return <ErrorLine onRetry={reload} />;
   }
 
+  const activeDate = selectedDate ?? snapshot.today;
   const sessions =
     snapshot.plan === null ? [] : snapshot.plan.weeks.flatMap((week) => week.sessions);
   const activeSession =
@@ -75,13 +78,40 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
 
   return (
     <div className="glass-text flex flex-col gap-4">
-      <TodaySessionCard
+      {snapshot.plan === null ? null : (
+        <WeekStrip
+          plan={snapshot.plan}
+          todayLocalDate={snapshot.today}
+          selectedDate={activeDate}
+          onSelectDate={setSelectedDate}
+        />
+      )}
+      <DaySchedule
         plan={snapshot.plan}
         activities={snapshot.activities}
         todayLocalDate={snapshot.today}
+        selectedDate={activeDate}
         onComplete={setActiveSessionId}
         onEdit={setActiveSessionId}
       />
+      {snapshot.plan === null ? null : (
+        <section className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold text-[var(--foreground)]">
+              {TEXT.dashboard.updatePlanHeading}
+            </h2>
+            <p className="text-sm text-[var(--muted-foreground)]">
+              {TEXT.dashboard.updatePlanBody}
+            </p>
+          </div>
+          <a
+            href="/plan/update"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-[var(--primary)] px-4 text-sm font-medium text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            {TEXT.nav.updatePlanLabel}
+          </a>
+        </section>
+      )}
       <SessionActualSummary
         plan={snapshot.plan}
         activities={snapshot.activities}

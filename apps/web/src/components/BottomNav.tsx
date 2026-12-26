@@ -26,8 +26,12 @@ function tabClass(active: boolean): string {
   );
 }
 
+export interface BottomNavProps {
+  readonly onOpenHelp: () => void;
+}
+
 /** Five-slot bottom dock: Home, Plan, center Update-plan CTA, Progress, More. */
-export function BottomNav(): ReactElement {
+export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -100,7 +104,7 @@ export function BottomNav(): ReactElement {
           </li>
         </ul>
       </nav>
-      <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} />
+      <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} onOpenHelp={onOpenHelp} />
     </>
   );
 }

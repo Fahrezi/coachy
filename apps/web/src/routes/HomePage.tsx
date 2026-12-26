@@ -136,6 +136,9 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
   return (
     <section className="flex flex-col gap-2">
       <h1 className="text-2xl font-semibold glass-text">Home</h1>
+      {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
+      {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}
+      {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
       <div
         role="status"
         aria-live="polite"
@@ -143,9 +146,6 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
       >
         <HealthStatus health={health} />
       </div>
-      {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
-      {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}
-      {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
     </section>
   );
 }

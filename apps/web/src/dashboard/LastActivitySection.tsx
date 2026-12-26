@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { formatDuration, type Activity, type RunReview } from '@coach/shared';
 
+import { InfoTip } from '../components/ui/InfoTip';
 import { formatDistanceKm, formatNumber } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -47,20 +48,26 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
               duration: formatDuration(activity.movingTimeS),
             })}
           </p>
-          <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
-            {formatUiText(TEXT.dashboard.activityAvgHr, {
-              value:
-                activity.avgHr === null
-                  ? TEXT.engine.none
-                  : formatUiText(TEXT.dashboard.hrValue, {
-                      value: formatNumber(activity.avgHr, 0),
-                    }),
-            })}
-          </p>
-          {reviewRpe === null ? null : (
+          <div className="flex flex-wrap items-center gap-1">
             <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
-              {formatUiText(TEXT.dashboard.activityRpe, { value: String(reviewRpe) })}
+              {formatUiText(TEXT.dashboard.activityAvgHr, {
+                value:
+                  activity.avgHr === null
+                    ? TEXT.engine.none
+                    : formatUiText(TEXT.dashboard.hrValue, {
+                        value: formatNumber(activity.avgHr, 0),
+                      }),
+              })}
             </p>
+            <InfoTip term="heartRate" />
+          </div>
+          {reviewRpe === null ? null : (
+            <div className="flex flex-wrap items-center gap-1">
+              <p className="text-sm glass-muted dark:text-[var(--glass-text-muted)]">
+                {formatUiText(TEXT.dashboard.activityRpe, { value: String(reviewRpe) })}
+              </p>
+              <InfoTip term="rpe" />
+            </div>
           )}
           <a
             className="inline-flex min-h-11 items-center rounded text-sm font-medium glass-text underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"

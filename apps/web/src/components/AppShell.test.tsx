@@ -47,13 +47,37 @@ afterEach(() => {
 });
 
 describe('AppShell', () => {
-  it('renders the app name in a header without extra links', () => {
+  it('renders the app name and the running-terms help button in the header', () => {
     renderShell('/');
 
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Running Coach')).toBeTruthy();
     expect(within(header).queryAllByRole('link')).toHaveLength(0);
-    expect(within(header).queryAllByRole('button')).toHaveLength(0);
+    const help = within(header).getByRole('button', { name: NAV.helpLabel });
+    expect(help.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(help.getAttribute('aria-expanded')).toBe('false');
+    expect(help.className).toContain('min-h-11');
+    expect(help.className).toContain('min-w-11');
+    expect(help.className).toContain('focus-visible:outline-2');
+  });
+
+  it('opens the running-terms guide from the header and closes it again', async () => {
+    renderShell('/');
+
+    fireEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: NAV.helpLabel }),
+    );
+
+    const guide = await screen.findByRole('dialog', { name: NAV.helpTitle });
+    expect(within(guide).getByText(NAV.helpDescription)).toBeTruthy();
+    expect(within(guide).getByText('VDOT')).toBeTruthy();
+    expect(within(guide).getByText('RPE')).toBeTruthy();
+    expect(within(guide).getByText('Easy pace')).toBeTruthy();
+
+    fireEvent.click(within(guide).getByRole('button', { name: 'Close' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('renders exactly five bottom-nav slots: three tab links, the center CTA and More', () => {
@@ -191,6 +215,7 @@ describe('AppShell', () => {
         .getAllByRole('link')
         .map((link) => ({ label: link.textContent, href: link.getAttribute('href') })),
     ).toStrictEqual(MORE_LINKS.map((item) => ({ label: item.label, href: item.href })));
+    expect(within(dialog).getByRole('button', { name: NAV.help })).toBeTruthy();
     expect(moreButton.getAttribute('aria-expanded')).toBe('true');
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
@@ -199,6 +224,20 @@ describe('AppShell', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
     expect(moreButton.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('opens the running-terms guide from the More sheet', async () => {
+    renderShell('/');
+
+    fireEvent.click(within(navElement()).getByRole('button', { name: NAV.moreLabel }));
+    const more = await screen.findByRole('dialog', { name: NAV.moreTitle });
+    fireEvent.click(within(more).getByRole('button', { name: NAV.help }));
+
+    const guide = await screen.findByRole('dialog', { name: NAV.helpTitle });
+    expect(within(guide).getByText('VDOT')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: NAV.moreTitle })).toBeNull();
+    });
   });
 
   it('gives every bottom-nav link and button a 44 px target and a visible focus outline', () => {

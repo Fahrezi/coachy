@@ -49,8 +49,13 @@ describe('web source invariants', () => {
     expect(paths).toContain('./components/AppShell.tsx');
     expect(paths).toContain('./components/BottomNav.tsx');
     expect(paths).toContain('./components/MoreSheet.tsx');
+    expect(paths).toContain('./components/HelpSheet.tsx');
+    expect(paths).toContain('./components/ui/InfoTip.tsx');
     expect(paths).toContain('./routes/HomePage.tsx');
     expect(paths).toContain('./routes/PlanUpdatePage.tsx');
+    expect(paths).toContain('./dashboard/WeekStrip.tsx');
+    expect(paths).toContain('./dashboard/DaySchedule.tsx');
+    expect(paths).toContain('./ui/glossary.ts');
     expect(paths).toContain('./routes/PlanPage.tsx');
     expect(paths).toContain('./routes/ReviewsPage.tsx');
     expect(paths).toContain('./routes/SettingsPage.tsx');
@@ -294,6 +299,10 @@ describe('web source invariants', () => {
     }
     expect(moreSheet).toContain("'/strength'");
     expect(moreSheet).toContain("'/reviews'");
+    expect(moreSheet).toContain('nav.help');
+    const helpSheet = entries.find(([path]) => path === './components/HelpSheet.tsx')?.[1] ?? '';
+    expect(helpSheet).toContain('GLOSSARY_TERMS');
+    expect(helpSheet).toContain('nav.helpTitle');
     expect(bottomNav).not.toMatch(/\{[^}]*dangerously/);
   });
 

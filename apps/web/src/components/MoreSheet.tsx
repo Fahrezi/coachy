@@ -22,10 +22,11 @@ const MORE_ITEMS = [
 export interface MoreSheetProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  readonly onOpenHelp: () => void;
 }
 
 /** Secondary destinations that do not fit in the five-slot bottom dock. */
-export function MoreSheet({ open, onOpenChange }: MoreSheetProps): ReactElement {
+export function MoreSheet({ open, onOpenChange, onOpenHelp }: MoreSheetProps): ReactElement {
   const nav = UI_TRANSLATION_EN.nav;
 
   return (
@@ -48,6 +49,18 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps): ReactElement 
               </SheetClose>
             </li>
           ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                onOpenChange(false);
+                onOpenHelp();
+              }}
+              className="flex min-h-11 w-full items-center rounded-md px-3 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              {nav.help}
+            </button>
+          </li>
         </ul>
       </SheetContent>
     </Sheet>

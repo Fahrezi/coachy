@@ -83,3 +83,10 @@
 - Verification: full web suite 112 files / 1087 tests pass; eslint + typecheck + build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on the 4 Phase 15 files.
 - Carryover: legacy route/nav pins across earlier phases and DR-140 dependency pins await the single Phase 18 guard re-pin pass; Help/Glossary trigger + More sheet Help entry join in Phase 16; `/plan/update` becomes the wizard in Phase 17.
 - Commit: `feat: add five-slot bottom nav with center plan update cta` (local only, not pushed). No Phase 16 work started.
+- Phase 15 owner gate: APPROVED by owner (2026-12-26). Phase 16 in progress.
+- Phase 16 status: COMPLETE — AWAITING OWNER APPROVAL. Report: `docs/superpowers/plans/2026-12-26-home-white-orange-shadcn-plan-update-rework-phase-16-report.md`.
+- Task 16.1 complete: `ui/glossary.ts` + additive `glossary` translation group (17 terms); `components/ui/InfoTip.tsx` (focus immediate, 800 ms hover, click/tap toggle, Escape); `components/HelpSheet.tsx` + header Running-terms button + More sheet Help entry.
+- Task 16.2 complete: `dashboard/WeekStrip.tsx`, `dashboard/DaySchedule.tsx`, HomeDashboard day-first layout + Update plan CTA, RPE/HR InfoTips in LastActivitySection, Home health probe moved below dashboard, shared beginner copy keys; source-scan/theme-adoption/translation pins updated.
+- Verification: full web suite 117 files / 1111 tests pass; final focused 11 files / 146 tests pass; eslint + typecheck + build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) across 8 Phase 16 files.
+- Carryover: TodaySessionCard/TodaySection kept as compatibility exports (Home now uses WeekStrip + DaySchedule); health probe stays on Home (moved to bottom) until Phase 18; VDOT/readiness/volume tooltips on Fitness/Trends and legacy guard re-pin ride Phase 18.
+- Commit: `feat: add day-first home schedule and glossary tooltips` (local only, not pushed). No Phase 17 work started.

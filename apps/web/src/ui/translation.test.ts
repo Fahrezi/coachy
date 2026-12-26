@@ -13,6 +13,7 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
       'dashboard',
       'engine',
       'fitness',
+      'glossary',
       'nav',
       'onboarding',
       'plan',
@@ -46,6 +47,11 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
       UI_TRANSLATION_EN.nav.settings,
       UI_TRANSLATION_EN.nav.reviews,
     ]).toStrictEqual(['Strength', 'Advice', 'Fitness', 'Settings', 'Reviews']);
+    expect([
+      UI_TRANSLATION_EN.nav.help,
+      UI_TRANSLATION_EN.nav.helpLabel,
+      UI_TRANSLATION_EN.nav.helpTitle,
+    ]).toStrictEqual(['Help', 'Running terms guide', 'Running terms']);
   });
 
   it('has no empty string and no gateway or provider copy', () => {

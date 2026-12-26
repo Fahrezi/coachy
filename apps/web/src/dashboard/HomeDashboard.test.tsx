@@ -110,7 +110,9 @@ describe('HomeDashboard Last activity section (REQ-F03-6 b, AC-F03-5)', () => {
 
     expect(await screen.findByText('Date: 2026-12-02')).toBeTruthy();
     expect(screen.queryByText(/^RPE:/)).toBeNull();
-    expect(screen.getByRole('link').getAttribute('href')).toBe(`/activity/${sid(200)}`);
+    expect(
+      screen.getByRole('link', { name: TEXT.dashboard.activityLink }).getAttribute('href'),
+    ).toBe(`/activity/${sid(200)}`);
   });
 });
 
@@ -393,6 +395,52 @@ describe('HomeDashboard update and undo completion (Phase 13 Task 7)', () => {
     expect(
       await screen.findByRole('button', { name: UI_TRANSLATION_EN.dashboard.completeAction }),
     ).toBeTruthy();
+  });
+});
+
+describe('HomeDashboard day-first schedule and plan update (Phase 16)', () => {
+  it('defaults to today and switches the schedule when another day is selected', async () => {
+    const { services } = createSeededServices();
+
+    render(<HomeDashboard services={services} />);
+
+    expect(await screen.findByText('Easy shakeout')).toBeTruthy();
+    expect(screen.getByText(TEXT.dashboard.weekStripHeading)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /planned sessions: 1/ })).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tue 01, rest day' }));
+
+    expect(await screen.findByText(TEXT.dashboard.restDayBody)).toBeTruthy();
+    expect(screen.getByText(TEXT.dashboard.restDayHeading)).toBeTruthy();
+    expect(screen.queryByText('Easy shakeout')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sat 05, planned sessions: 1' }));
+
+    expect(await screen.findByText('Intervals')).toBeTruthy();
+    expect(screen.queryByText('Easy shakeout')).toBeNull();
+  });
+
+  it('offers an Update plan CTA linking to /plan/update', async () => {
+    const { services } = createSeededServices();
+
+    render(<HomeDashboard services={services} />);
+
+    const link = await screen.findByRole('link', { name: TEXT.nav.updatePlanLabel });
+    expect(link.getAttribute('href')).toBe('/plan/update');
+    expect(link.className).toContain('min-h-11');
+    expect(screen.getByText(TEXT.dashboard.updatePlanHeading)).toBeTruthy();
+  });
+
+  it('adds tooltip buttons for target paces, RPE and heart rate', async () => {
+    const { services } = createSeededServices({ runReviews: [makeRunReview()] });
+
+    render(<HomeDashboard services={services} />);
+
+    await screen.findByText('Easy shakeout');
+    expect(screen.getByRole('button', { name: 'What is Easy pace?' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'What is Marathon pace?' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'What is RPE?' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'What is Heart rate?' })).toBeTruthy();
   });
 });
 
