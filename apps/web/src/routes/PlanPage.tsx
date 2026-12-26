@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
+import { useInRouterContext, useLocation } from 'react-router-dom';
 
 import { useOptionalAppServices, type AppServices } from '../app/services';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
@@ -47,16 +48,41 @@ type PlanState =
   | { readonly status: 'ready'; readonly data: PlanData }
   | { readonly status: 'error' };
 
+function PlanUpdateBanner(): ReactElement | null {
+  const location = useLocation();
+  const state = location.state as { readonly planUpdated?: boolean } | null;
+
+  if (state?.planUpdated !== true) {
+    return null;
+  }
+
+  return (
+    <p role="status" className="glass-card p-3 text-base glass-text dark:text-[var(--glass-text)]">
+      {UI_TRANSLATION_EN.planUpdate.review.updatedBanner}
+    </p>
+  );
+}
+
 export default function PlanPage({ services, appServices }: PlanPageProps = {}): ReactElement {
   const context = useOptionalAppServices();
   const resolvedApp = appServices ?? context;
   const resolved = services ?? getBrowserImportServices();
+  const inRouter = useInRouterContext();
 
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
-        {UI_TRANSLATION_EN.nav.plan}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold glass-text dark:text-[var(--glass-text)]">
+          {UI_TRANSLATION_EN.nav.plan}
+        </h1>
+        <a
+          href="/plan/update"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-[var(--primary)] px-3 text-sm font-medium text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+        >
+          {UI_TRANSLATION_EN.nav.updatePlanLabel}
+        </a>
+      </div>
+      {inRouter ? <PlanUpdateBanner /> : null}
       <ImportServicesProvider value={resolved}>
         <PlanScreen appServices={resolvedApp} />
       </ImportServicesProvider>

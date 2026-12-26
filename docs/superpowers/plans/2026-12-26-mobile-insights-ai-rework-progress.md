@@ -90,3 +90,11 @@
 - Verification: full web suite 117 files / 1111 tests pass; final focused 11 files / 146 tests pass; eslint + typecheck + build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) across 8 Phase 16 files.
 - Carryover: TodaySessionCard/TodaySection kept as compatibility exports (Home now uses WeekStrip + DaySchedule); health probe stays on Home (moved to bottom) until Phase 18; VDOT/readiness/volume tooltips on Fitness/Trends and legacy guard re-pin ride Phase 18.
 - Commit: `feat: add day-first home schedule and glossary tooltips` (local only, not pushed). No Phase 17 work started.
+- Phase 16 owner gate: APPROVED by owner (2026-12-26). Phase 17 in progress.
+- Phase 17 status: COMPLETE — AWAITING OWNER APPROVAL. Report: `docs/superpowers/plans/2026-12-26-home-white-orange-shadcn-plan-update-rework-phase-17-report.md`.
+- Task 17.1 complete: `packages/fitness/src/plan-requirements.ts` (`summarizePlanRequirements` + tests), `packages/planner/src/regenerate-future.ts` (`regenerateFutureWeeks`, `nextPlanWeekStart` + tests); barrel pins updated additively.
+- Task 17.2 complete: `apps/web/src/planUpdate/{types,formState,requirements,service}.ts` + 20 tests (prefill/validation, owner-example preview + readiness + diff, apply new plan version with frozen weeks and rollback on failure).
+- Task 17.3 complete: shadcn `Progress` + `RadioGroup`; full 4-step `PlanUpdatePage`/`PlanUpdateWizard` with goal, condition, requirements (VDOT/paces/feasibility/volume tooltips + B-goal table), review/apply; PlanPage Update plan link + updated banner; additive copy and guard updates.
+- Verification: full web suite 121 files / 1142 tests pass; focused web+package new suites 8 files / 59 tests pass; eslint + typecheck + build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) across 10 production files.
+- Carryover: no unsaved-changes browser-back prompt; other training uses existing strength days (no crossTrainingDays schema field); legacy route/nav/dependency pins await Phase 18 re-pin; template CRLF tests pre-existing environment failures.
+- Commit: `feat: add phased plan update flow` (local only, not pushed). No Phase 18 work started.

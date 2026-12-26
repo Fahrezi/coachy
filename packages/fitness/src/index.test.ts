@@ -31,6 +31,7 @@ describe('@coach/fitness public barrel (REQ-F01-5)', () => {
       'feasibility',
       'selectBaselineVdot',
       'smoothVdot',
+      'summarizePlanRequirements',
       'trainingPaces',
       'vdotFromResult',
       'volumeReadiness',

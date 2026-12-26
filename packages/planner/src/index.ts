@@ -15,3 +15,5 @@ export { TemplateValidationError, parseTemplate } from './parse-template';
 export type { ParseTemplateOptions, TemplateIssue } from './parse-template';
 export type { TemplateFormat, TemplateHeader } from './parse-template';
 export { rebaselinePlan } from './rebaseline';
+export { nextPlanWeekStart, regenerateFutureWeeks } from './regenerate-future';
+export type { RegenerateFutureInput, RegenerateFutureResult } from './regenerate-future';

@@ -127,14 +127,30 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('main')).toBeTruthy();
   });
 
-  it('renders the update-plan placeholder route with a way back to the plan', () => {
+  it('renders the plan-update route with an honest no-plan state', async () => {
     renderAt('/plan/update');
 
     expect(headingTexts()).toStrictEqual([UI_TRANSLATION_EN.planUpdate.heading]);
-    expect(screen.getByRole('main').textContent).toContain(UI_TRANSLATION_EN.planUpdate.comingSoon);
-    expect(
-      screen.getByRole('link', { name: UI_TRANSLATION_EN.planUpdate.backToPlan }),
-    ).toBeTruthy();
+    expect(await screen.findByText(UI_TRANSLATION_EN.planUpdate.noPlan)).toBeTruthy();
+    const onboardingLink = screen.getByRole('link', {
+      name: UI_TRANSLATION_EN.planUpdate.openOnboarding,
+    });
+    expect(onboardingLink.getAttribute('href')).toBe('/onboarding');
+  });
+
+  it('adds the Update plan link and the updated banner on the Plan page', () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/plan', state: { planUpdated: true } }]}>
+        <AppRoutes services={services} />
+      </MemoryRouter>,
+    );
+
+    const updateLink = screen.getByRole('link', {
+      name: UI_TRANSLATION_EN.nav.updatePlanLabel,
+    });
+    expect(updateLink.getAttribute('href')).toBe('/plan/update');
+    expect(screen.getByText(UI_TRANSLATION_EN.planUpdate.review.updatedBanner)).toBeTruthy();
+    expect(headingTexts()).toStrictEqual(['Plan']);
   });
 
   it.each(['/plan/', '/settings/', '/trends/', '/plan/extra', '/plan/deep/nested', '/nope/deeper'])(

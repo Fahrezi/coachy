@@ -187,10 +187,12 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
       'diffPlans',
       'evaluateExpression',
       'generatePlan',
+      'nextPlanWeekStart',
       'parseExpression',
       'parsePaceToken',
       'parseTemplate',
       'rebaselinePlan',
+      'regenerateFutureWeeks',
     ]);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });
