@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 
 import type { AppServices } from '../app/services';
 import { ErrorLine, LoadingLine } from '../ui/states';
@@ -6,7 +6,7 @@ import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AdjustmentsSection } from './AdjustmentsSection';
 import { AdviceCardsSection } from './AdviceCardsSection';
 import { LastActivitySection } from './LastActivitySection';
-import { TodaySection } from './TodaySection';
+import { TodaySessionCard } from './TodaySessionCard';
 import { useDashboard } from './useDashboard';
 
 /**
@@ -26,6 +26,7 @@ export interface HomeDashboardProps {
 
 export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   const { status, snapshot, reload } = useDashboard(services);
+  const [, setActiveSessionId] = useState<string | null>(null);
 
   if (status === 'loading') {
     return <LoadingLine />;
@@ -42,7 +43,13 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
 
   return (
     <div className="glass-text flex flex-col gap-4">
-      <TodaySection today={snapshot.today} plan={snapshot.plan} sessions={snapshot.todaySessions} />
+      <TodaySessionCard
+        plan={snapshot.plan}
+        activities={snapshot.activities}
+        todayLocalDate={snapshot.today}
+        onComplete={setActiveSessionId}
+        onEdit={setActiveSessionId}
+      />
       <LastActivitySection activity={snapshot.lastActivity} review={snapshot.lastActivityReview} />
       <AdviceCardsSection
         advice={snapshot.advice}

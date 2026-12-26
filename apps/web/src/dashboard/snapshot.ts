@@ -38,6 +38,10 @@ export interface DashboardSnapshot {
   readonly today: string;
   readonly plan: Plan | null;
   readonly todaySessions: readonly PlannedSession[];
+  /** Every valid stored activity, for the Home completion/actual summaries (Phase 13). */
+  readonly activities: readonly Activity[];
+  /** Every valid stored run review, for the Home completion/actual summaries (Phase 13). */
+  readonly runReviews: readonly RunReview[];
   readonly lastActivity: Activity | null;
   readonly lastActivityReview: RunReview | null;
   /** Every stored advice record, newest first. */
@@ -195,6 +199,8 @@ export async function loadDashboardSnapshot(services: AppServices): Promise<Dash
     today,
     plan,
     todaySessions,
+    activities: loaded.activities,
+    runReviews: loaded.runReviews,
     lastActivity,
     lastActivityReview,
     advice: loaded.advice,
