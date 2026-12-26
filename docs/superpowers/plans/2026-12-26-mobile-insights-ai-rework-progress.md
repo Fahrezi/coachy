@@ -1,0 +1,63 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-26-mobile-insights-ai-rework.md
+
+## Preflight Scan
+
+### Shared-file / interface pairs
+
+| Tasks | Shared file/interface | Finding | Ruling |
+|---|---|---|---|
+| 1,2,3,4 | `apps/web/src/ui/*`, `index.css`, shell/components | Sequential; T1 tokens then shell then components then adoption. No conflict. | Proceed in order. |
+| 5,6,7,8,12,20 | `apps/web/src/dashboard/HomeDashboard.tsx` | Multiple additive edits; each task integrates into previous. | Sequential; HomeDashboard integrates each new section without removing earlier ones. |
+| 6,12,18,20 | `apps/web/src/ui/translation.ts` | Additive key groups only. | Additive; never rename/remove prior keys. |
+| 9,10,11 | `packages/fitness/src/insights.ts`, `index.ts` | T9 actuals, T10 expected, T11 anchors/damping extend same module. | Sequential; T10 consumes T9 summary types, T11 extends config used by T10. |
+| 13,14,15 | `packages/planner/src/edit-plan.ts`, `index.ts`, `PlanEditorSheet.tsx` | Sequential plan-edit operations and UI. | Sequential; reuse one `EditPlanResult` + diff shape. |
+| 15,16 | `PlanView.tsx`/rebaseline service | T15 regenerate UI, T16 rebaseline preservation. | Keep regenerate and rebaseline entry points separate but shared diff/undo UI. |
+| 17,18,20,22 | `packages/agent` exports, AI output schema | T18/20 consume T17 schema/validator; T22 reuses snapshot/output. | T17 owns schema names; later tasks import, not duplicate. |
+| 18,19,21 | AI client ↔ gateway contract | T18 client assumes endpoint/key contract from plan; T19 implements mock-first gateway; T21 adds model client. | Client targets `POST /v1/coach/notes` + `Authorization: Bearer <key>` exactly as planned. |
+| 18,24 | AI settings export exclusion | AI key must be local-only; export/import must not include it. | T18 stores settings outside exported tables; T24 pins exclusion. |
+| 23,24,25 | PWA/export/final regression | No conflict; | T25 runs final gate. |
+
+### Per-task self-consistency
+
+| Task | Check | Finding |
+|---|---|---|
+| 1 | tokens + CSS imported by index | Consistent |
+| 2 | shell nav 7 links + PWA manifest | Consistent |
+| 3 | glass primitive exports/tests | Consistent |
+| 4 | theme adoption across screens | Consistent |
+| 5 | Home today/next card no writes | Consistent |
+| 6 | activity + quick review one write flow | Consistent (uses existing activity/review schemas) |
+| 7 | edit/undo completion ids | Consistent |
+| 8 | Home actual summary + upcoming | Consistent; uses matchActivities, presentation only avoiding duplicate T9 engine |
+| 9 | pure actuals module | Consistent |
+| 10 | display-only expected estimate | Consistent with Global Constraints |
+| 11 | anchors/decay/damping | Consistent |
+| 12 | UI consumes estimator | Consistent |
+| 13 | future edit + manual marker | Consistent; optional shared field is additive |
+| 14 | move/add/delete future | Consistent |
+| 15 | regenerate after today preserves edits | Consistent |
+| 16 | rebaseline preserves manual edits | Consistent |
+| 17 | snapshot/validator proposal-only | Consistent with AI constraints |
+| 18 | Settings toggle/URL/key + fallback | Consistent; key local-only |
+| 19 | gateway key auth/mock-first | Consistent; no accounts |
+| 20 | AI notes card accept/reject | Consistent; uses existing proposal pipeline |
+| 21 | model serving/privacy | Consistent |
+| 22 | eval scenarios | Consistent |
+| 23 | PWA/offline/a11y | Consistent |
+| 24 | export/import new fields/AI key exclusion | Consistent |
+| 25 | final regression/fresh clone | Consistent |
+
+### Rulings
+
+- Ruling: Task 8 stays presentation-only using existing `matchActivities`; T9 owns cross-session/week/plan aggregation — avoids duplicate insight engine — cost if wrong: T8 may show a slightly simpler delta until T12/T9 integration.
+- Ruling: AI gateway auth uses Settings URL + local-only key per approved design; no Worker token route — cost if wrong: owner must configure Settings manually.
+- Ruling: Every phase is an owner gate; execute Phase 12 tasks 1–4, then stop for owner approval — matches owner workflow.
+- Ruling: Specify model `claude-sonnet-5-6` for implementers/reviewers, `claude-opus-5-6` for final whole-branch review — cost if wrong: higher model cost, better reliability.
+
+## Task Progress
+
+- Task 1: complete (commits 7c1f4bf..9046c06, review clean; minor notes: unprefixed blur test could be stricter, parity one-way, focus ring use primaryStrong, visual check later).
+- Task 2: code committed c332e0b (feat: mobile pwa shell) + uncommitted focus-ring change in AppShell/AppShell.mobile.test (checkpoint commit); review not yet run; task not marked complete in SDD ledger.
+- Task 3: pending.
+- Task 4: pending.
+- Phase 12 owner gate: pending after Tasks 1-4.

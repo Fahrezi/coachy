@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
                   aria-current={isActive ? 'page' : undefined}
                   className={[
                     'flex min-h-11 items-center justify-center rounded-lg px-1 text-sm font-medium sm:px-3',
-                    'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--glass-primary)]',
+                    'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current',
                     isActive
                       ? 'bg-slate-900 text-white shadow-[inset_0_-3px_0_var(--glass-primary)] dark:bg-slate-100 dark:text-slate-900'
                       : 'text-slate-700 hover:bg-orange-100 dark:text-slate-200 dark:hover:bg-stone-700',

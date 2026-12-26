@@ -56,7 +56,11 @@ describe('AppShell mobile shell (375 px)', () => {
 
     for (const link of screen.getAllByRole('link')) {
       expect(classes(link)).toEqual(
-        expect.arrayContaining(['min-h-11', 'focus-visible:outline-2']),
+        expect.arrayContaining([
+          'min-h-11',
+          'focus-visible:outline-2',
+          'focus-visible:outline-current',
+        ]),
       );
     }
   });
