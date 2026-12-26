@@ -16,6 +16,7 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
       'nav',
       'onboarding',
       'plan',
+      'planUpdate',
       'reviewMarkers',
       'settings',
       'states',
@@ -25,16 +26,26 @@ describe('Phase 9 translation module (REQ-F01-8, DR-110 F)', () => {
     ]);
   });
 
-  it('keeps the seven nav labels in contract order', () => {
+  it('keeps the five-slot bottom nav and More destinations labels in contract order', () => {
     expect([
       UI_TRANSLATION_EN.nav.home,
       UI_TRANSLATION_EN.nav.plan,
-      UI_TRANSLATION_EN.nav.trends,
-      UI_TRANSLATION_EN.nav.advice,
+      UI_TRANSLATION_EN.nav.updatePlan,
+      UI_TRANSLATION_EN.nav.progress,
+      UI_TRANSLATION_EN.nav.more,
+    ]).toStrictEqual(['Home', 'Plan', 'Update', 'Progress', 'More']);
+    expect([
+      UI_TRANSLATION_EN.nav.updatePlanLabel,
+      UI_TRANSLATION_EN.nav.moreLabel,
+      UI_TRANSLATION_EN.nav.moreTitle,
+    ]).toStrictEqual(['Update plan', 'More destinations', 'More']);
+    expect([
       UI_TRANSLATION_EN.nav.strength,
+      UI_TRANSLATION_EN.nav.advice,
       UI_TRANSLATION_EN.nav.fitness,
       UI_TRANSLATION_EN.nav.settings,
-    ]).toStrictEqual(['Home', 'Plan', 'Trends', 'Advice', 'Strength', 'Fitness', 'Settings']);
+      UI_TRANSLATION_EN.nav.reviews,
+    ]).toStrictEqual(['Strength', 'Advice', 'Fitness', 'Settings', 'Reviews']);
   });
 
   it('has no empty string and no gateway or provider copy', () => {

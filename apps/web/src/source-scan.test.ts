@@ -47,7 +47,10 @@ describe('web source invariants', () => {
     expect(paths).toContain('./App.tsx');
     expect(paths).toContain('./index.css');
     expect(paths).toContain('./components/AppShell.tsx');
+    expect(paths).toContain('./components/BottomNav.tsx');
+    expect(paths).toContain('./components/MoreSheet.tsx');
     expect(paths).toContain('./routes/HomePage.tsx');
+    expect(paths).toContain('./routes/PlanUpdatePage.tsx');
     expect(paths).toContain('./routes/PlanPage.tsx');
     expect(paths).toContain('./routes/ReviewsPage.tsx');
     expect(paths).toContain('./routes/SettingsPage.tsx');
@@ -260,23 +263,38 @@ describe('web source invariants', () => {
     expect(pixelWidthsAbove320()).toStrictEqual([]);
   });
 
-  it('gives the nav links a tap target of at least 44 px', () => {
-    const shell = entries.find(([path]) => path === './components/AppShell.tsx')?.[1] ?? '';
+  it('gives the five bottom-nav slots a tap target of at least 44 px', () => {
+    const bottomNav = entries.find(([path]) => path === './components/BottomNav.tsx')?.[1] ?? '';
 
-    expect(shell).toMatch(/min-h-11|min-h-\[44px\]|min-h-\[2\.75rem\]/);
+    expect(bottomNav).toMatch(/min-h-11|min-h-\[44px\]|min-h-\[2\.75rem\]/);
+    expect((bottomNav.match(/<li\b/g) ?? []).length).toBe(5);
   });
 
-  it('renders the seven nav labels from the translation file in the contract order', () => {
-    const shell = entries.find(([path]) => path === './components/AppShell.tsx')?.[1] ?? '';
-    const keys = ['home', 'plan', 'trends', 'advice', 'strength', 'fitness', 'settings'];
-    const positions = keys.map((key) => shell.indexOf(`label: UI_TRANSLATION_EN.nav.${key}`));
+  it('renders the five-slot bottom nav and More sheet copy from the translation file', () => {
+    const bottomNav = entries.find(([path]) => path === './components/BottomNav.tsx')?.[1] ?? '';
+    const moreSheet = entries.find(([path]) => path === './components/MoreSheet.tsx')?.[1] ?? '';
 
-    for (const position of positions) {
-      expect(position).toBeGreaterThanOrEqual(0);
+    expect(bottomNav).toContain('UI_TRANSLATION_EN.nav');
+    for (const key of [
+      'primaryLabel',
+      'home',
+      'plan',
+      'progress',
+      'updatePlan',
+      'updatePlanLabel',
+      'more',
+      'moreLabel',
+    ]) {
+      expect(bottomNav).toMatch(new RegExp(`\\bnav\\.${key}\\b`));
     }
-    expect([...positions].sort((left, right) => left - right)).toStrictEqual(positions);
-    expect(shell).not.toMatch(/label: '[A-Z]/);
-    expect(shell).not.toMatch(/\{[^}]*dangerously/);
+    expect(bottomNav).toContain("'/plan/update'");
+    expect(moreSheet).toContain('UI_TRANSLATION_EN.nav');
+    for (const key of ['strength', 'advice', 'fitness', 'settings', 'reviews']) {
+      expect(moreSheet).toContain(`key: '${key}'`);
+    }
+    expect(moreSheet).toContain("'/strength'");
+    expect(moreSheet).toContain("'/reviews'");
+    expect(bottomNav).not.toMatch(/\{[^}]*dangerously/);
   });
 
   // Phase 06 F04 (DR-76 item 2, pre-authorized, additive): the matching module is pure, the

@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AppShell } from './AppShell';
 
 function renderShell(path = '/'): HTMLElement {
@@ -22,82 +23,76 @@ afterEach(() => {
 });
 
 describe('AppShell mobile shell (375 px)', () => {
-  it('docks the nav to the bottom on phones and returns it to the top from sm up', () => {
+  it('fixes the five-slot dock to the bottom with a centered max-width row', () => {
     renderShell();
 
-    expect(classes(screen.getByRole('navigation'))).toEqual(
-      expect.arrayContaining([
-        'glass-panel',
-        'sticky',
-        'bottom-0',
-        'order-last',
-        'sm:static',
-        'sm:order-none',
-      ]),
+    const nav = screen.getByRole('navigation', {
+      name: UI_TRANSLATION_EN.nav.primaryLabel,
+    });
+    expect(classes(nav)).toEqual(
+      expect.arrayContaining(['fixed', 'inset-x-0', 'bottom-0', 'z-20']),
     );
+    expect(within(nav).getByRole('list').className).toContain('max-w-md');
+    expect(within(nav).getByRole('list').className).toContain('justify-between');
   });
 
-  it('lays the seven links out four to a row in one nav, with one <main>', () => {
+  it('renders one navigation landmark, one main and exactly five slots', () => {
     renderShell();
 
     const nav = screen.getByRole('navigation');
-    expect(within(nav).getAllByRole('link')).toHaveLength(7);
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    for (const item of within(nav).getAllByRole('listitem')) {
-      expect(classes(item)).toEqual(
-        expect.arrayContaining(['grow', 'basis-[22%]', 'sm:grow-0', 'sm:basis-auto']),
-      );
-    }
+    expect(within(nav).getAllByRole('listitem')).toHaveLength(5);
   });
 
-  it('keeps 44 px targets and a visible keyboard focus outline on every link', () => {
+  it('reserves space above the fixed dock so page content can scroll clear of it', () => {
     renderShell();
 
-    for (const link of screen.getAllByRole('link')) {
-      expect(classes(link)).toEqual(
-        expect.arrayContaining([
-          'min-h-11',
-          'focus-visible:outline-2',
-          'focus-visible:outline-current',
-        ]),
-      );
-    }
+    expect(classes(screen.getByRole('main'))).toEqual(
+      expect.arrayContaining(['pb-[calc(6rem+var(--safe-area-bottom))]']),
+    );
   });
 
-  it('marks only the current link with the orange indicator', () => {
-    renderShell('/plan');
-
-    for (const link of screen.getAllByRole('link')) {
-      expect(link.className.includes('shadow-[inset_0_-3px_0_var(--glass-primary)]')).toBe(
-        link.textContent === 'Plan',
-      );
-    }
-  });
-
-  it('pads the header, nav and main with the safe-area insets', () => {
+  it('pads the header, dock and main with the safe-area insets', () => {
     renderShell();
 
     const header = screen.getByRole('banner').className;
     const nav = screen.getByRole('navigation').className;
     const main = screen.getByRole('main').className;
     expect(header).toContain('var(--safe-area-top)');
+    expect(header).toContain('var(--safe-area-left)');
+    expect(header).toContain('var(--safe-area-right)');
     expect(nav).toContain('var(--safe-area-bottom)');
-    for (const className of [header, nav, main]) {
-      expect(className).toContain('var(--safe-area-left)');
-      expect(className).toContain('var(--safe-area-right)');
-    }
+    expect(nav).toContain('var(--safe-area-left)');
+    expect(nav).toContain('var(--safe-area-right)');
+    expect(main).toContain('var(--safe-area-left)');
+    expect(main).toContain('var(--safe-area-right)');
   });
 
-  it('uses the orange/white page background with a dark counterpart', () => {
+  it('uses the white/orange token background with a dark counterpart and no external origin', () => {
     const container = renderShell();
 
     expect(classes(container.querySelector('div'))).toEqual(
-      expect.arrayContaining(['min-h-dvh', 'bg-orange-50', 'dark:bg-stone-900']),
+      expect.arrayContaining([
+        'min-h-dvh',
+        'bg-[var(--background)]',
+        'text-[var(--foreground)]',
+        'dark:bg-[var(--background)]',
+      ]),
     );
+    const withoutSvgNamespace = container.innerHTML.replace(
+      /xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,
+      '',
+    );
+    expect(withoutSvgNamespace).not.toMatch(/https?:|url\(|="\/\//i);
   });
 
-  it('references no external origin', () => {
-    expect(renderShell().innerHTML).not.toMatch(/https?:|url\(|="\/\//i);
+  it('keeps every slot label short enough to fit a 375 px dock', () => {
+    renderShell();
+
+    for (const slot of within(screen.getByRole('navigation')).getAllByRole('listitem')) {
+      const label = slot.querySelector('span')?.textContent ?? '';
+      expect(label.length).toBeLessThanOrEqual(8);
+    }
   });
 });

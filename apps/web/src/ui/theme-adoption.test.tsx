@@ -40,6 +40,10 @@ function collectSources(dir: string): [string, string][] {
 const entries = new Map(collectSources(srcRoot));
 
 const PRIMARY_SURFACES = [
+  './components/AppShell.tsx',
+  './components/BottomNav.tsx',
+  './components/MoreSheet.tsx',
+  './routes/PlanUpdatePage.tsx',
   './routes/HomePage.tsx',
   './routes/PlanPage.tsx',
   './routes/ActivityPage.tsx',
@@ -104,13 +108,15 @@ const PRIMARY_SURFACES = [
   './ui/ChartFrame.tsx',
 ] as const;
 
-const GLASS_USAGE = /glass-(?:card|panel|button|input|text|muted)\b|var\(--glass-/;
+const GLASS_USAGE =
+  /glass-(?:card|panel|button|input|text|muted)\b|var\(--(?:glass-|background|foreground|card|primary|muted|border|accent|ring|input)/;
 const LEGACY_SLATE = /(?:^|[\s"'`])(?:text|bg|border|dark:(?:text|bg|border))-slate-\d{2,3}\b/;
 const LEGACY_OPAQUE_SURFACE = /\bbg-white\b/;
 const TOUCH_TARGET = /glass-button|min-h-11|h-11|h-12|min-h-\[44px\]|min-h-\[2\.75rem\]/;
 const FOCUS_RING = /glass-button|focus-visible:outline|focus-visible:ring/;
 const TEXT_ELEMENT = /<(?:p|span|h[1-6]|dt|dd|label|li|caption|figcaption|th|td)\b/;
-const TEXT_TOKEN = /glass-(?:text|muted)\b|var\(--glass-text/;
+const TEXT_TOKEN =
+  /glass-(?:text|muted)\b|var\(--(?:glass-text|foreground|muted-foreground|primary-strong)/;
 const PX_WIDTH_PATTERNS = [
   /\b(?:min-|max-)?w-\[(\d+)px\]/g,
   /(?:min|max)?[Ww]idth:\s*['"]?(\d+)px/g,

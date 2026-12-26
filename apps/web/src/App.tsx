@@ -10,6 +10,7 @@ import HomePage from './routes/HomePage';
 import NotFoundPage from './routes/NotFoundPage';
 import OnboardingPage from './routes/OnboardingPage';
 import PlanPage from './routes/PlanPage';
+import PlanUpdatePage from './routes/PlanUpdatePage';
 import ReviewsPage from './routes/ReviewsPage';
 import SettingsPage from './routes/SettingsPage';
 import StrengthPage from './routes/StrengthPage';
@@ -41,6 +42,7 @@ export function AppRoutes({ services }: AppRoutesProps = {}): ReactElement {
         <Route element={<ShellLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/plan" element={<PlanPage />} />
+          <Route path="/plan/update" element={<PlanUpdatePage />} />
           <Route path="/activity/:activityId" element={<ActivityPage />} />
           <Route path="/trends" element={<TrendsPage />} />
           <Route path="/advice" element={<AdvicePage />} />

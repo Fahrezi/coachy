@@ -1,28 +1,45 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AppShell } from './AppShell';
 
-const EXPECTED_LINKS = [
-  { label: UI_TRANSLATION_EN.nav.home, href: '/' },
-  { label: UI_TRANSLATION_EN.nav.plan, href: '/plan' },
-  { label: UI_TRANSLATION_EN.nav.trends, href: '/trends' },
-  { label: UI_TRANSLATION_EN.nav.advice, href: '/advice' },
-  { label: UI_TRANSLATION_EN.nav.strength, href: '/strength' },
-  { label: UI_TRANSLATION_EN.nav.fitness, href: '/fitness' },
-  { label: UI_TRANSLATION_EN.nav.settings, href: '/settings' },
+const NAV = UI_TRANSLATION_EN.nav;
+
+const TAB_LINKS = [
+  { label: NAV.home, href: '/' },
+  { label: NAV.plan, href: '/plan' },
+  { label: NAV.progress, href: '/trends' },
 ] as const;
 
-function renderShell(path: string): void {
+const MORE_LINKS = [
+  { label: NAV.strength, href: '/strength' },
+  { label: NAV.advice, href: '/advice' },
+  { label: NAV.fitness, href: '/fitness' },
+  { label: NAV.settings, href: '/settings' },
+  { label: NAV.reviews, href: '/reviews' },
+] as const;
+
+function LocationEcho(): React.ReactElement {
+  const location = useLocation();
+
+  return <output data-testid="location">{location.pathname}</output>;
+}
+
+function renderShell(path = '/'): void {
   render(
     <MemoryRouter initialEntries={[path]}>
       <AppShell>
         <p>placeholder page content</p>
+        <LocationEcho />
       </AppShell>
     </MemoryRouter>,
   );
+}
+
+function navElement(): HTMLElement {
+  return screen.getByRole('navigation', { name: NAV.primaryLabel });
 }
 
 afterEach(() => {
@@ -36,21 +53,36 @@ describe('AppShell', () => {
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Running Coach')).toBeTruthy();
     expect(within(header).queryAllByRole('link')).toHaveLength(0);
+    expect(within(header).queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('renders exactly the seven primary nav links in the contract order', () => {
+  it('renders exactly five bottom-nav slots: three tab links, the center CTA and More', () => {
     renderShell('/');
 
-    const links = screen.getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toStrictEqual(
-      EXPECTED_LINKS.map((link) => link.label),
-    );
-    expect(links.map((link) => link.getAttribute('href'))).toStrictEqual(
-      EXPECTED_LINKS.map((link) => link.href),
-    );
+    const nav = navElement();
+    const items = within(nav).getAllByRole('listitem');
+    expect(items).toHaveLength(5);
+    expect(within(nav).getAllByRole('link')).toHaveLength(3);
+    expect(within(nav).getAllByRole('button')).toHaveLength(2);
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => ({ label: link.textContent, href: link.getAttribute('href') })),
+    ).toStrictEqual(TAB_LINKS.map((item) => ({ label: item.label, href: item.href })));
+    expect(items[2]?.querySelector('button')?.getAttribute('aria-label')).toBe(NAV.updatePlanLabel);
+    expect(items[4]?.querySelector('button')?.getAttribute('aria-label')).toBe(NAV.moreLabel);
+  });
 
-    const nav = screen.getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel });
-    expect(within(nav).getAllByRole('link')).toHaveLength(7);
+  it('renders every nav icon as decorative beside a visible text label', () => {
+    renderShell('/');
+
+    const nav = navElement();
+    for (const slot of within(nav).getAllByRole('listitem')) {
+      const icon = slot.querySelector('svg');
+      expect(icon).toBeTruthy();
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(slot.textContent?.trim().length).toBeGreaterThan(0);
+    }
   });
 
   it('renders children inside <main>', () => {
@@ -61,49 +93,29 @@ describe('AppShell', () => {
     expect(main.tagName).toBe('MAIN');
   });
 
-  it.each(EXPECTED_LINKS)(
-    'marks only the $label link as aria-current="page" on $href',
+  it.each(TAB_LINKS)(
+    'marks only the $label tab as aria-current="page" on $href',
     ({ href, label }) => {
       renderShell(href);
 
-      for (const expected of EXPECTED_LINKS) {
-        const link = screen.getByRole('link', { name: expected.label });
+      for (const expected of TAB_LINKS) {
+        const link = within(navElement()).getByRole('link', { name: expected.label });
         expect(link.getAttribute('aria-current')).toBe(expected.label === label ? 'page' : null);
       }
     },
   );
 
-  it('keeps Home inactive on a nested route', () => {
-    renderShell('/plan');
-
-    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Plan' }).getAttribute('aria-current')).toBe('page');
-  });
-
-  it.each(EXPECTED_LINKS)('styles only the $label link as active on $href', ({ href, label }) => {
-    renderShell(href);
-
-    for (const expected of EXPECTED_LINKS) {
-      const link = screen.getByRole('link', { name: expected.label });
-      expect(link.className.includes('bg-slate-900 text-white')).toBe(expected.label === label);
-      expect(link.className.includes('text-slate-700')).toBe(expected.label !== label);
-    }
-  });
-
   it.each([
-    { path: '/plan/', label: 'Plan' },
-    { path: '/trends/', label: 'Trends' },
-    { path: '/settings/', label: 'Settings' },
-    { path: '/PLAN', label: 'Plan' },
-    { path: '/Trends', label: 'Trends' },
-    { path: '/SETTINGS', label: 'Settings' },
-  ])('keeps the $label link current on the $path variant', ({ path, label }) => {
+    { path: '/plan/', label: NAV.plan },
+    { path: '/trends/', label: NAV.progress },
+    { path: '/PLAN', label: NAV.plan },
+    { path: '/Trends', label: NAV.progress },
+  ])('keeps the $label tab current on the $path variant', ({ path, label }) => {
     renderShell(path);
 
-    for (const expected of EXPECTED_LINKS) {
-      const link = screen.getByRole('link', { name: expected.label });
+    for (const expected of TAB_LINKS) {
+      const link = within(navElement()).getByRole('link', { name: expected.label });
       expect(link.getAttribute('aria-current')).toBe(expected.label === label ? 'page' : null);
-      expect(link.className.includes('bg-slate-900 text-white')).toBe(expected.label === label);
     }
   });
 
@@ -113,32 +125,97 @@ describe('AppShell', () => {
     '/plan/extra',
     '/plan/deep/nested',
     '/trends/extra',
+    '/settings/',
     '/settings/deeper',
+    '/advice',
+    '/strength',
+    '/fitness',
+    '/reviews',
     '/onboarding',
     '/activity/01J000000000000000000000A1',
-    '/reviews',
-  ])('leaves every primary link inactive on non-primary path %s', (path) => {
+  ])('leaves every bottom-nav tab inactive on non-tab path %s', (path) => {
     renderShell(path);
 
-    for (const expected of EXPECTED_LINKS) {
-      const link = screen.getByRole('link', { name: expected.label });
+    for (const expected of TAB_LINKS) {
+      const link = within(navElement()).getByRole('link', { name: expected.label });
       expect(link.getAttribute('aria-current')).toBeNull();
-      expect(link.className).not.toContain('bg-slate-900');
-      expect(link.className).toContain('text-slate-700');
+      expect(link.className).toContain('text-[var(--muted-foreground)]');
+      expect(link.className).not.toContain('bg-[var(--accent)]');
     }
   });
 
-  it('gives every nav link a minimum 44 px tap target and wraps at 375 px', () => {
+  it('styles only the current tab with the accent surface and keeps inactive tabs muted', () => {
+    renderShell('/plan');
+
+    for (const expected of TAB_LINKS) {
+      const link = within(navElement()).getByRole('link', { name: expected.label });
+      const active = expected.label === NAV.plan;
+
+      expect(link.className.includes('bg-[var(--accent)]')).toBe(active);
+      expect(link.className.includes('text-[var(--primary-strong)]')).toBe(active);
+      expect(link.className.includes('text-[var(--muted-foreground)]')).toBe(!active);
+    }
+  });
+
+  it('navigates to /plan/update from the center CTA and marks it on the update page', async () => {
     renderShell('/');
 
-    const nav = screen.getByRole('navigation');
-    expect(nav.querySelector('ul')?.className).toContain('flex-wrap');
-    for (const link of screen.getAllByRole('link')) {
-      expect(link.className).toContain('min-h-11');
+    const nav = navElement();
+    const updateButton = within(nav).getByRole('button', { name: NAV.updatePlanLabel });
+    expect(updateButton.getAttribute('type')).toBe('button');
+    expect(updateButton.getAttribute('data-current')).toBeNull();
+    expect(updateButton.textContent).toContain(NAV.updatePlan);
+
+    fireEvent.click(updateButton);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location').textContent).toBe('/plan/update');
+    });
+    expect(updateButton.getAttribute('data-current')).toBe('true');
+    expect(updateButton.className).toContain('ring-2');
+  });
+
+  it('opens the More sheet with the secondary destinations and closes it again', async () => {
+    renderShell('/');
+
+    const moreButton = within(navElement()).getByRole('button', { name: NAV.moreLabel });
+    expect(moreButton.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(moreButton.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(moreButton);
+
+    const dialog = await screen.findByRole('dialog', { name: NAV.moreTitle });
+    expect(within(dialog).getByText(NAV.moreDescription)).toBeTruthy();
+    expect(
+      within(dialog)
+        .getAllByRole('link')
+        .map((link) => ({ label: link.textContent, href: link.getAttribute('href') })),
+    ).toStrictEqual(MORE_LINKS.map((item) => ({ label: item.label, href: item.href })));
+    expect(moreButton.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(moreButton.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('gives every bottom-nav link and button a 44 px target and a visible focus outline', () => {
+    renderShell('/');
+
+    const nav = navElement();
+    for (const control of [
+      ...within(nav).getAllByRole('link'),
+      ...within(nav).getAllByRole('button'),
+    ]) {
+      expect(control.className).toContain('min-h-11');
+      expect(control.className).toContain('min-w-11');
+      expect(control.className).toContain('focus-visible:outline-2');
     }
   });
 
-  it('uses dark: classes and no fixed widths above 320 px', () => {
+  it('uses white/orange tokens, keeps the container centered and has no fixed wide layout', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/']}>
         <AppShell>
@@ -147,7 +224,12 @@ describe('AppShell', () => {
       </MemoryRouter>,
     );
 
-    expect(container.querySelector('div')?.className).toContain('dark:');
+    const root = container.querySelector('div');
+    expect(root?.className).toContain('bg-[var(--background)]');
+    expect(root?.className).toContain('text-[var(--foreground)]');
+    expect(root?.className).toContain('dark:bg-[var(--background)]');
+    expect(screen.getByRole('main').className).toContain('max-w-3xl');
     expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[\d{3,}px\]/);
+    expect(container.innerHTML).not.toMatch(/bg-orange-50|bg-slate-900|text-slate-700/);
   });
 });

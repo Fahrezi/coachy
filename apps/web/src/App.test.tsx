@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,22 +6,28 @@ import type { StorageAdapter } from '@coach/storage';
 
 import App, { AppRoutes } from './App';
 import type { AppServices } from './app/services';
+import { UI_TRANSLATION_EN } from './ui/translation';
 
 const ROUTES = [
   { path: '/', heading: 'Home', current: 'Home' },
   { path: '/plan', heading: 'Plan', current: 'Plan' },
+  { path: '/plan/update', heading: 'Update plan', current: null },
   { path: '/activity/01J000000000000000000000A1', heading: 'Activity', current: null },
-  { path: '/trends', heading: 'Trends', current: 'Trends' },
-  { path: '/advice', heading: 'Advice', current: 'Advice' },
-  { path: '/strength', heading: 'Strength', current: 'Strength' },
-  { path: '/fitness', heading: 'Fitness', current: 'Fitness' },
-  { path: '/settings', heading: 'Settings', current: 'Settings' },
+  { path: '/trends', heading: 'Trends', current: 'Progress' },
+  { path: '/advice', heading: 'Advice', current: null },
+  { path: '/strength', heading: 'Strength', current: null },
+  { path: '/fitness', heading: 'Fitness', current: null },
+  { path: '/settings', heading: 'Settings', current: null },
   { path: '/onboarding', heading: 'Onboarding', current: null },
   { path: '/reviews', heading: 'Reviews', current: null },
   { path: '/nope', heading: 'Not found', current: null },
 ] as const;
 
-const NAV_LABELS = ['Home', 'Plan', 'Trends', 'Advice', 'Strength', 'Fitness', 'Settings'];
+const NAV_LINK_LABELS = [
+  UI_TRANSLATION_EN.nav.home,
+  UI_TRANSLATION_EN.nav.plan,
+  UI_TRANSLATION_EN.nav.progress,
+];
 
 function emptyAdapter(): StorageAdapter {
   return {
@@ -58,6 +64,10 @@ function headingTexts(): (string | null)[] {
   return screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent);
 }
 
+function nav(): HTMLElement {
+  return screen.getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel });
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -65,22 +75,33 @@ afterEach(() => {
 
 describe('AppRoutes', () => {
   it.each(ROUTES)(
-    'renders the $heading page at $path with exactly one h1 and one main',
+    'renders the $heading page at $path with one h1, one main and the five-slot dock',
     ({ path, heading }) => {
       renderAt(path);
 
       expect(headingTexts()).toStrictEqual([heading]);
       expect(screen.getAllByRole('main')).toHaveLength(1);
-      expect(screen.getAllByRole('link').map((link) => link.textContent)).toStrictEqual(NAV_LABELS);
+      const dock = nav();
+      expect(within(dock).getAllByRole('listitem')).toHaveLength(5);
+      expect(
+        within(dock)
+          .getAllByRole('link')
+          .map((link) => link.textContent),
+      ).toStrictEqual(NAV_LINK_LABELS);
+      expect(
+        within(dock)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
+      ).toStrictEqual([UI_TRANSLATION_EN.nav.updatePlanLabel, UI_TRANSLATION_EN.nav.moreLabel]);
     },
   );
 
   it.each(ROUTES)(
-    'marks only the $current nav link as aria-current="page" on $path',
+    'marks only the $current dock tab as aria-current="page" on $path',
     ({ path, current }) => {
       renderAt(path);
 
-      const marked = screen
+      const marked = within(nav())
         .getAllByRole('link')
         .filter((link) => link.getAttribute('aria-current') === 'page');
       expect(marked.map((link) => link.textContent)).toStrictEqual(
@@ -89,15 +110,31 @@ describe('AppRoutes', () => {
     },
   );
 
-  it('renders Not found with the seven-item navigation for an unknown path', () => {
+  it('renders Not found with the five-slot dock for an unknown path', () => {
     renderAt('/nope');
 
     expect(headingTexts()).toStrictEqual(['Not found']);
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toStrictEqual(NAV_LABELS);
-    for (const link of screen.getAllByRole('link')) {
+    const dock = nav();
+    expect(within(dock).getAllByRole('listitem')).toHaveLength(5);
+    expect(
+      within(dock)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toStrictEqual(NAV_LINK_LABELS);
+    for (const link of within(dock).getAllByRole('link')) {
       expect(link.getAttribute('aria-current')).toBeNull();
     }
     expect(screen.getByRole('main')).toBeTruthy();
+  });
+
+  it('renders the update-plan placeholder route with a way back to the plan', () => {
+    renderAt('/plan/update');
+
+    expect(headingTexts()).toStrictEqual([UI_TRANSLATION_EN.planUpdate.heading]);
+    expect(screen.getByRole('main').textContent).toContain(UI_TRANSLATION_EN.planUpdate.comingSoon);
+    expect(
+      screen.getByRole('link', { name: UI_TRANSLATION_EN.planUpdate.backToPlan }),
+    ).toBeTruthy();
   });
 
   it.each(['/plan/', '/settings/', '/trends/', '/plan/extra', '/plan/deep/nested', '/nope/deeper'])(
@@ -108,7 +145,7 @@ describe('AppRoutes', () => {
       const headings = headingTexts();
       expect(headings).toHaveLength(1);
       expect(headings[0]).not.toBeNull();
-      expect(screen.getAllByRole('link')).toHaveLength(7);
+      expect(within(nav()).getAllByRole('listitem')).toHaveLength(5);
       expect(screen.getAllByRole('main')).toHaveLength(1);
     },
   );
@@ -136,6 +173,11 @@ describe('AppRoutes', () => {
     render(<App />);
 
     expect(headingTexts()).toStrictEqual(['Home']);
-    expect(screen.getAllByRole('link')).toHaveLength(7);
+    expect(within(nav()).getAllByRole('listitem')).toHaveLength(5);
+    expect(
+      within(nav())
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toStrictEqual(NAV_LINK_LABELS);
   });
 });
