@@ -12,6 +12,8 @@ import { ErrorLine, LoadingLine } from '../ui/states';
 import { formatNumber, formatPace } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { BarSeries, DEFAULT_BOX, Histogram, LineSeries, TimelineDots } from './charts';
+import { ExpectedTimesCard } from './ExpectedTimesCard';
+import { buildExpectedTimes } from './expectedTimes';
 import { loadDashboardRecords } from './records';
 import { buildTrendsModel, type ReadinessCheckpoint, type TrendsModel } from './trendsData';
 
@@ -76,6 +78,14 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
   }
 
   const { model } = state;
+  const expectedTimes = buildExpectedTimes({
+    profile: model.records.profile,
+    plan: model.records.plan,
+    activities: model.records.activities,
+    runReviews: model.records.runReviews,
+    strengthReviews: model.records.strengthReviews,
+    today: model.today,
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -88,6 +98,10 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
       <LongRunSection model={model} />
       <EasyPaceSection model={model} />
       <VdotSection model={model} />
+      <ExpectedTimesCard
+        estimate={expectedTimes.estimate}
+        actualAvg={expectedTimes.actualAvg}
+      />
       <ReadinessSection model={model} />
       <FeltRpeSection model={model} />
       <PainMapSection model={model} />

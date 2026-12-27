@@ -15,6 +15,29 @@ export type {
   RequirementWarning,
   SummarizePlanRequirementsInput,
 } from './plan-requirements';
+export { INSIGHTS_CONFIG, estimateRaceTimes, summarizeActuals } from './insights';
+export type {
+  ActualSummary,
+  ComparisonStatus,
+  EstimateRaceTimesInput,
+  InsightActivity,
+  InsightPlan,
+  InsightPlanWeek,
+  InsightPlannedSession,
+  InsightPlannedTarget,
+  InsightRaceResult,
+  InsightReasonCode,
+  InsightRunReview,
+  InsightStrengthReview,
+  InsightsConfig,
+  PlanActual,
+  RaceDistanceM,
+  RaceTimeEstimate,
+  RaceTimePrediction,
+  SessionActual,
+  SummarizeActualsInput,
+  WeekActual,
+} from './insights';
 export * from './vdot';
 export { volumeReadiness } from './volume';
 export type { VolumeReadiness, VolumeReadinessConstraints, VolumeReadinessProfile } from './volume';

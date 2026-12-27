@@ -27,10 +27,13 @@ describe('@coach/fitness public barrel (REQ-F01-5)', () => {
   it('exposes only the runtime contracts and no placeholder PACKAGE_NAME', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'FITNESS_CONFIG',
+      'INSIGHTS_CONFIG',
       'equivalentTime',
+      'estimateRaceTimes',
       'feasibility',
       'selectBaselineVdot',
       'smoothVdot',
+      'summarizeActuals',
       'summarizePlanRequirements',
       'trainingPaces',
       'vdotFromResult',

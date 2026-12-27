@@ -104,3 +104,13 @@
 - Task 18.2 complete: full workspace 215 files / 3280 tests pass; Phase 09 node suite 65/65; eslint + typecheck + build clean; sloplint sweep clean (0 FAIL / 0 REFLEX / 0 WARN across 96 production files).
 - Carryover: token-level migration + shared wrappers (not every raw tag rewritten to shadcn component); GlassSheet/GlassSegmented remain legacy token-backed; older historical acceptance pins archived; Plan Update browser-back prompt/crossTrainingDays remain backlog.
 - Commit: `feat: migrate screens to design tokens and re-pin phase 09 guards` (local only, not pushed). Rework v3 timeline complete pending final owner sign-off.
+
+## Deferred Phase 14 resumed (2026-12-27, owner "continue to next phase")
+
+- Phase 14 status: COMPLETE — AWAITING OWNER APPROVAL. Report: `docs/superpowers/plans/2026-12-26-mobile-insights-ai-rework-phase-14-report.md`.
+- Task 9 complete: `packages/fitness/src/insights.ts` with pure `summarizeActuals` (`ActualSummary`, `SessionActual`, `WeekActual`, `PlanActual`; structural types only; `insights.actuals.test.ts` 6 tests). Weekly/plan pace delta weights targeted sessions by actual distance.
+- Task 10 complete: `estimateRaceTimes` (`RaceTimeEstimate`, `InsightReasonCode`, confidence low/medium/high, 5K/10K/half/marathon via `equivalentTime`; `insights.expected.test.ts` 10 tests). Display-only; no planner or schema changes.
+- Task 11 complete: frozen `INSIGHTS_CONFIG` (42-day rolling window, 56-day race-anchor window, ±5 s/km tolerance, kind weights, fatigue damping, adjustment caps, confidence thresholds); recent all-out race/time trial anchors override rolling; stale/future/non-all-out/invalid results ignored; run and strength fatigue dampen upward adjustments; `insights.anchors.test.ts` 5 tests incl. 10,000-case seeded invariants.
+- Task 12 complete: `ExpectedTimesCard` (`{ estimate, actualAvg }`, shadcn Card, semantic `<dl>`, confidence + reasons + actual average + honest empty state); `dashboard/expectedTimes.ts` builder; mounted on Home (snapshot now carries profile/goal/strengthReviews) and Trends; additive `dashboard.expectedTimes` copy; `ExpectedTimesCard.test.tsx` 4 + `expectedTimes.test.ts` 5 + `expectedTimes.integration.test.tsx` 3.
+- Verification: full workspace 221 files / 3,313 tests pass; `eslint` on changed files clean; fitness + web typecheck clean; `vite build` clean; Hallmark sloplint on `ExpectedTimesCard.tsx` clean (0 FAIL / 0 REFLEX / 0 WARN).
+- Commit: `feat: add actual averages and expected race times` (local only, not pushed). No Phase 15 work started.

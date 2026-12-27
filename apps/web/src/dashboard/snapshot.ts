@@ -4,9 +4,12 @@ import {
   type Activity,
   type Adjustment,
   type Advice,
+  type FitnessProfile,
+  type Goal,
   type Plan,
   type PlannedSession,
   type RunReview,
+  type StrengthReview,
 } from '@coach/shared';
 
 import { diffPlans } from '../../../../packages/planner/src/index';
@@ -42,6 +45,10 @@ export interface DashboardSnapshot {
   readonly activities: readonly Activity[];
   /** Every valid stored run review, for the Home completion/actual summaries (Phase 13). */
   readonly runReviews: readonly RunReview[];
+  /** The newest valid profile, goal and strength reviews for the expected-times card. */
+  readonly profile: FitnessProfile | null;
+  readonly goal: Goal | null;
+  readonly strengthReviews: readonly StrengthReview[];
   readonly lastActivity: Activity | null;
   readonly lastActivityReview: RunReview | null;
   /** Every stored advice record, newest first. */
@@ -201,6 +208,9 @@ export async function loadDashboardSnapshot(services: AppServices): Promise<Dash
     todaySessions,
     activities: loaded.activities,
     runReviews: loaded.runReviews,
+    profile: loaded.profile,
+    goal: loaded.goal,
+    strengthReviews: loaded.strength.reviews,
     lastActivity,
     lastActivityReview,
     advice: loaded.advice,

@@ -7,6 +7,8 @@ import { AdjustmentsSection } from './AdjustmentsSection';
 import { AdviceCardsSection } from './AdviceCardsSection';
 import { CompleteSessionSheet } from './CompleteSessionSheet';
 import { DaySchedule } from './DaySchedule';
+import { ExpectedTimesCard } from './ExpectedTimesCard';
+import { buildExpectedTimes } from './expectedTimes';
 import { LastActivitySection } from './LastActivitySection';
 import { SessionActualSummary } from './SessionActualSummary';
 import { UpcomingSessions } from './UpcomingSessions';
@@ -75,6 +77,14 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
     (adjustment) =>
       adjustment.status === 'proposed' || adjustment.id === snapshot.undoableAdjustmentId,
   );
+  const expectedTimes = buildExpectedTimes({
+    profile: snapshot.profile,
+    plan: snapshot.plan,
+    activities: snapshot.activities,
+    runReviews: snapshot.runReviews,
+    strengthReviews: snapshot.strengthReviews,
+    today: snapshot.today,
+  });
 
   return (
     <div className="text-[var(--foreground)] flex flex-col gap-4">
@@ -116,6 +126,10 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
         plan={snapshot.plan}
         activities={snapshot.activities}
         todayLocalDate={snapshot.today}
+      />
+      <ExpectedTimesCard
+        estimate={expectedTimes.estimate}
+        actualAvg={expectedTimes.actualAvg}
       />
       <UpcomingSessions
         plan={snapshot.plan}
