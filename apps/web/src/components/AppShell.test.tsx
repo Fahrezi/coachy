@@ -240,6 +240,44 @@ describe('AppShell', () => {
     });
   });
 
+  it.each(['/strength', '/advice', '/fitness', '/settings', '/reviews'])(
+    'marks the More slot current on its destination %s without activating a tab link',
+    (path) => {
+      renderShell(path);
+
+      const more = within(navElement()).getByRole('button', { name: NAV.moreLabel });
+      expect(more.getAttribute('aria-current')).toBe('page');
+      expect(more.className).toContain('bg-[var(--accent)]');
+      for (const link of within(navElement()).getAllByRole('link')) {
+        expect(link.getAttribute('aria-current')).toBeNull();
+      }
+    },
+  );
+
+  it('shows the active More destination inside the sheet with an icon', async () => {
+    renderShell('/fitness');
+
+    fireEvent.click(within(navElement()).getByRole('button', { name: NAV.moreLabel }));
+    const dialog = await screen.findByRole('dialog', { name: NAV.moreTitle });
+    const active = within(dialog).getByRole('link', { name: NAV.fitness });
+    expect(active.getAttribute('aria-current')).toBe('page');
+    expect(active.className).toContain('bg-[var(--accent)]');
+    for (const link of within(dialog).getAllByRole('link')) {
+      const icon = link.querySelector('svg');
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('offers the theme control in the header beside Help', () => {
+    renderShell('/');
+
+    const header = screen.getByRole('banner');
+    const theme = within(header).getByRole('button', { name: /^Theme: / });
+    expect(theme.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(theme.className).toContain('min-h-11');
+    expect(theme.className).toContain('min-w-11');
+  });
+
   it('gives every bottom-nav link and button a 44 px target and a visible focus outline', () => {
     renderShell('/');
 

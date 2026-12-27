@@ -30,13 +30,37 @@ function tokenValue(css: string, name: string): string {
 }
 
 describe('tokens.css (white/orange foundation)', () => {
-  it('supports both light and dark color schemes through tokens', () => {
+  it('supports both light and dark color schemes through tokens, including explicit data-theme', () => {
     expect(lightCss).toContain('color-scheme: light;');
     expect(darkCss).toContain('color-scheme: dark;');
     expect(lightCss).toContain('--background: #ffffff;');
     expect(lightCss).toContain('--primary: #f97316;');
+    expect(tokensCss).toContain("[data-theme='dark']");
+    expect(tokensCss).toContain(':root:not([data-theme])');
     expect(darkCss).toContain('--background: #1c1917;');
     expect(darkCss).toContain('--primary: #fb923c;');
+    expect(tokensCss).toContain('modes: light+dark');
+  });
+
+  it('declares semantic success and danger tokens with AA contrast in both modes', () => {
+    for (const token of [
+      '--success:',
+      '--success-surface:',
+      '--success-border:',
+      '--danger:',
+      '--danger-surface:',
+      '--danger-border:',
+    ]) {
+      expect(tokensCss.split(token).length - 1).toBe(3);
+    }
+    expect(contrast('#166534', '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#166534', '#f0fdf4')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#b91c1c', '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#b91c1c', '#fef2f2')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#86efac', '#1c1917')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#86efac', '#1c2a22')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#fca5a5', '#1c1917')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#fca5a5', '#2a1c1c')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps light text/primary pairs at AA contrast and field borders at 3:1', () => {

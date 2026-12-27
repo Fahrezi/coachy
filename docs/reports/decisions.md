@@ -7360,3 +7360,32 @@ not waived here.
   warning that raced under parallel load. No assertion was changed.
 - **Template line endings:** the built-in template working-tree copies are normalized to LF so the
   planner LF-only pins pass on Windows checkouts (git index was already LF).
+
+## DR-142: UI/UX rework — theme preference storage, shadcn primitives and legacy glass removal
+
+The owner approved the 2026-12-27 UI/UX audit and rework plan
+(`C:\Users\luthf\.commandcode\plans\2026-12-27-ui-ux-flow-repair-shadcn-dark-mode.md`).
+
+- **Theme storage exception:** `apps/web/src/ui/themePreference.ts` is the only localStorage call
+  site besides the DR-10 dev-only demo stub. It reads and writes one key,
+  `coach.theme.preference`, with values `system | light | dark`; no training data, health data,
+  tokens or notes are stored there. The source-scan guard is tightened to pin exactly the two
+  allowed call sites and the single key. `apps/web/index.html` reads the same key in a tiny
+  pre-paint script so the chosen theme applies before first paint; no network or external origin
+  is used.
+- **Dark mode:** Light/Dark/System preference is applied as `data-theme` on the document root;
+  `system` removes the attribute so the token media query applies. Both the explicit
+  `[data-theme='dark']` block and the OS fallback live in `ui/tokens.css`; dark shadows are off and
+  semantic success/danger/warning tokens replace raw Tailwind status colours.
+- **Shadcn primitives:** select, tabs, switch, scroll-area, skeleton, alert and table components
+  are copied into `apps/web/src/components/ui/` using only the DR-140 allowlisted packages
+  (`@radix-ui/react-select`, `tabs`, `switch`, `scroll-area` were already installed). No new
+  runtime dependency is added.
+- **Legacy glass removal:** the legacy `ui/glass/*` wrappers, `ui/glass.css` and `--glass-*`
+  aliases are removed once all production consumers are migrated to shadcn primitives/tokens;
+  guard pins are re-pinned to assert the semantic roles, 44 px targets, focus rings and token
+  usage instead of the old class literals. No accessibility, privacy, no-network, no-fake-data or
+  honesty assertion is weakened.
+- **Plan schema:** the optional `editedSessionIds` marker for manual future-session edits is
+  additive and remains export/import compatible; a separate record (DR-143) follows if the schema
+  changes.

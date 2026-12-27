@@ -1,6 +1,8 @@
 import { useState, type ReactElement } from 'react';
 
 import type { AppServices } from '../app/services';
+import { AppLink } from '../components/AppLink';
+import { Button } from '../components/ui/button';
 import { ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AdjustmentsSection } from './AdjustmentsSection';
@@ -114,12 +116,9 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
               {TEXT.dashboard.updatePlanBody}
             </p>
           </div>
-          <a
-            href="/plan/update"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-[var(--primary)] px-4 text-sm font-medium text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-          >
-            {TEXT.nav.updatePlanLabel}
-          </a>
+          <Button asChild>
+            <AppLink to="/plan/update">{TEXT.nav.updatePlanLabel}</AppLink>
+          </Button>
         </section>
       )}
       <SessionActualSummary

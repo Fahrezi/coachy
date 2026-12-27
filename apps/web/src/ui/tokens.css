@@ -1,6 +1,6 @@
-/* Hallmark · tokens: white/orange · scope: app · surface: absolute · v2.0.0 */
-/* White/orange design tokens (rework v3). Semantic shadcn names are the source of truth;
-   --glass-* names remain as aliases for screens awaiting the Phase 18 migration. */
+/* Hallmark · tokens: white/orange · scope: app · surface: absolute · modes: light+dark · v2.0.0 */
+/* White/orange design tokens. Semantic shadcn names are the source of truth;
+   --glass-* names remain as aliases until the full shadcn migration removes them. */
 :root {
   color-scheme: light;
   --background: #ffffff;
@@ -21,6 +21,12 @@
   --accent-foreground: #7c2d12;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
+  --success: #166534;
+  --success-surface: #f0fdf4;
+  --success-border: #15803d;
+  --danger: #b91c1c;
+  --danger-surface: #fef2f2;
+  --danger-border: #b91c1c;
   --warning: #92400e;
   --warning-border: #b45309;
   --warning-surface: #fffbeb;
@@ -74,8 +80,45 @@
   --safe-area-left: env(safe-area-inset-left, 0px);
 }
 
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #1c1917;
+  --foreground: #fafaf9;
+  --card: #292524;
+  --card-foreground: #fafaf9;
+  --popover: #292524;
+  --popover-foreground: #fafaf9;
+  --primary: #fb923c;
+  --primary-foreground: #1c1917;
+  --primary-hover: #fdba74;
+  --primary-strong: #fdba74;
+  --secondary: #44403c;
+  --secondary-foreground: #fafaf9;
+  --muted: #292524;
+  --muted-foreground: #d6d3d1;
+  --accent: #44403c;
+  --accent-foreground: #fafaf9;
+  --destructive: #fca5a5;
+  --destructive-foreground: #1c1917;
+  --success: #86efac;
+  --success-surface: #1c2a22;
+  --success-border: #4ade80;
+  --danger: #fca5a5;
+  --danger-surface: #2a1c1c;
+  --danger-border: #fca5a5;
+  --warning: #fcd34d;
+  --warning-border: #fbbf24;
+  --warning-surface: #292524;
+  --border: #44403c;
+  --input: #a8a29e;
+  --ring: #fdba74;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-card: none;
+  --shadow-panel: none;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
     --background: #1c1917;
     --foreground: #fafaf9;
@@ -95,6 +138,12 @@
     --accent-foreground: #fafaf9;
     --destructive: #fca5a5;
     --destructive-foreground: #1c1917;
+    --success: #86efac;
+    --success-surface: #1c2a22;
+    --success-border: #4ade80;
+    --danger: #fca5a5;
+    --danger-surface: #2a1c1c;
+    --danger-border: #fca5a5;
     --warning: #fcd34d;
     --warning-border: #fbbf24;
     --warning-surface: #292524;
@@ -102,6 +151,8 @@
     --input: #a8a29e;
     --ring: #fdba74;
     --overlay: rgba(0, 0, 0, 0.6);
+    --shadow-card: none;
+    --shadow-panel: none;
   }
 }
 

@@ -42,14 +42,20 @@ describe('web stylesheets (rework v3)', () => {
     expect(lightCss).toContain('--glass-text: var(--foreground);');
   });
 
-  it('overrides every semantic token in dark mode', () => {
+  it('overrides every semantic token in dark mode for explicit and OS preferences', () => {
+    expect(tokensCss).toContain("[data-theme='dark'] {");
+    expect(tokensCss).toContain(':root:not([data-theme])');
     expect(darkCss).toContain('--background: #1c1917;');
     expect(darkCss).toContain(`--foreground: ${GLASS_TOKENS.dark.text};`);
     expect(darkCss).toContain('--card: #292524;');
     expect(darkCss).toContain(`--primary: ${GLASS_TOKENS.dark.primary};`);
     expect(darkCss).toContain(`--primary-foreground: ${GLASS_TOKENS.dark.onPrimary};`);
     expect(darkCss).toContain(`--muted-foreground: ${GLASS_TOKENS.dark.textMuted};`);
-    expect(darkCss).toContain(`--border: ${GLASS_TOKENS.dark.border};`);
+    expect(darkCss).toContain('--border: #44403c;');
+    expect(tokensCss).toContain('--shadow-card: none;');
+    expect(tokensCss).toContain('--shadow-panel: none;');
+    expect(GLASS_TOKENS.dark.success).toBe('#86efac');
+    expect(GLASS_TOKENS.dark.danger).toBe('#fca5a5');
   });
 
   it('maps the semantic tokens into Tailwind theme utilities', () => {

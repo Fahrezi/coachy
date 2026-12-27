@@ -25,6 +25,7 @@ import { useResource } from '../app/useResource';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
 import LoadDemoDataButton from '../demoData/LoadDemoDataButton';
 import LoadDemoProfileStub from '../dev/LoadDemoProfileStub';
+import { ThemeSelector } from '../components/ThemeToggle';
 import { requestPersistentStorage } from '../storage/persist';
 import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
@@ -117,6 +118,14 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
       <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         {UI_TRANSLATION_EN.settings.intro}
       </p>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{UI_TRANSLATION_EN.settings.appearanceHeading}</h2>
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+          {UI_TRANSLATION_EN.settings.themeHint}
+        </p>
+        <ThemeSelector />
+      </section>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{UI_TRANSLATION_EN.settings.storageHeading}</h2>

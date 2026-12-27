@@ -4,7 +4,7 @@ import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
 
 import { cn } from '../lib/utils';
 import { UI_TRANSLATION_EN } from '../ui/translation';
-import { MoreSheet } from './MoreSheet';
+import { isMoreDestinationPath, MoreSheet } from './MoreSheet';
 
 const nav = UI_TRANSLATION_EN.nav;
 
@@ -36,6 +36,7 @@ export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = useState(false);
   const onUpdatePage = isCurrentPage(pathname, '/plan/update');
+  const onMoreDestination = isMoreDestinationPath(pathname);
 
   return (
     <>
@@ -68,6 +69,7 @@ export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
             <button
               type="button"
               aria-label={nav.updatePlanLabel}
+              aria-current={onUpdatePage ? 'page' : undefined}
               data-current={onUpdatePage ? 'true' : undefined}
               onClick={() => navigate('/plan/update')}
               className={cn(
@@ -95,8 +97,14 @@ export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
               aria-label={nav.moreLabel}
+              aria-current={onMoreDestination ? 'page' : undefined}
               onClick={() => setMoreOpen(true)}
-              className={cn(TAB_CLASS, 'text-[var(--muted-foreground)] hover:bg-[var(--muted)]')}
+              className={cn(
+                'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+                onMoreDestination
+                  ? 'bg-[var(--accent)] text-[var(--primary-strong)]'
+                  : 'text-[var(--muted-foreground)] hover:bg-[var(--muted)]',
+              )}
             >
               <Menu aria-hidden="true" className={ICON_CLASS} />
               <span>{nav.more}</span>

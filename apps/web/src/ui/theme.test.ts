@@ -59,6 +59,8 @@ describe('GLASS_TOKENS (white/orange rework v3)', () => {
       expect(contrast(palette.primaryStrong, surface)).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(palette.onPrimary, palette.primary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.success, palette.successSurface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.danger, palette.dangerSurface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('is frozen at every level', () => {

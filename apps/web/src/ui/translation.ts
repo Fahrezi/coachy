@@ -177,6 +177,14 @@ export const UI_TRANSLATION_EN = {
   },
   settings: {
     intro: 'Everything on this screen stays on this device.',
+    appearanceHeading: 'Appearance',
+    themeLegend: 'Theme',
+    themeHint: 'Choose light, dark, or follow your device setting.',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'System',
+    themeToggleLabel: 'Theme: {theme}',
+    themeOptionLabel: 'Use {theme} theme',
     storageHeading: 'Storage',
     whereDataLives: 'Your training data is stored only in this browser on this device.',
     storageDenied:

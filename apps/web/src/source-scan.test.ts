@@ -106,11 +106,15 @@ describe('web source invariants', () => {
   // file keeps the full storage ban, and the non-localStorage APIs stay banned
   // in the exempt file too. The pinning tests below keep the exception tight.
   const DEV_DEMO_STUB = './dev/LoadDemoProfileStub.tsx';
+  // DR-142: the theme preference module is the only other localStorage call site; it reads and
+  // writes one non-sensitive preference key so Light/Dark/System survives a reload.
+  const THEME_PREFERENCE = './ui/themePreference.ts';
   const BROWSER_STORAGE_PATTERN = /localStorage|sessionStorage|indexedDB|document\.cookie/;
+  const ALLOWED_STORAGE_FILES = new Set([DEV_DEMO_STUB, THEME_PREFERENCE]);
 
-  it('contains no browser storage access outside the dev-only demo stub', () => {
+  it('contains no browser storage access outside the dev-only demo stub and theme preference module', () => {
     const offenders = entries
-      .filter(([path]) => path !== DEV_DEMO_STUB)
+      .filter(([path]) => !ALLOWED_STORAGE_FILES.has(path))
       .filter(([, source]) => BROWSER_STORAGE_PATTERN.test(source))
       .map(([path]) => path);
 
@@ -123,10 +127,10 @@ describe('web source invariants', () => {
     expect(stub).not.toMatch(/sessionStorage|indexedDB|document\.cookie/);
   });
 
-  it('DR-10: the dev-only demo stub is the single localStorage call site and only writes the marker', () => {
+  it('DR-10: the dev-only demo stub still only writes its marker', () => {
     const stub = entries.find(([path]) => path === DEV_DEMO_STUB)?.[1] ?? '';
 
-    expect(filesMatching(/\blocalStorage\b/)).toStrictEqual([DEV_DEMO_STUB]);
+    expect(filesMatching(/\blocalStorage\b/)).toStrictEqual([DEV_DEMO_STUB, THEME_PREFERENCE]);
 
     const localStorageReferences = stub.match(/\blocalStorage\b/g) ?? [];
     expect(localStorageReferences).toHaveLength(1);
@@ -143,6 +147,18 @@ describe('web source invariants', () => {
       /localStorage|\.(?:setItem|getItem|removeItem|clear)\s*\(/,
     );
     expect(stub).not.toMatch(/\b(?:getItem|removeItem|clear)\b/);
+  });
+
+  it('DR-142: the theme preference module only reads and writes the single theme key', () => {
+    const theme = entries.find(([path]) => path === THEME_PREFERENCE)?.[1] ?? '';
+
+    expect(theme).not.toMatch(/sessionStorage|indexedDB|document\.cookie/);
+    expect(theme.match(/\blocalStorage\s*\./g) ?? []).toHaveLength(2);
+    expect(theme.match(/localStorage\.getItem\(\s*'coach\.theme\.preference'\s*\)/g)).toHaveLength(1);
+    expect(
+      theme.match(/localStorage\.setItem\(\s*'coach\.theme\.preference'\s*,\s*value\s*\)/g),
+    ).toHaveLength(1);
+    expect(theme).not.toMatch(/localStorage\.(?:removeItem|clear)/);
   });
 
   it('AC-F06-9: only the dev stub module and SettingsPage reference the stub', () => {

@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
 
 import { useOptionalAppServices, type AppServices } from '../app/services';
+import { AppLink } from '../components/AppLink';
+import { Button } from '../components/ui/button';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
 import { PlanView } from '../dashboard/PlanView';
 import { loadPlanRecords, type PlanRecords } from '../dashboard/records';
@@ -78,12 +80,9 @@ export default function PlanPage({ services, appServices }: PlanPageProps = {}):
         <h1 className="text-2xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
           {UI_TRANSLATION_EN.nav.plan}
         </h1>
-        <a
-          href="/plan/update"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-[var(--primary)] px-3 text-sm font-medium text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-        >
-          {UI_TRANSLATION_EN.nav.updatePlanLabel}
-        </a>
+        <Button asChild>
+          <AppLink to="/plan/update">{UI_TRANSLATION_EN.nav.updatePlanLabel}</AppLink>
+        </Button>
       </div>
       {inRouter ? <PlanUpdateBanner /> : null}
       <ImportServicesProvider value={resolved}>

@@ -1,11 +1,11 @@
 /**
- * White/orange design tokens (rework v3). `tokens.css` mirrors these values as CSS variables and
+ * White/orange design tokens. `tokens.css` mirrors these values as CSS variables and
  * `tokens.test.ts` keeps the semantic names, contrast and reduced-motion rules in step. No web
  * fonts and no remote assets.
  *
  * `primary` is the orange fill and takes `onPrimary` dark ink for AA contrast; orange text on a
- * white surface uses `primaryStrong`. Legacy `--glass-*` names are aliases in `tokens.css` until
- * the Phase 18 screen migration finishes.
+ * white surface uses `primaryStrong`. Dark values are re-derived from the light palette, and the
+ * explicit `data-theme` block wins over the OS media fallback.
  */
 export const GLASS_TOKENS = Object.freeze({
   light: Object.freeze({
@@ -19,6 +19,12 @@ export const GLASS_TOKENS = Object.freeze({
     border: '#e7e5e4',
     text: '#1c1917',
     textMuted: '#57534e',
+    success: '#166534',
+    successSurface: '#f0fdf4',
+    successBorder: '#15803d',
+    danger: '#b91c1c',
+    dangerSurface: '#fef2f2',
+    dangerBorder: '#b91c1c',
   }),
   dark: Object.freeze({
     primary: '#fb923c',
@@ -31,6 +37,12 @@ export const GLASS_TOKENS = Object.freeze({
     border: '#44403c',
     text: '#fafaf9',
     textMuted: '#d6d3d1',
+    success: '#86efac',
+    successSurface: '#1c2a22',
+    successBorder: '#4ade80',
+    danger: '#fca5a5',
+    dangerSurface: '#2a1c1c',
+    dangerBorder: '#fca5a5',
   }),
   radii: Object.freeze({ sm: '0.5rem', md: '0.75rem', lg: '1rem', pill: '9999px' }),
   shadow: Object.freeze({
