@@ -17,8 +17,12 @@ import {
 } from '../activity/completeSession';
 import type { AppServices } from '../app/services';
 import { ScaleRow } from '../reviews/components/ScaleRow';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../components/ui/sheet';
+import { Textarea } from '../components/ui/textarea';
 import { REVIEW_UI_EN, formatReviewUi } from '../reviews/translation';
-import { GlassButton, GlassField, GlassSheet } from '../ui/glass';
 
 /**
  * The inline completion/update sheet opened from Home (Phase 13 Tasks 6-7).
@@ -321,138 +325,144 @@ export function CompleteSessionSheet({
   }
 
   return (
-    <GlassSheet
-      open={open}
-      onClose={onClose}
-      title={existingActivity === null ? TEXT.heading : TEXT.editHeading}
-    >
-      {session === null ? null : (
-        <div className="flex flex-col gap-3">
-          <p className="text-base font-semibold text-[var(--foreground)]">{session.title}</p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <GlassField id="complete-session-date" label={TEXT.dateLabel}>
-              <input
-                id="complete-session-date"
-                type="date"
-                value={localDate}
-                disabled={saving}
-                onChange={(event) => {
-                  setLocalDate(event.target.value);
-                  setError(null);
-                }}
-                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
-              />
-            </GlassField>
-            <GlassField id="complete-session-distance" label={TEXT.distanceLabel}>
-              <input
-                id="complete-session-distance"
-                type="text"
-                inputMode="decimal"
-                value={distanceKm}
-                disabled={saving}
-                onChange={(event) => {
-                  setDistanceKm(event.target.value);
-                  setError(null);
-                }}
-                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
-              />
-            </GlassField>
-            <GlassField id="complete-session-duration" label={TEXT.durationLabel}>
-              <input
-                id="complete-session-duration"
-                type="text"
-                inputMode="numeric"
-                value={duration}
-                disabled={saving}
-                onChange={(event) => {
-                  setDuration(event.target.value);
-                  setError(null);
-                }}
-                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
-              />
-            </GlassField>
-            <GlassField id="complete-session-avg-hr" label={TEXT.avgHrLabel}>
-              <input
-                id="complete-session-avg-hr"
-                type="text"
-                inputMode="numeric"
-                value={avgHr}
-                disabled={saving}
-                onChange={(event) => {
-                  setAvgHr(event.target.value);
-                  setError(null);
-                }}
-                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
-              />
-            </GlassField>
-          </div>
+    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>{existingActivity === null ? TEXT.heading : TEXT.editHeading}</SheetTitle>
+        </SheetHeader>
+        {session === null ? null : (
+          <div className="flex flex-col gap-3">
+            <p className="text-base font-semibold text-[var(--foreground)]">{session.title}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="complete-session-date">{TEXT.dateLabel}</Label>
+                <Input
+                  id="complete-session-date"
+                  type="date"
+                  value={localDate}
+                  disabled={saving}
+                  onChange={(event) => {
+                    setLocalDate(event.target.value);
+                    setError(null);
+                  }}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="complete-session-distance">{TEXT.distanceLabel}</Label>
+                <Input
+                  id="complete-session-distance"
+                  type="text"
+                  inputMode="decimal"
+                  value={distanceKm}
+                  disabled={saving}
+                  onChange={(event) => {
+                    setDistanceKm(event.target.value);
+                    setError(null);
+                  }}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="complete-session-duration">{TEXT.durationLabel}</Label>
+                <Input
+                  id="complete-session-duration"
+                  type="text"
+                  inputMode="numeric"
+                  value={duration}
+                  disabled={saving}
+                  onChange={(event) => {
+                    setDuration(event.target.value);
+                    setError(null);
+                  }}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="complete-session-avg-hr">{TEXT.avgHrLabel}</Label>
+                <Input
+                  id="complete-session-avg-hr"
+                  type="text"
+                  inputMode="numeric"
+                  value={avgHr}
+                  disabled={saving}
+                  onChange={(event) => {
+                    setAvgHr(event.target.value);
+                    setError(null);
+                  }}
+                />
+              </div>
+            </div>
 
-          <ScaleRow
-            legend={REVIEW_UI_EN.runReview.rpeLegend}
-            options={RPE_OPTIONS}
-            value={rpe}
-            disabled={saving}
-            onChange={(value: number) => {
-              setRpe(value);
-              setError(null);
-            }}
-          />
-          <ScaleRow
-            legend={REVIEW_UI_EN.runReview.feltStrengthLegend}
-            options={FELT_STRENGTH_OPTIONS}
-            value={feltStrength}
-            disabled={saving}
-            onChange={(value: number) => {
-              setFeltStrength(value);
-              setError(null);
-            }}
-          />
-
-          <GlassField id="complete-session-note" label={REVIEW_UI_EN.note.label} hint={noteHint}>
-            <textarea
-              id="complete-session-note"
-              value={note}
-              rows={3}
-              maxLength={NOTE_MAX}
+            <ScaleRow
+              legend={REVIEW_UI_EN.runReview.rpeLegend}
+              options={RPE_OPTIONS}
+              value={rpe}
               disabled={saving}
-              onChange={(event) => {
-                setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
+              onChange={(value: number) => {
+                setRpe(value);
                 setError(null);
               }}
-              className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full"
             />
-          </GlassField>
-
-          {error === null ? null : (
-            <p role="alert" className="text-base font-medium text-[var(--primary-strong)]">
-              {error}
-            </p>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            <GlassButton
-              variant="primary"
-              disabled={saving || undoing || rpe === null || feltStrength === null}
-              onClick={() => {
-                void handleSave();
+            <ScaleRow
+              legend={REVIEW_UI_EN.runReview.feltStrengthLegend}
+              options={FELT_STRENGTH_OPTIONS}
+              value={feltStrength}
+              disabled={saving}
+              onChange={(value: number) => {
+                setFeltStrength(value);
+                setError(null);
               }}
-            >
-              {saving ? TEXT.saving : TEXT.save}
-            </GlassButton>
-            {existingActivity === null ? null : (
-              <GlassButton
-                variant="secondary"
-                disabled={saving || undoing}
+            />
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="complete-session-note">{REVIEW_UI_EN.note.label}</Label>
+              <Textarea
+                id="complete-session-note"
+                value={note}
+                rows={3}
+                maxLength={NOTE_MAX}
+                disabled={saving}
+                aria-describedby="complete-session-note-hint"
+                onChange={(event) => {
+                  setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
+                  setError(null);
+                }}
+              />
+              <p id="complete-session-note-hint" className="text-sm text-[var(--muted-foreground)]">
+                {noteHint}
+              </p>
+            </div>
+
+            {error === null ? null : (
+              <p role="alert" className="text-base font-medium text-[var(--primary-strong)]">
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
+                disabled={saving || undoing || rpe === null || feltStrength === null}
                 onClick={() => {
-                  void handleUndo();
+                  void handleSave();
                 }}
               >
-                {undoing ? TEXT.undoing : TEXT.undo}
-              </GlassButton>
-            )}
+                {saving ? TEXT.saving : TEXT.save}
+              </Button>
+              {existingActivity === null ? null : (
+                <Button
+                  variant="secondary"
+                  className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
+                  disabled={saving || undoing}
+                  onClick={() => {
+                    void handleUndo();
+                  }}
+                >
+                  {undoing ? TEXT.undoing : TEXT.undo}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-    </GlassSheet>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -9,24 +9,22 @@ const readCss = (relative: string): string =>
 
 const indexCss = readCss('../index.css');
 const tokensCss = readCss('./tokens.css');
-const glassCss = readCss('./glass.css');
 
 const DARK_QUERY = '@media (prefers-color-scheme: dark)';
 const [lightCss = '', darkCss = ''] = tokensCss.split(DARK_QUERY);
 
-describe('web stylesheets (rework v3)', () => {
-  it('opens index.css with the Hallmark stamp and imports Tailwind, tokens then glass', () => {
+describe('web stylesheets (rework v3 + Phase A/C)', () => {
+  it('opens index.css with the Hallmark stamp and imports Tailwind then tokens', () => {
     const lines = indexCss.split('\n');
 
     expect(lines[0]).toContain('Hallmark');
     expect(lines[0]).toContain('scope: app');
     expect(lines[1]).toContain('pre-emit critique');
-    expect(indexCss).toMatch(
-      /@import 'tailwindcss';\s*@import '\.\/ui\/tokens\.css';\s*@import '\.\/ui\/glass\.css';/,
-    );
+    expect(indexCss).toMatch(/@import 'tailwindcss';\s*@import '\.\/ui\/tokens\.css';/);
+    expect(indexCss).not.toContain('glass.css');
   });
 
-  it('declares the white/orange semantic tokens and legacy glass aliases once', () => {
+  it('declares the white/orange semantic tokens without legacy glass aliases', () => {
     expect(lightCss).toContain('--background: #ffffff;');
     expect(lightCss).toContain(`--foreground: ${GLASS_TOKENS.light.text};`);
     expect(lightCss).toContain('--card: #ffffff;');
@@ -36,10 +34,7 @@ describe('web stylesheets (rework v3)', () => {
     expect(lightCss).toContain(`--muted-foreground: ${GLASS_TOKENS.light.textMuted};`);
     expect(lightCss).toContain(`--border: ${GLASS_TOKENS.light.border};`);
     expect(lightCss).toContain('--space-touch: 44px;');
-    expect(lightCss).toContain('--glass-primary: var(--primary);');
-    expect(lightCss).toContain('--glass-primary-strong: var(--primary-strong);');
-    expect(lightCss).toContain('--glass-surface: var(--card);');
-    expect(lightCss).toContain('--glass-text: var(--foreground);');
+    expect(tokensCss).not.toContain('--glass-');
   });
 
   it('overrides every semantic token in dark mode for explicit and OS preferences', () => {
@@ -66,15 +61,6 @@ describe('web stylesheets (rework v3)', () => {
     expect(indexCss).toContain('--color-ring: var(--ring);');
   });
 
-  it('uses solid token surfaces in the legacy glass aliases and no backdrop blur', () => {
-    expect(glassCss).toContain('.glass-card');
-    expect(glassCss).toContain('.glass-panel');
-    expect(glassCss).toContain('background-color: var(--glass-surface-fallback);');
-    expect(glassCss).not.toContain('backdrop-filter');
-    expect(glassCss).not.toMatch(/blur\(/);
-    expect(glassCss).toContain('min-height: var(--glass-space-touch);');
-  });
-
   it('exposes safe-area inset variables and keeps focused content clear of the phone nav', () => {
     for (const side of ['top', 'right', 'bottom', 'left']) {
       expect(tokensCss).toContain(`--safe-area-${side}: env(safe-area-inset-${side}, 0px);`);
@@ -85,7 +71,7 @@ describe('web stylesheets (rework v3)', () => {
   });
 
   it('references no external font or URL', () => {
-    for (const source of [indexCss, tokensCss, glassCss]) {
+    for (const source of [indexCss, tokensCss]) {
       expect(source).not.toMatch(/https?:|\/\/|url\(|@font-face/i);
     }
   });

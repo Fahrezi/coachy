@@ -4,7 +4,8 @@ import type { Activity, Plan, PlannedSession } from '@coach/shared';
 
 import { formatPlanLabel } from '../advice/format';
 import { matchActivities, type SessionStatus } from '../import/match';
-import { GlassButton, GlassChip, type GlassChipTone } from '../ui/glass';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import { formatDistanceKm, formatPace } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -19,11 +20,11 @@ import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
  */
 const TEXT = UI_TRANSLATION_EN;
 
-const STATUS_TONE: Readonly<Record<SessionStatus, GlassChipTone>> = {
-  done: 'success',
-  partial: 'warn',
-  missed: 'danger',
-  pending: 'neutral',
+const STATUS_CLASS: Readonly<Record<SessionStatus, string>> = {
+  done: 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success)]',
+  partial: 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning)]',
+  missed: 'border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger)]',
+  pending: 'border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)]',
 };
 
 export interface TodaySessionCardProps {
@@ -100,9 +101,9 @@ export function TodaySessionCard({
                 <p className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
                   {selected.title}
                 </p>
-                <GlassChip tone={STATUS_TONE[status]}>
+                <Badge variant="outline" className={STATUS_CLASS[status]}>
                   {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
-                </GlassChip>
+                </Badge>
               </div>
               <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionKind, { kind: selected.kind })}
@@ -137,8 +138,7 @@ export function TodaySessionCard({
                 </div>
               )}
               <div>
-                <GlassButton
-                  variant="primary"
+                <Button
                   onClick={() => {
                     if (completed) {
                       onEdit(selected.id);
@@ -148,7 +148,7 @@ export function TodaySessionCard({
                   }}
                 >
                   {completed ? TEXT.dashboard.updateAction : TEXT.dashboard.completeAction}
-                </GlassButton>
+                </Button>
               </div>
             </div>
           )}

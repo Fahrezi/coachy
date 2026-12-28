@@ -1,6 +1,5 @@
 /* Hallmark · tokens: white/orange · scope: app · surface: absolute · modes: light+dark · v2.0.0 */
-/* White/orange design tokens. Semantic shadcn names are the source of truth;
-   --glass-* names remain as aliases until the full shadcn migration removes them. */
+/* White/orange design tokens. Semantic shadcn names are the single source of truth. */
 :root {
   color-scheme: light;
   --background: #ffffff;
@@ -50,29 +49,6 @@
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --dur-micro: 120ms;
   --dur-short: 180ms;
-
-  --glass-primary: var(--primary);
-  --glass-primary-strong: var(--primary-strong);
-  --glass-on-primary: var(--primary-foreground);
-  --glass-background: var(--background);
-  --glass-surface: var(--card);
-  --glass-surface-glass: var(--card);
-  --glass-surface-fallback: var(--card);
-  --glass-border: var(--border);
-  --glass-text: var(--foreground);
-  --glass-text-muted: var(--muted-foreground);
-  --glass-radius-sm: var(--radius-sm);
-  --glass-radius-md: var(--radius-md);
-  --glass-radius-lg: var(--radius-lg);
-  --glass-radius-pill: var(--radius-pill);
-  --glass-shadow-card: var(--shadow-card);
-  --glass-shadow-panel: var(--shadow-panel);
-  --glass-space-xs: var(--space-xs);
-  --glass-space-sm: var(--space-sm);
-  --glass-space-md: var(--space-md);
-  --glass-space-lg: var(--space-lg);
-  --glass-space-touch: var(--space-touch);
-  --glass-font-family: var(--font-body);
 
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-right: env(safe-area-inset-right, 0px);

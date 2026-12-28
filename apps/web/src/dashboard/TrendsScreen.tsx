@@ -8,6 +8,7 @@ import { ExerciseChart } from '../reviews/strength/ExerciseChart';
 import { exerciseAttempts, exerciseSessions } from '../reviews/strength/ExerciseHistory';
 import { exerciseName } from '../reviews/strength/templates';
 import { ChartFrame } from '../ui/ChartFrame';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { ErrorLine, LoadingLine } from '../ui/states';
 import { formatNumber, formatPace } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -95,21 +96,34 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
           {TEXT.trends.malformed}
         </p>
       ) : null}
-      <VolumeSection model={model} />
-      <LongRunSection model={model} />
-      <EasyPaceSection model={model} />
-      <VdotSection model={model} />
-      <ExpectedTimesCard
-        estimate={expectedTimes.estimate}
-        actualAvg={expectedTimes.actualAvg}
-        outlook={expectedTimes.outlook}
-      />
-      <ReadinessSection model={model} />
-      <FeltRpeSection model={model} />
-      <PainMapSection model={model} />
-      <ChallengeSection model={model} />
-      <ExerciseProgressSection model={model} />
-      <ReadinessHistorySection model={model} />
+      <Tabs defaultValue="training" className="flex flex-col gap-4">
+        <TabsList aria-label={TEXT.trends.tabsLabel}>
+          <TabsTrigger value="training">{TEXT.trends.tabs.training}</TabsTrigger>
+          <TabsTrigger value="fitness">{TEXT.trends.tabs.fitness}</TabsTrigger>
+          <TabsTrigger value="recovery">{TEXT.trends.tabs.recovery}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="training">
+          <VolumeSection model={model} />
+          <LongRunSection model={model} />
+        </TabsContent>
+        <TabsContent value="fitness">
+          <EasyPaceSection model={model} />
+          <VdotSection model={model} />
+          <ExpectedTimesCard
+            estimate={expectedTimes.estimate}
+            actualAvg={expectedTimes.actualAvg}
+            outlook={expectedTimes.outlook}
+          />
+        </TabsContent>
+        <TabsContent value="recovery">
+          <ReadinessSection model={model} />
+          <FeltRpeSection model={model} />
+          <PainMapSection model={model} />
+          <ChallengeSection model={model} />
+          <ExerciseProgressSection model={model} />
+          <ReadinessHistorySection model={model} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

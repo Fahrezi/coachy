@@ -48,6 +48,12 @@ const STRENGTH_REVIEW: StrengthReview = strengthReviewSchema.parse({
   lateByHours: 0,
 });
 
+function selectTab(name: string): void {
+  const tab = screen.getByRole('tab', { name });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.click(tab);
+}
+
 function seededTrends() {
   const seeded = createSeededServices({
     runReviews: [
@@ -81,13 +87,14 @@ describe('TrendsScreen — base displays (REQ-F04-5)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Weekly volume vs plan' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Long-run progress' })).toBeTruthy();
+    expect(document.body.textContent).toContain('7 weeks compared');
+    selectTab('Fitness');
     expect(screen.getByRole('heading', { name: 'Easy-pace trend' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'VDOT history' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Readiness' })).toBeTruthy();
-
-    expect(document.body.textContent).toContain('7 weeks compared');
     expect(document.body.textContent).toContain('Derived easy pace range:');
     expect(document.body.textContent).toContain('VDOT from');
+    selectTab('Recovery');
+    expect(screen.getByRole('heading', { name: 'Readiness' })).toBeTruthy();
     expect(screen.getByText(/^Readiness: /)).toBeTruthy();
   });
 
@@ -106,6 +113,7 @@ describe('TrendsScreen — base displays (REQ-F04-5)', () => {
         { exact: false },
       ),
     ).toBeTruthy();
+    selectTab('Fitness');
     expect(
       screen.getByText(
         'Easy-run pace appears here once runs inside your derived easy range are recorded.',
@@ -118,6 +126,7 @@ describe('TrendsScreen — base displays (REQ-F04-5)', () => {
         { exact: false },
       ),
     ).toBeTruthy();
+    selectTab('Recovery');
     expect(
       screen.getAllByText('Readiness appears here once your profile, goal and plan are saved.', {
         exact: false,
@@ -137,6 +146,8 @@ describe('TrendsScreen — 7E displays (REQ-F04-6)', () => {
     const { services } = seededTrends();
     render(<TrendsScreen services={services} />);
 
+    await screen.findByRole('heading', { name: 'Weekly volume vs plan' });
+    selectTab('Recovery');
     expect(
       await screen.findByRole('heading', { name: 'Felt strength and RPE over time' }),
     ).toBeTruthy();

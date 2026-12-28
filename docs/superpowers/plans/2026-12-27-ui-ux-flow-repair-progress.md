@@ -23,3 +23,11 @@ Base commit: `7aea0e4`
 - Verification: 228 files / 3,353 tests pass; typecheck (web/fitness/planner/shared), eslint, vite build clean; Hallmark sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 4 UI files.
 - Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-b-report.md`.
 - Next: finish Phase B carryover and Phase C full shadcn migration/legacy glass removal. Awaiting owner approval.
+
+## Phase C1 — Legacy glass removal + Trends tabs
+
+- Legacy glass layer removed: `CompleteSessionSheet` uses shadcn Sheet/Input/Textarea/Button; `DaySchedule`, `TodaySessionCard`, `UpcomingSessions` use shadcn Badge/Button + semantic status tokens; `ui/glass/` (components + tests), `ui/glass.css` and `--glass-*` aliases deleted; stylesheet import removed; `theme-css.test.ts` updated to pin tokens-only stylesheet contract.
+- Trends grouped into shadcn `Tabs`: Training, Fitness, Recovery; goal-aware ExpectedTimesCard lives in Fitness; tests updated for tab switching; 2-year tab render stays under budget.
+- Verification: 220 files / 3,319 tests pass; web typecheck, eslint, vite build clean; Hallmark sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 5 files.
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-c-report.md`.
+- Remaining: Phase B carryover (Plan current-week/complete, Home week summary, health probe move, global units, SessionActualSummary, add-session UI/regenerate preservation) and Phase C2 full feature-screen shadcn migration + copy/colour cleanup. Awaiting owner approval.

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { AppServices } from '../app/services';
@@ -45,6 +45,10 @@ describe('TrendsScreen — 2-year render budget (REQ-F04-10, DR-113)', () => {
       const services = seededServices();
       const started = performance.now();
       const { container } = render(<TrendsScreen services={services} />);
+      await screen.findByRole('heading', { name: 'Weekly volume vs plan' });
+      const recovery = screen.getByRole('tab', { name: 'Recovery' });
+      fireEvent.mouseDown(recovery, { button: 0 });
+      fireEvent.click(recovery);
       await screen.findByRole('heading', { name: 'Per-exercise strength progress' });
       await screen.findByText(/weekly checkpoints:/);
       durations.push(performance.now() - started);

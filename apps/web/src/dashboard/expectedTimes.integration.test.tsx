@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
@@ -25,6 +25,10 @@ describe('ExpectedTimesCard mounts', () => {
   it('renders on Trends with seeded data', async () => {
     const { services } = createSeededServices();
     render(<TrendsScreen services={services} />);
+    await screen.findByRole('heading', { name: 'Weekly volume vs plan' });
+    const fitnessTab = screen.getByRole('tab', { name: 'Fitness' });
+    fireEvent.mouseDown(fitnessTab, { button: 0 });
+    fireEvent.click(fitnessTab);
 
     expect(await screen.findByRole('heading', { name: TEXT.heading })).toBeTruthy();
     expect(screen.getByText(TEXT.footnote)).toBeTruthy();

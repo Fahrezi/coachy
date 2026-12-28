@@ -933,6 +933,12 @@ export const UI_TRANSLATION_EN = {
     empty: 'Nothing to show yet. Strength templates A, B and C are listed once data is available.',
   },
   trends: {
+    tabsLabel: 'Progress sections',
+    tabs: {
+      training: 'Training',
+      fitness: 'Fitness',
+      recovery: 'Recovery',
+    },
     volumeTitle: 'Weekly volume vs plan',
     volumeAria: 'Weekly planned and actual distance chart',
     volumeSummary:

@@ -3,11 +3,11 @@ import type { ReactElement } from 'react';
 import type { Activity, Plan, PlannedSession } from '@coach/shared';
 
 import { formatPlanLabel } from '../advice/format';
+import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { InfoTip } from '../components/ui/InfoTip';
 import { matchActivities, type SessionStatus } from '../import/match';
-import { GlassChip, type GlassChipTone } from '../ui/glass';
 import { formatDistanceKm, formatPace } from '../ui/formatters';
 import type { GlossaryTermId } from '../ui/glossary';
 import { EmptyLine } from '../ui/states';
@@ -15,11 +15,11 @@ import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 const TEXT = UI_TRANSLATION_EN;
 
-const STATUS_TONE: Readonly<Record<SessionStatus, GlassChipTone>> = {
-  done: 'success',
-  partial: 'warn',
-  missed: 'danger',
-  pending: 'neutral',
+const STATUS_CLASS: Readonly<Record<SessionStatus, string>> = {
+  done: 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success)]',
+  partial: 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning)]',
+  missed: 'border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger)]',
+  pending: 'border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)]',
 };
 
 const TARGET_TERMS: Readonly<Record<string, GlossaryTermId>> = {
@@ -175,9 +175,9 @@ export function DaySchedule({
                       <h3 className="text-base font-semibold text-[var(--foreground)]">
                         {session.title}
                       </h3>
-                      <GlassChip tone={STATUS_TONE[status]}>
+                      <Badge variant="outline" className={STATUS_CLASS[status]}>
                         {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
-                      </GlassChip>
+                      </Badge>
                     </div>
                     <p className="text-sm text-[var(--muted-foreground)]">
                       {TEXT.dashboard.meaning[meaningKey(session)]}

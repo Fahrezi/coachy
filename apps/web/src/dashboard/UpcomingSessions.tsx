@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 
 import type { Plan } from '@coach/shared';
 
-import { GlassButton } from '../ui/glass';
+import { Button } from '../components/ui/button';
 import { formatDistanceKm } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
@@ -68,14 +68,14 @@ export function UpcomingSessions({
                 })}
               </p>
             </div>
-            <GlassButton
+            <Button
               variant="secondary"
               onClick={() => {
                 onEdit(session.id);
               }}
             >
               {TEXT.dashboard.upcomingEditAction}
-            </GlassButton>
+            </Button>
           </li>
         ))}
       </ul>
