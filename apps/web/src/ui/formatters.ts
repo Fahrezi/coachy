@@ -52,3 +52,31 @@ export function formatLocalDate(instant: string, timeZone: string): string {
     return UNKNOWN_VALUE;
   }
 }
+
+/** Friendly local date for UI: "Sat, 6 Dec 2026"; invalid input returns `—`. */
+export function formatFriendlyDate(localDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate)) {
+    return UNKNOWN_VALUE;
+  }
+
+  const year = Number(localDate.slice(0, 4));
+  const month = Number(localDate.slice(5, 7));
+  const day = Number(localDate.slice(8, 10));
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return UNKNOWN_VALUE;
+  }
+
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}

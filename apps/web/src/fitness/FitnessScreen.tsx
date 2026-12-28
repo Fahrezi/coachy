@@ -5,6 +5,8 @@ import type { FitnessProfile } from '@coach/shared';
 
 import type { AppServices } from '../app/services';
 import { useResource } from '../app/useResource';
+import { AppLink } from '../components/AppLink';
+import { Button } from '../components/ui/button';
 import { localToday } from '../onboarding/dates';
 import { saveDemoProfile } from '../onboarding/demoProfile';
 import { writePlanRecord } from '../onboarding/store';
@@ -85,6 +87,10 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
       <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
         {text.intro}
       </p>
+      <p className="text-sm text-[var(--muted-foreground)]">{text.profileOnlyNote}</p>
+      <Button asChild variant="secondary" className="w-fit">
+        <AppLink to="/plan/update">{text.updatePlanLink}</AppLink>
+      </Button>
 
       <div className="flex flex-col gap-2">
         <div>
@@ -383,12 +389,10 @@ function FitnessContent({
         </div>
         {saveStatus === 'saving' ? <LoadingLine text={text.profileSaving} /> : null}
         {saveStatus === 'saved' ? (
-          <p
-            role="status"
-            className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
-          >
-            {text.profileSaved}
-          </p>
+          <div role="status" className="flex flex-col gap-1 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
+            <p>{text.profileSaved}</p>
+            <p className="text-sm text-[var(--muted-foreground)]">{text.profileOnlyNote}</p>
+          </div>
         ) : null}
         {saveStatus === 'error' ? (
           <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">

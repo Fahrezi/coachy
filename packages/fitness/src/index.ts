@@ -15,6 +15,13 @@ export type {
   RequirementWarning,
   SummarizePlanRequirementsInput,
 } from './plan-requirements';
+export { buildRaceOutlook } from './race-outlook';
+export type {
+  RaceOutlook,
+  RaceOutlookGoalLike,
+  RaceOutlookInput,
+  RaceOutlookProfileLike,
+} from './race-outlook';
 export { INSIGHTS_CONFIG, estimateRaceTimes, summarizeActuals } from './insights';
 export type {
   ActualSummary,

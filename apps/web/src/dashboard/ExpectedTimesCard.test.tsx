@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { PlanActual, RaceTimeEstimate } from '@coach/fitness';
+import type { PlanActual, RaceOutlook, RaceTimeEstimate } from '@coach/fitness';
 import { formatDuration } from '@coach/shared';
 
 import { ExpectedTimesCard } from './ExpectedTimesCard';
@@ -34,6 +34,31 @@ const ACTUAL_AVG: PlanActual = {
   status: 'on_target',
 };
 
+const OUTLOOK: RaceOutlook = {
+  baseline: {
+    vdot: 42.3,
+    confidence: 'measured',
+    result: { distance_m: 5000, time_s: 1200, date: '2026-12-01', allOut: true },
+  },
+  estimate: ESTIMATE,
+  goalDistanceM: 42195,
+  goalTimeS: 14400,
+  raceDate: '2027-06-28',
+  feasibility: {
+    goalVdot: 42.3,
+    neededGain: 0,
+    neededRate: 0,
+    label: 'realistic',
+    bGoalTable: [],
+  },
+  predictedGoalTimeS: 15000,
+  gapToGoalS: 600,
+  bGoalTimeS: 15600,
+  weeksAvailable: 26,
+  daysUntilRace: 183,
+  warnings: [],
+};
+
 afterEach(() => {
   cleanup();
 });
@@ -55,19 +80,30 @@ describe('ExpectedTimesCard', () => {
       expect(screen.getByText(formatDuration(time))).toBeTruthy();
     }
 
-    expect(
-      screen.getByText(`${TEXT.reasons.faster_sessions} ${TEXT.reasons.limited_history}`),
-    ).toBeTruthy();
+    expect(screen.getByText(TEXT.reasons.faster_sessions)).toBeTruthy();
+    expect(screen.getByText(TEXT.reasons.limited_history)).toBeTruthy();
     expect(screen.getByText('Average pace: 6:00 /km across 4 completed sessions. Average distance: 6 km.')).toBeTruthy();
     expect(screen.getByText(TEXT.footnote)).toBeTruthy();
   });
 
-  it('shows an honest empty state when no estimate exists', () => {
+  it('shows the goal race, countdown, expected gap, goal check and backup goal first', () => {
+    render(<ExpectedTimesCard estimate={ESTIMATE} actualAvg={ACTUAL_AVG} outlook={OUTLOOK} />);
+
+    expect(screen.getByText('Goal: Marathon in 4:00:00')).toBeTruthy();
+    expect(screen.getByText('Now expected: 4:10:00')).toBeTruthy();
+    expect(screen.getByText('Goal check: on track Backup goal: 4:20:00')).toBeTruthy();
+    expect(screen.getByText(/26 weeks to race day/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'What is VDOT?' })).toBeTruthy();
+    expect(screen.getByText(TEXT.otherDistances)).toBeTruthy();
+  });
+
+  it('shows an honest empty state with an action when no estimate exists', () => {
     render(<ExpectedTimesCard estimate={null} actualAvg={null} />);
 
     expect(screen.getByRole('heading', { name: TEXT.heading })).toBeTruthy();
     expect(screen.getByText(TEXT.empty)).toBeTruthy();
     expect(screen.getByText(TEXT.actualAverageEmpty)).toBeTruthy();
+    expect(screen.getByRole('link', { name: TEXT.emptyAction }).getAttribute('href')).toBe('/fitness');
     expect(screen.queryByText(TEXT.footnote)).toBeNull();
   });
 

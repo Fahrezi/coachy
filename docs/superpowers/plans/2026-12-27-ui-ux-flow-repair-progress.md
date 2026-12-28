@@ -13,3 +13,13 @@ Base commit: `7aea0e4`
 - Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-a-report.md`.
 - Decision: DR-142 in `docs/reports/decisions.md`.
 - Next: Phase B — goal-aware race outlook, one update hub, plan tracking + future-session editing. Awaiting owner approval.
+
+## Phase B — Flow repair (CORE DELIVERED, carryover pending)
+
+- B1 complete: `packages/fitness/src/race-outlook.ts` + tests; `expectedTimes.ts` goal-aware outlook; `ExpectedTimesCard` goal-first with countdown/gap/goal check/B-goal/VDOT InfoTip/actionable empty state; friendly date formatter; Home + Trends pass goal.
+- B2 partial: DurationInput replaces `type="time"`; clickable wizard steps; session-level review diff + backup goal; Fitness profile-only warning + `/plan/update` CTA. Still open: health probe move, global units application.
+- B3 core complete: optional `editedSessionIds` plan schema; pure `edit-plan.ts` edit/move/add/delete + tests; `PlanEditorSheet` edit/move/delete; Home Upcoming Edit opens editor; Plan session detail Edit action; new plan version persisted with old row kept.
+- Carryover: Trends Tabs grouping, Plan current-week focus + Complete from Plan, Home unified week summary + WeekStrip hints, `SessionActualSummary` no-silent-hide, add-session UI, regenerate manual-edit preservation.
+- Verification: 228 files / 3,353 tests pass; typecheck (web/fitness/planner/shared), eslint, vite build clean; Hallmark sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 4 UI files.
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-b-report.md`.
+- Next: finish Phase B carryover and Phase C full shadcn migration/legacy glass removal. Awaiting owner approval.

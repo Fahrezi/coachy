@@ -183,16 +183,21 @@ describe('@coach/planner public barrel (REQ-F01-5, REQ-F02-8, REQ-F03-8)', () =>
     expect(Object.keys(barrel).sort()).toEqual([
       'PLANNER_LIMITS',
       'TemplateValidationError',
+      'addPlannedSession',
       'buildPlanIcs',
+      'canEditSession',
+      'deletePlannedSession',
       'diffPlans',
       'evaluateExpression',
       'generatePlan',
+      'movePlannedSession',
       'nextPlanWeekStart',
       'parseExpression',
       'parsePaceToken',
       'parseTemplate',
       'rebaselinePlan',
       'regenerateFutureWeeks',
+      'updatePlannedSession',
     ]);
     expect('PACKAGE_NAME' in barrel).toBe(false);
   });

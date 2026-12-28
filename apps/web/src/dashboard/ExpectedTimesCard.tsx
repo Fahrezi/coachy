@@ -1,8 +1,16 @@
+import { ChevronDown } from 'lucide-react';
 import type { ReactElement } from 'react';
 
-import type { InsightReasonCode, PlanActual, RaceTimeEstimate } from '@coach/fitness';
+import type {
+  InsightReasonCode,
+  PlanActual,
+  RaceOutlook,
+  RaceTimeEstimate,
+} from '@coach/fitness';
 import { formatDuration } from '@coach/shared';
 
+import { AppLink } from '../components/AppLink';
+import { Button } from '../components/ui/button';
 import {
   Card,
   CardContent,
@@ -10,7 +18,13 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/card';
-import { formatDistanceKm, formatNumber, formatPace } from '../ui/formatters';
+import { InfoTip } from '../components/ui/InfoTip';
+import {
+  formatDistanceKm,
+  formatFriendlyDate,
+  formatNumber,
+  formatPace,
+} from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 const TEXT = UI_TRANSLATION_EN.dashboard.expectedTimes;
@@ -26,7 +40,7 @@ function distanceLabel(distanceM: number): string {
     case 42195:
       return TEXT.distanceMarathon;
     default:
-      return `${formatNumber(distanceM / 1000)} km`;
+      return formatDistanceKm(distanceM);
   }
 }
 
@@ -41,54 +55,140 @@ function confidenceLabel(confidence: RaceTimeEstimate['confidence']): string {
   }
 }
 
+function gapLabel(gapSeconds: number): string {
+  if (gapSeconds === 0) {
+    return TEXT.gapEven;
+  }
+  if (gapSeconds > 0) {
+    return formatUiText(TEXT.gapSlower, { gap: formatDuration(gapSeconds) });
+  }
+  return formatUiText(TEXT.gapFaster, { gap: formatDuration(Math.abs(gapSeconds)) });
+}
+
 export interface ExpectedTimesCardProps {
   readonly estimate: RaceTimeEstimate | null;
   readonly actualAvg: PlanActual | null;
+  readonly outlook?: RaceOutlook | null;
 }
 
 /**
- * Expected race times from the current VDOT plus rolling actual sessions, paired with the
- * actual-vs-planned average. Presentation only; all numbers come from `@coach/fitness`.
+ * Goal-first race outlook: target vs current expected time, countdown, goal check, VDOT with
+ * explanation and other distances. Presentation only; all numbers come from `@coach/fitness`.
  */
 export function ExpectedTimesCard({
   estimate,
   actualAvg,
+  outlook = null,
 }: ExpectedTimesCardProps): ReactElement {
   return (
     <Card className="w-full min-w-0">
       <CardHeader>
         <CardTitle>{TEXT.heading}</CardTitle>
         {estimate === null ? null : (
-          <CardDescription>
-            {formatUiText(TEXT.summary, {
-              vdot: formatNumber(estimate.vdotEstimate),
-              confidence: confidenceLabel(estimate.confidence),
-            })}
-          </CardDescription>
+          <div className="flex flex-wrap items-center gap-1">
+            <CardDescription>
+              {formatUiText(TEXT.summary, {
+                vdot: formatNumber(estimate.vdotEstimate),
+                confidence: confidenceLabel(estimate.confidence),
+              })}
+            </CardDescription>
+            <InfoTip term="vdot" />
+          </div>
         )}
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         {estimate === null ? (
-          <p className="text-sm text-[var(--muted-foreground)]">{TEXT.empty}</p>
+          <>
+            <p className="text-sm text-[var(--muted-foreground)]">{TEXT.empty}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50">
+                <AppLink to="/fitness">{TEXT.emptyAction}</AppLink>
+              </Button>
+              <Button asChild size="sm" variant="secondary" className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50">
+                <AppLink to="/plan/update">{TEXT.emptyPlanAction}</AppLink>
+              </Button>
+            </div>
+          </>
         ) : (
           <>
-            <dl className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
-              {estimate.times.map((item) => (
-                <div key={item.distanceM} className="contents">
-                  <dt className="font-medium text-[var(--foreground)]">
-                    {distanceLabel(item.distanceM)}
-                  </dt>
-                  <dd className="text-right tabular-nums text-[var(--foreground)]">
-                    {formatDuration(item.timeS)}
-                  </dd>
-                </div>
+            {outlook === null ? null : (
+              <div className="flex flex-col gap-1">
+                <p className="text-base font-semibold text-[var(--foreground)]">
+                  {formatUiText(TEXT.goalSummary, {
+                    distance: distanceLabel(outlook.goalDistanceM),
+                    time: formatDuration(outlook.goalTimeS),
+                  })}
+                </p>
+                <p className="text-sm text-[var(--muted-foreground)]">
+                  {formatUiText(TEXT.raceDay, {
+                    date: formatFriendlyDate(outlook.raceDate),
+                  })}{' '}
+                  {outlook.daysUntilRace >= 14
+                    ? formatUiText(TEXT.weeksToRace, {
+                        weeks: String(outlook.weeksAvailable),
+                      })
+                    : formatUiText(TEXT.daysToRace, {
+                        days: String(outlook.daysUntilRace),
+                      })}
+                </p>
+                <p className="text-base text-[var(--foreground)]">
+                  {formatUiText(TEXT.nowExpected, {
+                    time: formatDuration(outlook.predictedGoalTimeS ?? 0),
+                  })}
+                </p>
+                <p className="text-sm text-[var(--foreground)]">
+                  {gapLabel(outlook.gapToGoalS ?? 0)}
+                </p>
+                <p className="text-sm text-[var(--muted-foreground)]">
+                  {formatUiText(TEXT.goalCheck, {
+                    label: TEXT.feasibility[outlook.feasibility.label],
+                  })}
+                  {outlook.bGoalTimeS === null
+                    ? null
+                    : ` ${formatUiText(TEXT.bGoal, { time: formatDuration(outlook.bGoalTimeS) })}`}
+                </p>
+              </div>
+            )}
+
+            {outlook === null ? (
+              <dl className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+                {estimate.times.map((item) => (
+                  <div key={item.distanceM} className="contents">
+                    <dt className="font-medium text-[var(--foreground)]">
+                      {distanceLabel(item.distanceM)}
+                    </dt>
+                    <dd className="text-right tabular-nums text-[var(--foreground)]">
+                      {formatDuration(item.timeS)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <details className="w-full">
+                <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-sm font-medium text-[var(--foreground)]">
+                  <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                  {TEXT.otherDistances}
+                </summary>
+                <dl className="mt-1 grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+                  {estimate.times.map((item) => (
+                    <div key={item.distanceM} className="contents">
+                      <dt className="font-medium text-[var(--foreground)]">
+                        {distanceLabel(item.distanceM)}
+                      </dt>
+                      <dd className="text-right tabular-nums text-[var(--foreground)]">
+                        {formatDuration(item.timeS)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-[var(--muted-foreground)]">
+              {[...new Set(estimate.reasons)].map((code: InsightReasonCode) => (
+                <li key={code}>{TEXT.reasons[code]}</li>
               ))}
-            </dl>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {[...new Set(estimate.reasons)]
-                .map((code: InsightReasonCode) => TEXT.reasons[code])
-                .join(' ')}
-            </p>
+            </ul>
           </>
         )}
         <p className="text-sm text-[var(--muted-foreground)]">

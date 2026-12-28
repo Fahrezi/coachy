@@ -151,9 +151,30 @@ export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): 
     }
   }
 
+  function handleStepSelect(target: PlanUpdateStepId): void {
+    if (applyError) {
+      return;
+    }
+    if (target === 1 || target === 2) {
+      setApplyError(false);
+      setStep(target);
+      return;
+    }
+    if (preview === null || requirementsState !== 'ok') {
+      return;
+    }
+    if (target === 3) {
+      setStep(3);
+      return;
+    }
+    if (goalInput !== null) {
+      setStep(4);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4 text-[var(--foreground)]">
-      <WizardProgress step={step} />
+      <WizardProgress step={step} onSelect={handleStepSelect} />
 
       {step === 1 ? (
         <StepGoalType

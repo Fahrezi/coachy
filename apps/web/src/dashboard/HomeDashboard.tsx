@@ -12,6 +12,8 @@ import { DaySchedule } from './DaySchedule';
 import { ExpectedTimesCard } from './ExpectedTimesCard';
 import { buildExpectedTimes } from './expectedTimes';
 import { LastActivitySection } from './LastActivitySection';
+import { PlanEditorSheet } from './PlanEditorSheet';
+import { saveEditedPlan } from './planEdit';
 import { SessionActualSummary } from './SessionActualSummary';
 import { UpcomingSessions } from './UpcomingSessions';
 import { useDashboard } from './useDashboard';
@@ -32,15 +34,10 @@ export interface HomeDashboardProps {
   readonly services: AppServices;
 }
 
-function openPlanScreen(): void {
-  if (typeof window !== 'undefined') {
-    window.location.assign('/plan');
-  }
-}
-
 export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   const { status, snapshot, reload } = useDashboard(services);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   if (status === 'loading') {
@@ -75,12 +72,17 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
               (existingActivity !== null && review.activityId === existingActivity.id)),
         ) ?? null);
 
+  const editingSession =
+    editingSessionId === null
+      ? null
+      : (sessions.find((session) => session.id === editingSessionId) ?? null);
   const homeAdjustments = snapshot.adjustments.filter(
     (adjustment) =>
       adjustment.status === 'proposed' || adjustment.id === snapshot.undoableAdjustmentId,
   );
   const expectedTimes = buildExpectedTimes({
     profile: snapshot.profile,
+    goal: snapshot.goal,
     plan: snapshot.plan,
     activities: snapshot.activities,
     runReviews: snapshot.runReviews,
@@ -129,11 +131,12 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
       <ExpectedTimesCard
         estimate={expectedTimes.estimate}
         actualAvg={expectedTimes.actualAvg}
+        outlook={expectedTimes.outlook}
       />
       <UpcomingSessions
         plan={snapshot.plan}
         todayLocalDate={snapshot.today}
-        onEdit={openPlanScreen}
+        onEdit={setEditingSessionId}
       />
       <LastActivitySection activity={snapshot.lastActivity} review={snapshot.lastActivityReview} />
       <AdviceCardsSection
@@ -152,6 +155,19 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
         emptyText={TEXT.dashboard.adjustmentsEmpty}
         onChanged={reload}
       />
+      {snapshot.plan !== null && editingSession !== null ? (
+        <PlanEditorSheet
+          open
+          plan={snapshot.plan}
+          session={editingSession}
+          todayLocalDate={snapshot.today}
+          onClose={() => { setEditingSessionId(null); }}
+          onSave={async (nextPlan) => {
+            await saveEditedPlan(services, nextPlan);
+            reload();
+          }}
+        />
+      ) : null}
       {activeSession === null ? null : (
         <CompleteSessionSheet
           open

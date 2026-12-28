@@ -80,6 +80,7 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
   const { model } = state;
   const expectedTimes = buildExpectedTimes({
     profile: model.records.profile,
+    goal: model.records.goal,
     plan: model.records.plan,
     activities: model.records.activities,
     runReviews: model.records.runReviews,
@@ -101,6 +102,7 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
       <ExpectedTimesCard
         estimate={expectedTimes.estimate}
         actualAvg={expectedTimes.actualAvg}
+        outlook={expectedTimes.outlook}
       />
       <ReadinessSection model={model} />
       <FeltRpeSection model={model} />

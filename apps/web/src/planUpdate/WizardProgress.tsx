@@ -1,12 +1,18 @@
 import type { ReactElement } from 'react';
 
+import { Button } from '../components/ui/button';
 import { Progress } from '../components/ui/progress';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import type { PlanUpdateStepId } from './types';
 
 const STEP_KEYS = ['goal', 'condition', 'requirements', 'review'] as const;
 
-export function WizardProgress({ step }: { readonly step: PlanUpdateStepId }): ReactElement {
+export interface WizardProgressProps {
+  readonly step: PlanUpdateStepId;
+  readonly onSelect?: (step: PlanUpdateStepId) => void;
+}
+
+export function WizardProgress({ step, onSelect }: WizardProgressProps): ReactElement {
   const text = UI_TRANSLATION_EN.planUpdate;
   const label = text.steps[STEP_KEYS[step - 1] ?? 'goal'];
 
@@ -23,6 +29,25 @@ export function WizardProgress({ step }: { readonly step: PlanUpdateStepId }): R
         aria-valuemax={100}
         aria-valuenow={step * 25}
       />
+      {onSelect === undefined ? null : (
+        <ol className="flex flex-wrap gap-1" aria-label={text.progressLabel}>
+          {STEP_KEYS.map((key, index) => {
+            const target = (index + 1) as PlanUpdateStepId;
+            return (
+              <li key={key}>
+                <Button
+                  variant={target === step ? 'default' : 'secondary'}
+                  size="sm"
+                  aria-current={target === step ? 'step' : undefined}
+                  onClick={() => { onSelect(target); }}
+                >
+                  {text.steps[key]}
+                </Button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
   );
 }

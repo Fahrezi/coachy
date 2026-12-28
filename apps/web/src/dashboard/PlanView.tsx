@@ -10,6 +10,8 @@ import {
   type StrengthReview,
 } from '@coach/shared';
 
+import { canEditSession } from '../../../../packages/planner/src/index';
+import { Button } from '../components/ui/button';
 import type { SessionMatch, SessionStatus } from '../import/match';
 import { templateExercises } from '../reviews/strength/templates';
 import { formatDistanceKm, formatPace } from '../ui/formatters';
@@ -43,6 +45,8 @@ export interface PlanViewProps {
   readonly runReviews: readonly RunReview[];
   readonly strengthReviews: readonly StrengthReview[];
   readonly skipped: number;
+  readonly todayLocalDate?: string;
+  readonly onEditSession?: (session: PlannedSession) => void;
 }
 
 export function PlanView({
@@ -52,6 +56,8 @@ export function PlanView({
   runReviews,
   strengthReviews,
   skipped,
+  todayLocalDate = '',
+  onEditSession,
 }: PlanViewProps): ReactElement {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -143,6 +149,8 @@ export function PlanView({
                           activities={activities}
                           runReviews={runReviews}
                           strengthReviews={strengthReviews}
+                          canEdit={onEditSession !== undefined && canEditSession(session, todayLocalDate)}
+                          onEdit={onEditSession}
                         />
                       ) : null}
                     </li>
@@ -252,12 +260,16 @@ function SessionDetail({
   activities,
   runReviews,
   strengthReviews,
+  canEdit,
+  onEdit,
 }: {
   readonly session: PlannedSession;
   readonly match: SessionMatch | null;
   readonly activities: readonly Activity[];
   readonly runReviews: readonly RunReview[];
   readonly strengthReviews: readonly StrengthReview[];
+  readonly canEdit: boolean;
+  readonly onEdit?: (session: PlannedSession) => void;
 }): ReactElement {
   const isStrength = session.slot === 'strength';
   const runReview = isStrength ? null : liveRunReview(session, runReviews);
@@ -280,6 +292,16 @@ function SessionDetail({
           distance: formatDistanceKm(session.plannedDistanceM),
         })}
       </p>
+      {canEdit && onEdit !== undefined ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="w-fit"
+          onClick={() => { onEdit(session); }}
+        >
+          {TEXT.plan.editor.editAction}
+        </Button>
+      ) : null}
 
       <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.plan.targetsHeading}

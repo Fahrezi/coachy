@@ -47,6 +47,11 @@ export function StepReviewApply({ preview, goal, applyError }: StepReviewApplyPr
             label: TEXT.requirements.labels[preview.fitness.feasibility.label],
           })}
         </p>
+        {goal.bGoalTimeS === undefined ? null : (
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.review.backupGoalLine, { time: formatDuration(goal.bGoalTimeS) })}
+          </p>
+        )}
         <p className="text-sm text-[var(--muted-foreground)]">
           {formatUiText(TEXT.review.futureWeeks, { count: String(changed.length) })}
         </p>
@@ -60,17 +65,42 @@ export function StepReviewApply({ preview, goal, applyError }: StepReviewApplyPr
           <h3 className="text-base font-semibold text-[var(--foreground)]">
             {TEXT.review.changeListHeading}
           </h3>
-          <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+          <ul className="flex flex-col gap-2 text-sm text-[var(--muted-foreground)]">
             {changed.map((week) => (
-              <li key={week.weekNo}>
-                {week.sessions.length > 0
-                  ? formatUiText(TEXT.review.changedWeek, {
-                      week: String(week.weekNo),
-                      count: String(week.sessions.length),
-                    })
-                  : formatUiText(TEXT.review.changedWeekNoSessions, {
-                      week: String(week.weekNo),
-                    })}
+              <li key={week.weekNo} className="flex flex-col gap-1">
+                <span>
+                  {week.sessions.length > 0
+                    ? formatUiText(TEXT.review.changedWeek, {
+                        week: String(week.weekNo),
+                        count: String(week.sessions.length),
+                      })
+                    : formatUiText(TEXT.review.changedWeekNoSessions, {
+                        week: String(week.weekNo),
+                      })}
+                </span>
+                {week.sessions.map((session) => (
+                  <span key={session.sessionId} className="pl-3">
+                    {session.change === 'added' && session.after !== null
+                      ? formatUiText(TEXT.review.sessionAdded, {
+                          date: session.after.date,
+                          title: session.after.title,
+                          distance: formatDistanceKm(session.after.plannedDistanceM),
+                        })
+                      : session.change === 'removed' && session.before !== null
+                        ? formatUiText(TEXT.review.sessionRemoved, {
+                            date: session.before.date,
+                            title: session.before.title,
+                            distance: formatDistanceKm(session.before.plannedDistanceM),
+                          })
+                        : session.change === 'changed' && session.after !== null
+                          ? formatUiText(TEXT.review.sessionChanged, {
+                              date: session.after.date,
+                              title: session.after.title,
+                              fields: session.changedFields.join(', '),
+                            })
+                          : null}
+                  </span>
+                ))}
               </li>
             ))}
           </ul>

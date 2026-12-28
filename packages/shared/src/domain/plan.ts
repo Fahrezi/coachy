@@ -50,6 +50,9 @@ const MAX_SESSIONS_PER_WEEK = 14;
 /** Largest planned weekly volume accepted, in kilometers. */
 const MAX_PLANNED_KM = 500;
 
+/** Most manually edited session ids recorded on one plan (two years at 14 sessions/week). */
+const MAX_EDITED_SESSION_IDS = 1_456;
+
 /** Longest template id and input hash accepted. */
 const MAX_TEMPLATE_ID_LENGTH = 100;
 const MAX_INPUT_HASH_LENGTH = 128;
@@ -134,6 +137,8 @@ export const planSchema = z.strictObject({
   version: z.number().int().gte(1),
   inputHash: z.string().min(1).max(MAX_INPUT_HASH_LENGTH),
   weeks: z.array(planWeekSchema).min(1).max(MAX_WEEKS),
+  /** Optional marker for sessions manually edited by the owner (survives regeneration). */
+  editedSessionIds: z.array(ulidSchema).max(MAX_EDITED_SESSION_IDS).optional(),
 });
 
 /** A validated plan record. */

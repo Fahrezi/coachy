@@ -69,6 +69,13 @@ export function StepRequirements({ preview, state, goal }: StepRequirementsProps
                 })}
               </p>
             )}
+            {goal?.bGoalTimeS === undefined ? null : (
+              <p className="text-sm text-[var(--muted-foreground)]">
+                {formatUiText(TEXT.requirements.backupGoal, {
+                  time: formatDuration(goal.bGoalTimeS),
+                })}
+              </p>
+            )}
             <p className="text-sm text-[var(--muted-foreground)]">
               {formatUiText(TEXT.requirements.goalVdot, {
                 value: formatNumber(preview.fitness.feasibility.goalVdot, 1),

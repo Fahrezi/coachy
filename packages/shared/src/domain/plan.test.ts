@@ -582,6 +582,7 @@ describe('planSchema (REQ-F05-6, AC-F05-4, AC-F05-7)', () => {
     expect(Object.keys(planSchema.shape).sort()).toEqual([
       'createdAt',
       'deletedAt',
+      'editedSessionIds',
       'id',
       'inputHash',
       'schemaVersion',

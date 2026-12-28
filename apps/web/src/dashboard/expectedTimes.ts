@@ -1,17 +1,22 @@
 import {
+  buildRaceOutlook,
   estimateRaceTimes,
   selectBaselineVdot,
   summarizeActuals,
   type PlanActual,
+  type RaceOutlook,
   type RaceTimeEstimate,
 } from '@coach/fitness';
 import type {
   Activity,
   FitnessProfile,
+  Goal,
   Plan,
   RunReview,
   StrengthReview,
 } from '@coach/shared';
+
+import { weeksAvailableFor } from '../onboarding/dates';
 
 /**
  * Build the display-only expected-times data for Home and Trends from validated records.
@@ -21,6 +26,7 @@ import type {
  */
 export interface ExpectedTimesSource {
   readonly profile: FitnessProfile | null;
+  readonly goal: Goal | null;
   readonly plan: Plan | null;
   readonly activities: readonly Activity[];
   readonly runReviews: readonly RunReview[];
@@ -31,9 +37,10 @@ export interface ExpectedTimesSource {
 export interface ExpectedTimesView {
   readonly estimate: RaceTimeEstimate | null;
   readonly actualAvg: PlanActual | null;
+  readonly outlook: RaceOutlook | null;
 }
 
-const EMPTY: ExpectedTimesView = { estimate: null, actualAvg: null };
+const EMPTY: ExpectedTimesView = { estimate: null, actualAvg: null, outlook: null };
 
 export function buildExpectedTimes(source: ExpectedTimesSource): ExpectedTimesView {
   let actualSummary;
@@ -60,7 +67,7 @@ export function buildExpectedTimes(source: ExpectedTimesSource): ExpectedTimesVi
   }
 
   if (baseline === null) {
-    return { estimate: null, actualAvg: actualSummary.planAvg };
+    return { estimate: null, actualAvg: actualSummary.planAvg, outlook: null };
   }
 
   let estimate: RaceTimeEstimate | null = null;
@@ -79,5 +86,27 @@ export function buildExpectedTimes(source: ExpectedTimesSource): ExpectedTimesVi
     estimate = null;
   }
 
-  return { estimate, actualAvg: actualSummary.planAvg };
+  let outlook: RaceOutlook | null = null;
+
+  if (source.profile !== null && source.goal !== null && source.today !== '') {
+    try {
+      const weeksAvailable = weeksAvailableFor(source.today, source.goal.raceDate);
+
+      if (weeksAvailable > 0) {
+        outlook = buildRaceOutlook({
+          profile: source.profile,
+          goal: source.goal,
+          weeksAvailable,
+          today: source.today,
+          actualSummaries: actualSummary,
+          runReviews: source.runReviews,
+          strengthReviews: source.strengthReviews,
+        });
+      }
+    } catch {
+      outlook = null;
+    }
+  }
+
+  return { estimate, actualAvg: actualSummary.planAvg, outlook };
 }

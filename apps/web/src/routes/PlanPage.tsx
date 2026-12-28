@@ -5,8 +5,11 @@ import { useOptionalAppServices, type AppServices } from '../app/services';
 import { AppLink } from '../components/AppLink';
 import { Button } from '../components/ui/button';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
+import { PlanEditorSheet } from '../dashboard/PlanEditorSheet';
 import { PlanView } from '../dashboard/PlanView';
 import { loadPlanRecords, type PlanRecords } from '../dashboard/records';
+import { localToday } from '../onboarding/dates';
+import { saveEditedPlan } from '../dashboard/planEdit';
 import { deriveLocalDate } from '../import/activity';
 import { ImportPanel, selectPlan } from '../import/ImportPanel';
 import { matchActivities, type SessionMatch } from '../import/match';
@@ -96,6 +99,7 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
   const { store, now: storeNow, timeZone: storeZone } = useImportServices();
   const [state, setState] = useState<PlanState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,6 +156,13 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
     setReloadKey((key) => key + 1);
   }
 
+  const todayLocalDate =
+    appServices === null ? deriveLocalDate(storeNow(), storeZone) : localToday(appServices);
+  const editingSession =
+    state.status === 'ready' && state.data.records.plan !== null && editingSessionId !== null
+      ? (state.data.records.plan.weeks.flatMap((week) => week.sessions).find((session) => session.id === editingSessionId) ?? null)
+      : null;
+
   return (
     <>
       {state.status === 'loading' ? <LoadingLine /> : null}
@@ -171,7 +182,22 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
             runReviews={state.data.records.runReviews}
             strengthReviews={state.data.records.strengthReviews}
             skipped={state.data.records.skipped}
+            todayLocalDate={todayLocalDate}
+            onEditSession={appServices === null ? undefined : (session) => { setEditingSessionId(session.id); }}
           />
+          {state.data.records.plan !== null && editingSession !== null && appServices !== null ? (
+            <PlanEditorSheet
+              open
+              plan={state.data.records.plan}
+              session={editingSession}
+              todayLocalDate={todayLocalDate}
+              onClose={() => { setEditingSessionId(null); }}
+              onSave={async (nextPlan) => {
+                await saveEditedPlan(appServices, nextPlan);
+                setReloadKey((key) => key + 1);
+              }}
+            />
+          ) : null}
           {state.data.records.plan === null ? null : (
             <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] p-4">
               <IcsDownloadButton services={appServices} />
