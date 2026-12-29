@@ -60,3 +60,26 @@ Base commit: `7aea0e4`
   owns them.
 - Next: Phase C2 — full feature-screen shadcn migration + copy/colour cleanup + guard re-pin
   pass. Awaiting owner approval.
+- Phase B carryover owner gate: APPROVED by owner (2026-12-29, "I approve this phase, go to next
+  phase"). Phase C2 in progress.
+
+## Phase C2 — COMPLETE (2026-12-29, awaiting owner approval)
+
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-c2-report.md`.
+- Colour/dark cleanup: removed all redundant var-based `dark:` utility pairs (43 files), replaced
+  remaining Tailwind palette colours with semantic tokens (PlanView statuses, TrendsScreen
+  readiness, import error lines), removed duplicated warning utility.
+- Copy cleanup: removed every middle-dot meta string from translation and components (plan week
+  meta lines, session row, upcoming sessions, strength planned/recent lines, actual summary rows
+  restructured into labelled lines, match summary and preview lap commas, trends pain/readiness
+  lines, next-session label).
+- Shadcn migration: `states`, `ChartFrame`, `IcsDownloadButton`, `LoadDemoDataButton`,
+  `LoadDemoProfileStub`, `AdjustmentsSection`, `ScaleRow`, `ChipGroup`, `NoteField`, `PainBlock`,
+  `PlanView` rows, `SettingsPage`, `ManualEntryForm`, `PreviewForm`, `ImportPanel`,
+  `OnboardingWizard`, `ActivityDetail`, `WeekStrip` moved to `Button`/`Input`/`Textarea`/`Label`/
+  `Card`; native radio/checkbox/range/select controls kept where needed.
+- Verification: root vitest 223 files / 3340 tests passed; typecheck 8 Done; lint 0; web build
+  passed; sloplint 0 FAIL/0 WARN on 51/53 changed files (2 wrapper files with no interactive
+  markup report 26a/26b false positives after control extraction).
+- Remaining: Fitness/onboarding review screens + legacy guard re-pin pass (recorded in report).
+- Next: stop for owner review of Phase C2. Awaiting owner approval.

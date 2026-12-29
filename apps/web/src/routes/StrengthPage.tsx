@@ -39,7 +39,7 @@ export default function StrengthPage({ services }: StrengthPageProps = {}): Reac
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h1 className="text-2xl font-semibold text-[var(--foreground)]">
         {UI_TRANSLATION_EN.nav.strength}
       </h1>
       {resolved === null ? (

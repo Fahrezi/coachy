@@ -304,7 +304,6 @@ describe('AppShell', () => {
     const root = container.querySelector('div');
     expect(root?.className).toContain('bg-[var(--background)]');
     expect(root?.className).toContain('text-[var(--foreground)]');
-    expect(root?.className).toContain('dark:bg-[var(--background)]');
     expect(screen.getByRole('main').className).toContain('max-w-3xl');
     expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[\d{3,}px\]/);
     expect(container.innerHTML).not.toMatch(/bg-orange-50|bg-slate-900|text-slate-700/);

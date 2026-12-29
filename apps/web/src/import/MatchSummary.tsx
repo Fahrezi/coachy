@@ -43,7 +43,10 @@ export function MatchSummary({ matches }: MatchSummaryProps): ReactElement {
           key={match.plannedSessionId}
           className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between"
         >
-          <span className="text-[var(--foreground)]">{`${match.date} · ${match.title}`}</span>
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-[var(--foreground)]">{match.title}</span>
+            <span className="text-xs text-[var(--muted-foreground)]">{match.date}</span>
+          </span>
           <span className="text-[var(--muted-foreground)]">{detailText(match)}</span>
         </li>
       ))}
@@ -52,7 +55,7 @@ export function MatchSummary({ matches }: MatchSummaryProps): ReactElement {
 }
 
 /**
- * `Done · 10.00 km planned · 7.00 km matched (70%)`.
+ * `Done, 10.00 km planned, 7.00 km matched (70%)`.
  *
  * The matched distance and the percentage come from the ratio, so the row can never disagree with
  * the status it is shown beside. The percentage is floored: a 69.99 % session is `Partial` and is
@@ -66,7 +69,7 @@ function detailText(match: SessionMatch): string {
     parts.push(`(${String(Math.floor(match.ratio * 100))}%)`);
   }
 
-  return parts.join(' · ');
+  return parts.join(', ');
 }
 
 /** Units are formatted here and only here (AGENTS.md): the model keeps meters. */

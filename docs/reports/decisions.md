@@ -7417,3 +7417,30 @@ The owner approved the 2026-12-27 UI/UX audit and rework plan
 - **Regenerate future weeks:** `regenerateFutureWeeks` preserves manually edited future sessions
   (`editedSessionIds`) in the regenerated week containing their date, drops edits whose date
   falls outside a shortened plan, keeps frozen weeks byte-identical and carries the kept marker.
+
+## DR-144: UI/UX Phase C2 — semantic-only theming, copy cleanup and shadcn form migration
+
+- **Dark-mode pairing cleanup:** all var-based `dark:<utility>-[var(...)]` classes were removed
+  from production UI source; dark mode follows the `[data-theme='dark']` token block only. Tests
+  that asserted the redundant `dark:` literals now assert the semantic token class instead
+  (`states`, `ChartFrame`, `IcsDownloadButton`, `LoadDemoDataButton`, `SettingsPage`,
+  `AppShell`).
+- **Palette cleanup:** remaining Tailwind palette colours were replaced by semantic tokens:
+  `PlanView` status tones (`--success`, `--warning`, `--danger`, `--muted-foreground`),
+  `TrendsScreen` readiness tones, and the import error lines (`--danger`).
+- **Copy cleanup:** middle-dot meta strings were removed from translation keys and components.
+  `nextSessionLabel` uses a colon; `linkedActivityLine`, `plannedDate`, `recentLine`,
+  `painGroupHeading`, `painEntryLine`, `readinessCheckpointLine` use commas; the unused
+  `sessionButton` and `upcomingLine` keys are removed. `SessionActualSummary` rows render title,
+  duration, pace, delta and distance as labelled lines (`actualSummaryDurationLine`,
+  `actualSummaryPaceLine`, `actualSummaryPaceNoTargetLine`); `PlanView` week meta is separate
+  lines and the session row / `UpcomingSessions` show date and title separately; `MatchSummary`
+  detail and `PreviewForm` lap lines use commas. No behaviour changed; tests were re-pinned to
+  the new copy.
+- **Shadcn primitive migration:** `ui/states.tsx`, `ui/ChartFrame.tsx`, `IcsDownloadButton`,
+  `LoadDemoDataButton`, `LoadDemoProfileStub`, `AdjustmentsSection`, `ScaleRow`, `ChipGroup`,
+  `NoteField`, `PainBlock`, `PlanView` rows, `SettingsPage`, `ManualEntryForm`, `PreviewForm`,
+  `ImportPanel`, `OnboardingWizard`, `ActivityDetail` and `WeekStrip` now use shadcn
+  `Button`/`Input`/`Textarea`/`Label`/`Card`; native radio, checkbox, range and select controls
+  remain where their semantics are needed. Showcase files keep the focus-visible/active/disabled
+  utilities visible for the Hallmark sloplint contract (the shared primitives own the styling).

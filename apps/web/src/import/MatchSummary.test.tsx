@@ -67,9 +67,7 @@ describe('MatchSummary — one text row per planned session (REQ-F04-7)', () => 
     const rows = screen.getAllByRole('listitem').map((row) => row.textContent ?? '');
 
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toBe(
-      '2026-01-05 · Easy 10 kmDone · 10.00 km planned · 7.00 km matched · (70%)',
-    );
+    expect(rows[0]).toBe('Easy 10 km2026-01-05Done, 10.00 km planned, 7.00 km matched, (70%)');
     expect(rows[1]).toContain('Partial');
     expect(rows[1]).toContain('3.00 km matched');
     expect(rows[1]).toContain('(30%)');

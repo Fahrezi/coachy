@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { mondayOfWeek, type Plan, type PlannedSession } from '@coach/shared';
 
+import { Button } from '../components/ui/button';
 import { cn } from '../lib/utils';
 import { addDaysLocalDate } from '../onboarding/dates';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -124,8 +125,8 @@ export function WeekStrip({
 
           return (
             <li key={date}>
-              <button
-                type="button"
+              <Button
+                variant="outline"
                 aria-label={accessibleLabel}
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
@@ -133,7 +134,7 @@ export function WeekStrip({
                   onSelectDate(date);
                 }}
                 className={cn(
-                  'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1 text-center transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+                  'flex min-h-11 w-full min-w-11 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center',
                   isSelected
                     ? 'border-[var(--primary-strong)] bg-[var(--accent)] text-[var(--accent-foreground)]'
                     : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]',
@@ -153,7 +154,7 @@ export function WeekStrip({
                 >
                   {hints.get(date) ?? '\u00a0'}
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}

@@ -62,7 +62,7 @@ describe('TodaySessionCard', () => {
     );
 
     expect(screen.getByText(TEXT.noSessionToday)).toBeTruthy();
-    expect(screen.getByText('Next session · 2026-12-09')).toBeTruthy();
+    expect(screen.getByText('Next session: 2026-12-09')).toBeTruthy();
     expect(screen.getByText('Intervals')).toBeTruthy();
     expect(screen.queryByText('Easy shakeout')).toBeNull();
     expect(screen.queryByText('Long run')).toBeNull();

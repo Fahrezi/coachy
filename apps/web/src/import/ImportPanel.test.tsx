@@ -244,7 +244,7 @@ describe('ImportPanel preview and save', () => {
     );
     expect((screen.getByLabelText('Elevation gain (m)') as HTMLInputElement).value).toBe('40');
     expect((screen.getByLabelText('Pain flag') as HTMLInputElement).checked).toBe(false);
-    expect(screen.getByText(/1\. 1\.00 km · 6:00 · 150 bpm/)).toBeTruthy();
+    expect(screen.getByText(/1\. 1\.00 km, 6:00, 150 bpm/)).toBeTruthy();
   });
 
   it('writes exactly one schema-valid record with the detected source and the file digest', async () => {

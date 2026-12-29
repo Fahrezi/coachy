@@ -584,7 +584,7 @@ describe('SettingsPage — Demo data section (F02, AC-F02-1, AC-F02-5)', () => {
     expect(button.textContent).toBe('Load demo data');
     expect(button.getAttribute('type')).toBe('button');
     expect(button.className).toContain('min-h-11');
-    expect(button.className).toContain('dark:');
+    expect(button.className).toContain('border-[var(--input)]');
     // The section starts idle: no demo status line and no demo data read before the first click.
     expect(screen.queryByText(DEMO_STATUS)).toBeNull();
     expect(screen.queryByText(TEXT.demoDataConfirm)).toBeNull();

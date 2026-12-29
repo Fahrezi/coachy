@@ -73,12 +73,7 @@ describe('AppShell mobile shell (375 px)', () => {
     const container = renderShell();
 
     expect(classes(container.querySelector('div'))).toEqual(
-      expect.arrayContaining([
-        'min-h-dvh',
-        'bg-[var(--background)]',
-        'text-[var(--foreground)]',
-        'dark:bg-[var(--background)]',
-      ]),
+      expect.arrayContaining(['min-h-dvh', 'bg-[var(--background)]', 'text-[var(--foreground)]']),
     );
     const withoutSvgNamespace = container.innerHTML.replace(
       /xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,

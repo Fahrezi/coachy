@@ -49,7 +49,7 @@ export function UpcomingSessions({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)]">
         {TEXT.dashboard.upcomingHeading}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -59,13 +59,9 @@ export function UpcomingSessions({
             className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-wrap items-center justify-between gap-2 p-3"
           >
             <div className="flex flex-col gap-1">
-              <p className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
-                {formatUiText(TEXT.dashboard.upcomingLine, {
-                  date: session.date,
-                  title: session.title,
-                })}
-              </p>
-              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+              <p className="text-sm text-[var(--muted-foreground)]">{session.date}</p>
+              <p className="text-base font-semibold text-[var(--foreground)]">{session.title}</p>
+              <p className="text-sm text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionDistance, {
                   distance: formatDistanceKm(session.plannedDistanceM, units),
                 })}

@@ -167,9 +167,11 @@ describe('LoadDemoDataButton — section, label and honest copy (REQ-F02-1, REQ-
 
     const heading = screen.getByRole('heading', { level: 2, name: TEXT.demoDataHeading });
     expect(heading.textContent).toBe('Demo data');
-    expect(heading.className).toContain('dark:');
+    expect(heading.className).toContain('text-[var(--foreground)]');
     expect(screen.getByText(TEXT.demoDataIntro)).toBeTruthy();
-    expect(screen.getByText(TEXT.demoDataIntro).className).toContain('dark:');
+    expect(screen.getByText(TEXT.demoDataIntro).className).toContain(
+      'text-[var(--muted-foreground)]',
+    );
     expect(TEXT.demoDataIntro).toContain('12 weeks');
     expect(TEXT.demoDataIntro).toContain('nothing leaves the device');
 
@@ -190,7 +192,7 @@ describe('LoadDemoDataButton — section, label and honest copy (REQ-F02-1, REQ-
     expect(button.className).toContain('min-h-11');
     expect(button.className).toContain('w-full');
     expect(button.className).toContain('sm:w-auto');
-    expect(button.className).toContain('dark:');
+    expect(button.className).toContain('border-[var(--input)]');
     button.focus();
     expect(document.activeElement).toBe(button);
 
@@ -206,7 +208,6 @@ describe('LoadDemoDataButton — section, label and honest copy (REQ-F02-1, REQ-
       expect(control.getAttribute('tabindex')).not.toBe('-1');
     }
     for (const element of Array.from(container.querySelectorAll<HTMLElement>('button'))) {
-      expect(element.className).toContain('dark:');
       expect(element.className).toContain('min-h-11');
     }
   });
@@ -314,8 +315,10 @@ describe('LoadDemoDataButton — the two-step confirm on a non-empty store (REQ-
     for (const element of [confirm, cancel]) {
       expect(element.getAttribute('type')).toBe('button');
       expect(element.className).toContain('min-h-11');
-      expect(element.className).toContain('dark:');
+      expect(element.className).toContain('border');
     }
+    expect(confirm.className).toContain('border-[var(--warning-border)]');
+    expect(cancel.className).toContain('border-[var(--input)]');
     expect(memory.writes).toHaveLength(0);
     expect(memory.rows.get('settings')?.get(EXISTING_RECORD.id)).toStrictEqual(EXISTING_RECORD);
 

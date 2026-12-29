@@ -105,11 +105,11 @@ describe('StrengthLog (REQ-F04-4)', () => {
 
     const link = screen.getByRole('link', { name: 'Open strength session' });
     expect(link.getAttribute('href')).toBe(`/reviews?strength=${SESSION_ID}`);
-    expect(screen.getByText('2026-12-02 · Strength A')).toBeTruthy();
+    expect(screen.getByText('2026-12-02, Strength A')).toBeTruthy();
 
     expect(screen.getByText('Felt strength: Strong (4)')).toBeTruthy();
     expect(screen.getByText('RPE: 7')).toBeTruthy();
-    expect(screen.getByText('2026-12-02 · Template B')).toBeTruthy();
+    expect(screen.getByText('2026-12-02, Template B')).toBeTruthy();
 
     // No second strength form: the screen has no editable controls.
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);

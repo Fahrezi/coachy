@@ -42,15 +42,13 @@ function DiffRowItem({
 
   return (
     <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-2">
-      <span className="text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
-        {label}
-      </span>
+      <span className="text-sm font-medium text-[var(--foreground)]">{label}</span>
       {row.field === 'session' ? (
-        <span className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        <span className="text-sm text-[var(--muted-foreground)]">
           {row.before === null ? TEXT.engine.sessionAdded : TEXT.engine.sessionRemoved}
         </span>
       ) : (
-        <span className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        <span className="text-sm text-[var(--muted-foreground)]">
           {formatUiText(TEXT.engine.diffField, {
             field: diffFieldLabel(row.field),
             before: rowValue(row.field, row.before, units),
@@ -74,20 +72,15 @@ export function DiffRows({ adjustment, diff }: DiffRowsProps): ReactElement | nu
 
     return (
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-          {TEXT.engine.noPlanChange}
-        </p>
+        <p className="text-sm text-[var(--muted-foreground)]">{TEXT.engine.noPlanChange}</p>
         {params.length === 0 ? null : (
           <>
-            <p className="text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+            <p className="text-sm font-medium text-[var(--foreground)]">
               {TEXT.engine.paramsHeading}
             </p>
             <ul className="flex flex-col gap-1">
               {params.map((param) => (
-                <li
-                  key={param.key}
-                  className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
-                >
+                <li key={param.key} className="text-sm text-[var(--muted-foreground)]">
                   {formatUiText(TEXT.engine.paramLine, { key: param.key, value: param.value })}
                 </li>
               ))}
@@ -102,9 +95,7 @@ export function DiffRows({ adjustment, diff }: DiffRowsProps): ReactElement | nu
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
-        {TEXT.engine.diffHeading}
-      </p>
+      <p className="text-sm font-medium text-[var(--foreground)]">{TEXT.engine.diffHeading}</p>
       <ul className="flex flex-col gap-1">
         {rows.map((row) => (
           <DiffRowItem key={row.key} row={row} units={units} />

@@ -77,13 +77,13 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
   return (
     <div className="flex flex-col gap-4">
       {records.skipped > 0 ? (
-        <p role="status" className="text-sm text-[var(--warning)] text-[var(--warning)]">
+        <p role="status" className="text-sm text-[var(--warning)]">
           {TEXT.strengthLog.malformed}
         </p>
       ) : null}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)]">
           {TEXT.strengthLog.templatesHeading}
         </h2>
         {STRENGTH_TEMPLATE_IDS.map((template) => (
@@ -91,23 +91,24 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
             key={template}
             className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
           >
-            <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+            <h3 className="text-base font-semibold text-[var(--foreground)]">
               {formatUiText(TEXT.strengthLog.templateHeading, {
                 template: STRENGTH_TEMPLATES[template].template,
               })}
             </h3>
-            <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+            <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
               {templateExercises(template).map((exercise) => (
                 <li key={exercise.exerciseId} className="flex flex-col">
-                  <span className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+                  <span className="font-medium text-[var(--foreground)]">
                     {formatUiText(TEXT.strengthLog.exerciseLine, { name: exercise.name })}
                   </span>
                   <span>
                     {formatUiText(TEXT.strengthLog.exercisePlanned, {
                       sets: String(exercise.plannedSets),
                       reps: String(exercise.plannedReps),
-                    })}{' '}
-                    ·{' '}
+                    })}
+                  </span>
+                  <span>
                     {exercise.plannedWeightKg === null
                       ? TEXT.strengthLog.weightNotSet
                       : formatUiText(TEXT.strengthLog.plannedWeight, {
@@ -122,15 +123,13 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)]">
           {TEXT.strengthLog.plannedHeading}
         </h2>
         {records.plan === null ? (
-          <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-            {TEXT.strengthLog.noPlan}
-          </p>
+          <p className="text-base text-[var(--muted-foreground)]">{TEXT.strengthLog.noPlan}</p>
         ) : plannedSessions.length === 0 ? (
-          <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+          <p className="text-base text-[var(--muted-foreground)]">
             {TEXT.strengthLog.plannedEmpty}
           </p>
         ) : (
@@ -140,7 +139,7 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
                 key={session.id}
                 className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)]"
               >
-                <span className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+                <span className="font-medium text-[var(--foreground)]">
                   {formatUiText(TEXT.strengthLog.plannedDate, {
                     date: session.date,
                     title: session.title,
@@ -166,13 +165,11 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)]">
           {TEXT.strengthLog.recentHeading}
         </h2>
         {recent.length === 0 ? (
-          <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-            {TEXT.strengthLog.recentEmpty}
-          </p>
+          <p className="text-base text-[var(--muted-foreground)]">{TEXT.strengthLog.recentEmpty}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {recent.map((review) => {
@@ -184,7 +181,7 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
                   key={review.id}
                   className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)]"
                 >
-                  <span className="font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+                  <span className="font-medium text-[var(--foreground)]">
                     {formatUiText(TEXT.strengthLog.recentLine, {
                       date: review.date,
                       template: review.template,

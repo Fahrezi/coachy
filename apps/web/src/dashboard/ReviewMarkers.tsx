@@ -152,7 +152,7 @@ export function ReviewMarkers({ fields }: ReviewMarkersProps): ReactElement | nu
   }
 
   return (
-    <div className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+    <div className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
       {word === null || fields.feltStrength === null ? null : (
         <p>
           {formatUiText(TEXT.reviewMarkers.feltStrength, {

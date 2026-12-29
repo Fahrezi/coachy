@@ -35,7 +35,7 @@ describe('ChartFrame contract (REQ-F01-8)', () => {
     expect(screen.queryByRole('group')).toBeNull();
   });
 
-  it('uses dark: classes, no animation and no fixed width above 320 px', () => {
+  it('uses token classes, no animation and no fixed width above 320 px', () => {
     const { container } = render(
       <ChartFrame title="Pace" ariaLabel="Pace chart" summary="Pace is stable.">
         <circle cx="10" cy="10" r="4" />
@@ -43,7 +43,7 @@ describe('ChartFrame contract (REQ-F01-8)', () => {
     );
 
     const figure = container.querySelector('figure');
-    expect(figure?.className).toContain('dark:');
+    expect(figure?.className).toContain('bg-[var(--card)]');
     expect(figure?.className).not.toMatch(/animate-/);
     expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[(\d+)px\]/);
     expect(container.innerHTML).not.toMatch(/style=/);

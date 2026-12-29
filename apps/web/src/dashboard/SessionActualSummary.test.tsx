@@ -27,14 +27,22 @@ function linkedActivity(movingTimeS: number) {
   });
 }
 
-function rowText(actualDuration: string, actualPace: string, plannedPace: string, delta: string) {
-  return formatUiText(TEXT.actualSummaryLine, {
-    title: 'Easy shakeout',
-    actualDuration,
-    actualPace,
-    plannedPace,
-    delta,
-  });
+function expectRow(
+  actualDuration: string,
+  actualPace: string,
+  plannedPace: string,
+  delta?: string,
+) {
+  expect(screen.getByText('Easy shakeout')).toBeTruthy();
+  expect(
+    screen.getByText(formatUiText(TEXT.actualSummaryDurationLine, { duration: actualDuration })),
+  ).toBeTruthy();
+  expect(
+    screen.getByText(formatUiText(TEXT.actualSummaryPaceLine, { actualPace, plannedPace })),
+  ).toBeTruthy();
+  if (delta !== undefined) {
+    expect(screen.getByText(delta)).toBeTruthy();
+  }
 }
 
 describe('SessionActualSummary', () => {
@@ -48,11 +56,7 @@ describe('SessionActualSummary', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.actualSummaryHeading })).toBeTruthy();
-    expect(
-      screen.getByText(
-        rowText('30:00', '5:00', '6:00', formatUiText(TEXT.deltaFaster, { seconds: '60' })),
-      ),
-    ).toBeTruthy();
+    expectRow('30:00', '5:00', '6:00', formatUiText(TEXT.deltaFaster, { seconds: '60' }));
   });
 
   it('shows a slower completed session against its planned target', () => {
@@ -64,11 +68,7 @@ describe('SessionActualSummary', () => {
       />,
     );
 
-    expect(
-      screen.getByText(
-        rowText('42:00', '7:00', '6:00', formatUiText(TEXT.deltaSlower, { seconds: '60' })),
-      ),
-    ).toBeTruthy();
+    expectRow('42:00', '7:00', '6:00', formatUiText(TEXT.deltaSlower, { seconds: '60' }));
   });
 
   it('shows an on-target session when the actual pace matches the planned target', () => {
@@ -80,7 +80,7 @@ describe('SessionActualSummary', () => {
       />,
     );
 
-    expect(screen.getByText(rowText('36:00', '6:00', '6:00', TEXT.deltaOnTarget))).toBeTruthy();
+    expectRow('36:00', '6:00', '6:00', TEXT.deltaOnTarget);
   });
 
   it('hides itself when there is no plan or no completed session', () => {
@@ -121,14 +121,12 @@ describe('SessionActualSummary', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.actualSummaryHeading })).toBeTruthy();
+    expect(screen.getByText('Easy shakeout')).toBeTruthy();
     expect(
-      screen.getByText(
-        formatUiText(TEXT.actualSummaryNoTargetLine, {
-          title: 'Easy shakeout',
-          actualDuration: '30:00',
-          actualPace: '5:00',
-        }),
-      ),
+      screen.getByText(formatUiText(TEXT.actualSummaryDurationLine, { duration: '30:00' })),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(formatUiText(TEXT.actualSummaryPaceNoTargetLine, { actualPace: '5:00' })),
     ).toBeTruthy();
   });
 

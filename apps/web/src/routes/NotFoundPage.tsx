@@ -8,7 +8,7 @@ export default function NotFoundPage(): ReactElement {
       <h1 className="text-2xl font-semibold text-[var(--foreground)]">
         {UI_TRANSLATION_EN.common.notFoundHeading}
       </h1>
-      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+      <p className="text-base text-[var(--muted-foreground)]">
         {UI_TRANSLATION_EN.common.notFoundBody}
       </p>
     </section>

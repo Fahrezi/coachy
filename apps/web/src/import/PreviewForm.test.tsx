@@ -103,7 +103,7 @@ describe('PreviewForm fields', () => {
     expect((screen.getByLabelText('Distance (km)') as HTMLInputElement).value).toBe('5.00');
     expect((screen.getByLabelText('RPE (1-10)') as HTMLInputElement).value).toBe('');
     expect(screen.getByText('Laps (read-only)')).toBeTruthy();
-    expect(screen.getByText(/1\. 1\.00 km · 6:00 · 150 bpm/)).toBeTruthy();
+    expect(screen.getByText(/1\. 1\.00 km, 6:00, 150 bpm/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
   });
 

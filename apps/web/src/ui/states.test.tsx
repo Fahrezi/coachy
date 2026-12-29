@@ -9,12 +9,12 @@ afterEach(() => {
 });
 
 describe('state primitives (REQ-F01-8)', () => {
-  it('LoadingLine renders the default translation string as a status with dark classes', () => {
+  it('LoadingLine renders the default translation string as a status with token styling', () => {
     render(<LoadingLine />);
 
     const line = screen.getByRole('status');
     expect(line.textContent).toBe(UI_TRANSLATION_EN.states.loading);
-    expect(line.className).toContain('dark:');
+    expect(line.className).toContain('text-[var(--muted-foreground)]');
   });
 
   it('LoadingLine and EmptyLine accept their own text, rendered as text', () => {
@@ -37,7 +37,7 @@ describe('state primitives (REQ-F01-8)', () => {
     expect(screen.getByText(UI_TRANSLATION_EN.states.error)).toBeTruthy();
     const retry = screen.getByRole('button', { name: UI_TRANSLATION_EN.states.retry });
     expect(retry.className).toContain('min-h-11');
-    expect(retry.className).toContain('dark:');
+    expect(retry.className).toContain('border-[var(--input)]');
 
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);

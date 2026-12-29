@@ -153,15 +153,10 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
       className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]"
     >
       <h2 className="text-lg font-semibold">{TEXT.weeklyReview.heading}</h2>
-      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-        {TEXT.weeklyReview.intro}
-      </p>
+      <p className="text-sm text-[var(--muted-foreground)]">{TEXT.weeklyReview.intro}</p>
 
       {saved ? (
-        <p
-          role="status"
-          className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
-        >
+        <p role="status" className="text-base text-[var(--muted-foreground)]">
           {TEXT.weeklyReview.saved}
         </p>
       ) : (
@@ -233,10 +228,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
                 setNote(event.target.value.slice(0, NOTE_MAX));
               }}
             />
-            <p
-              id="weekly-note-hint"
-              className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
-            >
+            <p id="weekly-note-hint" className="text-sm text-[var(--muted-foreground)]">
               {formatUiText(TEXT.weeklyReview.noteHint, { max: String(NOTE_MAX) })}
             </p>
           </div>
@@ -264,7 +256,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
           </div>
 
           {error === null ? null : (
-            <p role="alert" className="text-sm text-[var(--warning)] text-[var(--warning)]">
+            <p role="alert" className="text-sm text-[var(--warning)]">
               {error === 'required'
                 ? TEXT.weeklyReview.errorRequired
                 : error === 'schema'

@@ -34,7 +34,7 @@ export function AdviceCardsSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)]">
         {TEXT.dashboard.adviceHeading}
       </h2>
       {engineFailed ? (
@@ -53,18 +53,14 @@ export function AdviceCardsSection({
                 key={record.id}
                 className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
               >
-                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)]">
                   <span aria-hidden="true">{severityIcon(record.severity)}</span>
                   <span>{severityWord(record.severity)}</span>
-                  <span className="text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-                    {record.date}
-                  </span>
+                  <span className="text-[var(--muted-foreground)]">{record.date}</span>
                 </p>
-                <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
-                  {record.message}
-                </p>
+                <p className="text-base text-[var(--foreground)]">{record.message}</p>
                 {why === null ? null : (
-                  <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+                  <p className="text-sm text-[var(--muted-foreground)]">
                     {formatUiText(TEXT.engine.why, { why })}
                   </p>
                 )}

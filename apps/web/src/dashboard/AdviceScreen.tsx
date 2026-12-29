@@ -60,30 +60,28 @@ function AdviceItem({
 
   return (
     <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3">
-      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)]">
         <span aria-hidden="true">{severityIcon(record.severity)}</span>
         <span>{severityWord(record.severity)}</span>
       </p>
-      <p className="text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
-        {record.message}
-      </p>
+      <p className="text-base text-[var(--foreground)]">{record.message}</p>
       {record.ruleId === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        <p className="text-sm text-[var(--muted-foreground)]">
           {formatUiText(TEXT.engine.rule, { ruleId: record.ruleId })}
         </p>
       )}
       {why === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        <p className="text-sm text-[var(--muted-foreground)]">
           {formatUiText(TEXT.engine.why, { why })}
         </p>
       )}
       {sessionTitle === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        <p className="text-sm text-[var(--muted-foreground)]">
           {formatUiText(TEXT.advice.sessionLink, { title: sessionTitle })}
         </p>
       )}
       {activityLabel === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+        <p className="text-sm text-[var(--muted-foreground)]">
           {formatUiText(TEXT.advice.activityLink, { label: activityLabel })}
         </p>
       )}
@@ -111,7 +109,7 @@ export function AdviceScreen({ services }: AdviceScreenProps): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        <h2 className="text-xl font-semibold text-[var(--foreground)]">
           {TEXT.advice.listHeading}
         </h2>
         {snapshot.engineFailed ? (
@@ -123,7 +121,7 @@ export function AdviceScreen({ services }: AdviceScreenProps): ReactElement {
         ) : (
           groups.map((group) => (
             <section key={group.date} className="flex flex-col gap-2">
-              <h3 className="text-base font-medium text-[var(--foreground)] dark:text-[var(--foreground)]">
+              <h3 className="text-base font-medium text-[var(--foreground)]">
                 {formatUiText(TEXT.advice.dateGroup, { date: group.date })}
               </h3>
               <ul className="flex flex-col gap-2">

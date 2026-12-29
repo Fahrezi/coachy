@@ -1,5 +1,6 @@
 import { useId, useState, type ReactElement } from 'react';
 
+import { Button } from '../../components/ui/button';
 import { CHALLENGE_LIMIT, toggleChallenge } from '../run/runForm';
 
 /**
@@ -75,19 +76,19 @@ export function ChipGroup<T extends string>({
           const isSelected = selected.includes(option.id);
 
           return (
-            <button
+            <Button
               key={option.id}
-              type="button"
+              variant="secondary"
               aria-pressed={isSelected}
               aria-disabled={!isSelected && atLimit}
               aria-describedby={hintId}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
+              className="min-h-11 px-3 py-2 text-base focus-visible:outline-2 active:opacity-90 disabled:opacity-50 aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
               onClick={() => {
                 select(option.id);
               }}
             >
               {option.label}
-            </button>
+            </Button>
           );
         })}
       </div>

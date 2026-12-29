@@ -2,6 +2,8 @@ import { useId, type ReactElement } from 'react';
 
 import { stripControlChars } from '@coach/shared';
 
+import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
 import { REVIEW_UI_EN, formatReviewUi } from '../translation';
 
 /**
@@ -32,16 +34,13 @@ export function NoteField({ value, onChange, max = 200 }: NoteFieldProps): React
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-base font-medium text-[var(--foreground)]">
-        {REVIEW_UI_EN.note.label}
-      </label>
-      <textarea
+      <Label htmlFor={inputId}>{REVIEW_UI_EN.note.label}</Label>
+      <Textarea
         id={inputId}
         value={value}
         rows={3}
         aria-invalid={overLimit}
         aria-describedby={hintId}
-        className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full p-2 text-base"
         onChange={(event) => {
           onChange(stripControlChars(event.target.value));
         }}

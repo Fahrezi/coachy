@@ -1,5 +1,8 @@
 import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { buildActivityRecord, createActivityId, deriveLocalDate } from './activity';
 import type { ActivityStore } from './activityStore';
 import { findDuplicate, sha256Hex } from './duplicates';
@@ -230,17 +233,16 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
 
       {state === 'idle' ? (
         <div className="flex flex-col gap-1">
-          <label htmlFor="import-file" className="text-sm font-medium text-[var(--foreground)]">
+          <Label htmlFor="import-file" className="text-sm font-medium text-[var(--foreground)]">
             Activity file
-          </label>
-          <input
+          </Label>
+          <Input
             id="import-file"
             type="file"
             accept=".fit,.gpx,.tcx"
             onChange={(event) => {
               void selectFile(event);
             }}
-            className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
           />
           <span className="text-sm text-[var(--muted-foreground)]">{INPUT_HINT}</span>
         </div>
@@ -254,16 +256,15 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
 
       {state === 'error' ? (
         <div className="flex flex-col gap-2">
-          <p role="alert" className="text-base text-red-700">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {errorMessage}
           </p>
-          <button
-            type="button"
+          <Button
             onClick={reset}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-sm font-medium"
+            className="w-fit focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
           >
             Start over
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -283,13 +284,13 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
           <p role="status" className="text-base text-[var(--muted-foreground)]">
             {SAVE_SUCCESS_MESSAGE}
           </p>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={reset}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-sm font-medium"
+            className="w-fit focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
           >
             Import another
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -305,15 +306,15 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
             }}
           />
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => {
               setManualOpen(true);
             }}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-sm font-medium"
+            className="w-fit"
           >
             {MANUAL_REVEAL_LABEL}
-          </button>
+          </Button>
         )}
 
         {manualFeedback === null ? null : manualFeedback.tone === 'status' ? (
@@ -321,7 +322,7 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
             {manualFeedback.text}
           </p>
         ) : (
-          <p role="alert" className="text-base text-red-700">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {manualFeedback.text}
           </p>
         )}

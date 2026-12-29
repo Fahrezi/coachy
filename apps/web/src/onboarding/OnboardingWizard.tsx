@@ -5,6 +5,7 @@ import type { FitnessProfile, Goal, Plan, Template } from '@coach/shared';
 
 import type { AppServices } from '../app/services';
 import { useResource } from '../app/useResource';
+import { Button } from '../components/ui/button';
 import { localToday, defaultStartDate } from './dates';
 import { computeFeasibility, type FeasibilityView } from './derivations';
 import { loadBuiltinTemplate } from './builtinTemplates';
@@ -43,11 +44,6 @@ import type { FitnessProfileInput, GoalInput, OnboardingStepId } from './types';
 import { WizardStepIndicator } from './WizardStepIndicator';
 import { ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
-
-const SECONDARY_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--card)]';
-const PRIMARY_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-3 text-sm font-medium disabled:opacity-60 dark:bg-[var(--primary)]';
 
 /** The onboarding wizard: steps 1-6 with local save at every step (REQ-F02-1 .. REQ-F02-9). */
 export function OnboardingWizard({ services }: { readonly services: AppServices }): ReactElement {
@@ -276,9 +272,7 @@ function WizardBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-        {text.intro}
-      </p>
+      <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
       <WizardStepIndicator current={step} />
 
       {step === 1 ? (
@@ -344,26 +338,21 @@ function WizardBody({
       ) : null}
 
       {stepError === null ? null : (
-        <p role="alert" className="text-base text-[var(--warning)] text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--warning)]">
           {stepError}
         </p>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
         {step > 1 ? (
-          <button type="button" onClick={goBack} disabled={busy} className={SECONDARY_BUTTON_CLASS}>
+          <Button variant="secondary" onClick={goBack} disabled={busy}>
             {text.back}
-          </button>
+          </Button>
         ) : null}
         {step < 6 ? (
-          <button
-            type="button"
-            onClick={() => void handleNext()}
-            disabled={nextDisabled}
-            className={PRIMARY_BUTTON_CLASS}
-          >
+          <Button onClick={() => void handleNext()} disabled={nextDisabled}>
             {text.next}
-          </button>
+          </Button>
         ) : null}
         {busy ? <LoadingLine text={text.saving} /> : null}
       </div>

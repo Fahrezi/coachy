@@ -86,11 +86,7 @@ export function HealthProbe(): ReactElement {
   }, []);
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
-    >
+    <div role="status" aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
       <HealthStatus health={health} />
     </div>
   );

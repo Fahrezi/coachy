@@ -75,8 +75,8 @@ describe('HomeDashboard Today section (REQ-F03-6 a, AC-F03-5)', () => {
     expect(screen.getByText('Distance: 6 km')).toBeTruthy();
     expect(screen.getByText('easy: 6:00 /km')).toBeTruthy();
     expect(screen.getByText('marathon: 5:30 /km')).toBeTruthy();
-    // Only today's session is listed, not the other sessions of the plan.
-    expect(screen.queryByText('Intervals')).toBeNull();
+    // Only today's session is shown in the day schedule, not the other sessions of the plan.
+    expect(screen.queryByText('Kind: interval')).toBeNull();
   });
 });
 
@@ -416,7 +416,7 @@ describe('HomeDashboard day-first schedule and plan update (Phase 16)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sat 05, planned sessions: 1' }));
 
-    expect(await screen.findByText('Intervals')).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Intervals' })).toBeTruthy();
     expect(screen.queryByText('Easy shakeout')).toBeNull();
   });
 

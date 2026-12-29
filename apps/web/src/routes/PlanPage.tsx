@@ -66,7 +66,7 @@ function PlanUpdateBanner(): ReactElement | null {
   return (
     <p
       role="status"
-      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] p-3 text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] p-3 text-base text-[var(--foreground)]"
     >
       {UI_TRANSLATION_EN.planUpdate.review.updatedBanner}
     </p>
@@ -82,7 +82,7 @@ export default function PlanPage({ services, appServices }: PlanPageProps = {}):
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        <h1 className="text-2xl font-semibold text-[var(--foreground)]">
           {UI_TRANSLATION_EN.nav.plan}
         </h1>
         <Button asChild>
@@ -291,7 +291,7 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
       ) : null}
 
       <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-4">
-        <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)]">
           {UI_TRANSLATION_EN.plan.importHeading}
         </h2>
         <ImportPanel onSaved={afterSave} />

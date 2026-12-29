@@ -16,7 +16,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const nav = UI_TRANSLATION_EN.nav;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--background)] text-[var(--foreground)] dark:bg-[var(--background)] dark:text-[var(--foreground)]">
+    <div className="flex min-h-dvh flex-col bg-[var(--background)] text-[var(--foreground)]">
       <header className="border-b border-[var(--border)] bg-[var(--card)] pt-[calc(0.75rem+var(--safe-area-top))] pr-[calc(1rem+var(--safe-area-right))] pb-3 pl-[calc(1rem+var(--safe-area-left))]">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2">
           <span className="text-base font-semibold">{UI_TRANSLATION_EN.common.appName}</span>

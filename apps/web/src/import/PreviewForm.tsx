@@ -1,5 +1,9 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
 import type { ParsedActivity } from './parse/schema';
 import { useImportServices } from './services';
 import { activityDraftSchema, type ActivityDraft, type ActivityDraftIssue } from './types';
@@ -228,16 +232,16 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
           }}
           className="h-11 w-11 rounded border border-[var(--border)]"
         />
-        <label htmlFor="preview-pain-flag" className="text-sm font-medium text-[var(--foreground)]">
+        <Label htmlFor="preview-pain-flag" className="text-sm font-medium text-[var(--foreground)]">
           Pain flag
-        </label>
+        </Label>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="preview-note" className="text-sm font-medium text-[var(--foreground)]">
+        <Label htmlFor="preview-note" className="text-sm font-medium text-[var(--foreground)]">
           Notes
-        </label>
-        <textarea
+        </Label>
+        <Textarea
           id="preview-note"
           value={note}
           maxLength={200}
@@ -247,7 +251,6 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
           onChange={(event) => {
             setNote(event.target.value);
           }}
-          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
         />
         <span className="text-sm text-[var(--muted-foreground)]">Up to 200 characters.</span>
       </div>
@@ -260,8 +263,8 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
           <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
             {parsed.laps.map((lap) => (
               <li key={lap.index}>
-                {`${String(lap.index)}. ${formatKm(lap.distanceM)} km · ${formatDuration(lap.durationS)}${
-                  lap.avgHr === null ? '' : ` · ${String(lap.avgHr)} bpm`
+                {`${String(lap.index)}. ${formatKm(lap.distanceM)} km, ${formatDuration(lap.durationS)}${
+                  lap.avgHr === null ? '' : `, ${String(lap.avgHr)} bpm`
                 }`}
               </li>
             ))}
@@ -270,7 +273,7 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
       </div>
 
       {issues.length > 0 ? (
-        <div role="alert" className="flex flex-col gap-1 text-sm text-red-700">
+        <div role="alert" className="flex flex-col gap-1 text-sm text-[var(--danger)]">
           {issues.map((issue) => (
             <p key={`${issue.path}:${issue.message}`}>{`${issue.path}: ${issue.message}`}</p>
           ))}
@@ -278,21 +281,12 @@ export function PreviewForm({ parsed, busy, onSubmit, onCancel }: PreviewFormPro
       ) : null}
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button
-          type="submit"
-          disabled={busy}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-sm font-medium disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Save activity'}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onCancel}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-sm font-medium disabled:opacity-60"
-        >
+        </Button>
+        <Button variant="secondary" disabled={busy} onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -321,10 +315,10 @@ function Field({
 }: FieldProps): ReactElement {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-[var(--foreground)]">
+      <Label htmlFor={id} className="text-sm font-medium text-[var(--foreground)]">
         {label}
-      </label>
-      <input
+      </Label>
+      <Input
         id={id}
         type={type}
         inputMode={inputMode}
@@ -334,7 +328,6 @@ function Field({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
       />
     </div>
   );

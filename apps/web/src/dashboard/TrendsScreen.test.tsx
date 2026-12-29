@@ -159,9 +159,9 @@ describe('TrendsScreen — 7E displays (REQ-F04-6)', () => {
     const kneeLeft = document.querySelector('[data-area="knee"][data-side="left"]');
     const kneeRight = document.querySelector('[data-area="knee"][data-side="right"]');
     const quadLeft = document.querySelector('[data-area="quad"][data-side="left"]');
-    expect(kneeLeft?.textContent).toContain('Knee · Left');
-    expect(kneeRight?.textContent).toContain('Knee · Right');
-    expect(quadLeft?.textContent).toContain('Quad · Left');
+    expect(kneeLeft?.textContent).toContain('Knee, Left');
+    expect(kneeRight?.textContent).toContain('Knee, Right');
+    expect(quadLeft?.textContent).toContain('Quad, Left');
     expect(screen.getByRole('heading', { name: 'Timeline: Knee' })).toBeTruthy();
 
     expect(screen.getByText('Legs felt heavy: 1')).toBeTruthy();

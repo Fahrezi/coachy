@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+import { Button } from '../../components/ui/button';
+
 /**
  * One row of single-choice buttons with a visible legend (Review §4: labels, 44 px, keyboard).
  *
@@ -53,13 +55,13 @@ export function ScaleRow<T extends string | number>({
       )}
       <div className="flex flex-wrap gap-2" aria-describedby={hintId}>
         {options.map((option) => (
-          <button
+          <Button
             key={String(option.value)}
-            type="button"
+            variant="secondary"
             aria-pressed={value === option.value}
             aria-describedby={hintId}
             disabled={disabled}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
+            className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
             onClick={() => {
               onChange(option.value);
             }}
@@ -71,7 +73,7 @@ export function ScaleRow<T extends string | number>({
                 <span className="text-sm text-[var(--muted-foreground)]">{option.description}</span>
               </>
             )}
-          </button>
+          </Button>
         ))}
       </div>
     </fieldset>

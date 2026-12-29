@@ -44,12 +44,24 @@
 
 ## Next steps on resume
 
-1. Stop for owner review of Phase B carryover (owner gate).
-2. After approval: Phase C2 — full feature-screen shadcn migration (Settings, Fitness, Reviews,
-   Onboarding, Import, Calendar/Demo, shared states/ChartFrame, route wrappers), copy/colour
-   cleanup, and the cross-suite guard re-pin pass for the stale legacy acceptance tests.
+1. Stop for owner review of Phase C2 (owner gate).
+2. After approval: finish the remaining feature-screen shadcn migration (Fitness/ProfileEditor,
+   onboarding selects, review screens, shell controls), then the cross-suite guard re-pin pass
+   for the stale legacy acceptance tests.
 3. Do not push without owner request. Leave `.commandcode/taste/taste.md` and `.openidea/` out
    of commits.
+
+## Phase C2 update (2026-12-29, committed after this checkpoint)
+
+- Phase B carryover owner-approved; Phase C2 implemented and committed (`refactor: phase c2
+  shadcn forms, colour and copy cleanup`): semantic-only dark tokens (no `dark:` pairs), palette
+  colours replaced by tokens, middle-dot meta copy removed, shadcn Button/Input/Textarea/Label/
+  Card migration for shared wrappers, Settings, Import forms, Onboarding, Activity detail and
+  WeekStrip.
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-c2-report.md`; decisions
+  DR-143 (Phase B carryover) and DR-144 (Phase C2).
+- Verification: root vitest 223 files / 3340 tests, typecheck 8 Done, lint 0, web build passed,
+  sloplint 0 FAIL/0 WARN on 51/53 changed files (2 no-interactive wrappers report 26a/26b).
 
 ## Useful commands
 

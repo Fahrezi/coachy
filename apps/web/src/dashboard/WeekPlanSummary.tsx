@@ -70,10 +70,10 @@ export function WeekPlanSummary({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)]">
         {TEXT.dashboard.weekSummaryHeading}
       </h2>
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)]">
         <p>
           {formatUiText(TEXT.dashboard.weekSummaryRange, {
             start: formatFriendlyDate(week.startDate),

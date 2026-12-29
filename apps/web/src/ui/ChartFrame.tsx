@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 
+import { Card } from '../components/ui/card';
 import { UI_TRANSLATION_EN } from './translation';
 
 /**
@@ -7,8 +8,8 @@ import { UI_TRANSLATION_EN } from './translation';
  *
  * A chart always has a visible title, an accessible name (`ariaLabel`), a text summary and an
  * optional table fallback. It carries no animation and no colour-only encoding: the summary and
- * the child labels say everything the colours do. The frame is fluid (`w-full`) so it works at
- * 375 px and follows `prefers-color-scheme` through `dark:` classes.
+ * the child labels say everything the colours do. The frame is a shadcn `Card` and is fluid
+ * (`w-full`) so it works at 375 px; dark mode follows the semantic tokens.
  */
 export interface ChartFrameProps {
   readonly title: string;
@@ -28,32 +29,34 @@ export function ChartFrame({
   viewBox = '0 0 320 180',
 }: ChartFrameProps): ReactElement {
   return (
-    <figure className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 dark:bg-[var(--card)]">
-      <figcaption className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
-        {title}
-      </figcaption>
-      <svg
-        role="img"
-        aria-label={ariaLabel}
-        viewBox={viewBox}
-        preserveAspectRatio="xMidYMid meet"
-        className="h-auto w-full"
-      >
-        {children}
-      </svg>
-      <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-        <span className="sr-only">{UI_TRANSLATION_EN.charts.summaryLabel}: </span>
-        {summary}
-      </p>
-      {table === undefined ? null : (
-        <div
-          role="group"
-          aria-label={UI_TRANSLATION_EN.charts.tableCaption}
-          className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]"
+    <Card asChild>
+      <figure className="flex flex-col gap-2 p-3">
+        <figcaption className="text-base font-semibold text-[var(--foreground)]">
+          {title}
+        </figcaption>
+        <svg
+          role="img"
+          aria-label={ariaLabel}
+          viewBox={viewBox}
+          preserveAspectRatio="xMidYMid meet"
+          className="h-auto w-full"
         >
-          {table}
-        </div>
-      )}
-    </figure>
+          {children}
+        </svg>
+        <p className="text-sm text-[var(--muted-foreground)]">
+          <span className="sr-only">{UI_TRANSLATION_EN.charts.summaryLabel}: </span>
+          {summary}
+        </p>
+        {table === undefined ? null : (
+          <div
+            role="group"
+            aria-label={UI_TRANSLATION_EN.charts.tableCaption}
+            className="text-sm text-[var(--muted-foreground)]"
+          >
+            {table}
+          </div>
+        )}
+      </figure>
+    </Card>
   );
 }

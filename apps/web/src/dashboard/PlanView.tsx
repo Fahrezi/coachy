@@ -34,10 +34,10 @@ import { ReviewMarkers, runReviewMarkerFields, strengthReviewMarkerFields } from
 const TEXT = UI_TRANSLATION_EN;
 
 const STATUS_TONE: Readonly<Record<SessionStatus, string>> = {
-  done: 'text-emerald-700 dark:text-emerald-300',
-  partial: 'text-[var(--warning)] text-[var(--warning)]',
-  missed: 'text-red-700 dark:text-red-300',
-  pending: 'text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]',
+  done: 'text-[var(--success)]',
+  partial: 'text-[var(--warning)]',
+  missed: 'text-[var(--danger)]',
+  pending: 'text-[var(--muted-foreground)]',
 };
 
 export interface PlanViewProps {
@@ -96,9 +96,7 @@ export function PlanView({
   if (plan === null) {
     return (
       <section className="flex flex-col gap-2">
-        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-          {TEXT.plan.empty}
-        </p>
+        <p className="text-base text-[var(--muted-foreground)]">{TEXT.plan.empty}</p>
         <a
           href="/onboarding"
           className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-4 text-base font-semibold"
@@ -115,11 +113,9 @@ export function PlanView({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
-        {TEXT.plan.weeksHeading}
-      </h2>
+      <h2 className="text-lg font-semibold text-[var(--foreground)]">{TEXT.plan.weeksHeading}</h2>
       {skipped > 0 ? (
-        <p role="status" className="text-sm text-[var(--warning)] text-[var(--warning)]">
+        <p role="status" className="text-sm text-[var(--warning)]">
           {TEXT.plan.malformed}
         </p>
       ) : null}
@@ -136,7 +132,7 @@ export function PlanView({
             className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+              <h3 className="text-base font-semibold text-[var(--foreground)]">
                 {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
               </h3>
               {isCurrentWeek ? (
@@ -145,17 +141,21 @@ export function PlanView({
                 </span>
               ) : null}
             </div>
-            <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+            <p className="text-sm text-[var(--muted-foreground)]">
               {formatUiText(TEXT.plan.weekRange, {
                 start: formatFriendlyDate(week.startDate),
                 end: formatFriendlyDate(weekEnd),
               })}
             </p>
-            <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+            <p className="text-sm text-[var(--muted-foreground)]">
               {formatUiText(TEXT.plan.phaseLabel, {
                 phase: phaseLabel(week.phase),
-              })}{' '}
-              · {formatUiText(TEXT.plan.plannedKm, { value: formatNumber(week.plannedKm) })} ·{' '}
+              })}
+            </p>
+            <p className="text-sm text-[var(--muted-foreground)]">
+              {formatUiText(TEXT.plan.plannedKm, { value: formatNumber(week.plannedKm) })}
+            </p>
+            <p className="text-sm text-[var(--muted-foreground)]">
               {week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}
             </p>
             {canAdd ? (
@@ -171,9 +171,7 @@ export function PlanView({
               </Button>
             ) : null}
             {sessions.length === 0 ? (
-              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
-                {TEXT.plan.noSessions}
-              </p>
+              <p className="text-sm text-[var(--muted-foreground)]">{TEXT.plan.noSessions}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {sessions.map((session) => {
@@ -183,15 +181,18 @@ export function PlanView({
 
                   return (
                     <li key={session.id} className="flex flex-col gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
                         aria-expanded={selected}
-                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] px-3 py-2 text-left text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm"
                         onClick={() => {
                           setSelectedId(selected ? null : session.id);
                         }}
                       >
-                        <span className="font-medium">{`${session.date} · ${session.title}`}</span>
+                        <span className="font-medium">{session.title}</span>
+                        <span className="text-xs text-[var(--muted-foreground)]">
+                          {session.date}
+                        </span>
                         <span>{formatDistanceKm(session.plannedDistanceM, units)}</span>
                         <span
                           data-status={status}
@@ -199,7 +200,7 @@ export function PlanView({
                         >
                           {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
                         </span>
-                      </button>
+                      </Button>
                       <SessionRowMarkers
                         session={session}
                         runReviews={runReviews}
@@ -388,7 +389,7 @@ function SessionDetail({
         ) : null}
       </div>
 
-      <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h4 className="text-base font-semibold text-[var(--foreground)]">
         {TEXT.plan.targetsHeading}
       </h4>
       {session.targets.length === 0 ? (
@@ -417,7 +418,7 @@ function SessionDetail({
         </div>
       )}
 
-      <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h4 className="text-base font-semibold text-[var(--foreground)]">
         {TEXT.plan.linkedActivityHeading}
       </h4>
       {linkedActivity === null ? (
@@ -440,7 +441,7 @@ function SessionDetail({
         </>
       )}
 
-      <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h4 className="text-base font-semibold text-[var(--foreground)]">
         {TEXT.plan.linkedReviewHeading}
       </h4>
       {fields === null ? (

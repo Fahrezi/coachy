@@ -84,7 +84,7 @@ export function SessionActualSummary({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+      <h2 className="text-xl font-semibold text-[var(--foreground)]">
         {TEXT.dashboard.actualSummaryHeading}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -96,22 +96,24 @@ export function SessionActualSummary({
               key={session.sessionId}
               className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
             >
-              <p className="text-sm text-[var(--foreground)] dark:text-[var(--foreground)]">
+              <p className="text-sm font-medium text-[var(--foreground)]">{session.title}</p>
+              <p className="text-sm text-[var(--muted-foreground)]">
+                {formatUiText(TEXT.dashboard.actualSummaryDurationLine, {
+                  duration: formatDuration(session.actualDurationS),
+                })}
+              </p>
+              <p className="text-sm text-[var(--muted-foreground)]">
                 {delta === ''
-                  ? formatUiText(TEXT.dashboard.actualSummaryNoTargetLine, {
-                      title: session.title,
-                      actualDuration: formatDuration(session.actualDurationS),
+                  ? formatUiText(TEXT.dashboard.actualSummaryPaceNoTargetLine, {
                       actualPace: formatPace(session.actualPaceSecPerKm),
                     })
-                  : formatUiText(TEXT.dashboard.actualSummaryLine, {
-                      title: session.title,
-                      actualDuration: formatDuration(session.actualDurationS),
+                  : formatUiText(TEXT.dashboard.actualSummaryPaceLine, {
                       actualPace: formatPace(session.actualPaceSecPerKm),
                       plannedPace: formatPace(session.plannedPaceSecPerKm ?? 0),
-                      delta,
                     })}
               </p>
-              <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+              {delta === '' ? null : <p className="text-sm text-[var(--foreground)]">{delta}</p>}
+              <p className="text-sm text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.actualSummaryDistanceLine, {
                   actual: formatDistanceKm(session.actualDistanceM, units),
                   planned: formatDistanceKm(session.plannedDistanceM, units),

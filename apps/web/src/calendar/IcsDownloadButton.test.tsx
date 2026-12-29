@@ -139,7 +139,7 @@ describe('IcsDownloadButton', () => {
     expect(describedBy).not.toBeNull();
     expect(document.getElementById(describedBy ?? '')?.textContent).toBe(TEXT.noPlan);
     expect(button.className).toContain('min-h-11');
-    expect(button.className).toContain('dark:');
+    expect(button.className).toContain('border-[var(--input)]');
   });
 
   it('downloads the generated file on click and shows the saved status', async () => {

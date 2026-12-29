@@ -1,5 +1,9 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
 import { useImportServices } from './services';
 import { activityDraftSchema, type ActivityDraft, type ActivityDraftIssue } from './types';
 
@@ -201,16 +205,16 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
           }}
           className="h-11 w-11 rounded border border-[var(--border)]"
         />
-        <label htmlFor="manual-pain-flag" className="text-sm font-medium text-[var(--foreground)]">
+        <Label htmlFor="manual-pain-flag" className="text-sm font-medium text-[var(--foreground)]">
           Pain flag
-        </label>
+        </Label>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="manual-note" className="text-sm font-medium text-[var(--foreground)]">
+        <Label htmlFor="manual-note" className="text-sm font-medium text-[var(--foreground)]">
           Notes
-        </label>
-        <textarea
+        </Label>
+        <Textarea
           id="manual-note"
           value={note}
           rows={3}
@@ -219,27 +223,22 @@ export function ManualEntryForm({ busy, onSubmit }: ManualEntryFormProps): React
           onChange={(event) => {
             setNote(event.target.value);
           }}
-          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
         />
         {/* No `maxLength`: a too-long note is rejected with a field error, never shortened. */}
         <span className="text-sm text-[var(--muted-foreground)]">Up to 200 characters.</span>
       </div>
 
       {issues.length > 0 ? (
-        <div role="alert" className="flex flex-col gap-1 text-sm text-red-700">
+        <div role="alert" className="flex flex-col gap-1 text-sm text-[var(--danger)]">
           {issues.map((issue) => (
             <p key={`${issue.path}:${issue.message}`}>{`${issue.path}: ${issue.message}`}</p>
           ))}
         </div>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-sm font-medium disabled:opacity-60"
-      >
+      <Button type="submit" disabled={busy} className="w-fit">
         {busy ? 'Saving…' : SUBMIT_LABEL}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -267,10 +266,10 @@ function Field({
 }: FieldProps): ReactElement {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-[var(--foreground)]">
+      <Label htmlFor={id} className="text-sm font-medium text-[var(--foreground)]">
         {label}
-      </label>
-      <input
+      </Label>
+      <Input
         id={id}
         type={type}
         inputMode={inputMode}
@@ -280,7 +279,6 @@ function Field({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 py-2 text-sm"
       />
     </div>
   );
