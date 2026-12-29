@@ -9,7 +9,7 @@
  * jsdom is a proxy, never a phone claim).
  */
 /** @vitest-environment jsdom */
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { demoDatasetCounts } from '@coach/shared';
@@ -211,6 +211,34 @@ describe('AC-F04-2 — TrendsScreen 2-year render budget', () => {
     for (let run = 0; run < RUNS; run += 1) {
       const started = performance.now();
       const view = render(<TrendsScreen services={services} />);
+      const texts: string[] = [];
+      await waitFor(
+        () => {
+          const text = view.container.textContent ?? '';
+          if (!text.includes(TEXT.trends.volumeTitle) || !text.includes('104 weeks compared')) {
+            throw new Error(`Trends training tab not ready: ${text.slice(0, 200)}`);
+          }
+        },
+        { timeout: 20_000, interval: 1 },
+      );
+      texts.push(view.container.textContent ?? '');
+      let figureCount = view.container.querySelectorAll('figure').length;
+      const fitnessTab = view.getByRole('tab', { name: TEXT.trends.tabs.fitness });
+      fireEvent.mouseDown(fitnessTab, { button: 0 });
+      fireEvent.click(fitnessTab);
+      await waitFor(
+        () => {
+          if (!(view.container.textContent ?? '').includes(TEXT.trends.easyPaceTitle)) {
+            throw new Error('Trends fitness tab not ready');
+          }
+        },
+        { timeout: 20_000, interval: 1 },
+      );
+      texts.push(view.container.textContent ?? '');
+      figureCount += view.container.querySelectorAll('figure').length;
+      const recoveryTab = view.getByRole('tab', { name: TEXT.trends.tabs.recovery });
+      fireEvent.mouseDown(recoveryTab, { button: 0 });
+      fireEvent.click(recoveryTab);
       await waitFor(
         () => {
           const text = view.container.textContent ?? '';
@@ -219,18 +247,20 @@ describe('AC-F04-2 — TrendsScreen 2-year render budget', () => {
             !text.includes(TEXT.trends.exerciseHeading) ||
             !text.includes(TEXT.trends.painMapTitle)
           ) {
-            throw new Error(`Trends not ready: ${text.slice(0, 200)}`);
+            throw new Error(`Trends recovery tab not ready: ${text.slice(0, 200)}`);
           }
         },
         { timeout: 20_000, interval: 1 },
       );
+      texts.push(view.container.textContent ?? '');
       durations.push(performance.now() - started);
-      const text = view.container.textContent ?? '';
+      const text = texts.join('\n');
       expectHealthyText(text, 'Trends');
       expect(text).not.toContain(TEXT.trends.volumeEmpty);
       expect(text).not.toContain(TEXT.trends.readinessHistoryEmpty);
       expect(text).not.toContain(TEXT.trends.exerciseEmpty);
-      expect(view.container.querySelectorAll('figure').length).toBeGreaterThanOrEqual(8);
+      figureCount += view.container.querySelectorAll('figure').length;
+      expect(figureCount).toBeGreaterThanOrEqual(8);
       expect(text).toContain('104 weeks compared');
       domNodes = view.container.querySelectorAll('*').length;
       cleanup();

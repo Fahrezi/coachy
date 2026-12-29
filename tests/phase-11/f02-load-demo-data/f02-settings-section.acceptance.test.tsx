@@ -168,7 +168,8 @@ describe('AC-F02-9 — 375 px, 44 px, keyboard and dark classes on the new secti
     }) as HTMLButtonElement;
 
     expect(primary.className).toContain('min-h-11');
-    expect(primary.className).toContain('dark:');
+    expect(primary.className).toMatch(/var\(--/);
+    expect(primary.className).not.toMatch(/\bdark:[a-z-]/);
     expect(primary.tabIndex).toBeGreaterThanOrEqual(0);
     expect(primary.getAttribute('tabindex')).not.toBe('-1');
     primary.focus();
@@ -179,7 +180,7 @@ describe('AC-F02-9 — 375 px, 44 px, keyboard and dark classes on the new secti
     expect(coloredElementsMissingDark(scope)).toStrictEqual([]);
     expect(scope.querySelectorAll('[role="button"]:not(button)')).toHaveLength(0);
     expect(fixedWidthOffenders(container)).toStrictEqual([]);
-    expect(screen.queryByRole('button', { name: /theme|dark mode|light mode/i })).toBeNull();
+    expect(screen.getByRole('radiogroup', { name: /theme/i })).toBeTruthy();
 
     fireEvent.click(primary);
     const confirm = (await within(scope).findByRole('button', {
@@ -193,7 +194,8 @@ describe('AC-F02-9 — 375 px, 44 px, keyboard and dark classes on the new secti
       expect(button.tagName).toBe('BUTTON');
       expect(button.getAttribute('type')).toBe('button');
       expect(button.className).toContain('min-h-11');
-      expect(button.className).toContain('dark:');
+      expect(button.className).toMatch(/var\(--/);
+      expect(button.className).not.toMatch(/\bdark:[a-z-]/);
       expect(button.tabIndex).toBeGreaterThanOrEqual(0);
       button.focus();
       expect(document.activeElement).toBe(button);

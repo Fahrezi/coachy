@@ -63,6 +63,19 @@
 - Verification: root vitest 223 files / 3340 tests, typecheck 8 Done, lint 0, web build passed,
   sloplint 0 FAIL/0 WARN on 51/53 changed files (2 no-interactive wrappers report 26a/26b).
 
+## Phase C2 completion + Phase D (2026-12-29)
+
+- Legacy Phase 09/10/11 Vitest guards re-pinned and green (190 + 91 + 161 = 442); Phase 09 Node
+  source pins 65/65 green.
+- Shell controls (`AppShell`, `BottomNav`, `MoreSheet`, `InfoTip`) on shadcn Button/variants;
+  `StepTemplate` on Label/Input; native selects documented as DR-145 exception.
+- Plan `?week=` / `?session=` / `?edit=1` and Trends `?tab=` URL state implemented with tests.
+- Full root suite 223 files / 3,342 tests; typecheck 8/8; eslint 0; web build green; changed
+  production files sloplint clean except recorded `TrendsPage` no-interactive-wrapper waiver.
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-d-report.md`; decisions DR-145.
+- Pre-existing Phase 02–08 (and some Phase 10/11) Node source-pin drift remains out of scope.
+- Next: owner report review; no push performed.
+
 ## Useful commands
 
 - Focused: `pnpm vitest run apps/web/src/dashboard apps/web/src/routes apps/web/src/app`

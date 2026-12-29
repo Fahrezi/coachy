@@ -50,12 +50,10 @@ const ALL_ROUTES = [...PRIMARY_ROUTES, ...SECONDARY_ROUTES, ['/nope', 'Not found
 const NAV = [
   { label: 'Home', href: '/' },
   { label: 'Plan', href: '/plan' },
-  { label: 'Trends', href: '/trends' },
-  { label: 'Advice', href: '/advice' },
-  { label: 'Strength', href: '/strength' },
-  { label: 'Fitness', href: '/fitness' },
-  { label: 'Settings', href: '/settings' },
+  { label: 'Progress', href: '/trends' },
 ];
+
+const MORE_DESTINATIONS = ['/advice', '/strength', '/fitness', '/settings', '/reviews'];
 
 // Phase 09 F04 QA re-pin (DR-111 C, exact and stricter): F04 replaces the last three
 // F0N stubs with real read screens, so each route must render its real content (never
@@ -128,7 +126,7 @@ afterEach(() => {
 });
 
 describe('AC-F01-4 — every route renders the shell, one h1 inside one main and the seven-link nav', () => {
-  it('all routes render one h1 inside the single main with the seven nav links', () => {
+  it('all routes render one h1 inside the single main with the five-slot dock', () => {
     stubHealthFetch();
     for (const [path, heading] of ALL_ROUTES) {
       const { container } = renderAt(path);
@@ -138,45 +136,63 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
       expect(screen.getAllByRole('main')).toHaveLength(1);
       const main = screen.getByRole('main');
       expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
-      expect(container.querySelectorAll('nav a')).toHaveLength(7);
+      expect(container.querySelectorAll('nav a')).toHaveLength(3);
+      expect(container.querySelectorAll('nav li')).toHaveLength(5);
       expect(navLinks().map((link) => link.textContent)).toEqual(NAV.map((item) => item.label));
       cleanup();
     }
   });
 
-  it('marks aria-current="page" only on the matching primary link', () => {
+  it('marks aria-current="page" on the matching dock slot only', () => {
     stubHealthFetch();
-    for (const [path, heading] of ALL_ROUTES) {
+    for (const [path] of ALL_ROUTES) {
       renderAt(path);
-      const current = navLinks().filter((link) => link.getAttribute('aria-current') === 'page');
-      const expected = PRIMARY_ROUTES.some(([p]) => p === path) ? [heading] : [];
-      expect(current.map((link) => link.textContent)).toEqual(expected);
-      for (const link of navLinks()) {
-        const value = link.getAttribute('aria-current');
-        expect(value === null || value === 'page').toBe(true);
-      }
+      const current = Array.from(
+        screen
+          .getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel })
+          .querySelectorAll('[aria-current="page"]'),
+      ).map((element) => element.textContent?.trim() ?? element.getAttribute('aria-label'));
+      const expected =
+        path === '/'
+          ? ['Home']
+          : path === '/plan'
+            ? ['Plan']
+            : path === '/trends'
+              ? ['Progress']
+              : MORE_DESTINATIONS.includes(path)
+                ? [UI_TRANSLATION_EN.nav.more]
+                : [];
+      expect(current).toEqual(expected);
       cleanup();
     }
   });
 
-  it('renders the seven primary links in contract order with the translated label and href', () => {
+  it('renders the primary links and center CTA in contract order', () => {
     stubHealthFetch();
     const { container } = renderAt('/');
     expect(
       navLinks().map((link) => ({ label: link.textContent, href: link.getAttribute('href') })),
     ).toEqual(NAV);
+    expect(
+      screen.getByRole('button', { name: UI_TRANSLATION_EN.nav.updatePlanLabel }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: UI_TRANSLATION_EN.nav.moreLabel }),
+    ).toBeTruthy();
     expect(screen.getByRole('banner').textContent).toContain(UI_TRANSLATION_EN.common.appName);
     expect(container.querySelectorAll('main')).toHaveLength(1);
   });
 
-  it('unknown paths render Not found with the nav and no current link', () => {
+  it('unknown paths render Not found with the nav and no current slot', () => {
     stubHealthFetch();
     renderAt('/does-not-exist/deeper');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Not found');
-    expect(navLinks()).toHaveLength(7);
-    expect(navLinks().filter((link) => link.getAttribute('aria-current') === 'page')).toHaveLength(
-      0,
-    );
+    expect(navLinks()).toHaveLength(3);
+    expect(
+      screen
+        .getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel })
+        .querySelectorAll('[aria-current="page"]'),
+    ).toHaveLength(0);
     expect(screen.getByRole('main').textContent).toContain(UI_TRANSLATION_EN.common.notFoundBody);
   });
 });
@@ -242,28 +258,28 @@ describe('AC-F01-5 — honest F0N stubs, no fake data, unknown activity id is sa
 });
 
 describe('AC-F01-4/AC-F01-9 — 375 px, 44 px targets, dark/light and a11y', () => {
-  it('every nav link is at least 44 px tall and the nav wraps at 375 px', () => {
+  it('every dock control is at least 44 px tall and the dock fits 375 px', () => {
     stubHealthFetch();
     const { container } = renderAt('/');
     const list = container.querySelector('nav ul');
-    expect(list?.className).toContain('flex-wrap');
-    for (const link of navLinks()) {
-      expect(link.className).toContain('min-h-11');
-      expect(link.className).not.toMatch(/(?:min-|max-)?w-\[\d{3,}px\]/);
+    expect(list?.className).toContain('justify-between');
+    for (const item of screen
+      .getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel })
+      .querySelectorAll<HTMLElement>('a, button')) {
+      expect(item.className).toContain('min-h-11');
+      expect(item.className).not.toMatch(/(?:min-|max-)?w-\[\d{3,}px\]/);
     }
     expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[\d{3,}px\]/);
     expect(container.querySelector('[style*="width"]')).toBeNull();
   });
 
-  it('the shell uses dark: classes, has no theme toggle and stores no theme preference', () => {
+  it('the shell uses semantic tokens and offers the persisted theme control without writing on mount', () => {
     stubHealthFetch();
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     const { container } = renderAt('/settings');
-    expect(container.querySelector('header')?.className).toContain('dark:');
-    expect(container.querySelector('main')?.className ?? '').not.toMatch(/theme/i);
-    expect(screen.queryByRole('button', { name: /theme|dark|light/i })).toBeNull();
-    expect(screen.queryByRole('checkbox', { name: /theme|dark|light/i })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: /theme|dark|light/i })).toBeNull();
+    expect(container.querySelector('header')?.className).toContain('var(--');
+    expect(container.querySelector('header')?.className).not.toContain('dark:');
+    expect(screen.getByRole('button', { name: /Theme:/i })).toBeTruthy();
     expect(setItem).not.toHaveBeenCalled();
   });
 
@@ -280,8 +296,8 @@ describe('AC-F01-4/AC-F01-9 — 375 px, 44 px targets, dark/light and a11y', () 
   });
 });
 
-describe('AC-F01-2 — HomePage keeps one h1, the health probe and the pending-review card', () => {
-  it('renders the health probe and the review card without constructing services in render', async () => {
+describe('AC-F01-2 — HomePage keeps one h1 and the pending-review card', () => {
+  it('renders the review card without constructing services in render and does not probe health', async () => {
     const fetchMock = stubHealthFetch();
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -295,11 +311,8 @@ describe('AC-F01-2 — HomePage keeps one h1, the health probe and the pending-r
     await waitFor(() => {
       expect(screen.getByText(REVIEW_UI_EN.homeCard.empty)).toBeTruthy();
     });
-    await waitFor(() => {
-      expect(screen.getByRole('status').textContent).toContain('API: ok');
-    });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/health');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/API: ok/)).toBeNull();
   });
 });
 
@@ -324,7 +337,7 @@ describe('AC-F01-6/AC-F01-9 — no AI surface, only the same-origin health probe
     expect(settings.container.textContent?.split(staticLine).length).toBe(2);
   });
 
-  it('rendering every route makes no network call except Home /api/health and logs nothing', async () => {
+  it('rendering every route makes no network call except Settings /api/health and logs nothing', async () => {
     const fetchMock = stubHealthFetch();
     const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
       vi.spyOn(console, method),

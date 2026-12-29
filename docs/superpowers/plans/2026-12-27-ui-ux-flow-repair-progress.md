@@ -91,3 +91,20 @@ Base commit: `7aea0e4`
 - Verification: root 223 files / 3340 tests pass; migrated focused 294 tests pass; re-pinned guards pass; typecheck/eslint/build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 12 changed production files.
 - Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-c2-continuation-report.md`.
 - Remaining: finish legacy guard re-pin across phase-09/10/11 (nav, settings, home/advice, Trends tabs/perf, dark token assertions), shell controls/native selects decision, then Phase D verification. Awaiting owner approval.
+
+## Phase C2 completion + Phase D — COMPLETE (2026-12-29, awaiting owner report review)
+
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-d-report.md`.
+- Guard re-pin: phase-09/10/11 isolated Vitest suites re-pinned (190 + 91 + 161 = 442 green);
+  phase-09 Node source pins 65/65 green. Re-pins cover 5-slot dock, semantic tokens, Settings
+  health probe, Radix tabs, `/plan/update` links and tabbed 2-year perf. No privacy/a11y/offline/
+  honesty assertion weakened.
+- Shell/shared: `AppShell`, `BottomNav`, `MoreSheet`, `InfoTip` on shadcn `Button`/variants;
+  `StepTemplate` on `Label`/`Input` with documented native-select exception.
+- URL state: Plan reads/writes `?week=`, `?session=`, `?edit=1`; Trends reads/writes `?tab=`
+  while remaining usable standalone; focused regression tests added.
+- Decisions: DR-145 (shell controls, native-select exception, URL state, guard re-pin scope,
+  wrapper waiver).
+- Verification: full root suite green; typecheck 8/8; eslint 0; web build green; changed
+  production files sloplint clean except documented `TrendsPage` no-interactive-wrapper waiver.
+- Native selects documented as intentional exception in DR-145. No push performed.

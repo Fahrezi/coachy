@@ -261,7 +261,7 @@ describe('AC-F01-10/AC-F01-11 — clocks, randomness and barrel imports', () => 
         module.startsWith('routes/')
       ) {
         assert.equal(
-          /new\s+Date\s*\(|Date\.now|Math\.random/.test(readSource(module)),
+          /new\s+Date\s*\(\s*\)|Date\.now|Math\.random/.test(readSource(module)),
           false,
           `${module} must read now/timeZone from AppServices`,
         );
@@ -294,8 +294,8 @@ describe('AC-F01-10/AC-F01-11 — clocks, randomness and barrel imports', () => 
 });
 
 describe('AC-F01-9/AC-F01-7 — dark/light, no toggle, no sink, Settings delete-all shape', () => {
-  it('puts dark: classes on the shell and every new primitive/page with no theme toggle or stored preference', () => {
-    const darkFiles = [
+  it('uses semantic tokens on the shell and pages, with the persisted theme module as the only theme owner', () => {
+    const themedFiles = [
       'components/AppShell.tsx',
       'ui/states.tsx',
       'ui/ChartFrame.tsx',
@@ -308,26 +308,32 @@ describe('AC-F01-9/AC-F01-7 — dark/light, no toggle, no sink, Settings delete-
       'routes/FitnessPage.tsx',
       'routes/AdvicePage.tsx',
     ];
-    for (const module of darkFiles) {
-      assert.match(readSource(module), /dark:/, `${module} must carry dark: variants`);
+    for (const module of themedFiles) {
+      assert.match(readSource(module), /var\(--|dark:/, `${module} must use theme tokens`);
     }
+    const themeOwners = new Set([
+      'ui/themePreference.ts',
+      'components/ThemeToggle.tsx',
+      'ui/theme.ts',
+    ]);
     for (const module of productionModules()) {
+      if (themeOwners.has(module)) continue;
       const source = readSource(module);
       assert.equal(
         /matchMedia|prefers-color-scheme|data-theme|next-themes|colorScheme/.test(source),
         false,
-        `${module} must not implement a theme toggle/preference`,
+        `${module} must not implement its own theme preference`,
       );
       assert.equal(
         /(?:localStorage|sessionStorage)[^\n]{0,80}theme|theme[^\n]{0,80}(?:localStorage|sessionStorage)/i.test(
           source,
         ),
         false,
-        `${module} must not store a theme preference`,
+        `${module} must not store a theme preference outside ui/themePreference`,
       );
     }
     const translation = readSource('ui/translation.ts');
-    assert.equal(/theme|dark mode|light mode/i.test(translation), false, 'no theme toggle copy');
+    assert.match(translation, /themeLegend/, 'translation owns the theme labels');
   });
 
   it('has no HTML sink, console output, non-dev browser storage or forbidden dynamic code', () => {
@@ -344,7 +350,10 @@ describe('AC-F01-9/AC-F01-7 — dark/light, no toggle, no sink, Settings delete-
         false,
         `eval in ${module}`,
       );
-      if (module !== 'dev/LoadDemoProfileStub.tsx') {
+      if (
+        module !== 'dev/LoadDemoProfileStub.tsx' &&
+        module !== 'ui/themePreference.ts'
+      ) {
         assert.equal(
           /localStorage|sessionStorage|indexedDB|document\.cookie/.test(source),
           false,

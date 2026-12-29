@@ -177,7 +177,8 @@ describe('AC-F04-12 — 375 px, 44 px targets and dark/light classes on every F0
       const view = renderAppAt(path, seed.services);
       await waitForCondition(entry.ready, `screen ${path} did not render its data`);
       expectViewportHygiene(view.container);
-      expect(view.container.innerHTML, 'dark: variants on the F04 screens').toContain('dark:');
+      expect(view.container.innerHTML, 'semantic token surfaces').toContain('var(--');
+      expect(view.container.innerHTML, 'no dark utility pairs').not.toMatch(/\bdark:[a-z-]/);
       cleanup();
     }
   });
@@ -205,11 +206,13 @@ describe('AC-F04-12 — keyboard, one h1, one main, accessible charts and text m
 
       for (const button of buttonsIn()) {
         expect(buttonName(button).length, 'every button has an accessible name').toBeGreaterThan(0);
+        if (button.closest('[role="radiogroup"], [role="tablist"]') !== null) continue;
         expect(button.tabIndex).toBeGreaterThanOrEqual(0);
       }
       for (const element of Array.from(
         mainEl().querySelectorAll<HTMLElement>('button, a, input, select, textarea'),
       )) {
+        if (element.closest('[role="radiogroup"], [role="tablist"]') !== null) continue;
         expect(element.getAttribute('tabindex'), 'nothing removes keyboard focus').not.toBe('-1');
       }
       expect(mainEl().querySelectorAll('[role="button"]:not(button)')).toHaveLength(0);
@@ -383,7 +386,7 @@ describe('AC-F04-11 — loading, error with Retry, and empty states on every scr
 });
 
 describe('AC-F04-11/AC-F04-12 — offline, no console output, no AI and free text as text', () => {
-  it('makes no network call except Home’s /api/health probe and logs nothing on the F04 screens', async () => {
+  it('makes no network call and logs nothing on the F04 screens and Home', async () => {
     const double = installFetch();
     expect(FLAGS.ai_coach).toBe(false);
     const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
@@ -416,12 +419,11 @@ describe('AC-F04-11/AC-F04-12 — offline, no console output, no AI and free tex
     const sundaySeed = seedUiCase(SUNDAY_NOW);
     renderAppAt('/', sundaySeed.services);
     await waitForCondition(
-      () => /API: ok/i.test(mainText()) && /energy/i.test(mainText()),
+      () => /energy/i.test(mainText()) && /Today/i.test(mainText()),
       'Home and the weekly card did not render',
     );
     expect(double.nonHealthUrls()).toEqual([]);
-    expect(double.calls.length).toBe(1);
-    expect(double.urls()[0]).toContain('/api/health');
+    expect(double.calls.length).toBe(0);
     expect(mainText()).not.toMatch(/\bai coach\b|\bcoach tab\b|gateway|openai|api[ _-]?key/i);
     expect(mainEl().querySelectorAll('[data-ai], [data-coach]')).toHaveLength(0);
 

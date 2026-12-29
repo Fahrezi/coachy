@@ -11,6 +11,7 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
 
 import { cn } from '../lib/utils';
 import { UI_TRANSLATION_EN } from '../ui/translation';
+import { Button, buttonVariants } from './ui/button';
 import {
   Sheet,
   SheetClose,
@@ -63,10 +64,9 @@ export function MoreSheet({ open, onOpenChange, onOpenHelp }: MoreSheetProps): R
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
-                      active
-                        ? 'bg-[var(--accent)] text-[var(--primary-strong)]'
-                        : 'text-[var(--foreground)] hover:bg-[var(--muted)]',
+                      buttonVariants({ variant: active ? 'secondary' : 'ghost' }),
+                      'w-full justify-start gap-2 px-3 text-sm font-medium',
+                      active && 'bg-[var(--accent)] text-[var(--primary-strong)]',
                     )}
                   >
                     <Icon aria-hidden="true" className="h-4 w-4" />
@@ -77,17 +77,17 @@ export function MoreSheet({ open, onOpenChange, onOpenHelp }: MoreSheetProps): R
             );
           })}
           <li>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              className="w-full justify-start gap-2 px-3 text-sm font-medium"
               onClick={() => {
                 onOpenChange(false);
                 onOpenHelp();
               }}
-              className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
             >
               <CircleHelp aria-hidden="true" className="h-4 w-4" />
               {nav.help}
-            </button>
+            </Button>
           </li>
         </ul>
       </SheetContent>

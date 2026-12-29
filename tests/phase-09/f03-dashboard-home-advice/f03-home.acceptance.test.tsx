@@ -508,15 +508,20 @@ describe('AC-F03-6 — advice cards and proposed adjustments', () => {
 });
 
 describe('AC-F03-11 — existing Home behaviour is preserved', () => {
-  it('keeps one h1 and the health probe in the route tree', async () => {
+  it('keeps one h1 on Home and shows the health probe on Settings', async () => {
     installFetch();
     const { services } = seedHome();
 
     renderAppAt('/', services);
-    await waitForMainText(/API: ok/, 'the health probe line did not appear');
+    await waitForMainText('Today', 'Home did not load');
 
     expect(h1s()).toHaveLength(1);
     expect(h1s()[0]?.textContent ?? '').toMatch(/home/i);
+    expect(mainText()).not.toMatch(/API: ok/);
+    cleanup();
+
+    renderAppAt('/settings', services);
+    await waitForMainText(/API: ok/, 'the health probe did not appear on Settings');
     expect(mainText()).toMatch(/API: ok/);
   });
 

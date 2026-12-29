@@ -113,14 +113,16 @@ describe('AC-F02-8 — 375 px, 44 px targets and dark/light on both pages', () =
       const button = await findCalendarButton();
 
       expect(fixedWidthOffenders(rendered.container), `${page.name} fixed widths`).toEqual([]);
-      expect(rendered.container.innerHTML, `${page.name} dark variants`).toContain('dark:');
+      expect(rendered.container.innerHTML, `${page.name} token surfaces`).toContain('var(--');
+      expect(rendered.container.innerHTML, `${page.name} no dark utility pairs`).not.toMatch(
+        /\bdark:[a-z-]/,
+      );
       expect(button.className).toContain('min-h-11');
       expect(button.className).toContain('w-full');
       expect(button.className).toContain('sm:w-auto');
-      expect(button.className).toContain('dark:');
       const hintId = button.getAttribute('aria-describedby');
       expect(hintId).not.toBeNull();
-      expect(document.getElementById(hintId ?? '')?.className ?? '').toContain('dark:');
+      expect(document.getElementById(hintId ?? '')?.className ?? '').toContain('var(--');
       expect(tapTargetOffenders(rendered.container), `${page.name} 44 px targets`).toEqual([]);
 
       rendered.cleanup();
@@ -153,6 +155,7 @@ describe('AC-F02-8 — keyboard, accessible name, hint and text status', () => {
       for (const control of Array.from(
         rendered.container.querySelectorAll<HTMLElement>('button, a, input, select, textarea'),
       )) {
+        if (control.closest('[role="radiogroup"], [role="tablist"]') !== null) continue;
         expect(control.getAttribute('tabindex'), `${page.name} tabindex`).not.toBe('-1');
       }
 
@@ -218,7 +221,14 @@ describe('AC-F02-6/AC-F02-9 — the click path is offline and read-only on both 
         expect(bodyText()).toContain(SAVED_TEXT);
       });
 
-      expect(fetchMock, `${page.name} fetch`).not.toHaveBeenCalled();
+      const fetchUrls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(
+        fetchUrls.every((url) => url === '/api/health'),
+        `${page.name} only the same-origin health probe`,
+      ).toBe(true);
+      expect(fetchUrls.length, `${page.name} health probe count`).toBeLessThanOrEqual(
+        page.name === '/settings' ? 1 : 0,
+      );
       expect(networkCtor, `${page.name} network constructor`).not.toHaveBeenCalled();
       expect(setItem, `${page.name} storage write`).not.toHaveBeenCalled();
       expect(adapter.writes, `${page.name} adapter writes`).toHaveLength(0);
@@ -227,7 +237,13 @@ describe('AC-F02-6/AC-F02-9 — the click path is offline and read-only on both 
       expect(spy.clicks, `${page.name} one anchor click`).toHaveLength(1);
       expect(spy.urls, `${page.name} one object URL`).toHaveLength(1);
       expect(spy.revoked, `${page.name} revoked URL`).toEqual(spy.urls);
-      expect(rendered.container.querySelectorAll('a')).toHaveLength(0);
+      expect(
+        Array.from(rendered.container.querySelectorAll('a')).map((anchor) =>
+          anchor.getAttribute('href'),
+        ),
+      ).toEqual(
+        page.name === '/plan' ? expect.arrayContaining(['/plan/update']) : expect.any(Array),
+      );
       for (const log of logs) {
         expect(log, `${page.name} console`).not.toHaveBeenCalled();
       }

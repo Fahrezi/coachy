@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import {
   formatDuration,
@@ -51,6 +51,9 @@ export interface PlanViewProps {
   readonly onEditSession?: (session: PlannedSession) => void;
   readonly onCompleteSession?: (session: PlannedSession) => void;
   readonly onAddSession?: (weekNo: number) => void;
+  readonly selectedSessionId?: string | null;
+  readonly onSelectedSessionChange?: (sessionId: string | null) => void;
+  readonly focusedWeekNo?: number | null;
 }
 
 function weekNoContaining(plan: Plan, todayLocalDate: string): number | null {
@@ -89,9 +92,28 @@ export function PlanView({
   onEditSession,
   onCompleteSession,
   onAddSession,
+  selectedSessionId,
+  onSelectedSessionChange,
+  focusedWeekNo = null,
 }: PlanViewProps): ReactElement {
   const units = useDistanceUnits();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const selectedId = selectedSessionId === undefined ? internalSelectedId : selectedSessionId;
+  const weekRefs = useRef(new Map<number, HTMLElement>());
+
+  useEffect(() => {
+    if (focusedWeekNo === null) {
+      return;
+    }
+
+    const node = weekRefs.current.get(focusedWeekNo);
+    node?.scrollIntoView?.({ block: 'start' });
+  }, [focusedWeekNo]);
+
+  function selectSession(sessionId: string | null): void {
+    setInternalSelectedId(sessionId);
+    onSelectedSessionChange?.(sessionId);
+  }
 
   if (plan === null) {
     return (
@@ -129,6 +151,15 @@ export function PlanView({
         return (
           <section
             key={week.weekNo}
+            ref={(node) => {
+              if (node === null) {
+                weekRefs.current.delete(week.weekNo);
+              } else {
+                weekRefs.current.set(week.weekNo, node);
+              }
+            }}
+            data-week={week.weekNo}
+            data-focused={week.weekNo === focusedWeekNo ? 'true' : undefined}
             className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -186,7 +217,7 @@ export function PlanView({
                         aria-expanded={selected}
                         className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm"
                         onClick={() => {
-                          setSelectedId(selected ? null : session.id);
+                          selectSession(selected ? null : session.id);
                         }}
                       >
                         <span className="font-medium">{session.title}</span>

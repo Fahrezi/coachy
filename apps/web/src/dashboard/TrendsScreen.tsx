@@ -36,9 +36,30 @@ type TrendsState =
   | { readonly status: 'error' }
   | { readonly status: 'ready'; readonly model: TrendsModel };
 
-export function TrendsScreen({ services }: { readonly services: AppServices }): ReactElement {
+export type TrendsTab = 'training' | 'fitness' | 'recovery';
+
+export interface TrendsScreenProps {
+  readonly services: AppServices;
+  readonly initialTab?: TrendsTab;
+  readonly onTabChange?: (tab: TrendsTab) => void;
+}
+
+function isTrendsTab(value: string): value is TrendsTab {
+  return value === 'training' || value === 'fitness' || value === 'recovery';
+}
+
+export function TrendsScreen({
+  services,
+  initialTab = 'training',
+  onTabChange,
+}: TrendsScreenProps): ReactElement {
   const [state, setState] = useState<TrendsState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
+  const [tab, setTab] = useState<TrendsTab>(initialTab);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,7 +117,17 @@ export function TrendsScreen({ services }: { readonly services: AppServices }): 
           {TEXT.trends.malformed}
         </p>
       ) : null}
-      <Tabs defaultValue="training" className="flex flex-col gap-4">
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          if (!isTrendsTab(value)) {
+            return;
+          }
+          setTab(value);
+          onTabChange?.(value);
+        }}
+        className="flex flex-col gap-4"
+      >
         <TabsList aria-label={TEXT.trends.tabsLabel}>
           <TabsTrigger value="training">{TEXT.trends.tabs.training}</TabsTrigger>
           <TabsTrigger value="fitness">{TEXT.trends.tabs.fitness}</TabsTrigger>

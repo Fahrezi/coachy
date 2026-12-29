@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { strengthReviewSchema, type StrengthReview } from '@coach/shared';
 
@@ -96,6 +96,18 @@ describe('TrendsScreen — base displays (REQ-F04-5)', () => {
     selectTab('Recovery');
     expect(screen.getByRole('heading', { name: 'Readiness' })).toBeTruthy();
     expect(screen.getByText(/^Readiness: /)).toBeTruthy();
+  });
+
+  it('honours the initial tab and reports tab changes for URL state', async () => {
+    const { services } = seededTrends();
+    const onTabChange = vi.fn();
+    render(<TrendsScreen services={services} initialTab="fitness" onTabChange={onTabChange} />);
+
+    expect(await screen.findByRole('heading', { name: 'Easy-pace trend' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Weekly volume vs plan' })).toBeNull();
+    selectTab('Recovery');
+    expect(onTabChange).toHaveBeenCalledWith('recovery');
+    expect(screen.getByRole('heading', { name: 'Readiness' })).toBeTruthy();
   });
 
   it('shows every section empty state and no error with an empty database', async () => {

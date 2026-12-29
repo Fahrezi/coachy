@@ -161,7 +161,7 @@ describe('AC-F03-8 — no AI, no gateway, no AI surface', () => {
 
     const { adapter, services } = seedScreens();
     renderAppAt('/', services);
-    await waitForMainText(/API: ok/, 'Home did not load');
+    await waitForMainText('QA screen advice line', 'Home did not load');
 
     const surface = `${mainText()} ${Array.from(mainEl().querySelectorAll<HTMLElement>('a, button'))
       .map((element) => accessibleLabel(element))
@@ -203,10 +203,10 @@ describe('AC-F03-8 — offline: only the /api/health probe, nothing logged', () 
     );
 
     renderAppAt('/', services);
-    await waitForMainText(/API: ok/, 'Home did not load');
+    await waitForMainText('QA screen advice line', 'Home did not load');
     expect(double.nonHealthUrls(), 'a forbidden network call escaped from Home').toEqual([]);
     const homeCalls = double.calls.length;
-    expect(homeCalls).toBeLessThanOrEqual(1);
+    expect(homeCalls, 'Home no longer probes the network').toBe(0);
     cleanup();
 
     renderAppAt('/advice', services);
@@ -227,7 +227,6 @@ describe('AC-F03-9 — 375 px, ≥ 44 px targets, keyboard and text-only meaning
 
     const home = renderAppAt('/', services);
     await waitForMainText('QA screen advice line', 'Home did not render its data');
-    await waitForMainText(/API: ok/, 'Home health probe did not settle');
     expectViewportHygiene(home.container);
     cleanup();
 

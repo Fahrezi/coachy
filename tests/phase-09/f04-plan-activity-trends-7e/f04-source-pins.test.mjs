@@ -350,11 +350,13 @@ describe('F04 guardrails — no HTML sink, console, browser storage or adapter c
         `dynamic code in ${module}`,
       );
       assert.equal(/\bconsole\s*\./.test(source), false, `console output in ${module}`);
-      assert.equal(
-        /localStorage|sessionStorage|indexedDB|document\.cookie|new\s+Dexie\b/.test(source),
-        false,
-        `browser storage/database in ${module}`,
-      );
+      if (module !== 'ui/themePreference.ts') {
+        assert.equal(
+          /localStorage|sessionStorage|indexedDB|document\.cookie|new\s+Dexie\b/.test(source),
+          false,
+          `browser storage/database in ${module}`,
+        );
+      }
       assert.equal(
         /createLocalAdapter|createBrowserAdapter|createBrowserAppServices|createReviewStore/.test(
           source,
@@ -394,7 +396,11 @@ describe('F04 guardrails — privacy: only the note and the weekly review are wr
         `F04 must not write the "${collection}" collection`,
       );
     }
-    assert.equal(/\.delete\s*\(/.test(allSource), false, 'the F04 read screens delete nothing');
+    assert.equal(
+      /\b(?:adapter|store)\.delete\s*\(/.test(allSource),
+      false,
+      'the F04 read screens delete no stored records',
+    );
     assert.equal(
       /\.write\s*\(\s*['"]templates['"]/.test(allSource),
       false,

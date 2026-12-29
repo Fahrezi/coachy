@@ -3,12 +3,10 @@ import type { ChangeEvent, ReactElement } from 'react';
 import type { Template } from '@coach/shared';
 import type { TemplateIssue } from '../../../../packages/planner/src/index';
 
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import { TemplatePreview } from './TemplatePreview';
-
-const INPUT_CLASS =
-  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 min-h-11 w-full px-3 text-base';
-const LABEL_CLASS = 'text-base font-medium text-[var(--foreground)]';
 
 export interface StepTemplateProps {
   readonly template: Template | null;
@@ -38,9 +36,7 @@ export function StepTemplate({
       <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="onboarding-template-builtin" className={LABEL_CLASS}>
-          {text.builtinLabel}
-        </label>
+        <Label htmlFor="onboarding-template-builtin">{text.builtinLabel}</Label>
         <select
           id="onboarding-template-builtin"
           disabled={disabled}
@@ -50,7 +46,7 @@ export function StepTemplate({
               onSelectBuiltin();
             }
           }}
-          className={`${INPUT_CLASS} active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
+          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option value="">{text.builtinPlaceholder}</option>
           <option value="builtin">{text.builtinOption}</option>
@@ -58,15 +54,14 @@ export function StepTemplate({
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="onboarding-template-upload" className={LABEL_CLASS}>
-          {text.uploadLabel}
-        </label>
-        <input
+        <Label htmlFor="onboarding-template-upload">{text.uploadLabel}</Label>
+        <Input
           id="onboarding-template-upload"
           type="file"
           accept="application/json,.json"
           disabled={disabled}
           aria-describedby="onboarding-template-upload-hint"
+          className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
             const file = event.target.files?.[0];
 
@@ -74,7 +69,6 @@ export function StepTemplate({
               onUploadFile(file);
             }
           }}
-          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 min-h-11 w-full text-base"
         />
         <p id="onboarding-template-upload-hint" className="text-sm text-[var(--muted-foreground)]">
           {text.uploadHint}

@@ -23,7 +23,14 @@ import {
   buildTwoYearFixture,
   makeTestServices,
 } from './f04-fixtures';
-import { mainEl, mainText, renderAppAt, stubFetch, type FetchDouble } from './f04-dom';
+import {
+  mainEl,
+  mainText,
+  renderAppAt,
+  selectTrendsTab,
+  stubFetch,
+  type FetchDouble,
+} from './f04-dom';
 
 let fetchDouble: FetchDouble | null = null;
 
@@ -71,8 +78,18 @@ describe('AC-F04-10 — deterministic 2-year reference data renders Trends withi
           if (text.length === 0 || text.includes(UI_TRANSLATION_EN.states.loading)) {
             throw new Error('Trends is still loading');
           }
-          if (mainEl().querySelectorAll('figure').length < 3) {
+          if (mainEl().querySelectorAll('figure').length < 2) {
             throw new Error('Trends charts are not rendered yet');
+          }
+        },
+        { timeout: 15_000, interval: 1 },
+      );
+      selectTrendsTab('Fitness');
+      selectTrendsTab('Recovery');
+      await waitFor(
+        () => {
+          if (mainEl().querySelectorAll('figure').length < 3) {
+            throw new Error('Trends recovery charts are not rendered yet');
           }
         },
         { timeout: 15_000, interval: 1 },

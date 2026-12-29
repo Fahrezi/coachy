@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { useInRouterContext, useLocation } from 'react-router-dom';
+import { useInRouterContext, useLocation, useSearchParams } from 'react-router-dom';
 
 import { useOptionalAppServices, type AppServices } from '../app/services';
 import { AppLink } from '../components/AppLink';
@@ -74,10 +74,45 @@ function PlanUpdateBanner(): ReactElement | null {
 }
 
 export default function PlanPage({ services, appServices }: PlanPageProps = {}): ReactElement {
+  const inRouter = useInRouterContext();
+
+  return inRouter ? (
+    <RouterPlanPage services={services} appServices={appServices} />
+  ) : (
+    <PlanPageContent services={services} appServices={appServices} inRouter={false} />
+  );
+}
+
+function RouterPlanPage({ services, appServices }: PlanPageProps): ReactElement {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  return (
+    <PlanPageContent
+      services={services}
+      appServices={appServices}
+      inRouter
+      searchParams={searchParams}
+      setSearchParams={(update) => {
+        setSearchParams(update, { replace: true });
+      }}
+    />
+  );
+}
+
+function PlanPageContent({
+  services,
+  appServices,
+  inRouter,
+  searchParams = null,
+  setSearchParams,
+}: PlanPageProps & {
+  readonly inRouter: boolean;
+  readonly searchParams?: URLSearchParams | null;
+  readonly setSearchParams?: (update: (previous: URLSearchParams) => URLSearchParams) => void;
+}): ReactElement {
   const context = useOptionalAppServices();
   const resolvedApp = appServices ?? context;
   const resolved = services ?? getBrowserImportServices();
-  const inRouter = useInRouterContext();
 
   return (
     <section className="flex flex-col gap-3">
@@ -91,19 +126,72 @@ export default function PlanPage({ services, appServices }: PlanPageProps = {}):
       </div>
       {inRouter ? <PlanUpdateBanner /> : null}
       <ImportServicesProvider value={resolved}>
-        <PlanScreen appServices={resolvedApp} />
+        <PlanScreen
+          appServices={resolvedApp}
+          searchParams={searchParams}
+          setSearchParams={setSearchParams}
+        />
       </ImportServicesProvider>
     </section>
   );
 }
 
-function PlanScreen({ appServices }: { readonly appServices: AppServices | null }): ReactElement {
+function parseWeekParam(value: string | null): number | null {
+  if (value === null || !/^\d+$/.test(value)) {
+    return null;
+  }
+  const parsed = Number.parseInt(value, 10);
+  return parsed > 0 ? parsed : null;
+}
+
+function PlanScreen({
+  appServices,
+  searchParams,
+  setSearchParams,
+}: {
+  readonly appServices: AppServices | null;
+  readonly searchParams: URLSearchParams | null;
+  readonly setSearchParams?: (update: (previous: URLSearchParams) => URLSearchParams) => void;
+}): ReactElement {
   const { store, now: storeNow, timeZone: storeZone } = useImportServices();
   const [state, setState] = useState<PlanState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
-  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
+    searchParams?.get('session') ?? null,
+  );
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(
+    searchParams?.get('edit') === '1' ? (searchParams.get('session') ?? null) : null,
+  );
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [addingWeekNo, setAddingWeekNo] = useState<number | null>(null);
+  const [focusedWeekNo, setFocusedWeekNo] = useState<number | null>(
+    parseWeekParam(searchParams?.get('week') ?? null),
+  );
+
+  function updateQuery(mutate: (params: URLSearchParams) => void): void {
+    setSearchParams?.((previous) => {
+      const next = new URLSearchParams(previous);
+      mutate(next);
+      return next;
+    });
+  }
+
+  function selectSession(sessionId: string | null): void {
+    setSelectedSessionId(sessionId);
+    updateQuery((params) => {
+      params.delete('edit');
+      if (sessionId === null) {
+        params.delete('session');
+        return;
+      }
+      params.set('session', sessionId);
+      const session = readySessions.find((candidate) => candidate.id === sessionId);
+      if (session !== undefined) {
+        params.set('week', String(session.weekNo));
+        setFocusedWeekNo(session.weekNo);
+      }
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -209,11 +297,18 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
             strengthReviews={state.data.records.strengthReviews}
             skipped={state.data.records.skipped}
             todayLocalDate={todayLocalDate}
+            selectedSessionId={selectedSessionId}
+            focusedWeekNo={focusedWeekNo}
+            onSelectedSessionChange={selectSession}
             onEditSession={
               appServices === null
                 ? undefined
                 : (session) => {
                     setEditingSessionId(session.id);
+                    selectSession(session.id);
+                    updateQuery((params) => {
+                      params.set('edit', '1');
+                    });
                   }
             }
             onCompleteSession={
@@ -221,6 +316,7 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
                 ? undefined
                 : (session) => {
                     setActiveSessionId(session.id);
+                    selectSession(session.id);
                   }
             }
             onAddSession={
@@ -239,6 +335,9 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
               todayLocalDate={todayLocalDate}
               onClose={() => {
                 setEditingSessionId(null);
+                updateQuery((params) => {
+                  params.delete('edit');
+                });
               }}
               onSave={async (nextPlan) => {
                 await saveEditedPlan(appServices, nextPlan);

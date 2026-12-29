@@ -5,7 +5,9 @@ import {
   type StorageAdapter,
   type SyncableRecord,
 } from '@coach/storage';
+import type { ReactElement } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AppServices } from '../app/services';
@@ -129,18 +131,22 @@ function appServicesFor(fake: FakeStore): AppServices {
   return { adapter, now: () => NOW, timeZone: TIME_ZONE };
 }
 
+function importServicesFor(fake: FakeStore) {
+  return {
+    store: fake.store,
+    parseFile: () => Promise.reject(new Error('unused in this suite')),
+    now: () => NOW,
+    timeZone: TIME_ZONE,
+  };
+}
+
 function renderPlanPage(fake: FakeStore): void {
-  render(
-    <PlanPage
-      appServices={appServicesFor(fake)}
-      services={{
-        store: fake.store,
-        parseFile: () => Promise.reject(new Error('unused in this suite')),
-        now: () => NOW,
-        timeZone: TIME_ZONE,
-      }}
-    />,
-  );
+  render(<PlanPage appServices={appServicesFor(fake)} services={importServicesFor(fake)} />);
+}
+
+function LocationProbe(): ReactElement {
+  const location = useLocation();
+  return <p data-testid="location">{location.search}</p>;
 }
 
 /** Open the manual entry path (REQ-F04-1: one reveal control while it is closed). */
@@ -361,6 +367,35 @@ describe('PlanPage — manual save writes exactly one activity (REQ-F04-2)', () 
       await screen.findByText('startTime: Start time cannot be more than 5 minutes in the future'),
     ).toBeTruthy();
     expect(fake.saved).toHaveLength(0);
+  });
+});
+
+describe('PlanPage — URL state for week and session', () => {
+  it('opens the deep-linked session and week, and updates ?session and ?week when toggling', async () => {
+    const fake = createFakeStore({ plans: [PLAN] });
+    render(
+      <MemoryRouter initialEntries={[`/plan?week=1&session=${TODAY_SESSION_ID}`]}>
+        <PlanPage appServices={appServicesFor(fake)} services={importServicesFor(fake)} />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+
+    const row = await screen.findByRole('button', { name: /Intervals/ });
+    await waitFor(() => {
+      expect(row.getAttribute('aria-expanded')).toBe('true');
+      expect(document.querySelector('[data-week="1"][data-focused="true"]')).not.toBeNull();
+    });
+
+    fireEvent.click(row);
+    await waitFor(() => {
+      expect(screen.getByTestId('location').textContent).not.toContain('session=');
+    });
+    fireEvent.click(row);
+    await waitFor(() => {
+      const search = screen.getByTestId('location').textContent ?? '';
+      expect(search).toContain(`session=${TODAY_SESSION_ID}`);
+      expect(search).toContain('week=1');
+    });
   });
 });
 

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { glossaryTerm, type GlossaryTermId } from '../../ui/glossary';
 import { formatUiText, UI_TRANSLATION_EN } from '../../ui/translation';
 import { cn } from '../../lib/utils';
+import { Button } from './button';
 import { Popover, PopoverAnchor, PopoverContent } from './popover';
 
 /** Desktop pointer users see the explanation after this short pause; focus opens at once. */
@@ -50,8 +51,9 @@ export function InfoTip({ term, label, className }: InfoTipProps): ReactElement 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={accessibleLabel}
           aria-expanded={open}
           aria-controls={open ? contentId : undefined}
@@ -88,12 +90,12 @@ export function InfoTip({ term, label, className }: InfoTipProps): ReactElement 
             setOpen((value) => !value);
           }}
           className={cn(
-            'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+            'shrink-0 text-[var(--muted-foreground)] focus-visible:outline-2 active:opacity-90 disabled:opacity-50',
             className,
           )}
         >
           <CircleHelp aria-hidden="true" className="h-4 w-4" />
-        </button>
+        </Button>
       </PopoverAnchor>
       <PopoverContent
         id={contentId}

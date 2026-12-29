@@ -51,6 +51,7 @@ import {
   buttonsMatching,
   renderAppAt,
   rowForText,
+  selectTrendsTab,
   seriesPoints,
   seriesValues,
   stubFetch,
@@ -135,7 +136,7 @@ async function renderScreen(
   return { harness, services, writesAfterSeed };
 }
 
-async function renderTrends(): Promise<{
+async function renderTrends(tab: 'training' | 'fitness' | 'recovery' = 'training'): Promise<{
   harness: Awaited<ReturnType<typeof seededDemo>>['harness'];
   services: ReturnType<typeof makeServices>;
   writesAfterSeed: number;
@@ -143,11 +144,23 @@ async function renderTrends(): Promise<{
   const rendered = await renderScreen('/trends', DEMO_NOW);
   await waitForCondition(
     () =>
-      mainText().includes(TEXT.trends.volumeTitle) &&
-      mainText().includes(TEXT.trends.painMapTitle) &&
-      figures().length >= 8 &&
-      !/^Loading/i.test(mainText()),
+      mainEl().querySelectorAll('[role="tab"]').length >= 3 &&
+      !/^Loading/i.test(mainText()) &&
+      /volume/i.test(mainText()),
     'the demo Trends screen did not load',
+  );
+  if (tab !== 'training') {
+    selectTrendsTab(tab === 'fitness' ? 'Fitness' : 'Recovery');
+  }
+  const expectedTitle =
+    tab === 'training'
+      ? TEXT.trends.volumeTitle
+      : tab === 'fitness'
+        ? TEXT.trends.easyPaceTitle
+        : TEXT.trends.painMapTitle;
+  await waitForCondition(
+    () => mainText().includes(expectedTitle) && figures().length > 0 && !/^Loading/i.test(mainText()),
+    `the demo Trends ${tab} tab did not load`,
   );
   return rendered;
 }
@@ -220,7 +233,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('easy-pace trend: every derived easy point is plotted with the derived range text', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('fitness');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
 
@@ -238,7 +251,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('VDOT trend: the profile results render as the VDOT series with the baseline summary', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('fitness');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
 
@@ -255,7 +268,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('readiness shows the status, every reason and the load-ratio reason with green/amber/red history counts', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('recovery');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
     const current = model.readiness.current;
@@ -296,7 +309,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('felt-strength and RPE over time: all three series match the model', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('recovery');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
 
@@ -323,7 +336,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('pain map groups the left-calf entries by area and side and draws its per-area timeline', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('recovery');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
 
@@ -372,7 +385,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('challenge frequency for the last 6 weeks: histogram bars and labels match the model', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('recovery');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
 
@@ -408,7 +421,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('per-exercise strength progress: every RIR-bearing exercise renders weights, reps and RIR', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('recovery');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
     const live = model.records.strengthReviews.filter((review) => review.deletedAt === null);
@@ -454,7 +467,7 @@ describe('AC-F03-4 — Trends charts rendered from the demo records', () => {
   });
 
   it('readiness history: weekly checkpoints, statuses, counts and reasons match the model', async () => {
-    const { harness, services, writesAfterSeed } = await renderTrends();
+    const { harness, services, writesAfterSeed } = await renderTrends('recovery');
     const records = await loadDashboardRecords(services);
     const model = buildTrendsModel(services, records);
     const history = model.readiness.history;

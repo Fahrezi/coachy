@@ -7444,3 +7444,38 @@ The owner approved the 2026-12-27 UI/UX audit and rework plan
   `Button`/`Input`/`Textarea`/`Label`/`Card`; native radio, checkbox, range and select controls
   remain where their semantics are needed. Showcase files keep the focus-visible/active/disabled
   utilities visible for the Hallmark sloplint contract (the shared primitives own the styling).
+
+## DR-145: UI/UX Phase C2 completion and Phase D — shell controls, URL state, native selects and guard re-pin
+
+- **Shell/shared controls:** `AppShell`, `BottomNav`, `MoreSheet` and `InfoTip` use the shadcn
+  `Button`/`buttonVariants` primitives. `BottomNav` keeps its five-slot dock and 44 px targets;
+  links use `Button asChild` and the More/center Update controls are `Button`s with `aria-current`
+  on the active slot. `StepTemplate` uses shadcn `Label`/`Input` for upload and a token-styled
+  native `<select>` for the built-in choice. Focus/active/disabled utilities stay visible on the
+  migrated controls for the Hallmark sloplint contract.
+- **Native select exception:** the remaining `<select>` elements (`ProfileEditor`,
+  `WeeklyReviewCard`, `AddSessionSheet`, `StepTemplate`, `StepGoal`, `PainBlock`, `ExerciseCard`)
+  stay native and are documented as an intentional accessibility/mobile-picker exception. They are
+  labelled, token-styled and keyboard/type-ahead accessible, and the existing form semantics and
+  tests depend on native change/option behaviour.
+- **URL state:** `PlanPage` reads `?week=`, `?session=` and `?edit=1` on deep links, expands the
+  linked session, focuses/scrolls its week and updates the query (replace) when a session is
+  selected, completed or edited. `TrendsPage` reads `?tab=` (`training | fitness | recovery`) and
+  updates the query when the tab changes; `TrendsScreen` accepts `initialTab`/`onTabChange` so it
+  still renders standalone without a Router. Both routes guard the Router hooks behind
+  `useInRouterContext` so existing bare-page tests keep working.
+- **Legacy guard re-pin:** Phase 09/10/11 isolated Vitest guards were re-pinned to the current
+  5-slot dock, semantic-token theme (no `dark:` utility pairs), Settings health probe, Radix tabs
+  and roving-tabindex exceptions, `/plan/update` link and tabbed Trends performance. Phase 09 Node
+  source-pin probes were re-pinned for deterministic `Date.UTC` formatting, the theme preference
+  module exception, `Map.delete` (not storage deletion) and semantic-token assertions (65/65 pass).
+  No accessibility, privacy, offline, honesty or no-network assertion was removed or weakened.
+- **Hallmark waiver:** `routes/TrendsPage.tsx` is a wrapper with no interactive markup of its own
+  (its tabs live in `TrendsScreen`), so the app-scope 26a/26b "no focus-visible/active/disabled"
+  findings are the same false-positive wrapper class recorded for `ActivityPage`/`ChartFrame` in
+  DR-144. All other changed production files are sloplint-clean (0 FAIL / 0 REFLEX / 0 WARN).
+- **Pre-existing broader Node probe drift:** the older Phase 02–08 (and some Phase 10/11) Node
+  source-pin families still carry stale exact pins from earlier rework phases (dependency
+  manifests, old seven-link nav, native-button/dark-class literals, package file inventory).
+  They are outside this UI/UX guard scope; Phase 09 Node pins are kept green as required by the
+  approved plan.

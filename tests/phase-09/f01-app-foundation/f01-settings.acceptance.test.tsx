@@ -485,6 +485,9 @@ describe('AC-F01-7 — units and timezone persist to UserSettings', () => {
     renderSettings(adapter);
 
     const input = (await screen.findByLabelText(TEXT.timezoneLabel)) as HTMLInputElement;
+    await waitFor(() => {
+      expect(input.value).toBe(TIME_ZONE);
+    });
     fireEvent.change(input, { target: { value: 'Europe/Berlin' } });
     fireEvent.click(screen.getByRole('button', { name: TEXT.saveTimezone }));
     await waitFor(() => {
@@ -497,6 +500,9 @@ describe('AC-F01-7 — units and timezone persist to UserSettings', () => {
       const rejected = createFakeAdapter({ list: async () => [makeSettingsRecord()] });
       renderSettings(rejected.adapter);
       const field = (await screen.findByLabelText(TEXT.timezoneLabel)) as HTMLInputElement;
+      await waitFor(() => {
+        expect(field.value).toBe(TIME_ZONE);
+      });
       fireEvent.change(field, { target: { value: invalid } });
       fireEvent.click(screen.getByRole('button', { name: TEXT.saveTimezone }));
       expect(await screen.findByText(TEXT.invalidTimezone)).toBeTruthy();
@@ -523,7 +529,10 @@ describe('AC-F01-7 — units and timezone persist to UserSettings', () => {
     });
     expect(container.querySelector('script')).toBeNull();
     expect(container.querySelector('[onerror]')).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      fetchMock.mock.calls.every(([url]) => String(url) === '/api/health'),
+      'Settings only probes the same-origin health endpoint',
+    ).toBe(true);
     expect(setItem).not.toHaveBeenCalled();
     for (const spy of consoleSpies) {
       expect(spy).not.toHaveBeenCalled();

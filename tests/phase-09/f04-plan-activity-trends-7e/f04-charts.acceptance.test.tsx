@@ -29,6 +29,7 @@ import {
   mainEl,
   mainText,
   renderAppAt,
+  selectTrendsTab,
   stubFetch,
   svgAccessibleName,
   waitForCondition,
@@ -91,34 +92,49 @@ describe('AC-F04-9 — every chart has a title, an accessible summary, no animat
 
     renderAppAt('/trends', seed.services);
     await waitForCondition(
-      () => figures().length >= 5 && !/loading/i.test(mainText()) && /volume/i.test(mainText()),
+      () => figures().length > 0 && !/loading/i.test(mainText()) && /volume/i.test(mainText()),
       'the populated Trends charts did not load',
     );
 
-    const allFigures = figures();
-    expect(allFigures.length).toBeGreaterThanOrEqual(5);
-
-    for (const figure of allFigures) {
-      const caption = clean(figure.querySelector('figcaption')?.textContent);
-      expect(caption.length, 'each chart carries a visible title').toBeGreaterThan(0);
-
-      const svg = figure.querySelector('svg');
-      expect(svg, 'ChartFrame SVG').not.toBeNull();
-      if (svg !== null) {
-        expect(svgAccessibleName(svg).length, `accessible name of "${caption}"`).toBeGreaterThan(0);
+    const tabTexts: string[] = [];
+    let figureCount = 0;
+    for (const tab of ['Training', 'Fitness', 'Recovery'] as const) {
+      if (tab !== 'Training') {
+        selectTrendsTab(tab);
       }
-      expect(figureText(figure).length, `the text summary of "${caption}"`).toBeGreaterThan(
-        caption.length,
+      await waitForCondition(
+        () => figures().length > 0 && !/loading/i.test(mainText()),
+        `the ${tab} Trends charts did not load`,
       );
-      expect(figureText(figure)).not.toMatch(/NaN|undefined|Infinity/);
+      const tabFigures = figures();
+      figureCount += tabFigures.length;
+
+      for (const figure of tabFigures) {
+        const caption = clean(figure.querySelector('figcaption')?.textContent);
+        expect(caption.length, 'each chart carries a visible title').toBeGreaterThan(0);
+
+        const svg = figure.querySelector('svg');
+        expect(svg, 'ChartFrame SVG').not.toBeNull();
+        if (svg !== null) {
+          expect(svgAccessibleName(svg).length, `accessible name of "${caption}"`).toBeGreaterThan(
+            0,
+          );
+        }
+        expect(figureText(figure).length, `the text summary of "${caption}"`).toBeGreaterThan(
+          caption.length,
+        );
+        expect(figureText(figure)).not.toMatch(/NaN|undefined|Infinity/);
+      }
+
+      const html = mainEl().innerHTML;
+      expect(html).not.toMatch(/<animate\b|<animateTransform\b|<animateMotion\b|@keyframes/);
+      expect(html).not.toMatch(/\banimate-/);
+      expect(mainEl().querySelectorAll('canvas')).toHaveLength(0);
+      tabTexts.push(mainText());
     }
+    expect(figureCount).toBeGreaterThanOrEqual(5);
 
-    const html = mainEl().innerHTML;
-    expect(html).not.toMatch(/<animate\b|<animateTransform\b|<animateMotion\b|@keyframes/);
-    expect(html).not.toMatch(/\banimate-/);
-    expect(mainEl().querySelectorAll('canvas')).toHaveLength(0);
-
-    const text = mainText();
+    const text = tabTexts.join(' ');
     for (const label of [
       /planned/i,
       /actual/i,

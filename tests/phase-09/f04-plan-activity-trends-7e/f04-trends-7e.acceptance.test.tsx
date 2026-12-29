@@ -31,11 +31,13 @@ import {
   figures,
   figureText,
   hasAncestorWithSvg,
+  mainEl,
   mainText,
   nearCount,
   nestedContainerWith,
   numberPattern,
   renderAppAt,
+  selectTrendsTab,
   stubFetch,
   svgAccessibleName,
   waitForCondition,
@@ -71,6 +73,11 @@ describe('AC-F04-6 — felt-strength/RPE chart, pain map and challenge frequency
     const services = makeTestServices(adapter.adapter, NOW);
 
     renderAppAt('/trends', services);
+    await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Recovery');
     await waitForCondition(
       () =>
         figures().some((figure) => /felt|strength/i.test(figureText(figure))) &&
@@ -137,6 +144,11 @@ describe('AC-F04-6 — felt-strength/RPE chart, pain map and challenge frequency
 
     renderAppAt('/trends', services);
     await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Recovery');
+    await waitForCondition(
       () => mainText().includes(knee) && mainText().includes('2026-12-12'),
       'the pain map did not load',
     );
@@ -199,6 +211,11 @@ describe('AC-F04-6 — felt-strength/RPE chart, pain map and challenge frequency
     const stomach = REVIEW_TRANSLATION_EN.challenges.stomach.label;
 
     renderAppAt('/trends', services);
+    await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Recovery');
     await waitForCondition(
       () => /challenge/i.test(mainText()) && mainText().includes(legs),
       'the challenge frequency display did not load',
@@ -289,6 +306,11 @@ describe('AC-F04-6 — per-exercise strength progress and readiness history', ()
 
     renderAppAt('/trends', services);
     await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Recovery');
+    await waitForCondition(
       () => mainText().includes(squat) && mainText().includes(deadlift),
       'the per-exercise strength progress display did not load',
     );
@@ -341,6 +363,11 @@ describe('AC-F04-6 — per-exercise strength progress and readiness history', ()
     expect(oracle.status).toBe('red');
 
     renderAppAt('/trends', services);
+    await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Recovery');
     await waitForCondition(
       () => /readiness/i.test(mainText()) && /\bred\b/i.test(mainText()),
       'the readiness history display did not load',

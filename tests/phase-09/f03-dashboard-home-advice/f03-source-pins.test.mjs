@@ -374,9 +374,9 @@ describe('F03 guardrails — privacy: only advice, adjustments and plans are wri
 });
 
 describe('F03 guardrails — 375 px / 44 px / dark and translation ownership', () => {
-  it('uses dark variants, 44 px targets, no fixed wide layout and no theme toggle', () => {
+  it('uses semantic tokens, 44 px targets and no fixed wide layout', () => {
     assert.ok(tsxModules.length > 0, 'F03 must ship TSX screens');
-    assert.match(allSource, /dark:/, 'F03 screens must carry dark: variants');
+    assert.match(allSource, /var\(--|dark:/, 'F03 screens must use theme tokens');
     assert.match(allSource, /min-h-11|h-11/, 'F03 interactive targets must be at least 44 px');
 
     for (const module of F03_MODULES) {

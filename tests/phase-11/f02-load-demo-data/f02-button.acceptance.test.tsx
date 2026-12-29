@@ -448,7 +448,8 @@ describe('AC-F02-8/AC-F02-9 — 375 px, 44 px, dark mode, keyboard and no networ
 
     const primary = primaryButton();
     expect(primary.className).toContain('min-h-11');
-    expect(primary.className).toContain('dark:');
+    expect(primary.className).toContain('var(--');
+    expect(primary.className).not.toMatch(/\bdark:[a-z-]/);
     expect(fixedWidthOffenders(container)).toStrictEqual([]);
     expect(tapTargetOffenders(container)).toStrictEqual([]);
     expect(coloredElementsMissingDark(container)).toStrictEqual([]);
@@ -465,7 +466,8 @@ describe('AC-F02-8/AC-F02-9 — 375 px, 44 px, dark mode, keyboard and no networ
     for (const button of Array.from(container.querySelectorAll('button'))) {
       expect(button.getAttribute('type')).toBe('button');
       expect(button.className).toContain('min-h-11');
-      expect(button.className).toContain('dark:');
+      expect(button.className).toMatch(/var\(--/);
+      expect(button.className).not.toMatch(/\bdark:[a-z-]/);
     }
 
     const confirm = screen.getByRole('button', {

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
+import { useInRouterContext, useSearchParams } from 'react-router-dom';
 
 import {
   AppServicesProvider,
@@ -6,9 +7,15 @@ import {
   useOptionalAppServices,
   type AppServices,
 } from '../app/services';
-import { TrendsScreen } from '../dashboard/TrendsScreen';
+import { TrendsScreen, type TrendsTab } from '../dashboard/TrendsScreen';
 import { LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
+
+const TAB_QUERY_KEY = 'tab';
+
+function parseTrendsTab(value: string | null): TrendsTab {
+  return value === 'fitness' || value === 'recovery' ? value : 'training';
+}
 
 /**
  * The `/trends` route (REQ-F04-5, REQ-F04-6): one `h1`, services resolved from the provider or
@@ -21,6 +28,49 @@ export interface TrendsPageProps {
 }
 
 export default function TrendsPage({ services }: TrendsPageProps = {}): ReactElement {
+  const inRouter = useInRouterContext();
+
+  return inRouter ? (
+    <RouterTrendsPage services={services} />
+  ) : (
+    <TrendsPageContent services={services} />
+  );
+}
+
+function RouterTrendsPage({ services }: TrendsPageProps): ReactElement {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = parseTrendsTab(searchParams.get(TAB_QUERY_KEY));
+
+  return (
+    <TrendsPageContent
+      services={services}
+      initialTab={initialTab}
+      onTabChange={(tab) => {
+        setSearchParams(
+          (previous) => {
+            const next = new URLSearchParams(previous);
+            if (tab === 'training') {
+              next.delete(TAB_QUERY_KEY);
+            } else {
+              next.set(TAB_QUERY_KEY, tab);
+            }
+            return next;
+          },
+          { replace: true },
+        );
+      }}
+    />
+  );
+}
+
+function TrendsPageContent({
+  services,
+  initialTab,
+  onTabChange,
+}: TrendsPageProps & {
+  readonly initialTab?: TrendsTab;
+  readonly onTabChange?: (tab: TrendsTab) => void;
+}): ReactElement {
   const context = useOptionalAppServices();
   const provided = services ?? context;
   const browserOwned = provided === null;
@@ -45,7 +95,11 @@ export default function TrendsPage({ services }: TrendsPageProps = {}): ReactEle
         <LoadingLine />
       ) : (
         <AppServicesProvider services={resolved}>
-          <TrendsScreen services={resolved} />
+          <TrendsScreen
+            services={resolved}
+            initialTab={initialTab}
+            onTabChange={onTabChange}
+          />
         </AppServicesProvider>
       )}
     </section>

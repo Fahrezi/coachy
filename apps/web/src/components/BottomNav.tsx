@@ -5,11 +5,12 @@ import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { isMoreDestinationPath, MoreSheet } from './MoreSheet';
+import { Button } from './ui/button';
 
 const nav = UI_TRANSLATION_EN.nav;
 
 const TAB_CLASS =
-  'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
+  'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
 
 const ICON_CLASS = 'h-5 w-5';
 
@@ -46,69 +47,76 @@ export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
       >
         <ul className="mx-auto flex w-full max-w-md items-stretch justify-between gap-1">
           <li className="flex-1">
-            <Link
-              to="/"
-              aria-current={isCurrentPage(pathname, '/') ? 'page' : undefined}
-              className={tabClass(isCurrentPage(pathname, '/'))}
-            >
-              <House aria-hidden="true" className={ICON_CLASS} />
-              <span>{nav.home}</span>
-            </Link>
+            <Button asChild variant="ghost" className={tabClass(isCurrentPage(pathname, '/'))}>
+              <Link
+                to="/"
+                aria-current={isCurrentPage(pathname, '/') ? 'page' : undefined}
+              >
+                <House aria-hidden="true" className={ICON_CLASS} />
+                <span>{nav.home}</span>
+              </Link>
+            </Button>
           </li>
           <li className="flex-1">
-            <Link
-              to="/plan"
-              aria-current={isCurrentPage(pathname, '/plan') ? 'page' : undefined}
-              className={tabClass(isCurrentPage(pathname, '/plan'))}
-            >
-              <CalendarDays aria-hidden="true" className={ICON_CLASS} />
-              <span>{nav.plan}</span>
-            </Link>
+            <Button asChild variant="ghost" className={tabClass(isCurrentPage(pathname, '/plan'))}>
+              <Link
+                to="/plan"
+                aria-current={isCurrentPage(pathname, '/plan') ? 'page' : undefined}
+              >
+                <CalendarDays aria-hidden="true" className={ICON_CLASS} />
+                <span>{nav.plan}</span>
+              </Link>
+            </Button>
           </li>
           <li className="flex-1">
-            <button
-              type="button"
+            <Button
               aria-label={nav.updatePlanLabel}
               aria-current={onUpdatePage ? 'page' : undefined}
               data-current={onUpdatePage ? 'true' : undefined}
               onClick={() => navigate('/plan/update')}
               className={cn(
-                'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg bg-[var(--primary)] px-2 text-xs font-medium text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+                TAB_CLASS,
+                'rounded-lg',
                 onUpdatePage && 'ring-2 ring-[var(--ring)] ring-offset-2',
               )}
             >
               <CalendarPlus aria-hidden="true" className={ICON_CLASS} />
               <span>{nav.updatePlan}</span>
-            </button>
+            </Button>
           </li>
           <li className="flex-1">
-            <Link
-              to="/trends"
-              aria-current={isCurrentPage(pathname, '/trends') ? 'page' : undefined}
+            <Button
+              asChild
+              variant="ghost"
               className={tabClass(isCurrentPage(pathname, '/trends'))}
             >
-              <ChartLine aria-hidden="true" className={ICON_CLASS} />
-              <span>{nav.progress}</span>
-            </Link>
+              <Link
+                to="/trends"
+                aria-current={isCurrentPage(pathname, '/trends') ? 'page' : undefined}
+              >
+                <ChartLine aria-hidden="true" className={ICON_CLASS} />
+                <span>{nav.progress}</span>
+              </Link>
+            </Button>
           </li>
           <li className="flex-1">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
               aria-label={nav.moreLabel}
               aria-current={onMoreDestination ? 'page' : undefined}
               onClick={() => setMoreOpen(true)}
               className={cn(
-                'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+                TAB_CLASS,
                 onMoreDestination
-                  ? 'bg-[var(--accent)] text-[var(--primary-strong)]'
+                  ? 'bg-[var(--accent)] text-[var(--primary-strong)] hover:bg-[var(--accent)]'
                   : 'text-[var(--muted-foreground)] hover:bg-[var(--muted)]',
               )}
             >
               <Menu aria-hidden="true" className={ICON_CLASS} />
               <span>{nav.more}</span>
-            </button>
+            </Button>
           </li>
         </ul>
       </nav>

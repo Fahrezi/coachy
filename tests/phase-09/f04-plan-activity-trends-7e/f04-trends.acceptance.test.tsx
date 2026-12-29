@@ -22,8 +22,10 @@ import {
   seedCoreOwner,
 } from './f04-fixtures';
 import {
+  mainEl,
   mainText,
   renderAppAt,
+  selectTrendsTab,
   seriesPoints,
   seriesValues,
   stubFetch,
@@ -85,6 +87,11 @@ describe('AC-F04-5 — easy-pace trend uses the derived easy range', () => {
     installFetch();
     const seed = seedCoreOwner({ targets: false });
     renderAppAt('/trends', seed.services);
+    await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Fitness');
 
     const easy1 = formatPace(seed.easyPace1);
     const easy2 = formatPace(seed.easyPace2);
@@ -114,6 +121,11 @@ describe('AC-F04-5 — VDOT history and the readiness card', () => {
     expect(new Set(vdots.map((vdot) => formatNumber(vdot, 1))).size).toBeGreaterThan(1);
 
     renderAppAt('/trends', seed.services);
+    await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Fitness');
     await waitForCondition(
       () => /vdot/i.test(mainText()) && seriesPoints('vdot').length > 0,
       'the VDOT history chart did not load',
@@ -162,6 +174,11 @@ describe('AC-F04-5 — VDOT history and the readiness card', () => {
     expect(oracle.reasons.length).toBeGreaterThan(0);
 
     renderAppAt('/trends', seed.services);
+    await waitForCondition(
+      () => mainEl().querySelectorAll('[role="tab"]').length >= 3 && !/loading/i.test(mainText()),
+      'Trends did not mount',
+    );
+    selectTrendsTab('Recovery');
     const statusPattern = new RegExp(`\\b${oracle.status}\\b`, 'i');
     await waitForCondition(
       () =>

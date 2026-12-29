@@ -135,7 +135,7 @@ describe('AC-F04-8 — the card appears only on a Sunday with no review for that
     renderAppAt('/', seed.services);
 
     await waitForCondition(
-      () => /API: ok/i.test(mainText()) && !/loading/i.test(mainText()),
+      () => /Today/i.test(mainText()) && !/loading/i.test(mainText()),
       'Home did not load on Monday',
     );
     await flush();
@@ -191,7 +191,7 @@ describe('AC-F04-8 — Save, Dismiss and validation', () => {
 
     cleanup();
     renderAppAt('/', seed.services);
-    await waitForCondition(() => /API: ok/i.test(mainText()), 'Home did not reload');
+    await waitForCondition(() => /Today/i.test(mainText()), 'Home did not reload');
     await flush();
     expect(weeklyCardPresent(), 'an existing review for the ISO week hides the card').toBe(false);
 

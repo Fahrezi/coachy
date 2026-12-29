@@ -573,6 +573,13 @@ export function labelPattern(label: string): RegExp | null {
   return new RegExp(label.split('_').join('\\W*'), 'i');
 }
 
+/** Switch the Trends tab (Training / Fitness / Recovery) by accessible name. */
+export function selectTrendsTab(name: 'Training' | 'Fitness' | 'Recovery'): void {
+  const tab = screen.getByRole('tab', { name });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.click(tab);
+}
+
 export async function waitForMainText(pattern: RegExp | string, message?: string): Promise<void> {
   await waitFor(() => {
     const text = mainText();
