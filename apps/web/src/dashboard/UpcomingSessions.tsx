@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import type { Plan } from '@coach/shared';
 
+import { useDistanceUnits } from '../app/services';
 import { Button } from '../components/ui/button';
 import { formatDistanceKm } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -25,6 +26,8 @@ export function UpcomingSessions({
   todayLocalDate,
   onEdit,
 }: UpcomingSessionsProps): ReactElement | null {
+  const units = useDistanceUnits();
+
   if (plan === null) {
     return null;
   }
@@ -64,7 +67,7 @@ export function UpcomingSessions({
               </p>
               <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionDistance, {
-                  distance: formatDistanceKm(session.plannedDistanceM),
+                  distance: formatDistanceKm(session.plannedDistanceM, units),
                 })}
               </p>
             </div>

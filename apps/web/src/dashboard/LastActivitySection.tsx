@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { formatDuration, type Activity, type RunReview } from '@coach/shared';
 
+import { useDistanceUnits } from '../app/services';
 import { InfoTip } from '../components/ui/InfoTip';
 import { formatDistanceKm, formatNumber } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
@@ -24,6 +25,7 @@ function activityHref(activityId: string): string {
 }
 
 export function LastActivitySection({ activity, review }: LastActivitySectionProps): ReactElement {
+  const units = useDistanceUnits();
   const reviewRpe = review === null ? null : review.rpe;
 
   return (
@@ -40,7 +42,7 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
           </p>
           <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
             {formatUiText(TEXT.dashboard.activityDistance, {
-              distance: formatDistanceKm(activity.distanceM),
+              distance: formatDistanceKm(activity.distanceM, units),
             })}
           </p>
           <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">

@@ -364,6 +364,26 @@ describe('PlanPage — manual save writes exactly one activity (REQ-F04-2)', () 
   });
 });
 
+describe('PlanPage — complete and add session entries (Phase B carryover)', () => {
+  it('opens the complete sheet from the session detail and the add-session sheet from the week', async () => {
+    renderPlanPage(createFakeStore({ plans: [PLAN] }));
+
+    await screen.findByRole('heading', { name: 'Week 1' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Intervals/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Complete' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Complete session' });
+    expect(dialog).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Complete session' })).toBeNull();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add session' }));
+    expect(await screen.findByRole('dialog', { name: 'Add session' })).toBeTruthy();
+  });
+});
+
 describe('PlanPage — offline and privacy', () => {
   it('makes no network call and logs nothing while a manual entry is saved', async () => {
     const fetchMock = vi.fn();

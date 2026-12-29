@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import type { Activity, Plan, PlannedSession } from '@coach/shared';
 
+import { useDistanceUnits } from '../app/services';
 import { formatPlanLabel } from '../advice/format';
 import { matchActivities, type SessionStatus } from '../import/match';
 import { Badge } from '../components/ui/badge';
@@ -62,6 +63,7 @@ export function TodaySessionCard({
   onEdit,
   heading = TEXT.dashboard.todayHeading,
 }: TodaySessionCardProps): ReactElement {
+  const units = useDistanceUnits();
   const sessions = allSessions(plan);
   const todaySessions = sessions.filter((session) => session.date === todayLocalDate);
   const upcoming = orderedUpcoming(sessions, todayLocalDate);
@@ -110,7 +112,7 @@ export function TodaySessionCard({
               </p>
               <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionDistance, {
-                  distance: formatDistanceKm(selected.plannedDistanceM),
+                  distance: formatDistanceKm(selected.plannedDistanceM, units),
                 })}
               </p>
               {selected.targets.length === 0 ? null : (

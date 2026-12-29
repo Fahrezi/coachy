@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Plan, Template } from '@coach/shared';
 
 import { generatePlan, type VdotInfo } from './generate-plan';
+import { movePlannedSession, updatePlannedSession } from './edit-plan';
 import { parseTemplate } from './parse-template';
 import {
   nextPlanWeekStart,
@@ -159,5 +160,104 @@ describe('regenerateFutureWeeks', () => {
         }),
       ),
     ).toThrow(RangeError);
+  });
+
+  it('preserves a manually edited future session across regeneration', () => {
+    const existing = existingPlan();
+    const futureWeek = existing.weeks.find((week) => week.startDate > TODAY);
+    const target = futureWeek?.sessions[0];
+    expect(futureWeek).toBeDefined();
+    expect(target).toBeDefined();
+    if (futureWeek === undefined || target === undefined) {
+      return;
+    }
+
+    const edited = updatePlannedSession({
+      plan: existing,
+      weekNo: futureWeek.weekNo,
+      sessionId: target.id,
+      patch: { title: 'Owner edited long run', plannedDistanceM: 12_345 },
+      todayLocalDate: TODAY,
+    }).plan;
+
+    const result = regenerateFutureWeeks(
+      input({ existingPlan: edited, goal: { ...goal, time_s: 13_500 } }),
+    );
+
+    const carried = result.plan.weeks
+      .flatMap((week) => week.sessions)
+      .find((session) => session.id === target.id);
+    expect(carried).toBeDefined();
+    expect(carried?.title).toBe('Owner edited long run');
+    expect(carried?.plannedDistanceM).toBe(12_345);
+    const containingWeek = result.plan.weeks.find((week) =>
+      week.sessions.some((session) => session.id === target.id),
+    );
+    expect(carried?.weekNo).toBe(containingWeek?.weekNo);
+    expect(result.plan.editedSessionIds).toContain(target.id);
+  });
+
+  it('keeps a manually moved future session on its new date', () => {
+    const existing = existingPlan();
+    const futureWeeks = existing.weeks.filter((week) => week.startDate > TODAY);
+    const fromWeek = futureWeeks[0];
+    const toDate = '2026-12-20';
+    const target = fromWeek?.sessions[0];
+    expect(fromWeek).toBeDefined();
+    expect(target).toBeDefined();
+    if (fromWeek === undefined || target === undefined) {
+      return;
+    }
+
+    const moved = movePlannedSession({
+      plan: existing,
+      weekNo: fromWeek.weekNo,
+      sessionId: target.id,
+      toDate,
+      todayLocalDate: TODAY,
+    }).plan;
+
+    const result = regenerateFutureWeeks(
+      input({ existingPlan: moved, goal: { ...goal, time_s: 13_500 } }),
+    );
+
+    const carried = result.plan.weeks
+      .flatMap((week) => week.sessions)
+      .find((session) => session.id === target.id);
+    expect(carried?.date).toBe(toDate);
+  });
+
+  it('drops edited future sessions that fall outside a shortened plan', () => {
+    const existing = existingPlan();
+    const lastWeek = existing.weeks[existing.weeks.length - 1];
+    const target = lastWeek?.sessions[0];
+    expect(lastWeek).toBeDefined();
+    expect(target).toBeDefined();
+    if (lastWeek === undefined || target === undefined) {
+      return;
+    }
+
+    const edited = updatePlannedSession({
+      plan: existing,
+      weekNo: lastWeek.weekNo,
+      sessionId: target.id,
+      patch: { title: 'Far future edit' },
+      todayLocalDate: TODAY,
+    }).plan;
+
+    const shortened = regenerateFutureWeeks(
+      input({
+        existingPlan: edited,
+        today: '2026-12-06',
+        goal: { ...goal, raceDate: '2026-12-20' },
+      }),
+    );
+
+    expect(
+      shortened.plan.weeks
+        .flatMap((week) => week.sessions)
+        .some((session) => session.id === target.id),
+    ).toBe(false);
+    expect(shortened.plan.editedSessionIds).toStrictEqual([]);
   });
 });

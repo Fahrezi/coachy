@@ -219,8 +219,15 @@ describe('SettingsPage — content, storage status and AI line (AC-F01-7)', () =
     expect(await screen.findByText(TEXT.settingsEmpty)).toBeTruthy();
   });
 
-  it('never logs to the console and makes no network call', async () => {
-    const fetchMock = vi.fn();
+  it('never logs to the console and only calls the same-origin health probe', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      expect(input).toBe('/api/health');
+      expect(init?.method).toBe('GET');
+      return new Response(JSON.stringify({ status: 'ok', service: 'coach-api' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
     vi.stubGlobal('fetch', fetchMock);
     const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
       vi.spyOn(console, method),
@@ -230,7 +237,8 @@ describe('SettingsPage — content, storage status and AI line (AC-F01-7)', () =
     renderSettings(adapter);
     await screen.findByRole('button', { name: TEXT.exportAction });
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/health');
     for (const spy of consoleSpies) {
       expect(spy).not.toHaveBeenCalled();
     }
@@ -577,8 +585,9 @@ describe('SettingsPage — Demo data section (F02, AC-F02-1, AC-F02-5)', () => {
     expect(button.getAttribute('type')).toBe('button');
     expect(button.className).toContain('min-h-11');
     expect(button.className).toContain('dark:');
-    // The section starts idle: no status line and no demo data read before the first click.
-    expect(screen.queryByRole('status')).toBeNull();
+    // The section starts idle: no demo status line and no demo data read before the first click.
+    expect(screen.queryByText(DEMO_STATUS)).toBeNull();
+    expect(screen.queryByText(TEXT.demoDataConfirm)).toBeNull();
     expect(listed.filter((name) => name !== 'settings' && name !== 'plans')).toStrictEqual([]);
   });
 

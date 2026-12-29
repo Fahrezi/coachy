@@ -31,3 +31,32 @@ Base commit: `7aea0e4`
 - Verification: 220 files / 3,319 tests pass; web typecheck, eslint, vite build clean; Hallmark sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 5 files.
 - Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-c-report.md`.
 - Remaining: Phase B carryover (Plan current-week/complete, Home week summary, health probe move, global units, SessionActualSummary, add-session UI/regenerate preservation) and Phase C2 full feature-screen shadcn migration + copy/colour cleanup. Awaiting owner approval.
+
+## Phase B carryover — COMPLETE (owner "continue to next phase", 2026-12-29)
+
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-b-carryover-report.md`.
+- Plan: current week listed first with "This week" badge + friendly date range; session detail
+  offers Complete/Update wired through `PlanPage` to `CompleteSessionSheet`; new
+  `AddSessionSheet` adds run/strength sessions to current/future weeks via `addPlannedSession`
+  and `saveEditedPlan`.
+- Home: new `WeekPlanSummary` ("This week vs plan": sessions done/partial of planned and
+  distance done vs planned from `matchActivities`); `WeekStrip` shows short session hints
+  (`Quality`/`Long`/`Strength` + count).
+- Health probe moved from Home to Settings: new `components/HealthProbe.tsx` (same contract);
+  SettingsPage renders it under "API status" (`settings.connectionHeading/Hint`); HomePage no
+  longer fetches; HealthProbe tests moved to `components/HealthProbe.test.tsx`; four node pins
+  updated for the move.
+- Units: `AppServices.units` optional + `useDistanceUnits` + `setBrowserAppServicesUnits`;
+  Settings syncs load/save/delete-all; applied across all `formatDistanceKm` display sites and
+  diff rows.
+- `SessionActualSummary`: shares `summarizeActuals` with expected-times actuals; shows sessions
+  without a planned pace target with an honest line; adds a distance line.
+- `regenerateFutureWeeks` preserves manually edited future sessions (`editedSessionIds`), drops
+  edits outside a shortened range and keeps frozen weeks byte-identical.
+- Verification: root vitest **223 files / 3340 tests passed**; `pnpm typecheck` 8 Done; lint 0;
+  web build passed; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 10 files.
+- Pre-existing: legacy isolated phase-09/10/11 vitest suites and several phase-01..09 node
+  acceptance probes remain stale from the earlier rework commits; Phase C2 / guard re-pin pass
+  owns them.
+- Next: Phase C2 — full feature-screen shadcn migration + copy/colour cleanup + guard re-pin
+  pass. Awaiting owner approval.

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { mondayOfWeek, type Plan } from '@coach/shared';
+import { mondayOfWeek, type Plan, type PlannedSession } from '@coach/shared';
 
 import { cn } from '../lib/utils';
 import { addDaysLocalDate } from '../onboarding/dates';
@@ -8,6 +8,12 @@ import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 const TEXT = UI_TRANSLATION_EN;
 const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+
+const SLOT_HINTS: Readonly<Record<PlannedSession['slot'], string>> = {
+  quality: TEXT.dashboard.weekStripHintQuality,
+  long: TEXT.dashboard.weekStripHintLong,
+  strength: TEXT.dashboard.weekStripHintStrength,
+};
 
 export interface WeekStripProps {
   readonly plan: Plan | null;
@@ -42,6 +48,44 @@ function sessionCounts(plan: Plan | null): ReadonlyMap<string, number> {
   return counts;
 }
 
+/** Short session hint per date (first session's slot, plus a count when more than one). */
+function sessionHints(plan: Plan | null): ReadonlyMap<string, string> {
+  const byDate = new Map<string, PlannedSession[]>();
+
+  if (plan === null) {
+    return new Map();
+  }
+
+  for (const week of plan.weeks) {
+    for (const session of week.sessions) {
+      const bucket = byDate.get(session.date);
+
+      if (bucket === undefined) {
+        byDate.set(session.date, [session]);
+      } else {
+        bucket.push(session);
+      }
+    }
+  }
+
+  const hints = new Map<string, string>();
+
+  for (const [date, sessions] of byDate) {
+    const ordered = [...sessions].sort((left, right) => left.id.localeCompare(right.id));
+    const first = ordered[0];
+
+    if (first === undefined) {
+      continue;
+    }
+
+    const label = SLOT_HINTS[first.slot];
+
+    hints.set(date, ordered.length > 1 ? `${label} +${String(ordered.length - 1)}` : label);
+  }
+
+  return hints;
+}
+
 /** Monday-to-Sunday strip for the week containing today; today is selected on open. */
 export function WeekStrip({
   plan,
@@ -56,6 +100,7 @@ export function WeekStrip({
   }
 
   const counts = sessionCounts(plan);
+  const hints = sessionHints(plan);
 
   return (
     <section aria-label={TEXT.dashboard.weekStripLabel} className="flex flex-col gap-2">
@@ -102,10 +147,12 @@ export function WeekStrip({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'h-1.5 w-1.5 rounded-full',
-                    count > 0 ? 'bg-[var(--primary-strong)]' : 'bg-transparent',
+                    'min-h-[0.75rem] text-[10px] leading-none',
+                    count > 0 ? 'text-[var(--muted-foreground)]' : 'text-transparent',
                   )}
-                />
+                >
+                  {hints.get(date) ?? '\u00a0'}
+                </span>
               </button>
             </li>
           );

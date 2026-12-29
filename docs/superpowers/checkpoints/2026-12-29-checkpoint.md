@@ -1,0 +1,58 @@
+# Checkpoint — 2026-12-29
+
+## Repo state
+
+- Repo: `/Users/user/Documents/Latihan/coachy`
+- Branch: `phase-11-m1-hardening` (local; origin `phase-11-m1-hardening` is at `b186534`)
+- Base commit before this pass: `b186534` (`refactor: remove legacy glass layer and group trends into tabs`)
+- Pre-existing local-only files to leave untouched: `.commandcode/taste/taste.md` (modified),
+  `.openidea/` (untracked).
+- This pass commits: Phase B carryover code, tests, docs and decision DR-143.
+
+## Current state
+
+- Roadmap Phase 11 / M1 is complete and `awaiting_owner` (`OA-15`); no `OWNER_APPROVED.md`,
+  no merge, no `m1-ready` tag. The UI/UX rework proceeds on the same branch as approved by the
+  owner.
+- UI/UX flow repair phases: A complete, B core complete, C1 complete (legacy glass removed,
+  Trends tabs), **Phase B carryover COMPLETE (2026-12-29)**.
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-b-carryover-report.md`.
+- Ledger: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-progress.md`.
+- Decision record: `DR-143` in `docs/reports/decisions.md`.
+
+## Completed in this pass
+
+- Plan: current week first + "This week" badge + friendly date range; Complete/Update in session
+  detail wired through `PlanPage`; `AddSessionSheet` + `newSessionId`.
+- Home: `WeekPlanSummary` ("This week vs plan") and `WeekStrip` session hints.
+- Health probe moved from `HomePage` to `SettingsPage` via `components/HealthProbe.tsx`; tests
+  moved to `components/HealthProbe.test.tsx`; four node pins updated.
+- Units: `AppServices.units` + `useDistanceUnits` + `setBrowserAppServicesUnits`, applied across
+  all distance displays and diff rows; Settings syncs load/save/reset.
+- `SessionActualSummary` uses shared `summarizeActuals`, no-silent-hide rows, distance line.
+- `regenerateFutureWeeks` preserves manually edited future sessions (`editedSessionIds`).
+
+## Verification
+
+- `npx vitest run`: 223 files / 3340 tests passed.
+- `pnpm typecheck`: 8 Done.
+- `pnpm lint`: 0. `pnpm --filter @coach/web build`: passed. `pnpm test:e2e`: placeholder 0.
+- Hallmark sloplint (`--scope app`) on 10 changed screens: 0 FAIL / 0 REFLEX / 0 WARN.
+- Updated node pins pass; legacy isolated phase-09/10/11 vitest suites and several phase-01..09
+  node acceptance probes remain stale from the earlier rework commits (pre-existing) — owned by
+  the Phase C2 / guard re-pin pass.
+
+## Next steps on resume
+
+1. Stop for owner review of Phase B carryover (owner gate).
+2. After approval: Phase C2 — full feature-screen shadcn migration (Settings, Fitness, Reviews,
+   Onboarding, Import, Calendar/Demo, shared states/ChartFrame, route wrappers), copy/colour
+   cleanup, and the cross-suite guard re-pin pass for the stale legacy acceptance tests.
+3. Do not push without owner request. Leave `.commandcode/taste/taste.md` and `.openidea/` out
+   of commits.
+
+## Useful commands
+
+- Focused: `pnpm vitest run apps/web/src/dashboard apps/web/src/routes apps/web/src/app`
+- Planner: `pnpm vitest run packages/planner`
+- Full: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm --filter @coach/web build`

@@ -18,11 +18,13 @@ import {
   AppServicesProvider,
   getBrowserAppServices,
   setBrowserAppServicesTimeZone,
+  setBrowserAppServicesUnits,
   useOptionalAppServices,
   type AppServices,
 } from '../app/services';
 import { useResource } from '../app/useResource';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
+import { HealthProbe } from '../components/HealthProbe';
 import LoadDemoDataButton from '../demoData/LoadDemoDataButton';
 import LoadDemoProfileStub from '../dev/LoadDemoProfileStub';
 import { ThemeSelector } from '../components/ThemeToggle';
@@ -139,6 +141,14 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
         ) : null}
       </section>
 
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{UI_TRANSLATION_EN.settings.connectionHeading}</h2>
+        <p className="text-base text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+          {UI_TRANSLATION_EN.settings.connectionHint}
+        </p>
+        <HealthProbe />
+      </section>
+
       {resolved === null ? (
         <LoadingLine />
       ) : (
@@ -199,6 +209,7 @@ function SettingsContent({
         setTimezone(newest.timezone);
         if (browserOwned) {
           setBrowserAppServicesTimeZone(newest.timezone);
+          setBrowserAppServicesUnits(newest.units);
         }
       }
       return;
@@ -261,6 +272,7 @@ function SettingsContent({
       setStatus('success');
       if (browserOwned) {
         setBrowserAppServicesTimeZone(parsed.data.timezone);
+        setBrowserAppServicesUnits(parsed.data.units);
       }
     } catch {
       if (!aliveRef.current) {
@@ -372,6 +384,9 @@ function SettingsContent({
       setCurrent(null);
       setUnits(DEFAULT_UNITS);
       setTimezone(services.timeZone);
+      if (browserOwned) {
+        setBrowserAppServicesUnits(DEFAULT_UNITS);
+      }
       setDeleteStatus({ status: 'success', count });
       resource.reload();
     } catch {

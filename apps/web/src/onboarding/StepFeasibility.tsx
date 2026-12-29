@@ -1,14 +1,15 @@
 import type { ReactElement } from 'react';
 
+import { useDistanceUnits } from '../app/services';
 import type { FeasibilityView, FeasibilityWarningCode } from './derivations';
-import { formatDistanceKm, formatNumber, formatPace } from '../ui/formatters';
+import { formatDistanceKm, formatNumber, formatPace, type DistanceUnits } from '../ui/formatters';
 import { formatTimeDisplay } from '../fitness/profileForm';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 
 const SECONDARY_BUTTON_CLASS =
   'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium dark:border-[var(--border)] dark:bg-[var(--card)] dark:text-[var(--foreground)] dark:hover:bg-[var(--card)]';
 
-function distanceLabel(distance_m: number): string {
+function distanceLabel(distance_m: number, units: DistanceUnits): string {
   const labels = UI_TRANSLATION_EN.onboarding.feasibility;
 
   if (Math.abs(distance_m - 5000) < 0.5) {
@@ -27,7 +28,7 @@ function distanceLabel(distance_m: number): string {
     return labels.distanceMarathon;
   }
 
-  return `${labels.distanceGoal} (${formatDistanceKm(distance_m)})`;
+  return `${labels.distanceGoal} (${formatDistanceKm(distance_m, units)})`;
 }
 
 function warningText(code: FeasibilityWarningCode): string {
@@ -60,6 +61,7 @@ export function StepFeasibility({
   onBackToFitness,
 }: StepFeasibilityProps): ReactElement {
   const text = UI_TRANSLATION_EN.onboarding.feasibility;
+  const units = useDistanceUnits();
 
   return (
     <section className="flex flex-col gap-4">
@@ -144,12 +146,13 @@ export function StepFeasibility({
             <ul className="flex flex-col gap-1 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
               {view.predictions.map((prediction) => (
                 <li key={prediction.distance_m}>
-                  {distanceLabel(prediction.distance_m)}: {formatTimeDisplay(prediction.time_s)}
+                  {distanceLabel(prediction.distance_m, units)}:{' '}
+                  {formatTimeDisplay(prediction.time_s)}
                 </li>
               ))}
               {view.goalDistancePrediction === null ? null : (
                 <li>
-                  {distanceLabel(view.goalDistancePrediction.distance_m)}:{' '}
+                  {distanceLabel(view.goalDistancePrediction.distance_m, units)}:{' '}
                   {formatTimeDisplay(view.goalDistancePrediction.time_s)}
                 </li>
               )}

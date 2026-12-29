@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   activitySchema,
@@ -143,8 +143,8 @@ afterEach(() => {
   cleanup();
 });
 
-function renderView(overrides: Partial<Parameters<typeof PlanView>[0]> = {}): void {
-  render(
+function renderView(overrides: Partial<Parameters<typeof PlanView>[0]> = {}) {
+  return render(
     <PlanView
       plan={PLAN}
       matches={MATCHES}
@@ -220,5 +220,82 @@ describe('PlanView — weeks and status words (REQ-F04-1)', () => {
     renderView({ skipped: 2 });
 
     expect(screen.getByText('Some records could not be read.')).toBeTruthy();
+  });
+});
+
+describe('PlanView — Phase B carryover', () => {
+  it('lists the current week first with its date range and a This week badge', () => {
+    const firstWeek = PLAN.weeks[0];
+    if (firstWeek === undefined) {
+      throw new Error('fixture problem: plan has no weeks');
+    }
+    const nextWeek = {
+      ...firstWeek,
+      weekNo: 2,
+      startDate: '2026-12-07',
+      isRecovery: false,
+      sessions: [
+        {
+          ...firstWeek.sessions[1]!,
+          id: sid(9),
+          weekNo: 2,
+          date: '2026-12-08',
+          day: 'tue' as const,
+        },
+      ],
+    };
+    const twoWeekPlan: Plan = { ...PLAN, weeks: [firstWeek, nextWeek] };
+
+    const { container } = render(
+      <PlanView
+        plan={twoWeekPlan}
+        matches={[]}
+        activities={[]}
+        runReviews={[]}
+        strengthReviews={[]}
+        skipped={0}
+        todayLocalDate="2026-12-08"
+      />,
+    );
+
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((node) => node.textContent);
+    expect(headings).toStrictEqual(['Week 2', 'Week 1']);
+    expect(container.textContent).toContain('Mon, 7 Dec 2026 to Sun, 13 Dec 2026');
+    expect(screen.getByText('This week')).toBeTruthy();
+  });
+
+  it('offers Update for a completed session and Complete for a pending one', () => {
+    const onComplete = vi.fn();
+    renderView({ todayLocalDate: TODAY, onCompleteSession: onComplete });
+
+    fireEvent.click(screen.getByRole('button', { name: /Long run/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect((onComplete.mock.calls[0]?.[0] as { id: string }).id).toBe(RUN_SESSION_ID);
+
+    fireEvent.click(screen.getByRole('button', { name: /Strength A/ }));
+    expect(screen.getByRole('button', { name: 'Complete' })).toBeTruthy();
+  });
+
+  it('shows Add session only on weeks that are not in the past and calls the handler', () => {
+    const onAdd = vi.fn();
+    const { rerender } = renderView({ todayLocalDate: TODAY, onAddSession: onAdd });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add session' }));
+    expect(onAdd).toHaveBeenCalledWith(1);
+
+    rerender(
+      <PlanView
+        plan={PLAN}
+        matches={MATCHES}
+        activities={[ACTIVITY]}
+        runReviews={[RUN_REVIEW]}
+        strengthReviews={[STRENGTH_REVIEW]}
+        skipped={0}
+        todayLocalDate="2026-12-08"
+        onAddSession={onAdd}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Add session' })).toBeNull();
   });
 });

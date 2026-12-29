@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Plan } from '@coach/shared';
 
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
+import { buildExpectedTimes } from './expectedTimes';
 import { TEST_TODAY, makeActivity, makePlan, sid } from './fixtures';
 import { SessionActualSummary } from './SessionActualSummary';
 
@@ -82,7 +83,7 @@ describe('SessionActualSummary', () => {
     expect(screen.getByText(rowText('36:00', '6:00', '6:00', TEXT.deltaOnTarget))).toBeTruthy();
   });
 
-  it('hides itself when there are no completed sessions, no plan, or no planned pace', () => {
+  it('hides itself when there is no plan or no completed session', () => {
     const { container, rerender } = render(
       <SessionActualSummary plan={makePlan()} activities={[]} todayLocalDate={TEST_TODAY} />,
     );
@@ -96,7 +97,9 @@ describe('SessionActualSummary', () => {
       />,
     );
     expect(container.innerHTML).toBe('');
+  });
 
+  it('shows a completed session without a planned pace target instead of hiding it', () => {
     const base = makePlan();
     const noPace: Plan = {
       ...base,
@@ -109,14 +112,60 @@ describe('SessionActualSummary', () => {
         ),
       })),
     };
-    rerender(
+    render(
       <SessionActualSummary
         plan={noPace}
         activities={[linkedActivity(1800)]}
         todayLocalDate={TEST_TODAY}
       />,
     );
-    expect(container.innerHTML).toBe('');
+
+    expect(screen.getByRole('heading', { level: 2, name: TEXT.actualSummaryHeading })).toBeTruthy();
+    expect(
+      screen.getByText(
+        formatUiText(TEXT.actualSummaryNoTargetLine, {
+          title: 'Easy shakeout',
+          actualDuration: '30:00',
+          actualPace: '5:00',
+        }),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('shows the actual and planned distance line', () => {
+    render(
+      <SessionActualSummary
+        plan={makePlan()}
+        activities={[linkedActivity(1800)]}
+        todayLocalDate={TEST_TODAY}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        formatUiText(TEXT.actualSummaryDistanceLine, { actual: '6 km', planned: '6 km' }),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('uses the same completed-session definition as the expected-times actual average', () => {
+    const plan = makePlan();
+    const activities = [linkedActivity(1800)];
+    render(
+      <SessionActualSummary plan={plan} activities={activities} todayLocalDate={TEST_TODAY} />,
+    );
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    const view = buildExpectedTimes({
+      profile: null,
+      goal: null,
+      plan,
+      activities,
+      runReviews: [],
+      strengthReviews: [],
+      today: TEST_TODAY,
+    });
+    expect(view.actualAvg?.sessionCount).toBe(screen.getAllByRole('listitem').length);
   });
 
   it('keeps the layout fluid at 375 px and uses glass surfaces', () => {

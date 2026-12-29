@@ -312,11 +312,19 @@ describe('AC-F01-8 — no sink, no clock, no storage in the review modules', () 
 });
 
 describe('AC-F01-6/AC-F01-7 — the Home mount and the single copy', () => {
-  it('mounts the card on Home and keeps the one h1 and the health probe', () => {
+  it('mounts the card on Home and keeps the one h1 (health probe lives on Settings)', () => {
     const home = strippedSource('routes/HomePage.tsx');
 
     assert.match(home, /HomeReviewCards/, 'HomePage must mount the pending-review card (DR-84)');
-    assert.match(home, /fetchHealth|HealthStatus/, 'the health probe must stay (DR-84)');
+    assert.doesNotMatch(
+      home,
+      /fetchHealth|HealthStatus/,
+      'the health probe moved to Settings (UI/UX Phase B carryover)',
+    );
+    const probe = strippedSource('components/HealthProbe.tsx');
+    assert.match(probe, /fetchHealth/, 'the health probe component calls fetchHealth');
+    const settings = strippedSource('routes/SettingsPage.tsx');
+    assert.match(settings, /HealthProbe/, 'SettingsPage mounts the health probe');
 
     const h1s = home.match(/<h1\b/g) ?? [];
     assert.equal(h1s.length, 1, 'Home keeps exactly one h1');

@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { selectBaselineVdot } from '@coach/fitness';
 import type { FitnessProfile } from '@coach/shared';
 
-import type { AppServices } from '../app/services';
+import { useDistanceUnits, type AppServices } from '../app/services';
 import { useResource } from '../app/useResource';
 import { AppLink } from '../components/AppLink';
 import { Button } from '../components/ui/button';
@@ -142,6 +142,7 @@ function FitnessContent({
   readonly profile: FitnessProfile;
 }): ReactElement {
   const text = UI_TRANSLATION_EN.fitness;
+  const units = useDistanceUnits();
   const today = useMemo(() => localToday(services), [services]);
   const baseline = useMemo(() => selectBaselineVdot(profile.results, today), [profile, today]);
   const [currentProfile, setCurrentProfile] = useState<FitnessProfile>(profile);
@@ -265,7 +266,7 @@ function FitnessContent({
           <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
             {currentProfile.results.map((result, index) => (
               <li key={`${result.date}:${index}`}>
-                {result.date}: {formatDistanceKm(result.distance_m)}{' '}
+                {result.date}: {formatDistanceKm(result.distance_m, units)}{' '}
                 {formatTimeDisplay(result.time_s)}
                 {result.allOut
                   ? ` — ${UI_TRANSLATION_EN.onboarding.fitness.resultAllOutLabel}`
@@ -389,7 +390,10 @@ function FitnessContent({
         </div>
         {saveStatus === 'saving' ? <LoadingLine text={text.profileSaving} /> : null}
         {saveStatus === 'saved' ? (
-          <div role="status" className="flex flex-col gap-1 text-base text-[var(--foreground)] dark:text-[var(--foreground)]">
+          <div
+            role="status"
+            className="flex flex-col gap-1 text-base text-[var(--foreground)] dark:text-[var(--foreground)]"
+          >
             <p>{text.profileSaved}</p>
             <p className="text-sm text-[var(--muted-foreground)]">{text.profileOnlyNote}</p>
           </div>

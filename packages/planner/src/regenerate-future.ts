@@ -109,6 +109,65 @@ function isValidDateString(value: string): boolean {
   return isValidLocalDate(value);
 }
 
+function weekContains(week: PlanWeek, date: string): boolean {
+  return date >= week.startDate && date <= addDays(week.startDate, 6);
+}
+
+/**
+ * Carry manually edited future sessions (`editedSessionIds`) into the regenerated weeks.
+ *
+ * An edited session keeps its id, date and edited fields and joins the regenerated week that
+ * contains its date; edits whose date falls outside the regenerated range are dropped because
+ * the new race date no longer covers them. Weeks stay ordered and within the 14-session cap.
+ */
+function carryEditedSessions(
+  futureEdited: readonly PlannedSession[],
+  weeks: readonly PlanWeek[],
+): readonly PlanWeek[] {
+  if (futureEdited.length === 0) {
+    return weeks;
+  }
+
+  const orderedEdits = [...futureEdited].sort((left, right) =>
+    left.date === right.date
+      ? left.id.localeCompare(right.id)
+      : left.date.localeCompare(right.date),
+  );
+  const nextWeeks = weeks.map((week) => ({ ...week, sessions: [...week.sessions] }));
+
+  for (const edit of orderedEdits) {
+    const target = nextWeeks.find((week) => weekContains(week, edit.date));
+
+    if (target === undefined) {
+      continue;
+    }
+
+    if (target.sessions.some((session) => session.id === edit.id)) {
+      continue;
+    }
+
+    if (target.sessions.length >= 14) {
+      throw new RangeError('Edited sessions exceed the week session limit');
+    }
+
+    target.sessions.push({
+      ...edit,
+      weekNo: target.weekNo,
+      targets: edit.targets.map((item) => ({ label: item.label, paceSecPerKm: item.paceSecPerKm })),
+    });
+    target.sessions.sort((left, right) =>
+      left.date === right.date
+        ? left.id.localeCompare(right.id)
+        : left.date.localeCompare(right.date),
+    );
+  }
+
+  return nextWeeks.map((week) => ({
+    ...week,
+    sessions: week.sessions.map((session) => ({ ...session, weekNo: week.weekNo })),
+  }));
+}
+
 /**
  * Regenerate the weeks after `today` and keep the earlier weeks frozen.
  *
@@ -162,13 +221,24 @@ export function regenerateFutureWeeks(input: RegenerateFutureInput): RegenerateF
   const renumbered = generatedWeeks.map((week, index) =>
     renumberWeek(week, lastFrozenWeekNo + index + 1),
   );
-  const weeks = [...frozenWeeks, ...renumbered];
+
+  const editedIds = new Set(validPlan.editedSessionIds ?? []);
+  const futureEdited = validPlan.weeks
+    .filter((week) => week.startDate > today)
+    .flatMap((week) => week.sessions)
+    .filter((session) => editedIds.has(session.id));
+  const weeks = carryEditedSessions(futureEdited, [...frozenWeeks, ...renumbered]);
+
+  const keptEditedIds = [...editedIds]
+    .filter((id) => weeks.some((week) => week.sessions.some((session) => session.id === id)))
+    .sort();
 
   const parsedNext = planSchema.safeParse({
     ...validPlan,
     version: nextVersion,
     updatedAt: `${today}${PLAN_INSTANT_SUFFIX}`,
     weeks,
+    ...(validPlan.editedSessionIds === undefined ? {} : { editedSessionIds: keptEditedIds }),
   });
 
   if (!parsedNext.success) {

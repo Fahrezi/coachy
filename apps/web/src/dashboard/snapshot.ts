@@ -161,7 +161,7 @@ export async function loadDashboardSnapshot(services: AppServices): Promise<Dash
         [
           activity.id,
           formatUiText(TEXT.advice.activityLabel, {
-            distance: formatDistanceKm(activity.distanceM),
+            distance: formatDistanceKm(activity.distanceM, services.units ?? 'metric'),
             date: activity.localDate,
           }),
         ] as const,

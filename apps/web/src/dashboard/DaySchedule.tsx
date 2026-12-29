@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import type { Activity, Plan, PlannedSession } from '@coach/shared';
 
+import { useDistanceUnits } from '../app/services';
 import { formatPlanLabel } from '../advice/format';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -109,6 +110,7 @@ export function DaySchedule({
   onComplete,
   onEdit,
 }: DayScheduleProps): ReactElement {
+  const units = useDistanceUnits();
   const sessions = allSessions(plan);
   const selectedSessions = sessions
     .filter((session) => session.date === selectedDate)
@@ -156,7 +158,7 @@ export function DaySchedule({
                   <p className="text-sm text-[var(--muted-foreground)]">{next.title}</p>
                   <p className="text-sm text-[var(--muted-foreground)]">
                     {formatUiText(TEXT.dashboard.sessionDistance, {
-                      distance: formatDistanceKm(next.plannedDistanceM),
+                      distance: formatDistanceKm(next.plannedDistanceM, units),
                     })}
                   </p>
                 </div>
@@ -187,7 +189,7 @@ export function DaySchedule({
                     </p>
                     <p className="text-sm text-[var(--muted-foreground)]">
                       {formatUiText(TEXT.dashboard.sessionDistance, {
-                        distance: formatDistanceKm(session.plannedDistanceM),
+                        distance: formatDistanceKm(session.plannedDistanceM, units),
                       })}
                     </p>
                     {session.slot === 'strength' && session.strengthTemplate !== null ? (

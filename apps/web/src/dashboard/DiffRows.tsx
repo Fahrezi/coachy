@@ -5,6 +5,8 @@ import type { Adjustment } from '@coach/shared';
 
 import { diffRows, isDiffEmpty, type DiffRow } from '../advice/diff';
 import { adjustmentParamRows, diffFieldLabel, formatDiffValue } from '../advice/format';
+import { useDistanceUnits } from '../app/services';
+import type { DistanceUnits } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 /**
@@ -22,11 +24,17 @@ export interface DiffRowsProps {
   readonly diff: AdjustmentDiff | null;
 }
 
-function rowValue(field: string, value: DiffRow['before']): string {
-  return formatDiffValue(field, value);
+function rowValue(field: string, value: DiffRow['before'], units: DistanceUnits): string {
+  return formatDiffValue(field, value, units);
 }
 
-function DiffRowItem({ row }: { readonly row: DiffRow }): ReactElement {
+function DiffRowItem({
+  row,
+  units,
+}: {
+  readonly row: DiffRow;
+  readonly units: DistanceUnits;
+}): ReactElement {
   const label =
     row.sessionId === null
       ? formatUiText(TEXT.engine.diffWeek, { week: String(row.weekNo) })
@@ -45,8 +53,8 @@ function DiffRowItem({ row }: { readonly row: DiffRow }): ReactElement {
         <span className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
           {formatUiText(TEXT.engine.diffField, {
             field: diffFieldLabel(row.field),
-            before: rowValue(row.field, row.before),
-            after: rowValue(row.field, row.after),
+            before: rowValue(row.field, row.before, units),
+            after: rowValue(row.field, row.after, units),
           })}
         </span>
       )}
@@ -55,6 +63,8 @@ function DiffRowItem({ row }: { readonly row: DiffRow }): ReactElement {
 }
 
 export function DiffRows({ adjustment, diff }: DiffRowsProps): ReactElement | null {
+  const units = useDistanceUnits();
+
   if (diff === null) {
     return null;
   }
@@ -97,7 +107,7 @@ export function DiffRows({ adjustment, diff }: DiffRowsProps): ReactElement | nu
       </p>
       <ul className="flex flex-col gap-1">
         {rows.map((row) => (
-          <DiffRowItem key={row.key} row={row} />
+          <DiffRowItem key={row.key} row={row} units={units} />
         ))}
       </ul>
     </div>

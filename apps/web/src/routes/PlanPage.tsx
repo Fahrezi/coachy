@@ -5,6 +5,8 @@ import { useOptionalAppServices, type AppServices } from '../app/services';
 import { AppLink } from '../components/AppLink';
 import { Button } from '../components/ui/button';
 import { IcsDownloadButton } from '../calendar/IcsDownloadButton';
+import { AddSessionSheet } from '../dashboard/AddSessionSheet';
+import { CompleteSessionSheet } from '../dashboard/CompleteSessionSheet';
 import { PlanEditorSheet } from '../dashboard/PlanEditorSheet';
 import { PlanView } from '../dashboard/PlanView';
 import { loadPlanRecords, type PlanRecords } from '../dashboard/records';
@@ -100,6 +102,8 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
   const [state, setState] = useState<PlanState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [addingWeekNo, setAddingWeekNo] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,9 +162,31 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
 
   const todayLocalDate =
     appServices === null ? deriveLocalDate(storeNow(), storeZone) : localToday(appServices);
+  const readyPlan = state.status === 'ready' ? state.data.records.plan : null;
+  const readySessions = readyPlan === null ? [] : readyPlan.weeks.flatMap((week) => week.sessions);
   const editingSession =
-    state.status === 'ready' && state.data.records.plan !== null && editingSessionId !== null
-      ? (state.data.records.plan.weeks.flatMap((week) => week.sessions).find((session) => session.id === editingSessionId) ?? null)
+    state.status === 'ready' && readyPlan !== null && editingSessionId !== null
+      ? (readySessions.find((session) => session.id === editingSessionId) ?? null)
+      : null;
+  const activeSession =
+    state.status === 'ready' && activeSessionId !== null
+      ? (readySessions.find((session) => session.id === activeSessionId) ?? null)
+      : null;
+  const activeActivity =
+    state.status === 'ready' && activeSession !== null
+      ? (state.data.records.activities.find(
+          (activity) =>
+            activity.deletedAt === null && activity.plannedSessionId === activeSession.id,
+        ) ?? null)
+      : null;
+  const activeReview =
+    state.status === 'ready' && activeSession !== null
+      ? (state.data.records.runReviews.find(
+          (review) =>
+            review.deletedAt === null &&
+            (review.plannedSessionId === activeSession.id ||
+              (activeActivity !== null && review.activityId === activeActivity.id)),
+        ) ?? null)
       : null;
 
   return (
@@ -183,15 +209,73 @@ function PlanScreen({ appServices }: { readonly appServices: AppServices | null 
             strengthReviews={state.data.records.strengthReviews}
             skipped={state.data.records.skipped}
             todayLocalDate={todayLocalDate}
-            onEditSession={appServices === null ? undefined : (session) => { setEditingSessionId(session.id); }}
+            onEditSession={
+              appServices === null
+                ? undefined
+                : (session) => {
+                    setEditingSessionId(session.id);
+                  }
+            }
+            onCompleteSession={
+              appServices === null
+                ? undefined
+                : (session) => {
+                    setActiveSessionId(session.id);
+                  }
+            }
+            onAddSession={
+              appServices === null
+                ? undefined
+                : (weekNo) => {
+                    setAddingWeekNo(weekNo);
+                  }
+            }
           />
-          {state.data.records.plan !== null && editingSession !== null && appServices !== null ? (
+          {readyPlan !== null && editingSession !== null && appServices !== null ? (
             <PlanEditorSheet
               open
-              plan={state.data.records.plan}
+              plan={readyPlan}
               session={editingSession}
               todayLocalDate={todayLocalDate}
-              onClose={() => { setEditingSessionId(null); }}
+              onClose={() => {
+                setEditingSessionId(null);
+              }}
+              onSave={async (nextPlan) => {
+                await saveEditedPlan(appServices, nextPlan);
+                setReloadKey((key) => key + 1);
+              }}
+            />
+          ) : null}
+          {readyPlan !== null && activeSession !== null && appServices !== null ? (
+            <CompleteSessionSheet
+              open
+              planId={readyPlan.id}
+              session={activeSession}
+              todayLocalDate={todayLocalDate}
+              services={appServices}
+              existingActivity={activeActivity}
+              existingReview={activeReview}
+              onClose={() => {
+                setActiveSessionId(null);
+              }}
+              onSaved={() => {
+                setReloadKey((key) => key + 1);
+              }}
+              onUndone={() => {
+                setReloadKey((key) => key + 1);
+              }}
+            />
+          ) : null}
+          {readyPlan !== null && addingWeekNo !== null && appServices !== null ? (
+            <AddSessionSheet
+              open
+              plan={readyPlan}
+              weekNo={addingWeekNo}
+              todayLocalDate={todayLocalDate}
+              services={appServices}
+              onClose={() => {
+                setAddingWeekNo(null);
+              }}
               onSave={async (nextPlan) => {
                 await saveEditedPlan(appServices, nextPlan);
                 setReloadKey((key) => key + 1);

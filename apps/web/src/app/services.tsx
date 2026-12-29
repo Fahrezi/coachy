@@ -10,13 +10,14 @@ import {
 import type { StorageAdapter } from '@coach/storage';
 
 import { createBrowserAdapter } from '../storage/localDb';
+import type { DistanceUnits } from '../ui/formatters';
 
 /**
  * The app-wide services seam (DR-86, DR-110 A).
  *
- * Every Phase 9 screen reads its storage adapter, its clock and its timezone from this context
- * and never constructs one in a render body. A missing provider is a wiring error and throws: a
- * silent fallback would build a real database inside a component.
+ * Every Phase 9 screen reads its storage adapter, its clock, its timezone and its distance units
+ * from this context and never constructs one in a render body. A missing provider is a wiring
+ * error and throws: a silent fallback would build a real database inside a component.
  *
  * `createBrowserAppServices` / `getBrowserAppServices` build the browser wiring on demand, never
  * at module import time, so importing the route tree opens no IndexedDB database.
@@ -28,6 +29,8 @@ export interface AppServices {
   now: () => string;
   /** IANA zone from `UserSettings.timezone` (fallback: the resolved local zone). */
   timeZone: string;
+  /** Distance display units from `UserSettings.units`; optional for injected test doubles. */
+  readonly units?: DistanceUnits;
 }
 
 const AppServicesContext = createContext<AppServices | null>(null);
@@ -63,15 +66,23 @@ export function useOptionalAppServices(): AppServices | null {
   return useContext(AppServicesContext);
 }
 
+/** The display units from `AppServices`; `metric` when no provider or units are present. */
+export function useDistanceUnits(): DistanceUnits {
+  const services = useContext(AppServicesContext);
+
+  return services?.units ?? 'metric';
+}
+
 let browserServices: AppServices | null = null;
 let browserTimeZone: string | null = null;
+let browserUnits: DistanceUnits = 'metric';
 
 /**
  * The real browser wiring: the local adapter, the wall clock and the runtime timezone.
  *
  * The clock function is built here, never read in a render body. The timezone falls back to the
- * resolved local zone until a stored `UserSettings.timezone` is applied by the Settings screen
- * through `setBrowserAppServicesTimeZone`.
+ * resolved local zone and the units to metric until a stored `UserSettings` record is applied by
+ * the Settings screen through `setBrowserAppServicesTimeZone` / `setBrowserAppServicesUnits`.
  */
 export function createBrowserAppServices(): AppServices {
   const fallbackTimeZone = runtimeTimeZone();
@@ -82,6 +93,9 @@ export function createBrowserAppServices(): AppServices {
     now: () => new Date().toISOString(),
     get timeZone(): string {
       return browserTimeZone ?? fallbackTimeZone;
+    },
+    get units(): DistanceUnits {
+      return browserUnits;
     },
   };
 }
@@ -100,6 +114,16 @@ export function getBrowserAppServices(): AppServices {
 export function setBrowserAppServicesTimeZone(timeZone: string): void {
   if (typeof timeZone === 'string' && timeZone !== '') {
     browserTimeZone = timeZone;
+  }
+}
+
+/**
+ * Remember a `UserSettings.units` for the browser wiring. Called by Settings after a valid
+ * settings record is read or saved; tests injecting their own `AppServices` are unaffected.
+ */
+export function setBrowserAppServicesUnits(units: DistanceUnits): void {
+  if (units === 'metric' || units === 'imperial') {
+    browserUnits = units;
   }
 }
 

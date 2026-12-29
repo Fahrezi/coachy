@@ -1,35 +1,26 @@
 import { ChevronDown } from 'lucide-react';
 import type { ReactElement } from 'react';
 
-import type {
-  InsightReasonCode,
-  PlanActual,
-  RaceOutlook,
-  RaceTimeEstimate,
-} from '@coach/fitness';
+import type { InsightReasonCode, PlanActual, RaceOutlook, RaceTimeEstimate } from '@coach/fitness';
 import { formatDuration } from '@coach/shared';
 
+import { useDistanceUnits } from '../app/services';
 import { AppLink } from '../components/AppLink';
 import { Button } from '../components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { InfoTip } from '../components/ui/InfoTip';
 import {
   formatDistanceKm,
   formatFriendlyDate,
   formatNumber,
   formatPace,
+  type DistanceUnits,
 } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 const TEXT = UI_TRANSLATION_EN.dashboard.expectedTimes;
 
-function distanceLabel(distanceM: number): string {
+function distanceLabel(distanceM: number, units: DistanceUnits): string {
   switch (distanceM) {
     case 5000:
       return TEXT.distance5k;
@@ -40,7 +31,7 @@ function distanceLabel(distanceM: number): string {
     case 42195:
       return TEXT.distanceMarathon;
     default:
-      return formatDistanceKm(distanceM);
+      return formatDistanceKm(distanceM, units);
   }
 }
 
@@ -80,6 +71,8 @@ export function ExpectedTimesCard({
   actualAvg,
   outlook = null,
 }: ExpectedTimesCardProps): ReactElement {
+  const units = useDistanceUnits();
+
   return (
     <Card className="w-full min-w-0">
       <CardHeader>
@@ -101,10 +94,19 @@ export function ExpectedTimesCard({
           <>
             <p className="text-sm text-[var(--muted-foreground)]">{TEXT.empty}</p>
             <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50">
+              <Button
+                asChild
+                size="sm"
+                className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
+              >
                 <AppLink to="/fitness">{TEXT.emptyAction}</AppLink>
               </Button>
-              <Button asChild size="sm" variant="secondary" className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50">
+              <Button
+                asChild
+                size="sm"
+                variant="secondary"
+                className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
+              >
                 <AppLink to="/plan/update">{TEXT.emptyPlanAction}</AppLink>
               </Button>
             </div>
@@ -115,7 +117,7 @@ export function ExpectedTimesCard({
               <div className="flex flex-col gap-1">
                 <p className="text-base font-semibold text-[var(--foreground)]">
                   {formatUiText(TEXT.goalSummary, {
-                    distance: distanceLabel(outlook.goalDistanceM),
+                    distance: distanceLabel(outlook.goalDistanceM, units),
                     time: formatDuration(outlook.goalTimeS),
                   })}
                 </p>
@@ -155,7 +157,7 @@ export function ExpectedTimesCard({
                 {estimate.times.map((item) => (
                   <div key={item.distanceM} className="contents">
                     <dt className="font-medium text-[var(--foreground)]">
-                      {distanceLabel(item.distanceM)}
+                      {distanceLabel(item.distanceM, units)}
                     </dt>
                     <dd className="text-right tabular-nums text-[var(--foreground)]">
                       {formatDuration(item.timeS)}
@@ -173,7 +175,7 @@ export function ExpectedTimesCard({
                   {estimate.times.map((item) => (
                     <div key={item.distanceM} className="contents">
                       <dt className="font-medium text-[var(--foreground)]">
-                        {distanceLabel(item.distanceM)}
+                        {distanceLabel(item.distanceM, units)}
                       </dt>
                       <dd className="text-right tabular-nums text-[var(--foreground)]">
                         {formatDuration(item.timeS)}
@@ -202,7 +204,10 @@ export function ExpectedTimesCard({
                       count: String(actualAvg.sessionCount),
                     }),
                 formatUiText(TEXT.actualAverageDistance, {
-                  distance: formatDistanceKm(actualAvg.actualDistanceM / actualAvg.sessionCount),
+                  distance: formatDistanceKm(
+                    actualAvg.actualDistanceM / actualAvg.sessionCount,
+                    units,
+                  ),
                 }),
               ]
                 .filter((line): line is string => line !== null)

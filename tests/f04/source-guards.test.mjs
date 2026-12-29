@@ -124,19 +124,25 @@ describe('REQ-F04-1/REQ-F04-8 one same-origin endpoint only', () => {
     assert.equal(calls.length, 1, `expected exactly one fetch() call, found ${calls.length}`);
   });
 
-  it('HomePage does not call fetch directly and imports the health client', () => {
-    const home = find('apps/web/src/routes/HomePage.tsx');
+  it('the health probe does not call fetch directly and imports the health client', () => {
+    const probe = find('apps/web/src/components/HealthProbe.tsx');
     assert.equal(
-      /(^|[^.\w])fetch\s*\(/.test(home.text),
+      /(^|[^.\w])fetch\s*\(/.test(probe.text),
       false,
-      'HomePage must call fetchHealth, not fetch',
+      'HealthProbe must call fetchHealth, not fetch',
     );
     assert.match(
-      home.text,
+      probe.text,
       /from\s+['"][^'"]*api\/health['"]/,
-      'HomePage must import the health client module',
+      'HealthProbe must import the health client module',
     );
-    assert.match(home.text, /fetchHealth/, 'HomePage must use fetchHealth');
+    assert.match(probe.text, /fetchHealth/, 'HealthProbe must use fetchHealth');
+    const home = find('apps/web/src/routes/HomePage.tsx');
+    assert.equal(
+      /fetchHealth|HealthStatus/.test(home.text),
+      false,
+      'the health probe moved off HomePage to Settings',
+    );
   });
 
   it('exports HEALTH_ENDPOINT as the relative /api/health path', () => {

@@ -1,7 +1,7 @@
 import { RULES, type RuleSeverity } from '@coach/coach-engine';
 import type { Adjustment, PlannedTarget } from '@coach/shared';
 
-import { formatDistanceKm, formatNumber, formatPace } from '../ui/formatters';
+import { formatDistanceKm, formatNumber, formatPace, type DistanceUnits } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import type { DiffValue } from './diff';
 
@@ -206,7 +206,11 @@ function targetText(target: PlannedTarget): string {
 }
 
 /** One diff side as display text: distances, paces and booleans are formatted, text is text. */
-export function formatDiffValue(field: string, value: DiffValue): string {
+export function formatDiffValue(
+  field: string,
+  value: DiffValue,
+  units: DistanceUnits = 'metric',
+): string {
   if (value === null) {
     return TEXT.engine.none;
   }
@@ -225,7 +229,7 @@ export function formatDiffValue(field: string, value: DiffValue): string {
 
   if (typeof value === 'number') {
     if (field === 'plannedDistanceM') {
-      return formatDistanceKm(value);
+      return formatDistanceKm(value, units);
     }
     if (field === 'plannedKm') {
       return formatUiText(TEXT.engine.kmValue, { value: formatNumber(value, 1) });

@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 
 import { formatDuration } from '@coach/shared';
 
+import { useDistanceUnits } from '../app/services';
 import { Card } from '../components/ui/card';
-import { formatDistanceKm, formatNumber } from '../ui/formatters';
+import { formatDistanceKm, formatNumber, type DistanceUnits } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import type { GoalInput } from '../onboarding/types';
 import type { PlanUpdatePreview } from './types';
@@ -16,16 +17,17 @@ export interface StepReviewApplyProps {
   readonly applyError: boolean;
 }
 
-function distanceLabel(distance_m: number): string {
+function distanceLabel(distance_m: number, units: DistanceUnits): string {
   if (Math.abs(distance_m - 5_000) < 0.5) return TEXT.goal.distanceOptions.fiveK;
   if (Math.abs(distance_m - 10_000) < 0.5) return TEXT.goal.distanceOptions.tenK;
   if (Math.abs(distance_m - 21_097.5) < 0.5) return TEXT.goal.distanceOptions.half;
   if (Math.abs(distance_m - 42_195) < 0.5) return TEXT.goal.distanceOptions.marathon;
 
-  return formatDistanceKm(distance_m);
+  return formatDistanceKm(distance_m, units);
 }
 
 export function StepReviewApply({ preview, goal, applyError }: StepReviewApplyProps): ReactElement {
+  const units = useDistanceUnits();
   const changed = preview.diff.changedWeeks;
 
   return (
@@ -36,7 +38,7 @@ export function StepReviewApply({ preview, goal, applyError }: StepReviewApplyPr
       <Card className="flex flex-col gap-2 p-4">
         <p className="text-base text-[var(--foreground)]">
           {formatUiText(TEXT.review.goalSummary, {
-            distance: distanceLabel(goal.distance_m),
+            distance: distanceLabel(goal.distance_m, units),
             time: formatDuration(goal.time_s),
             date: goal.raceDate,
           })}
@@ -84,13 +86,13 @@ export function StepReviewApply({ preview, goal, applyError }: StepReviewApplyPr
                       ? formatUiText(TEXT.review.sessionAdded, {
                           date: session.after.date,
                           title: session.after.title,
-                          distance: formatDistanceKm(session.after.plannedDistanceM),
+                          distance: formatDistanceKm(session.after.plannedDistanceM, units),
                         })
                       : session.change === 'removed' && session.before !== null
                         ? formatUiText(TEXT.review.sessionRemoved, {
                             date: session.before.date,
                             title: session.before.title,
-                            distance: formatDistanceKm(session.before.plannedDistanceM),
+                            distance: formatDistanceKm(session.before.plannedDistanceM, units),
                           })
                         : session.change === 'changed' && session.after !== null
                           ? formatUiText(TEXT.review.sessionChanged, {

@@ -9,7 +9,7 @@ import {
   type RunReview,
 } from '@coach/shared';
 
-import type { AppServices } from '../app/services';
+import { useDistanceUnits, type AppServices } from '../app/services';
 import { ChartFrame } from '../ui/ChartFrame';
 import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
 import { formatDistanceKm, formatNumber, formatPace } from '../ui/formatters';
@@ -158,6 +158,7 @@ function ActivityContent({
   readonly services: AppServices;
   readonly onSaved: (activity: Activity) => void;
 }): ReactElement {
+  const units = useDistanceUnits();
   const [note, setNote] = useState(activity.note ?? '');
   const [noteState, setNoteState] = useState<NoteState>('idle');
   const sortedLaps = [...activity.laps].sort((left, right) => left.index - right.index);
@@ -213,7 +214,7 @@ function ActivityContent({
           <SummaryRow label={TEXT.activity.dateLabel} value={activity.localDate} />
           <SummaryRow
             label={TEXT.activity.distanceLabel}
-            value={formatDistanceKm(activity.distanceM)}
+            value={formatDistanceKm(activity.distanceM, units)}
           />
           <SummaryRow
             label={TEXT.activity.durationLabel}
@@ -286,7 +287,7 @@ function ActivityContent({
                 return (
                   <tr key={lap.index}>
                     <td>{String(lap.index)}</td>
-                    <td>{formatDistanceKm(lap.distanceM)}</td>
+                    <td>{formatDistanceKm(lap.distanceM, units)}</td>
                     <td>{formatDuration(lap.durationS)}</td>
                     <td>
                       {lap.avgHr === null

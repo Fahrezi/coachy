@@ -11,10 +11,12 @@ import {
 } from '@coach/shared';
 
 import { canEditSession } from '../../../../packages/planner/src/index';
+import { useDistanceUnits } from '../app/services';
 import { Button } from '../components/ui/button';
 import type { SessionMatch, SessionStatus } from '../import/match';
+import { addDaysLocalDate } from '../onboarding/dates';
 import { templateExercises } from '../reviews/strength/templates';
-import { formatDistanceKm, formatPace } from '../ui/formatters';
+import { formatDistanceKm, formatFriendlyDate, formatPace } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { formatPlanLabel } from '../advice/format';
 import { ReviewMarkers, runReviewMarkerFields, strengthReviewMarkerFields } from './ReviewMarkers';
@@ -47,6 +49,33 @@ export interface PlanViewProps {
   readonly skipped: number;
   readonly todayLocalDate?: string;
   readonly onEditSession?: (session: PlannedSession) => void;
+  readonly onCompleteSession?: (session: PlannedSession) => void;
+  readonly onAddSession?: (weekNo: number) => void;
+}
+
+function weekNoContaining(plan: Plan, todayLocalDate: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(todayLocalDate)) {
+    return null;
+  }
+
+  const week = plan.weeks.find(
+    (candidate) =>
+      todayLocalDate >= candidate.startDate &&
+      todayLocalDate <= addDaysLocalDate(candidate.startDate, 6),
+  );
+
+  return week?.weekNo ?? null;
+}
+
+function orderedWeeks(plan: Plan, currentWeekNo: number | null): readonly Plan['weeks'][number][] {
+  if (currentWeekNo === null) {
+    return plan.weeks;
+  }
+
+  return [
+    ...plan.weeks.filter((week) => week.weekNo === currentWeekNo),
+    ...plan.weeks.filter((week) => week.weekNo !== currentWeekNo),
+  ];
 }
 
 export function PlanView({
@@ -58,7 +87,10 @@ export function PlanView({
   skipped,
   todayLocalDate = '',
   onEditSession,
+  onCompleteSession,
+  onAddSession,
 }: PlanViewProps): ReactElement {
+  const units = useDistanceUnits();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (plan === null) {
@@ -78,6 +110,8 @@ export function PlanView({
   }
 
   const matchesById = new Map(matches.map((match) => [match.plannedSessionId, match] as const));
+  const currentWeekNo = weekNoContaining(plan, todayLocalDate);
+  const visibleWeeks = orderedWeeks(plan, currentWeekNo);
 
   return (
     <section className="flex flex-col gap-3">
@@ -89,17 +123,34 @@ export function PlanView({
           {TEXT.plan.malformed}
         </p>
       ) : null}
-      {plan.weeks.map((week) => {
+      {visibleWeeks.map((week) => {
         const sessions = weeksSessionsByMatchOrder(week.sessions, matches);
+        const isCurrentWeek = week.weekNo === currentWeekNo;
+        const weekEnd = addDaysLocalDate(week.startDate, 6);
+        const canAdd =
+          onAddSession !== undefined && todayLocalDate !== '' && weekEnd >= todayLocalDate;
 
         return (
           <section
             key={week.weekNo}
             className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3"
           >
-            <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
-              {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
+                {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
+              </h3>
+              {isCurrentWeek ? (
+                <span className="rounded-md bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-foreground)]">
+                  {TEXT.plan.currentWeekLabel}
+                </span>
+              ) : null}
+            </div>
+            <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
+              {formatUiText(TEXT.plan.weekRange, {
+                start: formatFriendlyDate(week.startDate),
+                end: formatFriendlyDate(weekEnd),
+              })}
+            </p>
             <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
               {formatUiText(TEXT.plan.phaseLabel, {
                 phase: phaseLabel(week.phase),
@@ -107,6 +158,18 @@ export function PlanView({
               · {formatUiText(TEXT.plan.plannedKm, { value: formatNumber(week.plannedKm) })} ·{' '}
               {week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}
             </p>
+            {canAdd ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-fit"
+                onClick={() => {
+                  onAddSession?.(week.weekNo);
+                }}
+              >
+                {TEXT.plan.addSession}
+              </Button>
+            ) : null}
             {sessions.length === 0 ? (
               <p className="text-sm text-[var(--muted-foreground)] dark:text-[var(--muted-foreground)]">
                 {TEXT.plan.noSessions}
@@ -129,7 +192,7 @@ export function PlanView({
                         }}
                       >
                         <span className="font-medium">{`${session.date} · ${session.title}`}</span>
-                        <span>{formatDistanceKm(session.plannedDistanceM)}</span>
+                        <span>{formatDistanceKm(session.plannedDistanceM, units)}</span>
                         <span
                           data-status={status}
                           className={`font-semibold ${STATUS_TONE[status]}`}
@@ -149,8 +212,11 @@ export function PlanView({
                           activities={activities}
                           runReviews={runReviews}
                           strengthReviews={strengthReviews}
-                          canEdit={onEditSession !== undefined && canEditSession(session, todayLocalDate)}
+                          canEdit={
+                            onEditSession !== undefined && canEditSession(session, todayLocalDate)
+                          }
                           onEdit={onEditSession}
+                          onComplete={onCompleteSession}
                         />
                       ) : null}
                     </li>
@@ -262,6 +328,7 @@ function SessionDetail({
   strengthReviews,
   canEdit,
   onEdit,
+  onComplete,
 }: {
   readonly session: PlannedSession;
   readonly match: SessionMatch | null;
@@ -270,7 +337,9 @@ function SessionDetail({
   readonly strengthReviews: readonly StrengthReview[];
   readonly canEdit: boolean;
   readonly onEdit?: (session: PlannedSession) => void;
+  readonly onComplete?: (session: PlannedSession) => void;
 }): ReactElement {
+  const units = useDistanceUnits();
   const isStrength = session.slot === 'strength';
   const runReview = isStrength ? null : liveRunReview(session, runReviews);
   const strengthReview = isStrength ? liveStrengthReview(session, strengthReviews) : null;
@@ -282,6 +351,7 @@ function SessionDetail({
     : `/reviews?review=${encodeURIComponent(session.id)}`;
   const hasReview = runReview !== null || strengthReview !== null;
   const linkedActivity = linkedActivityOf(match, activities);
+  const completed = (match?.activityIds.length ?? 0) > 0;
 
   return (
     <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 text-sm text-[var(--muted-foreground)]">
@@ -289,19 +359,34 @@ function SessionDetail({
       <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
       <p>
         {formatUiText(TEXT.plan.sessionDistance, {
-          distance: formatDistanceKm(session.plannedDistanceM),
+          distance: formatDistanceKm(session.plannedDistanceM, units),
         })}
       </p>
-      {canEdit && onEdit !== undefined ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="w-fit"
-          onClick={() => { onEdit(session); }}
-        >
-          {TEXT.plan.editor.editAction}
-        </Button>
-      ) : null}
+      <div className="flex flex-wrap gap-2">
+        {onComplete === undefined ? null : (
+          <Button
+            size="sm"
+            className="w-fit"
+            onClick={() => {
+              onComplete(session);
+            }}
+          >
+            {completed ? TEXT.dashboard.updateAction : TEXT.dashboard.completeAction}
+          </Button>
+        )}
+        {canEdit && onEdit !== undefined ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-fit"
+            onClick={() => {
+              onEdit(session);
+            }}
+          >
+            {TEXT.plan.editor.editAction}
+          </Button>
+        ) : null}
+      </div>
 
       <h4 className="text-base font-semibold text-[var(--foreground)] dark:text-[var(--foreground)]">
         {TEXT.plan.targetsHeading}
@@ -342,7 +427,7 @@ function SessionDetail({
           <p>
             {formatUiText(TEXT.plan.linkedActivityLine, {
               date: linkedActivity.localDate,
-              distance: formatDistanceKm(linkedActivity.distanceM),
+              distance: formatDistanceKm(linkedActivity.distanceM, units),
               duration: formatDuration(linkedActivity.movingTimeS),
             })}
           </p>

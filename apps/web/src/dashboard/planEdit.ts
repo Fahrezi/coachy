@@ -22,3 +22,10 @@ export async function saveEditedPlan(services: AppServices, nextPlan: Plan): Pro
 
   return writePlanRecord(services, record);
 }
+
+/** A fresh ULID for a manually added planned session, built from the injected clock. */
+export function newSessionId(services: AppServices): string {
+  return createUlid(Date.parse(services.now()), (count) =>
+    globalThis.crypto.getRandomValues(new Uint8Array(count)),
+  );
+}

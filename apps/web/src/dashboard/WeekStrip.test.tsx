@@ -105,4 +105,25 @@ describe('WeekStrip', () => {
 
     expect(container.innerHTML).toBe('');
   });
+
+  it('shows a short session hint on days with sessions', () => {
+    render(
+      <WeekStrip
+        plan={makePlan()}
+        todayLocalDate={TEST_TODAY}
+        selectedDate={TEST_TODAY}
+        onSelectDate={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Sat 05, planned sessions: 1' }).textContent,
+    ).toContain(TEXT.weekStripHintQuality);
+    expect(
+      screen.getByRole('button', { name: 'Sun 06, planned sessions: 1' }).textContent,
+    ).toContain(TEXT.weekStripHintLong);
+    expect(screen.getByRole('button', { name: 'Mon 30, rest day' }).textContent).not.toContain(
+      TEXT.weekStripHintQuality,
+    );
+  });
 });

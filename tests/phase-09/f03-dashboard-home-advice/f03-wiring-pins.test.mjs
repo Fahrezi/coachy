@@ -63,13 +63,21 @@ const advicePageSource = moduleSources.get('routes/AdvicePage.tsx') ?? '';
 const engineSource = moduleSources.get('advice/engine.ts') ?? '';
 
 describe('F03 wiring — Home keeps what Phase 7 delivered', () => {
-  it('renders exactly one h1 and keeps the health probe and the review card', () => {
+  it('renders exactly one h1 and keeps the review card (health probe lives on Settings)', () => {
     assert.ok(homeSource.length > 0, 'routes/HomePage.tsx is missing');
     assert.equal([...homeSource.matchAll(/<h1\b/g)].length, 1, 'Home must render exactly one h1');
+    const settingsSource = stripComments(
+      readFileSync(path.join(webSrc, 'routes/SettingsPage.tsx'), 'utf8'),
+    );
     assert.match(
+      settingsSource,
+      /HealthProbe|api\/health/,
+      'Settings hosts the /api/health probe',
+    );
+    assert.doesNotMatch(
       homeSource,
-      /from\s+['"]\.\.\/api\/health['"]|fetchHealth/,
-      'Home keeps the /api/health probe',
+      /fetchHealth|HealthStatus/,
+      'Home no longer hosts the health probe (moved to Settings)',
     );
     assert.match(
       homeSource,

@@ -10,7 +10,9 @@ import {
   createBrowserAppServices,
   getBrowserAppServices,
   setBrowserAppServicesTimeZone,
+  setBrowserAppServicesUnits,
   useAppServices,
+  useDistanceUnits,
   useOptionalAppServices,
   type AppServices,
 } from './services';
@@ -117,5 +119,33 @@ describe('AppServices seam (REQ-F01-2, DR-110 A)', () => {
 
     setBrowserAppServicesTimeZone('');
     expect(createBrowserAppServices().timeZone).toBe('Europe/Berlin');
+  });
+
+  it('setBrowserAppServicesUnits applies metric or imperial and ignores other values', () => {
+    setBrowserAppServicesUnits('imperial');
+    expect(createBrowserAppServices().units).toBe('imperial');
+
+    setBrowserAppServicesUnits('metric');
+    expect(createBrowserAppServices().units).toBe('metric');
+
+    setBrowserAppServicesUnits('yards' as never);
+    expect(createBrowserAppServices().units).toBe('metric');
+  });
+
+  it('useDistanceUnits reads the provider units and defaults to metric', () => {
+    function UnitsProbe(): ReactElement {
+      return <span data-testid="units">{useDistanceUnits()}</span>;
+    }
+
+    const services = fakeServices();
+    const { rerender } = render(<UnitsProbe />);
+    expect(screen.getByTestId('units').textContent).toBe('metric');
+
+    rerender(
+      <AppServicesProvider services={{ ...services, units: 'imperial' }}>
+        <UnitsProbe />
+      </AppServicesProvider>,
+    );
+    expect(screen.getByTestId('units').textContent).toBe('imperial');
   });
 });

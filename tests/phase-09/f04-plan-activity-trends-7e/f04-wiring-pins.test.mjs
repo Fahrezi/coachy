@@ -133,7 +133,17 @@ describe('F04 wiring — the four screens replace the F0N stubs', () => {
     assert.match(planSource, /\bPlanView\b/, '/plan renders the Plan dashboard body');
     assert.match(planScreenSource, /\/onboarding/, '/plan empty state links to /onboarding');
 
-    assert.match(homeSource, /fetchHealth/, 'Home keeps the health probe');
+    const settingsSource = readSource('routes/SettingsPage.tsx');
+    assert.match(
+      settingsSource,
+      /HealthProbe|api\/health/,
+      'Settings hosts the health probe (moved off Home in UI/UX Phase B)',
+    );
+    assert.equal(
+      /fetchHealth|HealthStatus/.test(homeSource),
+      false,
+      'Home no longer hosts the health probe',
+    );
     assert.match(
       homeSource,
       /HomeReviewCards|reviews\/HomeReviewCards/,

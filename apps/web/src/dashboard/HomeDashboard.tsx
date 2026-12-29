@@ -17,6 +17,7 @@ import { saveEditedPlan } from './planEdit';
 import { SessionActualSummary } from './SessionActualSummary';
 import { UpcomingSessions } from './UpcomingSessions';
 import { useDashboard } from './useDashboard';
+import { WeekPlanSummary } from './WeekPlanSummary';
 import { WeekStrip } from './WeekStrip';
 
 /**
@@ -123,6 +124,11 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
           </Button>
         </section>
       )}
+      <WeekPlanSummary
+        plan={snapshot.plan}
+        activities={snapshot.activities}
+        todayLocalDate={snapshot.today}
+      />
       <SessionActualSummary
         plan={snapshot.plan}
         activities={snapshot.activities}
@@ -161,7 +167,9 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
           plan={snapshot.plan}
           session={editingSession}
           todayLocalDate={snapshot.today}
-          onClose={() => { setEditingSessionId(null); }}
+          onClose={() => {
+            setEditingSessionId(null);
+          }}
           onSave={async (nextPlan) => {
             await saveEditedPlan(services, nextPlan);
             reload();

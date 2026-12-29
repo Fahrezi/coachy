@@ -7389,3 +7389,31 @@ The owner approved the 2026-12-27 UI/UX audit and rework plan
 - **Plan schema:** the optional `editedSessionIds` marker for manual future-session edits is
   additive and remains export/import compatible; a separate record (DR-143) follows if the schema
   changes.
+
+## DR-143: UI/UX Phase B carryover — plan/home tracking, health probe move, global units
+
+- **Health probe location:** the same-origin `GET /api/health` probe moves from `HomePage` to
+  `SettingsPage` (mounted through `components/HealthProbe.tsx` under an "API status" section).
+  The status text contract (`Checking API…`, `API: ok <service>`, `API: unreachable (<reason>)`),
+  control-character stripping, 200-character cap, abort/timeout handling and no-log rule are
+  unchanged; `apps/web/src/api/health.ts` remains the single `fetch(` call site. Four node guard
+  pins were re-pinned to the new location; no security, privacy or honesty assertion was
+  weakened. Approved by the owner's Phase B carryover ("Move API health probe from Home to
+  Settings").
+- **Display units:** `AppServices` gains an optional `units?: 'metric' | 'imperial'`; the browser
+  wiring exposes a `units` getter updated by `setBrowserAppServicesUnits` and Settings keeps it
+  in sync on load, save and delete-all reset. `useDistanceUnits()` reads the provider and falls
+  back to metric without a provider. All `formatDistanceKm` display sites and diff rows use it.
+- **Plan screen:** current week listed first with a "This week" badge and friendly date range;
+  session detail offers Complete/Update (wired to `CompleteSessionSheet` from `PlanPage`); new
+  `AddSessionSheet` adds run or strength sessions to current/future weeks via the pure
+  `addPlannedSession`, persisted as a new plan version with `saveEditedPlan`. Past weeks offer no
+  add control and past sessions stay locked.
+- **Home:** new `WeekPlanSummary` ("This week vs plan") derives sessions done/partial and
+  actual vs planned distance through `matchActivities`; `WeekStrip` shows short session hints.
+- **SessionActualSummary:** now consumes the shared `summarizeActuals` definition (the same one
+  behind expected-times actual averages), shows sessions without a planned pace target with an
+  honest "no planned pace target" line instead of hiding them, and adds a distance line.
+- **Regenerate future weeks:** `regenerateFutureWeeks` preserves manually edited future sessions
+  (`editedSessionIds`) in the regenerated week containing their date, drops edits whose date
+  falls outside a shortened plan, keeps frozen weeks byte-identical and carries the kept marker.
