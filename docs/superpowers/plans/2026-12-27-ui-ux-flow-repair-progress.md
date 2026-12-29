@@ -83,3 +83,11 @@ Base commit: `7aea0e4`
   markup report 26a/26b false positives after control extraction).
 - Remaining: Fitness/onboarding review screens + legacy guard re-pin pass (recorded in report).
 - Next: stop for owner review of Phase C2. Awaiting owner approval.
+
+## Phase C2 continuation — forms/reviews migration + first guard re-pin
+
+- Migrated remaining feature forms/reviews to shadcn Button/Input/Textarea: FitnessScreen, ProfileEditor, StepGoal, StepPlanPreview, StepFeasibility, WeeklyReviewCard, RunReviewScreen, StrengthSessionScreen, ExerciseCard, FollowUpCard, SessionReviewFields. Native checkbox/radio/range/select kept where needed.
+- Re-pinned first legacy guards: phase-09 f01-ui-primitives (token checks, groups, nav labels), phase-10 f01-barrel (17-name planner surface), phase-10 f02-pages (`/plan/update` links, Appearance/API status headings), phase-11 f02-translation (groups + additive settings keys).
+- Verification: root 223 files / 3340 tests pass; migrated focused 294 tests pass; re-pinned guards pass; typecheck/eslint/build clean; sloplint clean (0 FAIL / 0 REFLEX / 0 WARN) on 12 changed production files.
+- Report: `docs/superpowers/plans/2026-12-27-ui-ux-flow-repair-phase-c2-continuation-report.md`.
+- Remaining: finish legacy guard re-pin across phase-09/10/11 (nav, settings, home/advice, Trends tabs/perf, dark token assertions), shell controls/native selects decision, then Phase D verification. Awaiting owner approval.

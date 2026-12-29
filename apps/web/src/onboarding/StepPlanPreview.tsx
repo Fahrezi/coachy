@@ -1,3 +1,5 @@
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
 import { useMemo, useState, type ReactElement } from 'react';
 
 import type { GeneratePlanResult } from '../../../../packages/planner/src/index';
@@ -85,7 +87,7 @@ export function StepPlanPreview({
         <label htmlFor="onboarding-plan-start-date" className={LABEL_CLASS}>
           {text.preview.startDateLabel}
         </label>
-        <input
+        <Input
           id="onboarding-plan-start-date"
           type="date"
           value={startDate}
@@ -129,14 +131,14 @@ export function StepPlanPreview({
         <>
           <PlanWarnings warnings={preview.result.warnings} />
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               disabled={saveStatus === 'saving'}
               onClick={() => void handleSave(preview.result.plan)}
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-3 text-sm font-medium disabled:opacity-60"
             >
               {text.savePlanAction}
-            </button>
+            </Button>
           </div>
         </>
       ) : null}

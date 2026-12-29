@@ -1,3 +1,5 @@
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
 import type { ChangeEvent, ReactElement } from 'react';
 
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
@@ -137,7 +139,7 @@ export function ProfileEditor({
                 <label htmlFor={`${idPrefix}-result-${index}-distance`} className={LABEL_CLASS}>
                   {text.fitness.resultDistanceLabel}
                 </label>
-                <input
+                <Input
                   id={`${idPrefix}-result-${index}-distance`}
                   type="number"
                   inputMode="decimal"
@@ -153,7 +155,7 @@ export function ProfileEditor({
                 <label htmlFor={`${idPrefix}-result-${index}-time`} className={LABEL_CLASS}>
                   {text.fitness.resultTimeLabel}
                 </label>
-                <input
+                <Input
                   id={`${idPrefix}-result-${index}-time`}
                   type="time"
                   step={1}
@@ -167,7 +169,7 @@ export function ProfileEditor({
                 <label htmlFor={`${idPrefix}-result-${index}-date`} className={LABEL_CLASS}>
                   {text.fitness.resultDateLabel}
                 </label>
-                <input
+                <Input
                   id={`${idPrefix}-result-${index}-date`}
                   type="date"
                   disabled={disabled}
@@ -190,26 +192,26 @@ export function ProfileEditor({
                   <span>{text.fitness.resultAllOutLabel}</span>
                 </label>
                 <div>
-                  <button
+                  <Button
                     type="button"
                     disabled={disabled || values.results.length <= 1}
                     onClick={() => removeResult(index)}
                     className={SECONDARY_BUTTON_CLASS}
                   >
                     {formatUiText(text.fitness.removeResult, { index: String(index + 1) })}
-                  </button>
+                  </Button>
                 </div>
               </fieldset>
             ))}
             <div>
-              <button
+              <Button
                 type="button"
                 disabled={disabled}
                 onClick={addResult}
                 className={SECONDARY_BUTTON_CLASS}
               >
                 {text.fitness.addResult}
-              </button>
+              </Button>
             </div>
           </section>
 
@@ -217,7 +219,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-longest-run`} className={LABEL_CLASS}>
               {text.fitness.longestRunLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-longest-run`}
               type="number"
               inputMode="decimal"
@@ -234,7 +236,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-weekly-km`} className={LABEL_CLASS}>
               {text.fitness.weeklyKmLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-weekly-km`}
               type="number"
               inputMode="decimal"
@@ -251,7 +253,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-experience-years`} className={LABEL_CLASS}>
               {text.fitness.experienceYearsLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-experience-years`}
               type="number"
               inputMode="numeric"
@@ -265,7 +267,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-experience-months`} className={LABEL_CLASS}>
               {text.fitness.experienceMonthsLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-experience-months`}
               type="number"
               inputMode="numeric"
@@ -305,7 +307,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-resting-hr`} className={LABEL_CLASS}>
               {text.fitness.restingHrLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-resting-hr`}
               type="number"
               inputMode="numeric"
@@ -319,7 +321,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-max-hr`} className={LABEL_CLASS}>
               {text.fitness.maxHrLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-max-hr`}
               type="number"
               inputMode="numeric"
@@ -333,7 +335,7 @@ export function ProfileEditor({
             <label htmlFor={`${idPrefix}-age`} className={LABEL_CLASS}>
               {text.fitness.ageLabel}
             </label>
-            <input
+            <Input
               id={`${idPrefix}-age`}
               type="number"
               inputMode="numeric"

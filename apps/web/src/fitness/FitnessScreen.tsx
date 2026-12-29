@@ -92,14 +92,14 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
 
       <div className="flex flex-col gap-2">
         <div>
-          <button
+          <Button
             type="button"
             onClick={() => void handleLoadDemo()}
             disabled={demoStatus === 'saving'}
             className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {text.loadDemo}
-          </button>
+          </Button>
         </div>
         {demoStatus === 'loaded' ? (
           <p role="status" className="text-base text-[var(--foreground)]">
@@ -330,22 +330,22 @@ function FitnessContent({
         />
         <ProfileErrorList errors={errors} />
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             type="button"
             onClick={() => void handleSaveProfile()}
             disabled={saveStatus === 'saving'}
             className={`${PRIMARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {text.saveProfile}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => void handlePreview()}
             disabled={saveStatus === 'saving' || applyStatus === 'saving'}
             className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {text.previewAction}
-          </button>
+          </Button>
         </div>
         {saveStatus === 'saving' ? <LoadingLine text={text.profileSaving} /> : null}
         {saveStatus === 'saved' ? (
@@ -375,22 +375,22 @@ function FitnessContent({
           <h3 className="text-base font-semibold text-[var(--foreground)]">{text.diffHeading}</h3>
           <RebaselineDiff diff={preview.diff} />
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => void handleApply()}
               disabled={applyStatus === 'saving'}
               className={`${PRIMARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {text.apply}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={handleCancel}
               disabled={applyStatus === 'saving'}
               className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {text.cancel}
-            </button>
+            </Button>
           </div>
         </section>
       ) : null}

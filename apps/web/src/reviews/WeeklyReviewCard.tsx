@@ -1,3 +1,5 @@
+import { Textarea } from '../components/ui/textarea';
+import { Button } from '../components/ui/button';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import {
@@ -217,7 +219,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
             <label htmlFor="weekly-note" className="text-base font-medium">
               {TEXT.weeklyReview.noteLabel}
             </label>
-            <textarea
+            <Textarea
               id="weekly-note"
               value={note}
               rows={3}
@@ -234,7 +236,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               disabled={saving}
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-base font-semibold"
@@ -243,8 +245,8 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
               }}
             >
               {saving ? TEXT.weeklyReview.saving : TEXT.weeklyReview.save}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-base"
               onClick={() => {
@@ -252,7 +254,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
               }}
             >
               {TEXT.weeklyReview.dismiss}
-            </button>
+            </Button>
           </div>
 
           {error === null ? null : (

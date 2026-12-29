@@ -18,14 +18,21 @@ import { buildPlanIcs } from '../../../packages/planner/src/ics';
 const RUNTIME_SURFACE = [
   'PLANNER_LIMITS',
   'TemplateValidationError',
+  'addPlannedSession',
   'buildPlanIcs',
+  'canEditSession',
+  'deletePlannedSession',
   'diffPlans',
   'evaluateExpression',
   'generatePlan',
+  'movePlannedSession',
+  'nextPlanWeekStart',
   'parseExpression',
   'parsePaceToken',
   'parseTemplate',
   'rebaselinePlan',
+  'regenerateFutureWeeks',
+  'updatePlannedSession',
 ];
 
 describe('AC-F01-12 — the barrel re-exports buildPlanIcs', () => {
@@ -39,9 +46,9 @@ describe('AC-F01-12 — the barrel re-exports buildPlanIcs', () => {
     expect(() => parseCalendar(result.content)).not.toThrow();
   });
 
-  it('keeps the exact ten-name runtime barrel surface', () => {
+  it('keeps the pinned runtime barrel surface', () => {
     expect(Object.keys(barrel).sort()).toEqual(RUNTIME_SURFACE);
-    expect(RUNTIME_SURFACE).toHaveLength(10);
+    expect(RUNTIME_SURFACE).toHaveLength(17);
     expect(RUNTIME_SURFACE).toContain('buildPlanIcs');
   });
 });

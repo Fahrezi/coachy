@@ -1,3 +1,5 @@
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
 import type { ReactElement } from 'react';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
@@ -79,7 +81,7 @@ export function StepGoal({
           <label htmlFor="onboarding-goal-custom-distance" className={LABEL_CLASS}>
             {text.goal.customDistanceLabel}
           </label>
-          <input
+          <Input
             id="onboarding-goal-custom-distance"
             type="number"
             inputMode="decimal"
@@ -97,7 +99,7 @@ export function StepGoal({
         <label htmlFor="onboarding-goal-time" className={LABEL_CLASS}>
           {text.goal.timeLabel}
         </label>
-        <input
+        <Input
           id="onboarding-goal-time"
           type="time"
           step={1}
@@ -116,7 +118,7 @@ export function StepGoal({
         <label htmlFor="onboarding-goal-race-date" className={LABEL_CLASS}>
           {text.goal.raceDateLabel}
         </label>
-        <input
+        <Input
           id="onboarding-goal-race-date"
           type="date"
           disabled={disabled}
@@ -130,7 +132,7 @@ export function StepGoal({
         <label htmlFor="onboarding-goal-b-goal" className={LABEL_CLASS}>
           {text.goal.bGoalLabel}
         </label>
-        <input
+        <Input
           id="onboarding-goal-b-goal"
           type="time"
           step={1}
@@ -154,14 +156,14 @@ export function StepGoal({
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <button
+        <Button
           type="button"
           onClick={onLoadDemo}
           disabled={disabled}
           className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60"
         >
           {text.loadDemo}
-        </button>
+        </Button>
         {demoLoaded ? (
           <p role="status" className="text-base text-[var(--foreground)]">
             <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}

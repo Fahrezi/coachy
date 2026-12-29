@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/button';
 import { useState, type ReactElement } from 'react';
 
 import {
@@ -132,7 +133,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
             const atLimit = value.challenges.length >= CHALLENGE_LIMIT;
 
             return (
-              <button
+              <Button
                 key={option.id}
                 type="button"
                 aria-pressed={selected}
@@ -143,7 +144,7 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
                 }}
               >
                 {option.label}
-              </button>
+              </Button>
             );
           })}
         </div>

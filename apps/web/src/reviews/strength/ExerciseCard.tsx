@@ -1,3 +1,5 @@
+import { Input } from '../../components/ui/input';
+import { Button } from '../../components/ui/button';
 import { useId, type ReactElement } from 'react';
 
 import {
@@ -142,14 +144,14 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button
+        <Button
           type="button"
           aria-pressed={exercise.skipped}
           className={BUTTON_CLASS}
           onClick={toggleSkipped}
         >
           {REVIEW_UI_EN.strengthSession.skipExercise}
-        </button>
+        </Button>
       </div>
 
       {exercise.skipped ? (
@@ -165,7 +167,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
             </legend>
             <div className="flex flex-wrap gap-2">
               {SKIP_REASONS.map((reason) => (
-                <button
+                <Button
                   key={reason}
                   type="button"
                   aria-pressed={exercise.skipReason === reason}
@@ -175,14 +177,14 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                   }}
                 >
                   {skipReasonLabel(reason)}
-                </button>
+                </Button>
               ))}
             </div>
           </fieldset>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={BUTTON_CLASS} onClick={toggleSkipped}>
+            <Button type="button" className={BUTTON_CLASS} onClick={toggleSkipped}>
               {REVIEW_UI_EN.strengthSession.unskip}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -196,7 +198,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                   <span className="text-base text-[var(--foreground)]">
                     {formatReviewUi(REVIEW_UI_EN.strengthSession.setLabel, { set: values.set })}
                   </span>
-                  <input
+                  <Input
                     type="number"
                     inputMode="numeric"
                     min={0}
@@ -208,7 +210,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                       editSet(set.setNo, { reps: parseNumberInput(event.target.value) });
                     }}
                   />
-                  <input
+                  <Input
                     type="number"
                     inputMode="decimal"
                     min={0}
@@ -220,7 +222,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                       editSet(set.setNo, { weightKg: parseNumberInput(event.target.value) });
                     }}
                   />
-                  <button
+                  <Button
                     type="button"
                     aria-pressed={set.done}
                     aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.confirmSet, values)}
@@ -232,8 +234,8 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                     {set.done
                       ? REVIEW_UI_EN.strengthSession.confirmed
                       : REVIEW_UI_EN.strengthSession.confirm}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.removeSet, values)}
                     disabled={exercise.sets.length <= 1}
@@ -243,7 +245,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
                     }}
                   >
                     {REVIEW_UI_EN.strengthSession.remove}
-                  </button>
+                  </Button>
                 </li>
               );
             })}
@@ -254,7 +256,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
           </p>
 
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               className={BUTTON_CLASS}
               onClick={() => {
@@ -262,7 +264,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
               }}
             >
               {REVIEW_UI_EN.strengthSession.addSet}
-            </button>
+            </Button>
           </div>
 
           <fieldset className="flex flex-col gap-3">
@@ -345,7 +347,7 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
               </label>
               <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
                 <span>{REVIEW_UI_EN.strengthSession.jointSeverity}</span>
-                <input
+                <Input
                   type="number"
                   inputMode="numeric"
                   min={0}

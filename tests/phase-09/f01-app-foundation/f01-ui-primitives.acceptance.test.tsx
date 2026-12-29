@@ -40,11 +40,11 @@ describe('AC-F01-8 — state primitives render the required text and Retry actio
 
     const loading = screen.getByRole('status');
     expect(loading.textContent).toBe(UI_TRANSLATION_EN.states.loading);
-    expect(loading.className).toContain('dark:');
-    expect(screen.getByText(UI_TRANSLATION_EN.states.empty).className).toContain('dark:');
+    expect(loading.className).toContain('var(--');
+    expect(screen.getByText(UI_TRANSLATION_EN.states.empty).className).toContain('var(--');
   });
 
-  it('ErrorLine shows the alert, a >=44 px Retry button with dark classes and calls onRetry', () => {
+  it('ErrorLine shows the alert, a >=44 px Retry button with token styling and calls onRetry', () => {
     const onRetry = vi.fn();
     render(<ErrorLine onRetry={onRetry} />);
 
@@ -52,7 +52,7 @@ describe('AC-F01-8 — state primitives render the required text and Retry actio
     expect(alert.textContent).toBe(UI_TRANSLATION_EN.states.error);
     const retry = screen.getByRole('button', { name: UI_TRANSLATION_EN.states.retry });
     expect(retry.className).toContain('min-h-11');
-    expect(retry.className).toContain('dark:');
+    expect(retry.className).toContain('focus-visible:outline');
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -76,7 +76,7 @@ describe('AC-F01-8 — state primitives render the required text and Retry actio
 });
 
 describe('AC-F01-8 — ChartFrame contract', () => {
-  it('exposes title, ariaLabel, text summary and table fallback with dark classes', () => {
+  it('exposes title, ariaLabel, text summary and table fallback with token styling', () => {
     render(
       <ChartFrame
         title="Weekly volume"
@@ -95,7 +95,7 @@ describe('AC-F01-8 — ChartFrame contract', () => {
     expect(screen.getByText('Six weeks, 42 km total.')).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Volume table' })).toBeTruthy();
     const figure = chart.closest('figure');
-    expect(figure?.className).toContain('dark:');
+    expect(figure?.className).toContain('var(--');
     expect(figure?.className).not.toMatch(/animate-/);
     expect(chart.querySelector('animate')).toBeNull();
   });
@@ -171,9 +171,11 @@ describe('AC-F01-8 — one translation file with the contracted shape', () => {
       'dashboard',
       'engine',
       'fitness',
+      'glossary',
       'nav',
       'onboarding',
       'plan',
+      'planUpdate',
       'reviewMarkers',
       'settings',
       'states',
@@ -184,12 +186,14 @@ describe('AC-F01-8 — one translation file with the contracted shape', () => {
     expect([
       UI_TRANSLATION_EN.nav.home,
       UI_TRANSLATION_EN.nav.plan,
-      UI_TRANSLATION_EN.nav.trends,
+      UI_TRANSLATION_EN.nav.progress,
+      UI_TRANSLATION_EN.nav.updatePlan,
+      UI_TRANSLATION_EN.nav.more,
       UI_TRANSLATION_EN.nav.advice,
       UI_TRANSLATION_EN.nav.strength,
       UI_TRANSLATION_EN.nav.fitness,
       UI_TRANSLATION_EN.nav.settings,
-    ]).toEqual(['Home', 'Plan', 'Trends', 'Advice', 'Strength', 'Fitness', 'Settings']);
+    ]).toEqual(['Home', 'Plan', 'Progress', 'Update', 'More', 'Advice', 'Strength', 'Fitness', 'Settings']);
   });
 
   it('keeps the static AI line exact and contains no empty string, gateway or provider copy', () => {

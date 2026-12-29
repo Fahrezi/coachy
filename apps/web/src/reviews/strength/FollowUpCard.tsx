@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/button';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import {
@@ -231,7 +232,7 @@ function FollowUpContent({
             const selected = areas.includes(option.id);
 
             return (
-              <button
+              <Button
                 key={option.id}
                 type="button"
                 aria-pressed={selected}
@@ -241,14 +242,14 @@ function FollowUpContent({
                 }}
               >
                 {option.label}
-              </button>
+              </Button>
             );
           })}
         </div>
       </fieldset>
 
       <div className="flex flex-wrap gap-2">
-        <button
+        <Button
           type="button"
           disabled={saving || legSoreness === null}
           className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 py-2 text-base font-semibold"
@@ -257,10 +258,10 @@ function FollowUpContent({
           }}
         >
           {saving ? REVIEW_UI_EN.followUp.saving : REVIEW_UI_EN.followUp.save}
-        </button>
-        <button type="button" disabled={saving} className={BUTTON_CLASS} onClick={dismiss}>
+        </Button>
+        <Button type="button" disabled={saving} className={BUTTON_CLASS} onClick={dismiss}>
           {REVIEW_UI_EN.followUp.dismiss}
-        </button>
+        </Button>
       </div>
 
       {errorText === null ? null : (

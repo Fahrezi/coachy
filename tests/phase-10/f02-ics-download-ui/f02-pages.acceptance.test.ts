@@ -113,7 +113,9 @@ describe('AC-F02-7 — /plan keeps its page contract and mounts the button only 
       'Import an activity',
       'Add a run manually',
     ]);
-    expect(view.container.querySelectorAll('a')).toHaveLength(0);
+    expect([...view.container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/plan/update',
+    ]);
     expect(screen.queryByRole('button', { name: TEXT.button })).toBeNull();
     expect(screen.queryByText(TEXT.hint)).toBeNull();
     expect(screen.queryByText(TEXT.noPlan)).toBeNull();
@@ -132,6 +134,7 @@ describe('AC-F02-7 — /plan keeps its page contract and mounts the button only 
     expect(await screen.findByText(UI_TRANSLATION_EN.plan.empty)).toBeTruthy();
     expect([...view.container.querySelectorAll('h1')].map((h) => h.textContent)).toEqual(['Plan']);
     expect([...view.container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/plan/update',
       '/onboarding',
     ]);
     expect(screen.queryByRole('button', { name: TEXT.button })).toBeNull();
@@ -175,7 +178,9 @@ describe('AC-F02-7 — /plan keeps its page contract and mounts the button only 
     expect(spy.clicks[0]?.download).toBe(ICS_FILENAME);
     expect(spy.revoked).toEqual(spy.urls);
     expect(statusTexts()).toContain(SAVED_TEXT);
-    expect(view.container.querySelectorAll('a')).toHaveLength(0);
+    expect([...view.container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/plan/update',
+    ]);
     expect(adapter.writes).toHaveLength(0);
     expect(adapter.deletes).toHaveLength(0);
   });
@@ -195,7 +200,9 @@ describe('AC-F02-1/AC-F02-3 — Settings Calendar section and stored-settings do
 
     const headings = [...document.querySelectorAll('h2')].map((h) => h?.textContent);
     expect(headings).toEqual([
+      UI_TRANSLATION_EN.settings.appearanceHeading,
       SETTINGS_TEXT.storageHeading,
+      UI_TRANSLATION_EN.settings.connectionHeading,
       SETTINGS_TEXT.exportHeading,
       TEXT.heading,
       SETTINGS_TEXT.importHeading,

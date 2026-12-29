@@ -1,3 +1,4 @@
+import { Button } from '../components/ui/button';
 import type { ReactElement } from 'react';
 
 import { useDistanceUnits } from '../app/services';
@@ -74,12 +75,12 @@ export function StepFeasibility({
             {failure === 'noBaseline' ? text.errorNoBaseline : text.errorInvalid}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={onBackToGoal} className={SECONDARY_BUTTON_CLASS}>
+            <Button type="button" onClick={onBackToGoal} className={SECONDARY_BUTTON_CLASS}>
               {text.backToGoal}
-            </button>
-            <button type="button" onClick={onBackToFitness} className={SECONDARY_BUTTON_CLASS}>
+            </Button>
+            <Button type="button" onClick={onBackToFitness} className={SECONDARY_BUTTON_CLASS}>
               {text.backToFitness}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
