@@ -15,7 +15,7 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { ChartFrame } from '../ui/ChartFrame';
 import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
-import { formatDistanceKm, formatNumber, formatPace } from '../ui/formatters';
+import { formatDistanceKm, formatFriendlyDate, formatNumber, formatPace } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { BarSeries, DEFAULT_BOX } from './charts';
 import { loadActivityById, loadRunReviews, reviewForActivity } from './records';
@@ -200,18 +200,19 @@ function ActivityContent({
 
   return (
     <section className="flex flex-col gap-4">
-      {skipped > 0 ? (
-        <p role="status" className="text-sm text-[var(--warning)]">
-          {TEXT.activity.malformed}
-        </p>
-      ) : null}
+      <p role="status" aria-live="polite" className="text-sm text-[var(--warning)]">
+        {skipped > 0 ? TEXT.activity.malformed : ''}
+      </p>
 
       <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
         <h2 className="text-lg font-semibold text-[var(--foreground)]">
           {TEXT.activity.summaryHeading}
         </h2>
         <dl className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-          <SummaryRow label={TEXT.activity.dateLabel} value={activity.localDate} />
+          <SummaryRow
+            label={TEXT.activity.dateLabel}
+            value={formatFriendlyDate(activity.localDate)}
+          />
           <SummaryRow
             label={TEXT.activity.distanceLabel}
             value={formatDistanceKm(activity.distanceM, units)}
@@ -402,13 +403,11 @@ function ActivityContent({
         >
           {noteState === 'saving' ? TEXT.activity.noteSaving : TEXT.activity.noteSave}
         </Button>
-        {noteState === 'saved' ? (
-          <p role="status" className="text-sm text-[var(--muted-foreground)]">
-            {TEXT.activity.noteSaved}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
+          {noteState === 'saved' ? TEXT.activity.noteSaved : ''}
+        </p>
         {noteState === 'failed' ? (
-          <p role="alert" className="text-sm text-[var(--warning)]">
+          <p role="alert" className="text-sm text-[var(--danger)]">
             {TEXT.activity.noteFailed}
           </p>
         ) : null}

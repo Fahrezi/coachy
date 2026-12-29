@@ -5,6 +5,7 @@ import { activitySchema } from '@coach/shared';
 
 import type { AppServices } from '../app/services';
 import { createFakeAdapter, sid, type FakeAdapter } from './fixtures';
+import { formatFriendlyDate } from '../ui/formatters';
 import { ActivityDetail } from './ActivityDetail';
 
 const NOW = '2026-12-06T05:00:00.000Z';
@@ -68,7 +69,7 @@ describe('ActivityDetail — summary, laps and charts (REQ-F04-3)', () => {
     render(<ActivityDetail activityId={ACTIVITY_ID} services={makeServices(fake)} />);
 
     expect(await screen.findByText('Summary')).toBeTruthy();
-    expect(document.body.textContent).toContain('2026-12-05');
+    expect(document.body.textContent).toContain(formatFriendlyDate('2026-12-05'));
     expect(document.body.textContent).toContain('10 km');
     expect(document.body.textContent).toContain('50:00');
     expect(document.body.textContent).toContain('145 bpm');

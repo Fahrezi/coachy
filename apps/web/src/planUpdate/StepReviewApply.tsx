@@ -110,7 +110,7 @@ export function StepReviewApply({ preview, goal, applyError }: StepReviewApplyPr
       )}
 
       {applyError ? (
-        <p role="alert" className="text-base text-[var(--destructive)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {TEXT.review.applyError}
         </p>
       ) : null}

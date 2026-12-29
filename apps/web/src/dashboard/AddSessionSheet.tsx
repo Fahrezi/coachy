@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import type { Plan, PlannedSession, PlannedTarget } from '@coach/shared';
 
@@ -26,6 +26,8 @@ const SLOT_OPTIONS: readonly { readonly value: PlannedSession['slot']; readonly 
     { value: 'long', label: TEXT.slotLong },
     { value: 'strength', label: TEXT.slotStrength },
   ];
+
+type SessionField = 'date' | 'title' | 'kind' | 'distance' | 'pace';
 
 export interface AddSessionSheetProps {
   readonly open: boolean;
@@ -69,6 +71,12 @@ export function AddSessionSheet({
   const [pace, setPace] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<readonly SessionField[]>([]);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const kindRef = useRef<HTMLInputElement>(null);
+  const distanceRef = useRef<HTMLInputElement>(null);
+  const paceRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDate(defaultDate(plan, weekNo, todayLocalDate));
@@ -78,7 +86,26 @@ export function AddSessionSheet({
     setDistanceKm('5');
     setPace('');
     setError(null);
+    setInvalidFields([]);
   }, [plan, weekNo, todayLocalDate]);
+
+  function focusField(field: SessionField | undefined): void {
+    const refs: Record<SessionField, { readonly current: HTMLInputElement | null }> = {
+      date: dateRef,
+      title: titleRef,
+      kind: kindRef,
+      distance: distanceRef,
+      pace: paceRef,
+    };
+
+    if (field !== undefined) {
+      refs[field].current?.focus();
+    }
+  }
+
+  function describedBy(field: SessionField): string | undefined {
+    return invalidFields.includes(field) ? 'add-session-error' : undefined;
+  }
 
   async function handleSave(): Promise<void> {
     if (saving) {
@@ -89,15 +116,25 @@ export function AddSessionSheet({
     const trimmedKind = kind.trim();
     const distance = slot === 'strength' ? 0 : Number(distanceKm);
     const paceValue = slot === 'strength' || pace.trim() === '' ? null : Number(pace);
+    const invalid: SessionField[] = [];
 
-    if (
-      trimmedTitle === '' ||
-      trimmedKind === '' ||
-      !Number.isFinite(distance) ||
-      distance < 0 ||
-      (paceValue !== null && (!Number.isFinite(paceValue) || paceValue < 1 || paceValue > 3600))
-    ) {
+    if (trimmedTitle === '') {
+      invalid.push('title');
+    }
+    if (trimmedKind === '') {
+      invalid.push('kind');
+    }
+    if (!Number.isFinite(distance) || distance < 0) {
+      invalid.push('distance');
+    }
+    if (paceValue !== null && (!Number.isFinite(paceValue) || paceValue < 1 || paceValue > 3600)) {
+      invalid.push('pace');
+    }
+
+    if (invalid.length > 0) {
+      setInvalidFields(invalid);
       setError(TEXT.error);
+      focusField(invalid[0]);
       return;
     }
 
@@ -106,6 +143,7 @@ export function AddSessionSheet({
 
     setSaving(true);
     setError(null);
+    setInvalidFields([]);
 
     try {
       const result = addPlannedSession({
@@ -167,9 +205,12 @@ export function AddSessionSheet({
           <div className="flex flex-col gap-2">
             <Label htmlFor="add-session-date">{TEXT.dateLabel}</Label>
             <Input
+              ref={dateRef}
               id="add-session-date"
               type="date"
               value={date}
+              aria-invalid={invalidFields.includes('date') || undefined}
+              aria-describedby={describedBy('date')}
               onChange={(event) => {
                 setDate(event.target.value);
               }}
@@ -178,8 +219,11 @@ export function AddSessionSheet({
           <div className="flex flex-col gap-2">
             <Label htmlFor="add-session-title">{TEXT.titleLabel}</Label>
             <Input
+              ref={titleRef}
               id="add-session-title"
               value={title}
+              aria-invalid={invalidFields.includes('title') || undefined}
+              aria-describedby={describedBy('title')}
               onChange={(event) => {
                 setTitle(event.target.value);
               }}
@@ -188,8 +232,11 @@ export function AddSessionSheet({
           <div className="flex flex-col gap-2">
             <Label htmlFor="add-session-kind">{TEXT.kindLabel}</Label>
             <Input
+              ref={kindRef}
               id="add-session-kind"
               value={kind}
+              aria-invalid={invalidFields.includes('kind') || undefined}
+              aria-describedby={describedBy('kind')}
               onChange={(event) => {
                 setKind(event.target.value);
               }}
@@ -200,11 +247,14 @@ export function AddSessionSheet({
               <div className="flex flex-col gap-2">
                 <Label htmlFor="add-session-distance">{TEXT.distanceLabel}</Label>
                 <Input
+                  ref={distanceRef}
                   id="add-session-distance"
                   type="number"
                   min="0"
                   step="0.1"
                   value={distanceKm}
+                  aria-invalid={invalidFields.includes('distance') || undefined}
+                  aria-describedby={describedBy('distance')}
                   onChange={(event) => {
                     setDistanceKm(event.target.value);
                   }}
@@ -213,11 +263,14 @@ export function AddSessionSheet({
               <div className="flex flex-col gap-2">
                 <Label htmlFor="add-session-pace">{TEXT.paceLabel}</Label>
                 <Input
+                  ref={paceRef}
                   id="add-session-pace"
                   type="number"
                   min="1"
                   step="1"
                   value={pace}
+                  aria-invalid={invalidFields.includes('pace') || undefined}
+                  aria-describedby={describedBy('pace')}
                   onChange={(event) => {
                     setPace(event.target.value);
                   }}
@@ -226,7 +279,7 @@ export function AddSessionSheet({
             </>
           )}
           {error === null ? null : (
-            <p role="alert" className="text-sm text-[var(--danger)]">
+            <p id="add-session-error" role="alert" className="text-sm text-[var(--danger)]">
               {error}
             </p>
           )}

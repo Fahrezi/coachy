@@ -181,7 +181,7 @@ describe('LoadDemoDataButton — section, label and honest copy (REQ-F02-1, REQ-
     expect(button.getAttribute('type')).toBe('button');
     expect(button.tabIndex).toBeGreaterThanOrEqual(0);
     expect(button.getAttribute('tabindex')).not.toBe('-1');
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('keeps a 44 px, 375 px-safe, dark-mode button with no theme toggle or stored preference', () => {
@@ -396,10 +396,10 @@ describe('LoadDemoDataButton — failures (REQ-F02-6, AC-F02-7)', () => {
     const errorLine = await screen.findByText(TEXT.demoDataError);
     expect(errorLine.textContent).toBe('Demo data was not loaded. Try again.');
     expect(errorLine.getAttribute('role')).toBe('alert');
-    expect(errorLine.className).toContain('text-[var(--warning)]');
+    expect(errorLine.className).toContain('text-[var(--danger)]');
     expect(document.body.textContent).not.toContain('storage offline');
     expect(memory.writes).toHaveLength(0);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
     for (const spy of consoleSpies) {
       expect(spy).not.toHaveBeenCalled();
     }

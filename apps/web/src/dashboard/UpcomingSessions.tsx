@@ -4,7 +4,7 @@ import type { Plan } from '@coach/shared';
 
 import { useDistanceUnits } from '../app/services';
 import { Button } from '../components/ui/button';
-import { formatDistanceKm } from '../ui/formatters';
+import { formatDistanceKm, formatFriendlyDate } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 /**
@@ -59,7 +59,9 @@ export function UpcomingSessions({
             className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-wrap items-center justify-between gap-2 p-3"
           >
             <div className="flex flex-col gap-1">
-              <p className="text-sm text-[var(--muted-foreground)]">{session.date}</p>
+              <p className="text-sm text-[var(--muted-foreground)]">
+                {formatFriendlyDate(session.date)}
+              </p>
               <p className="text-base font-semibold text-[var(--foreground)]">{session.title}</p>
               <p className="text-sm text-[var(--muted-foreground)]">
                 {formatUiText(TEXT.dashboard.sessionDistance, {

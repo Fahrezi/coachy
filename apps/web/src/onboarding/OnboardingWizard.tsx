@@ -338,7 +338,7 @@ function WizardBody({
       ) : null}
 
       {stepError === null ? null : (
-        <p role="alert" className="text-base text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {stepError}
         </p>
       )}

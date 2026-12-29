@@ -30,9 +30,10 @@ export function StepCondition({
         onChange={onChange}
         mode="full"
         disabled={disabled}
+        errors={errors}
       />
       <p className="text-sm text-[var(--muted-foreground)]">{TEXT.condition.otherTrainingHint}</p>
-      <ProfileErrorList errors={errors} />
+      <ProfileErrorList id="plan-update-profile-errors" errors={errors} />
     </section>
   );
 }

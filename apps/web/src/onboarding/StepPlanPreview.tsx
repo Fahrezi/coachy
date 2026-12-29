@@ -106,7 +106,7 @@ export function StepPlanPreview({
       </div>
 
       {preview.kind === 'error' ? (
-        <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
           {preview.code === 'missing' ? text.preview.missingInputs : text.preview.planError}
         </p>
       ) : null}
@@ -150,7 +150,7 @@ export function StepPlanPreview({
         </p>
       ) : null}
       {saveStatus === 'error' ? (
-        <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
           {text.planSaveFailed}
         </p>
       ) : null}

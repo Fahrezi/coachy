@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import type { Plan, PlannedSession } from '@coach/shared';
 
@@ -15,6 +15,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { UI_TRANSLATION_EN } from '../ui/translation';
 
 const TEXT = UI_TRANSLATION_EN.plan.editor;
+
+type EditorField = 'date' | 'title' | 'kind' | 'distance' | 'pace';
 
 export interface PlanEditorSheetProps {
   readonly open: boolean;
@@ -60,6 +62,13 @@ export function PlanEditorSheet({
   const [pace, setPace] = useState(String(session.targets.find((t) => t.paceSecPerKm !== null)?.paceSecPerKm ?? ''));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<readonly EditorField[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const kindRef = useRef<HTMLInputElement>(null);
+  const distanceRef = useRef<HTMLInputElement>(null);
+  const paceRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDate(session.date);
@@ -68,9 +77,29 @@ export function PlanEditorSheet({
     setDistanceKm(String(session.plannedDistanceM / 1000));
     setPace(String(session.targets.find((t) => t.paceSecPerKm !== null)?.paceSecPerKm ?? ''));
     setError(null);
+    setInvalidFields([]);
+    setConfirmDelete(false);
   }, [session]);
 
   const editable = canEditSession(session, todayLocalDate);
+
+  function focusField(field: EditorField | undefined): void {
+    const refs: Record<EditorField, { readonly current: HTMLInputElement | null }> = {
+      date: dateRef,
+      title: titleRef,
+      kind: kindRef,
+      distance: distanceRef,
+      pace: paceRef,
+    };
+
+    if (field !== undefined) {
+      refs[field].current?.focus();
+    }
+  }
+
+  function describedBy(field: EditorField): string | undefined {
+    return invalidFields.includes(field) ? 'plan-editor-error' : undefined;
+  }
 
   async function handleSave(): Promise<void> {
     if (!editable) {
@@ -80,18 +109,35 @@ export function PlanEditorSheet({
 
     const distance = Number(distanceKm);
     const paceValue = pace.trim() === '' ? null : Number(pace);
+    const invalid: EditorField[] = [];
 
-    if (
-      !Number.isFinite(distance) ||
-      distance < 0 ||
-      (paceValue !== null && (!Number.isFinite(paceValue) || paceValue < 1 || paceValue > 3600))
-    ) {
+    if (date.trim() === '') {
+      invalid.push('date');
+    }
+    if (title.trim() === '') {
+      invalid.push('title');
+    }
+    if (kind.trim() === '') {
+      invalid.push('kind');
+    }
+    if (!Number.isFinite(distance) || distance < 0) {
+      invalid.push('distance');
+    }
+    if (paceValue !== null && (!Number.isFinite(paceValue) || paceValue < 1 || paceValue > 3600)) {
+      invalid.push('pace');
+    }
+
+    if (invalid.length > 0) {
+      setInvalidFields(invalid);
       setError(TEXT.error);
+      focusField(invalid[0]);
       return;
     }
 
     setSaving(true);
     setError(null);
+    setInvalidFields([]);
+    setConfirmDelete(false);
 
     try {
       let nextPlan = plan;
@@ -101,8 +147,10 @@ export function PlanEditorSheet({
         const targetWeek = weekContaining(plan, date);
 
         if (targetWeek === null) {
+          setInvalidFields(['date']);
           setError(TEXT.error);
           setSaving(false);
+          dateRef.current?.focus();
           return;
         }
 
@@ -185,30 +233,110 @@ export function PlanEditorSheet({
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-2">
               <Label htmlFor="plan-editor-date">{TEXT.dateLabel}</Label>
-              <Input id="plan-editor-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <Input
+                ref={dateRef}
+                id="plan-editor-date"
+                type="date"
+                value={date}
+                aria-invalid={invalidFields.includes('date') || undefined}
+                aria-describedby={describedBy('date')}
+                onChange={(e) => setDate(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="plan-editor-title">{TEXT.titleLabel}</Label>
-              <Input id="plan-editor-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <Input
+                ref={titleRef}
+                id="plan-editor-title"
+                value={title}
+                aria-invalid={invalidFields.includes('title') || undefined}
+                aria-describedby={describedBy('title')}
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="plan-editor-kind">{TEXT.kindLabel}</Label>
-              <Input id="plan-editor-kind" value={kind} onChange={(e) => setKind(e.target.value)} />
+              <Input
+                ref={kindRef}
+                id="plan-editor-kind"
+                value={kind}
+                aria-invalid={invalidFields.includes('kind') || undefined}
+                aria-describedby={describedBy('kind')}
+                onChange={(e) => setKind(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="plan-editor-distance">{TEXT.distanceLabel}</Label>
-              <Input id="plan-editor-distance" type="number" min="0" step="0.1" value={distanceKm} onChange={(e) => setDistanceKm(e.target.value)} />
+              <Input
+                ref={distanceRef}
+                id="plan-editor-distance"
+                type="number"
+                min="0"
+                step="0.1"
+                value={distanceKm}
+                aria-invalid={invalidFields.includes('distance') || undefined}
+                aria-describedby={describedBy('distance')}
+                onChange={(e) => setDistanceKm(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="plan-editor-pace">{TEXT.paceLabel}</Label>
-              <Input id="plan-editor-pace" type="number" min="1" step="1" value={pace} onChange={(e) => setPace(e.target.value)} />
+              <Input
+                ref={paceRef}
+                id="plan-editor-pace"
+                type="number"
+                min="1"
+                step="1"
+                value={pace}
+                aria-invalid={invalidFields.includes('pace') || undefined}
+                aria-describedby={describedBy('pace')}
+                onChange={(e) => setPace(e.target.value)}
+              />
             </div>
-            {error === null ? null : <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => void handleSave()} disabled={saving}>{saving ? TEXT.saving : TEXT.save}</Button>
-              <Button variant="secondary" onClick={onClose} disabled={saving}>{TEXT.cancel}</Button>
-              <Button variant="destructive" onClick={() => void handleDelete()} disabled={saving}>{TEXT.delete}</Button>
-            </div>
+            {error === null ? null : (
+              <p id="plan-editor-error" role="alert" className="text-sm text-[var(--danger)]">
+                {error}
+              </p>
+            )}
+            {confirmDelete ? (
+              <div className="flex flex-col gap-2">
+                <p role="alert" className="text-sm text-[var(--danger)]">
+                  {TEXT.deleteConfirmQuestion}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="destructive"
+                    onClick={() => void handleDelete()}
+                    disabled={saving}
+                  >
+                    {TEXT.deleteConfirmAction}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setConfirmDelete(false)}
+                    disabled={saving}
+                  >
+                    {TEXT.cancel}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => void handleSave()} disabled={saving}>
+                  {saving ? TEXT.saving : TEXT.save}
+                </Button>
+                <Button variant="secondary" onClick={onClose} disabled={saving}>
+                  {TEXT.cancel}
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => setConfirmDelete(true)}
+                  disabled={saving}
+                >
+                  {TEXT.delete}
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <Button variant="secondary" onClick={onClose}>{TEXT.cancel}</Button>

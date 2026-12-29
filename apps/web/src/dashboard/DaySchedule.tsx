@@ -9,7 +9,7 @@ import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { InfoTip } from '../components/ui/InfoTip';
 import { matchActivities, type SessionStatus } from '../import/match';
-import { formatDistanceKm, formatPace } from '../ui/formatters';
+import { formatDistanceKm, formatFriendlyDate, formatPace } from '../ui/formatters';
 import type { GlossaryTermId } from '../ui/glossary';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -139,8 +139,10 @@ export function DaySchedule({
         <>
           <p className="text-sm text-[var(--muted-foreground)]">
             {isToday
-              ? formatUiText(TEXT.dashboard.todayDate, { date: selectedDate })
-              : formatUiText(TEXT.dashboard.selectedDateLabel, { date: selectedDate })}
+              ? formatUiText(TEXT.dashboard.todayDate, { date: formatFriendlyDate(selectedDate) })
+              : formatUiText(TEXT.dashboard.selectedDateLabel, {
+                  date: formatFriendlyDate(selectedDate),
+                })}
           </p>
           {selectedSessions.length === 0 ? (
             <Card className="flex flex-col gap-2 p-4">
@@ -153,7 +155,9 @@ export function DaySchedule({
               {next === null ? null : (
                 <div className="flex flex-col gap-0.5">
                   <p className="text-sm font-medium text-[var(--foreground)]">
-                    {formatUiText(TEXT.dashboard.restDayNext, { date: next.date })}
+                    {formatUiText(TEXT.dashboard.restDayNext, {
+                      date: formatFriendlyDate(next.date),
+                    })}
                   </p>
                   <p className="text-sm text-[var(--muted-foreground)]">{next.title}</p>
                   <p className="text-sm text-[var(--muted-foreground)]">

@@ -34,7 +34,7 @@ const SheetContent = forwardRef<
         ref={ref}
         data-slot="sheet-content"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-xl border border-b-0 border-[var(--border)] bg-[var(--card)] p-4 pb-[calc(1rem+var(--safe-area-bottom))] text-[var(--card-foreground)] shadow-[var(--shadow-panel)] focus:outline-none',
+          'fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-xl border border-b-0 border-[var(--border)] bg-[var(--card)] p-4 pb-[calc(1rem+var(--safe-area-bottom))] text-[var(--card-foreground)] shadow-[var(--shadow-panel)] focus:outline-none',
           className,
         )}
         {...props}

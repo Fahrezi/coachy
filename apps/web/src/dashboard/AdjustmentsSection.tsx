@@ -96,12 +96,12 @@ export function AdjustmentCard({
 
       {violations.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <p id={blockedId} className="text-sm text-[var(--warning)]" role="alert">
+          <p id={blockedId} className="text-sm text-[var(--danger)]" role="alert">
             {blocked ? TEXT.engine.acceptBlocked : TEXT.engine.violationsHeading}
           </p>
           <ul className="flex flex-col gap-1">
             {violations.map((violation) => (
-              <li key={violation.code} className="text-sm text-[var(--warning)]">
+              <li key={violation.code} className="text-sm text-[var(--danger)]">
                 {violation.code}
               </li>
             ))}

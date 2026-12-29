@@ -70,6 +70,11 @@ describe('PlanEditorSheet', () => {
 
     fireEvent.click(screen.getByRole('button', { name: TEXT.delete }));
 
+    expect(await screen.findByText(TEXT.deleteConfirmQuestion)).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: TEXT.deleteConfirmAction }));
+
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledTimes(1);
     });

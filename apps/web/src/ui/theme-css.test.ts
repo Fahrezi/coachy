@@ -66,7 +66,7 @@ describe('web stylesheets (rework v3 + Phase A/C)', () => {
       expect(tokensCss).toContain(`--safe-area-${side}: env(safe-area-inset-${side}, 0px);`);
     }
     expect(tokensCss).toMatch(
-      /@media \(width < 40rem\) \{\s*html \{\s*scroll-padding-bottom: calc\(7rem \+ var\(--safe-area-bottom\)\);/,
+      /html \{\s*-webkit-text-size-adjust: 100%;\s*scroll-padding-bottom: calc\(7rem \+ var\(--safe-area-bottom\)\);/,
     );
   });
 

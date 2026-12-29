@@ -1,5 +1,6 @@
 import { CircleHelp } from 'lucide-react';
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { BottomNav } from './BottomNav';
@@ -15,9 +16,35 @@ import { Button } from './ui/button';
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const [helpOpen, setHelpOpen] = useState(false);
   const nav = UI_TRANSLATION_EN.nav;
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  const initialRoute = useRef(true);
+
+  useEffect(() => {
+    const heading = (mainRef.current?.querySelector('h1')?.textContent ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    document.title =
+      heading === ''
+        ? UI_TRANSLATION_EN.common.appName
+        : `${heading} — ${UI_TRANSLATION_EN.common.appName}`;
+
+    if (initialRoute.current) {
+      initialRoute.current = false;
+      return;
+    }
+
+    mainRef.current?.focus({ preventScroll: true });
+  }, [location.pathname]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--background)] text-[var(--foreground)]">
+      <a
+        href="#main-content"
+        className="sr-only min-h-11 focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:border focus:border-[var(--input)] focus:bg-[var(--card)] focus:px-4 focus:text-base focus:font-semibold focus:text-[var(--foreground)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--ring)] focus-visible:outline-2 active:opacity-90"
+      >
+        {UI_TRANSLATION_EN.common.skipToContent}
+      </a>
       <header className="border-b border-[var(--border)] bg-[var(--card)] pt-[calc(0.75rem+var(--safe-area-top))] pr-[calc(1rem+var(--safe-area-right))] pb-3 pl-[calc(1rem+var(--safe-area-left))]">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2">
           <span className="text-base font-semibold">{UI_TRANSLATION_EN.common.appName}</span>
@@ -39,7 +66,12 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-[calc(6rem+var(--safe-area-bottom))] pr-[calc(1rem+var(--safe-area-right))] pl-[calc(1rem+var(--safe-area-left))]">
+      <main
+        id="main-content"
+        ref={mainRef}
+        tabIndex={-1}
+        className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-[calc(6rem+var(--safe-area-bottom))] pr-[calc(1rem+var(--safe-area-right))] pl-[calc(1rem+var(--safe-area-left))]"
+      >
         {children}
       </main>
       <BottomNav

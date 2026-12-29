@@ -29,8 +29,9 @@ export function StepAvailability({
         onChange={onChange}
         mode="availability"
         disabled={disabled}
+        errors={errors}
       />
-      <ProfileErrorList errors={errors} />
+      <ProfileErrorList id="onboarding-availability-profile-errors" errors={errors} />
     </section>
   );
 }

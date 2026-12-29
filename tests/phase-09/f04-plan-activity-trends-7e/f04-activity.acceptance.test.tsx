@@ -18,6 +18,7 @@ import {
 } from '@coach/shared';
 import type { SyncableRecord } from '@coach/storage';
 
+import { formatFriendlyDate } from '../../../apps/web/src/ui/formatters';
 import { UI_TRANSLATION_EN } from '../../../apps/web/src/ui/translation';
 
 import {
@@ -144,7 +145,7 @@ describe('AC-F04-3 — Activity detail summary, laps and charts', () => {
     expect(h1s()).toHaveLength(1);
     const text = mainText();
 
-    expect(text).toContain(ACTIVITY_DATE);
+    expect(text).toContain(formatFriendlyDate(ACTIVITY_DATE));
     expect(text).toMatch(/10(?:\.0+)?\s*km/i);
     expect(text).toContain(formatDuration(3_000));
     expect(numberPattern(148).test(text), 'average HR').toBe(true);

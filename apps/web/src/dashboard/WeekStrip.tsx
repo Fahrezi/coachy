@@ -108,7 +108,7 @@ export function WeekStrip({
       <h2 className="text-lg font-semibold text-[var(--foreground)]">
         {TEXT.dashboard.weekStripHeading}
       </h2>
-      <ul className="grid grid-cols-7 gap-1">
+      <ul className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {dates.map((date, index) => {
           const weekdayKey = WEEKDAY_KEYS[index] ?? 'mon';
           const dayLabel = `${TEXT.dashboard.weekdays[weekdayKey]} ${date.slice(8, 10)}`;
@@ -134,21 +134,21 @@ export function WeekStrip({
                   onSelectDate(date);
                 }}
                 className={cn(
-                  'flex min-h-11 w-full min-w-11 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center',
+                  'flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center sm:px-1',
                   isSelected
                     ? 'border-[var(--primary-strong)] bg-[var(--accent)] text-[var(--accent-foreground)]'
                     : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]',
                   isToday && !isSelected ? 'border-[var(--primary-strong)]' : '',
                 )}
               >
-                <span className="text-[11px] text-[var(--muted-foreground)]">
+                <span className="text-xs text-[var(--muted-foreground)]">
                   {TEXT.dashboard.weekdays[weekdayKey]}
                 </span>
                 <span className="text-sm font-semibold">{date.slice(8, 10)}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'min-h-[0.75rem] text-[10px] leading-none',
+                    'min-h-4 text-xs leading-4',
                     count > 0 ? 'text-[var(--muted-foreground)]' : 'text-transparent',
                   )}
                 >

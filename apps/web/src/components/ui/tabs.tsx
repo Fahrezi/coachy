@@ -32,7 +32,7 @@ const TabsTrigger = forwardRef<
       ref={ref}
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-[var(--card)] data-[state=active]:text-[var(--primary-strong)] data-[state=active]:shadow-[var(--shadow-card)]',
+        'inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-sm border-b-2 border-transparent px-3 text-sm font-medium transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-[var(--primary-strong)] data-[state=active]:bg-[var(--secondary)] data-[state=active]:text-[var(--primary-strong)] data-[state=active]:shadow-[var(--shadow-card)]',
         className,
       )}
       {...props}

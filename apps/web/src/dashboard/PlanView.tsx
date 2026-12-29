@@ -222,7 +222,7 @@ export function PlanView({
                       >
                         <span className="font-medium">{session.title}</span>
                         <span className="text-xs text-[var(--muted-foreground)]">
-                          {session.date}
+                          {formatFriendlyDate(session.date)}
                         </span>
                         <span>{formatDistanceKm(session.plannedDistanceM, units)}</span>
                         <span
@@ -387,7 +387,7 @@ function SessionDetail({
 
   return (
     <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 text-sm text-[var(--muted-foreground)]">
-      <p>{formatUiText(TEXT.plan.sessionDate, { date: session.date })}</p>
+      <p>{formatUiText(TEXT.plan.sessionDate, { date: formatFriendlyDate(session.date) })}</p>
       <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
       <p>
         {formatUiText(TEXT.plan.sessionDistance, {
@@ -458,7 +458,7 @@ function SessionDetail({
         <>
           <p>
             {formatUiText(TEXT.plan.linkedActivityLine, {
-              date: linkedActivity.localDate,
+              date: formatFriendlyDate(linkedActivity.localDate),
               distance: formatDistanceKm(linkedActivity.distanceM, units),
               duration: formatDuration(linkedActivity.movingTimeS),
             })}

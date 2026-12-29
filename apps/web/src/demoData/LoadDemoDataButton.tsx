@@ -4,7 +4,6 @@ import type { DemoDataCounts } from '@coach/shared';
 
 import { getBrowserAppServices, useOptionalAppServices, type AppServices } from '../app/services';
 import { Button } from '../components/ui/button';
-import { LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import { hasExistingData, loadDemoData } from './loadDemoData';
 
@@ -181,19 +180,20 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
           {text.demoDataButton}
         </Button>
       )}
-      {busy ? <LoadingLine /> : null}
-      {state.status === 'success' ? (
-        <p role="status" className="text-base text-[var(--muted-foreground)]">
-          {formatUiText(text.demoDataStatus, {
-            weeks: String(state.counts.planWeeks),
-            activities: String(state.counts.activities),
-            runReviews: String(state.counts.runReviews),
-            strengthSessions: String(state.counts.strengthSessions),
-          })}
-        </p>
-      ) : null}
+      <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+        {busy
+          ? UI_TRANSLATION_EN.states.loading
+          : state.status === 'success'
+            ? formatUiText(text.demoDataStatus, {
+                weeks: String(state.counts.planWeeks),
+                activities: String(state.counts.activities),
+                runReviews: String(state.counts.runReviews),
+                strengthSessions: String(state.counts.strengthSessions),
+              })
+            : ''}
+      </p>
       {state.status === 'error' ? (
-        <p role="alert" className="text-base text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {text.demoDataError}
         </p>
       ) : null}

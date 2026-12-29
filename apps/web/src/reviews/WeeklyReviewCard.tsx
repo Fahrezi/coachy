@@ -258,7 +258,7 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
           </div>
 
           {error === null ? null : (
-            <p role="alert" className="text-sm text-[var(--warning)]">
+            <p role="alert" className="text-sm text-[var(--danger)]">
               {error === 'required'
                 ? TEXT.weeklyReview.errorRequired
                 : error === 'schema'

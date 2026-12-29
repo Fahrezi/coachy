@@ -135,11 +135,9 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
         <p className="text-base text-[var(--muted-foreground)]">
           {UI_TRANSLATION_EN.settings.whereDataLives}
         </p>
-        {persistenceDenied ? (
-          <p role="status" className="text-base text-[var(--warning)]">
-            {UI_TRANSLATION_EN.settings.storageDenied}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-base text-[var(--warning)]">
+          {persistenceDenied ? UI_TRANSLATION_EN.settings.storageDenied : ''}
+        </p>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -182,6 +180,9 @@ function SettingsContent({
   const text = UI_TRANSLATION_EN.settings;
   const resource = useResource(loadSettings, []);
   const aliveRef = useRef(true);
+  const timezoneInputRef = useRef<HTMLInputElement>(null);
+  const unitsTouchedRef = useRef(false);
+  const timezoneTouchedRef = useRef(false);
   const [current, setCurrent] = useState<UserSettings | null>(null);
   const [units, setUnits] = useState<Units>(DEFAULT_UNITS);
   const [timezone, setTimezone] = useState(services.timeZone);
@@ -206,8 +207,12 @@ function SettingsContent({
 
       if (newest !== null) {
         setCurrent(newest);
-        setUnits(newest.units);
-        setTimezone(newest.timezone);
+        if (!unitsTouchedRef.current) {
+          setUnits(newest.units);
+        }
+        if (!timezoneTouchedRef.current) {
+          setTimezone(newest.timezone);
+        }
         if (browserOwned) {
           setBrowserAppServicesTimeZone(newest.timezone);
           setBrowserAppServicesUnits(newest.units);
@@ -218,8 +223,12 @@ function SettingsContent({
 
     if (resource.status === 'empty') {
       setCurrent(null);
-      setUnits(DEFAULT_UNITS);
-      setTimezone(services.timeZone);
+      if (!unitsTouchedRef.current) {
+        setUnits(DEFAULT_UNITS);
+      }
+      if (!timezoneTouchedRef.current) {
+        setTimezone(services.timeZone);
+      }
     }
   }, [resource.status, resource.data, services.timeZone, browserOwned]);
 
@@ -248,6 +257,7 @@ function SettingsContent({
         setStatus('error');
         if (field === 'timezone') {
           setTimezoneError(text.invalidTimezone);
+          timezoneInputRef.current?.focus();
         }
         return;
       }
@@ -259,6 +269,7 @@ function SettingsContent({
         setStatus('error');
         if (field === 'timezone') {
           setTimezoneError(text.invalidTimezone);
+          timezoneInputRef.current?.focus();
         }
         return;
       }
@@ -423,14 +434,14 @@ function SettingsContent({
           </Button>
         </div>
         {exportStatus.status === 'loading' ? <LoadingLine text={text.exportLoading} /> : null}
-        {exportStatus.status === 'success' ? (
-          <p role="status" className="text-base text-[var(--muted-foreground)]">
-            {formatUiText(text.exportSuccess, { filename: exportStatus.filename })}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+          {exportStatus.status === 'success'
+            ? formatUiText(text.exportSuccess, { filename: exportStatus.filename })
+            : ''}
+        </p>
         {exportStatus.status === 'empty' ? <EmptyLine text={text.exportEmpty} /> : null}
         {exportStatus.status === 'error' ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.exportFailed}
           </p>
         ) : null}
@@ -453,23 +464,23 @@ function SettingsContent({
         />
         {importStatus.status === 'loading' ? <LoadingLine text={text.importLoading} /> : null}
         {importStatus.status === 'idle' ? <EmptyLine text={text.importEmpty} /> : null}
-        {importStatus.status === 'success' ? (
-          <p role="status" className="text-base text-[var(--muted-foreground)]">
-            {formatUiText(text.importSuccess, {
-              added: String(importStatus.result.added),
-              updated: String(importStatus.result.updated),
-              deleted: String(importStatus.result.deleted),
-              skipped: String(importStatus.result.skipped),
-            })}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+          {importStatus.status === 'success'
+            ? formatUiText(text.importSuccess, {
+                added: String(importStatus.result.added),
+                updated: String(importStatus.result.updated),
+                deleted: String(importStatus.result.deleted),
+                skipped: String(importStatus.result.skipped),
+              })
+            : ''}
+        </p>
         {importStatus.status === 'invalid' ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.importInvalid}
           </p>
         ) : null}
         {importStatus.status === 'error' ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.importFailed}
           </p>
         ) : null}
@@ -480,15 +491,11 @@ function SettingsContent({
         <p className="text-base text-[var(--muted-foreground)]">{text.deleteDescription}</p>
         {deleteStatus.status === 'confirm' ? (
           <div className="flex flex-col gap-2">
-            <p role="alert" className="text-base text-[var(--warning)]">
+            <p role="alert" className="text-base text-[var(--danger)]">
               {text.deleteConfirmQuestion}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onClick={() => void handleDeleteAll()}
-                className="border-[var(--warning-border)] text-[var(--warning)] hover:bg-[var(--warning-surface)]"
-              >
+              <Button variant="destructive" onClick={() => void handleDeleteAll()}>
                 {text.deleteConfirmAction}
               </Button>
               <Button variant="secondary" onClick={() => setDeleteStatus(DELETE_IDLE)}>
@@ -508,14 +515,14 @@ function SettingsContent({
           </div>
         )}
         {deleteStatus.status === 'loading' ? <LoadingLine text={text.deleteLoading} /> : null}
-        {deleteStatus.status === 'success' ? (
-          <p role="status" className="text-base text-[var(--muted-foreground)]">
-            {formatUiText(text.deleteSuccess, { count: String(deleteStatus.count) })}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+          {deleteStatus.status === 'success'
+            ? formatUiText(text.deleteSuccess, { count: String(deleteStatus.count) })
+            : ''}
+        </p>
         {deleteStatus.status === 'empty' ? <EmptyLine text={text.deleteEmpty} /> : null}
         {deleteStatus.status === 'error' ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.deleteFailed}
           </p>
         ) : null}
@@ -531,7 +538,10 @@ function SettingsContent({
               name="settings-units"
               value="metric"
               checked={units === 'metric'}
-              onChange={() => setUnits('metric')}
+              onChange={() => {
+                unitsTouchedRef.current = true;
+                setUnits('metric');
+              }}
               className="min-h-11 min-w-11"
             />
             <span>{text.unitsMetric}</span>
@@ -542,7 +552,10 @@ function SettingsContent({
               name="settings-units"
               value="imperial"
               checked={units === 'imperial'}
-              onChange={() => setUnits('imperial')}
+              onChange={() => {
+                unitsTouchedRef.current = true;
+                setUnits('imperial');
+              }}
               className="min-h-11 min-w-11"
             />
             <span>{text.unitsImperial}</span>
@@ -557,13 +570,11 @@ function SettingsContent({
             </Button>
           </div>
           {unitsStatus === 'loading' ? <LoadingLine text={text.saveLoading} /> : null}
-          {unitsStatus === 'success' ? (
-            <p role="status" className="text-base text-[var(--muted-foreground)]">
-              {text.saveSuccess}
-            </p>
-          ) : null}
+          <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+            {unitsStatus === 'success' ? text.saveSuccess : ''}
+          </p>
           {unitsStatus === 'error' ? (
-            <p role="alert" className="text-base text-[var(--warning)]">
+            <p role="alert" className="text-base text-[var(--danger)]">
               {text.saveFailed}
             </p>
           ) : null}
@@ -574,11 +585,20 @@ function SettingsContent({
         <h2 className="text-lg font-semibold">{text.timezoneHeading}</h2>
         <Label htmlFor="settings-timezone">{text.timezoneLabel}</Label>
         <Input
+          ref={timezoneInputRef}
           id="settings-timezone"
           type="text"
           value={timezone}
-          aria-describedby="settings-timezone-hint"
-          onChange={(event) => setTimezone(event.target.value)}
+          aria-invalid={timezoneError === null ? undefined : true}
+          aria-describedby={
+            timezoneError === null
+              ? 'settings-timezone-hint'
+              : 'settings-timezone-hint settings-timezone-error'
+          }
+          onChange={(event) => {
+            timezoneTouchedRef.current = true;
+            setTimezone(event.target.value);
+          }}
         />
         <p id="settings-timezone-hint" className="text-sm text-[var(--muted-foreground)]">
           {text.timezoneHint}
@@ -593,18 +613,16 @@ function SettingsContent({
           </Button>
         </div>
         {timezoneStatus === 'loading' ? <LoadingLine text={text.saveLoading} /> : null}
-        {timezoneStatus === 'success' ? (
-          <p role="status" className="text-base text-[var(--muted-foreground)]">
-            {text.saveSuccess}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+          {timezoneStatus === 'success' ? text.saveSuccess : ''}
+        </p>
         {timezoneStatus === 'error' && timezoneError === null ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.saveFailed}
           </p>
         ) : null}
         {timezoneError === null ? null : (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p id="settings-timezone-error" role="alert" className="text-base text-[var(--danger)]">
             {timezoneError}
           </p>
         )}

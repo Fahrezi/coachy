@@ -7,6 +7,7 @@ import { loadPlanRows } from '../advice/context';
 import { clearAppliedInSession } from '../advice/engine';
 import { REVIEW_UI_EN } from '../reviews/translation';
 import { UI_TRANSLATION_EN } from '../ui/translation';
+import { formatFriendlyDate } from '../ui/formatters';
 import { HomeDashboard } from './HomeDashboard';
 import {
   TEST_TODAY,
@@ -70,7 +71,7 @@ describe('HomeDashboard Today section (REQ-F03-6 a, AC-F03-5)', () => {
     render(<HomeDashboard services={services} />);
 
     expect(await screen.findByText('Easy shakeout')).toBeTruthy();
-    expect(screen.getByText(`Today is ${TEST_TODAY}`)).toBeTruthy();
+    expect(screen.getByText(`Today is ${formatFriendlyDate(TEST_TODAY)}`)).toBeTruthy();
     expect(screen.getByText('Kind: easy')).toBeTruthy();
     expect(screen.getByText('Distance: 6 km')).toBeTruthy();
     expect(screen.getByText('easy: 6:00 /km')).toBeTruthy();
@@ -86,7 +87,9 @@ describe('HomeDashboard Last activity section (REQ-F03-6 b, AC-F03-5)', () => {
 
     render(<HomeDashboard services={services} />);
 
-    expect(await screen.findByText('Date: 2026-12-02')).toBeTruthy();
+    expect(
+      await screen.findByText(`Date: ${formatFriendlyDate('2026-12-02')}`),
+    ).toBeTruthy();
     expect(screen.getByText('Distance: 25 km')).toBeTruthy();
     expect(screen.getByText('Duration: 2:30:00')).toBeTruthy();
     expect(screen.getByText('Average heart rate: 142 bpm')).toBeTruthy();
@@ -108,7 +111,9 @@ describe('HomeDashboard Last activity section (REQ-F03-6 b, AC-F03-5)', () => {
 
     render(<HomeDashboard services={services} />);
 
-    expect(await screen.findByText('Date: 2026-12-02')).toBeTruthy();
+    expect(
+      await screen.findByText(`Date: ${formatFriendlyDate('2026-12-02')}`),
+    ).toBeTruthy();
     expect(screen.queryByText(/^RPE:/)).toBeNull();
     expect(
       screen.getByRole('link', { name: TEXT.dashboard.activityLink }).getAttribute('href'),

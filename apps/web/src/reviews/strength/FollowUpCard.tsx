@@ -265,7 +265,7 @@ function FollowUpContent({
       </div>
 
       {errorText === null ? null : (
-        <p role="alert" className="text-base text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {errorText}
         </p>
       )}

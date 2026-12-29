@@ -71,7 +71,7 @@ export function StepFeasibility({
 
       {view === null ? (
         <div className="flex flex-col gap-2">
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {failure === 'noBaseline' ? text.errorNoBaseline : text.errorInvalid}
           </p>
           <div className="flex flex-wrap gap-2">

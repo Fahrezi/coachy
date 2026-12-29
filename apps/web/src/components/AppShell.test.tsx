@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Link, MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
@@ -25,6 +25,12 @@ function LocationEcho(): React.ReactElement {
   const location = useLocation();
 
   return <output data-testid="location">{location.pathname}</output>;
+}
+
+function RouteHeading(): React.ReactElement {
+  const location = useLocation();
+
+  return <h1>{location.pathname === '/plan' ? 'Plan' : 'Home'}</h1>;
 }
 
 function renderShell(path = '/'): void {
@@ -290,6 +296,35 @@ describe('AppShell', () => {
       expect(control.className).toContain('min-w-11');
       expect(control.className).toContain('focus-visible:outline-2');
     }
+  });
+
+  it('adds a skip link, updates the page title and moves focus to main on route changes', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppShell>
+          <RouteHeading />
+          <Link to="/plan">Go to plan</Link>
+          <LocationEcho />
+        </AppShell>
+      </MemoryRouter>,
+    );
+
+    const skip = screen.getByRole('link', { name: UI_TRANSLATION_EN.common.skipToContent });
+    expect(skip.getAttribute('href')).toBe('#main-content');
+    const main = screen.getByRole('main');
+    expect(main.getAttribute('id')).toBe('main-content');
+    expect(main.tabIndex).toBe(-1);
+    await waitFor(() => {
+      expect(document.title).toBe('Home — Running Coach');
+    });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Go to plan' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location').textContent).toBe('/plan');
+      expect(document.title).toBe('Plan — Running Coach');
+    });
+    expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
   it('uses white/orange tokens, keeps the container centered and has no fixed wide layout', () => {

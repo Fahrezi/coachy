@@ -37,7 +37,7 @@ export function ErrorLine({
 }: ErrorLineProps): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <p role="alert" className="text-base text-[var(--warning)]">
+      <p role="alert" className="text-base text-[var(--danger)]">
         {text}
       </p>
       <Button variant="secondary" onClick={onRetry}>

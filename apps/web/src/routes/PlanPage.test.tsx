@@ -232,9 +232,9 @@ describe('PlanPage — missed is derived on read (REQ-F04-8)', () => {
 
     const rows = rowTexts();
 
-    expect(rows[0]).toContain('2026-01-04');
+    expect(rows[0]).toContain('Sun, 4 Jan 2026');
     expect(rows[0]).toContain('Missed');
-    expect(rows[1]).toContain('2026-01-05');
+    expect(rows[1]).toContain('Mon, 5 Jan 2026');
     expect(rows[1]).toContain('Planned');
     expect(fake.saved).toHaveLength(0);
   });

@@ -1,6 +1,6 @@
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
-import type { ChangeEvent, ReactElement } from 'react';
+import { useEffect, useRef, type ChangeEvent, type ReactElement } from 'react';
 
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import {
@@ -29,6 +29,7 @@ export interface ProfileEditorProps {
   readonly onChange: (next: ProfileFormValues) => void;
   readonly mode: ProfileEditorMode;
   readonly disabled?: boolean;
+  readonly errors?: readonly ProfileError[];
 }
 
 const INPUT_CLASS =
@@ -70,15 +71,17 @@ function errorTemplate(code: ProfileErrorCode): string {
 
 export function ProfileErrorList({
   errors,
+  id,
 }: {
   readonly errors: readonly ProfileError[];
+  readonly id?: string;
 }): ReactElement | null {
   if (errors.length === 0) {
     return null;
   }
 
   return (
-    <ul role="alert" className="flex flex-col gap-1 text-base text-[var(--warning)]">
+    <ul id={id} role="alert" className="flex flex-col gap-1 text-base text-[var(--danger)]">
       {errors.map((error) => (
         <li key={`${error.code}:${error.index ?? ''}`}>
           {formatUiText(errorTemplate(error.code), { index: String((error.index ?? 0) + 1) })}
@@ -94,10 +97,41 @@ export function ProfileEditor({
   onChange,
   mode,
   disabled = false,
+  errors = [],
 }: ProfileEditorProps): ReactElement {
   const text = UI_TRANSLATION_EN.onboarding;
   const showFitness = mode === 'fitness' || mode === 'full';
   const showAvailability = mode === 'availability' || mode === 'full';
+  const containerRef = useRef<HTMLDivElement>(null);
+  const errorListId = `${idPrefix}-profile-errors`;
+
+  useEffect(() => {
+    if (errors.length === 0) {
+      return;
+    }
+
+    containerRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
+
+  function hasError(code: ProfileErrorCode, index?: number): boolean {
+    return errors.some(
+      (error) =>
+        error.code === code && (index === undefined || error.index === undefined || error.index === index),
+    );
+  }
+
+  function fieldDescribedBy(invalid: boolean): string | undefined {
+    return invalid && errors.length > 0 ? errorListId : undefined;
+  }
+
+  function resultRowInvalid(index: number): boolean {
+    return (
+      hasError('resultsRequired') ||
+      hasError('resultDistance', index) ||
+      hasError('resultTime', index) ||
+      hasError('resultDate', index)
+    );
+  }
 
   function updateResult(index: number, patch: Partial<ResultRowValues>): void {
     onChange({
@@ -120,7 +154,7 @@ export function ProfileEditor({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={containerRef} className="flex flex-col gap-4">
       {showFitness ? (
         <>
           <section className="flex flex-col gap-2">
@@ -146,6 +180,8 @@ export function ProfileEditor({
                   min="0"
                   step="any"
                   disabled={disabled}
+                  aria-invalid={resultRowInvalid(index) || undefined}
+                  aria-describedby={fieldDescribedBy(resultRowInvalid(index))}
                   value={row.distance}
                   onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     updateResult(index, { distance: event.target.value })
@@ -160,6 +196,8 @@ export function ProfileEditor({
                   type="time"
                   step={1}
                   disabled={disabled}
+                  aria-invalid={resultRowInvalid(index) || undefined}
+                  aria-describedby={fieldDescribedBy(resultRowInvalid(index))}
                   value={row.time}
                   onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     updateResult(index, { time: event.target.value })
@@ -173,6 +211,8 @@ export function ProfileEditor({
                   id={`${idPrefix}-result-${index}-date`}
                   type="date"
                   disabled={disabled}
+                  aria-invalid={resultRowInvalid(index) || undefined}
+                  aria-describedby={fieldDescribedBy(resultRowInvalid(index))}
                   value={row.date}
                   onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     updateResult(index, { date: event.target.value })
@@ -226,6 +266,8 @@ export function ProfileEditor({
               min="0"
               step="any"
               disabled={disabled}
+              aria-invalid={hasError('longestRun') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('longestRun'))}
               value={values.longestRecentRunKm}
               onChange={(event) => onChange({ ...values, longestRecentRunKm: event.target.value })}
               className={INPUT_CLASS}
@@ -243,6 +285,8 @@ export function ProfileEditor({
               min="0"
               step="any"
               disabled={disabled}
+              aria-invalid={hasError('weeklyKm') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('weeklyKm'))}
               value={values.avgWeeklyKm4w}
               onChange={(event) => onChange({ ...values, avgWeeklyKm4w: event.target.value })}
               className={INPUT_CLASS}
@@ -260,6 +304,8 @@ export function ProfileEditor({
               min="0"
               step="1"
               disabled={disabled}
+              aria-invalid={hasError('experience') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('experience'))}
               value={values.experienceYears}
               onChange={(event) => onChange({ ...values, experienceYears: event.target.value })}
               className={INPUT_CLASS}
@@ -274,6 +320,8 @@ export function ProfileEditor({
               min="0"
               step="1"
               disabled={disabled}
+              aria-invalid={hasError('experience') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('experience'))}
               value={values.experienceMonths}
               onChange={(event) => onChange({ ...values, experienceMonths: event.target.value })}
               className={INPUT_CLASS}
@@ -287,6 +335,8 @@ export function ProfileEditor({
             <select
               id={`${idPrefix}-injury`}
               disabled={disabled}
+              aria-invalid={hasError('injury') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('injury'))}
               value={values.injuryHistory}
               onChange={(event) =>
                 onChange({
@@ -314,6 +364,8 @@ export function ProfileEditor({
               min="0"
               step="1"
               disabled={disabled}
+              aria-invalid={hasError('heartRate') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('heartRate'))}
               value={values.restingHr}
               onChange={(event) => onChange({ ...values, restingHr: event.target.value })}
               className={INPUT_CLASS}
@@ -328,6 +380,8 @@ export function ProfileEditor({
               min="0"
               step="1"
               disabled={disabled}
+              aria-invalid={hasError('heartRate') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('heartRate'))}
               value={values.maxHr}
               onChange={(event) => onChange({ ...values, maxHr: event.target.value })}
               className={INPUT_CLASS}
@@ -342,6 +396,8 @@ export function ProfileEditor({
               min="0"
               step="1"
               disabled={disabled}
+              aria-invalid={hasError('age') || undefined}
+              aria-describedby={fieldDescribedBy(hasError('age'))}
               value={values.age}
               onChange={(event) => onChange({ ...values, age: event.target.value })}
               className={INPUT_CLASS}
@@ -367,6 +423,8 @@ export function ProfileEditor({
                   type="checkbox"
                   checked={values.runDays.includes(day)}
                   disabled={disabled}
+                  aria-invalid={hasError('days') || undefined}
+                  aria-describedby={fieldDescribedBy(hasError('days'))}
                   onChange={() =>
                     onChange({ ...values, runDays: toggleWeekday(values.runDays, day) })
                   }
@@ -392,6 +450,8 @@ export function ProfileEditor({
                   type="checkbox"
                   checked={values.strengthDays.includes(day)}
                   disabled={disabled}
+                  aria-invalid={hasError('days') || undefined}
+                  aria-describedby={fieldDescribedBy(hasError('days'))}
                   onChange={() =>
                     onChange({
                       ...values,

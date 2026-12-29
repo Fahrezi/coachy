@@ -52,6 +52,7 @@ describe('shadcn Dialog and Sheet', () => {
     expect(dialog.className).toContain('bottom-0');
     expect(dialog.className).toContain('var(--safe-area-bottom)');
     expect(dialog.className).toContain('bg-[var(--card)]');
+    expect(dialog.className).toContain('overscroll-contain');
     expect(screen.getByRole('link', { name: 'Settings' })).toBeTruthy();
   });
 });

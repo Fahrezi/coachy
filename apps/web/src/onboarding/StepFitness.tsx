@@ -30,8 +30,9 @@ export function StepFitness({
         onChange={onChange}
         mode="fitness"
         disabled={disabled}
+        errors={errors}
       />
-      <ProfileErrorList errors={errors} />
+      <ProfileErrorList id="onboarding-fitness-profile-errors" errors={errors} />
     </section>
   );
 }

@@ -4,7 +4,7 @@ import { formatDuration, type Activity, type RunReview } from '@coach/shared';
 
 import { useDistanceUnits } from '../app/services';
 import { InfoTip } from '../components/ui/InfoTip';
-import { formatDistanceKm, formatNumber } from '../ui/formatters';
+import { formatDistanceKm, formatFriendlyDate, formatNumber } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
@@ -38,7 +38,9 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
       ) : (
         <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3">
           <p className="text-sm text-[var(--muted-foreground)]">
-            {formatUiText(TEXT.dashboard.activityDate, { date: activity.localDate })}
+            {formatUiText(TEXT.dashboard.activityDate, {
+              date: formatFriendlyDate(activity.localDate),
+            })}
           </p>
           <p className="text-sm text-[var(--muted-foreground)]">
             {formatUiText(TEXT.dashboard.activityDistance, {

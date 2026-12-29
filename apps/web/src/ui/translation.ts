@@ -159,6 +159,7 @@ export const UI_TRANSLATION_EN = {
   },
   common: {
     appName: 'Running Coach',
+    skipToContent: 'Skip to content',
     infoTipLabel: 'What is {term}?',
     onboardingHeading: 'Onboarding',
     activityHeading: 'Activity',
@@ -820,6 +821,8 @@ export const UI_TRANSLATION_EN = {
       save: 'Save session',
       saving: 'Saving…',
       delete: 'Delete session',
+      deleteConfirmQuestion: 'Delete this planned session? This cannot be undone.',
+      deleteConfirmAction: 'Delete session',
       cancel: 'Cancel',
       error: 'That session could not be saved. Check the values and try again.',
       deleteError: 'That session could not be deleted. Try again.',

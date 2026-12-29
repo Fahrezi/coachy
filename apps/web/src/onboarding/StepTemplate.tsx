@@ -76,17 +76,17 @@ export function StepTemplate({
       </div>
 
       {loadFailed ? (
-        <p role="alert" className="text-base text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {text.builtinFailed}
         </p>
       ) : null}
 
       {issues.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-base font-semibold text-[var(--warning)]">{text.issuesHeading}</h3>
+          <h3 className="text-base font-semibold text-[var(--danger)]">{text.issuesHeading}</h3>
           <ul
             role="alert"
-            className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--warning)]"
+            className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--danger)]"
           >
             {issues.map((issue, index) => (
               <li key={`${issue.path}:${index}`}>

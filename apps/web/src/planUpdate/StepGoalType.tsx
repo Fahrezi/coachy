@@ -132,7 +132,7 @@ export function StepGoalType({
       </div>
 
       {errors.length > 0 ? (
-        <ul role="alert" className="flex flex-col gap-1 text-base text-[var(--destructive)]">
+        <ul role="alert" className="flex flex-col gap-1 text-base text-[var(--danger)]">
           {errors.map((code) => (
             <li key={code}>{goalErrorText(code)}</li>
           ))}

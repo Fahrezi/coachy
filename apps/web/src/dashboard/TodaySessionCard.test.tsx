@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { TEST_TODAY, makeActivity, makePlan, sid } from './fixtures';
+import { formatFriendlyDate } from '../ui/formatters';
 import { TodaySessionCard } from './TodaySessionCard';
 
 const TEXT = UI_TRANSLATION_EN.dashboard;
@@ -27,7 +28,7 @@ describe('TodaySessionCard', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.todayHeading })).toBeTruthy();
-    expect(screen.getByText(`Today is ${TEST_TODAY}`)).toBeTruthy();
+    expect(screen.getByText(`Today is ${formatFriendlyDate(TEST_TODAY)}`)).toBeTruthy();
     expect(screen.getByText('Easy shakeout')).toBeTruthy();
     expect(screen.getByText('Kind: easy')).toBeTruthy();
     expect(screen.getByText('Distance: 6 km')).toBeTruthy();
@@ -62,7 +63,9 @@ describe('TodaySessionCard', () => {
     );
 
     expect(screen.getByText(TEXT.noSessionToday)).toBeTruthy();
-    expect(screen.getByText('Next session: 2026-12-09')).toBeTruthy();
+    expect(
+      screen.getByText(`Next session: ${formatFriendlyDate('2026-12-09')}`),
+    ).toBeTruthy();
     expect(screen.getByText('Intervals')).toBeTruthy();
     expect(screen.queryByText('Easy shakeout')).toBeNull();
     expect(screen.queryByText('Long run')).toBeNull();

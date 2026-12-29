@@ -28,13 +28,13 @@ export function StepRequirements({ preview, state, goal }: StepRequirementsProps
       <p className="text-base text-[var(--muted-foreground)]">{TEXT.requirements.intro}</p>
 
       {state === 'error' ? (
-        <p role="alert" className="text-base text-[var(--destructive)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {TEXT.requirements.computeError}
         </p>
       ) : null}
 
       {state === 'nobaseline' ? (
-        <p role="alert" className="text-base text-[var(--destructive)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {TEXT.requirements.noBaseline}
         </p>
       ) : null}
@@ -100,15 +100,15 @@ export function StepRequirements({ preview, state, goal }: StepRequirementsProps
               <InfoTip term="feasibility" />
             </div>
             {preview.fitness.warnings.includes('stale_fitness') ? (
-              <p className="text-sm text-[var(--destructive)]">{TEXT.requirements.staleWarning}</p>
+              <p className="text-sm text-[var(--danger)]">{TEXT.requirements.staleWarning}</p>
             ) : null}
             {preview.fitness.warnings.includes('goal_borderline') ? (
-              <p className="text-sm text-[var(--destructive)]">
+              <p className="text-sm text-[var(--danger)]">
                 {TEXT.requirements.feasibleWarning}
               </p>
             ) : null}
             {preview.fitness.warnings.includes('goal_unlikely') ? (
-              <p className="text-sm text-[var(--destructive)]">
+              <p className="text-sm text-[var(--danger)]">
                 {TEXT.requirements.unlikelyWarning}
               </p>
             ) : null}
@@ -126,7 +126,7 @@ export function StepRequirements({ preview, state, goal }: StepRequirementsProps
               })}
             </p>
             {preview.compressedPlan ? (
-              <p className="text-sm text-[var(--destructive)]">{TEXT.requirements.compressed}</p>
+              <p className="text-sm text-[var(--danger)]">{TEXT.requirements.compressed}</p>
             ) : null}
 
             <h4 className="text-sm font-semibold text-[var(--foreground)]">

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { formatFriendlyDate } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { TEST_TODAY, makePlan, sid } from './fixtures';
 import { UpcomingSessions } from './UpcomingSessions';
@@ -19,11 +20,11 @@ describe('UpcomingSessions', () => {
     expect(screen.getByRole('heading', { level: 2, name: TEXT.upcomingHeading })).toBeTruthy();
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(3);
-    expect(items[0]?.textContent).toContain('2026-12-09');
+    expect(items[0]?.textContent).toContain(formatFriendlyDate('2026-12-09'));
     expect(items[0]?.textContent).toContain('Intervals');
-    expect(items[1]?.textContent).toContain('2026-12-13');
+    expect(items[1]?.textContent).toContain(formatFriendlyDate('2026-12-13'));
     expect(items[1]?.textContent).toContain('Long run');
-    expect(items[2]?.textContent).toContain('2026-12-20');
+    expect(items[2]?.textContent).toContain(formatFriendlyDate('2026-12-20'));
     expect(items[2]?.textContent).toContain('Long run');
 
     const edit = within(items[0] as HTMLElement).getByRole('button', {
@@ -38,14 +39,14 @@ describe('UpcomingSessions', () => {
   it('excludes past sessions and today from the list', () => {
     render(<UpcomingSessions plan={makePlan()} todayLocalDate="2026-12-10" onEdit={vi.fn()} />);
 
-    expect(screen.queryByText('2026-12-09')).toBeNull();
-    expect(screen.queryByText('2026-12-06')).toBeNull();
-    expect(screen.queryByText('2026-11-07')).toBeNull();
+    expect(screen.queryByText(formatFriendlyDate('2026-12-09'))).toBeNull();
+    expect(screen.queryByText(formatFriendlyDate('2026-12-06'))).toBeNull();
+    expect(screen.queryByText(formatFriendlyDate('2026-11-07'))).toBeNull();
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(items[0]?.textContent).toContain('2026-12-13');
+    expect(items[0]?.textContent).toContain(formatFriendlyDate('2026-12-13'));
     expect(items[0]?.textContent).toContain('Long run');
-    expect(items[1]?.textContent).toContain('2026-12-20');
+    expect(items[1]?.textContent).toContain(formatFriendlyDate('2026-12-20'));
     expect(items[1]?.textContent).toContain('Long run');
   });
 
@@ -57,7 +58,7 @@ describe('UpcomingSessions', () => {
       formatUiText(TEXT.sessionDistance, { distance: '8 km' }),
     );
     expect(items[1]?.textContent).toContain('Long run');
-    expect(items[1]?.textContent).toContain('2026-12-13');
+    expect(items[1]?.textContent).toContain(formatFriendlyDate('2026-12-13'));
   });
 
   it('hides itself when there is no plan or no future session', () => {

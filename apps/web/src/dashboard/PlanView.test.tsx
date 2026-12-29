@@ -10,6 +10,7 @@ import {
 } from '@coach/shared';
 
 import { matchActivities } from '../import/match';
+import { formatFriendlyDate } from '../ui/formatters';
 import { PlanView } from './PlanView';
 import { sid } from './fixtures';
 
@@ -178,7 +179,7 @@ describe('PlanView — weeks and status words (REQ-F04-1)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Long run/ }));
 
-    expect(screen.getByText('Date: 2026-12-06')).toBeTruthy();
+    expect(screen.getByText(`Date: ${formatFriendlyDate('2026-12-06')}`)).toBeTruthy();
     expect(screen.getByText('Kind: long')).toBeTruthy();
     expect(screen.getByText('Distance: 12 km')).toBeTruthy();
     expect(screen.getByText('easy: 6:00 /km')).toBeTruthy();

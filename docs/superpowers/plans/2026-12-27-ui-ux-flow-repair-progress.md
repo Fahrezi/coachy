@@ -108,3 +108,17 @@ Base commit: `7aea0e4`
 - Verification: full root suite green; typecheck 8/8; eslint 0; web build green; changed
   production files sloplint clean except documented `TrendsPage` no-interactive-wrapper waiver.
 - Native selects documented as intentional exception in DR-145. No push performed.
+
+## Interface review remediation — COMPLETE (2026-12-29)
+
+- Fixed all 13 `better-interface` findings: WeekStrip 320px layout + 12px type, global
+  scroll padding for the fixed dock, non-color active tabs with distinct dark surface,
+  consistent `--danger` error semantics, skip link + route title/focus, stable live regions,
+  field-level `aria-invalid`/`aria-describedby` + first-invalid focus, delete confirmation,
+  friendly dates in primary UI, sheet `overscroll-contain`, theme-switch transition guard,
+  and Settings hydration no longer overwrites in-flight edits.
+- Verification: root Vitest **223 files / 3,343 tests passed**; Phase 09/10/11 legacy guards
+  **190 + 91 + 161 passed** (Phase 11 2-year Trends perf 391.6ms alone); Phase 09 Node pins
+  **65/65**; typecheck **8/8**; eslint **0**; web build passed (**2753 modules**); Hallmark
+  sloplint **0 FAIL / 0 REFLEX / 0 WARN across 36 changed production files**.
+- No push performed.

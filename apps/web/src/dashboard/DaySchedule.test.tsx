@@ -5,6 +5,7 @@ import { planSchema, type Plan } from '@coach/shared';
 
 import { glossaryTerm } from '../ui/glossary';
 import { UI_TRANSLATION_EN } from '../ui/translation';
+import { formatFriendlyDate } from '../ui/formatters';
 import { DaySchedule } from './DaySchedule';
 import { TEST_TODAY, makeActivity, makePlan, sid } from './fixtures';
 
@@ -61,7 +62,7 @@ describe('DaySchedule', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.todayHeading })).toBeTruthy();
-    expect(screen.getByText(`Today is ${TEST_TODAY}`)).toBeTruthy();
+    expect(screen.getByText(`Today is ${formatFriendlyDate(TEST_TODAY)}`)).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: 'Easy shakeout' })).toBeTruthy();
     expect(screen.getByText(TEXT.meaning.easy)).toBeTruthy();
     expect(screen.getByText('Kind: easy')).toBeTruthy();
@@ -95,7 +96,7 @@ describe('DaySchedule', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.selectedDayHeading })).toBeTruthy();
-    expect(screen.getByText('Viewing 2026-12-05')).toBeTruthy();
+    expect(screen.getByText(`Viewing ${formatFriendlyDate('2026-12-05')}`)).toBeTruthy();
     expect(screen.getByText('Intervals')).toBeTruthy();
     expect(screen.getByText(TEXT.meaning.interval)).toBeTruthy();
     expect(screen.getByText('interval: 5:00 /km')).toBeTruthy();
@@ -117,7 +118,9 @@ describe('DaySchedule', () => {
 
     expect(screen.getByText(TEXT.restDayHeading)).toBeTruthy();
     expect(screen.getByText(TEXT.restDayBody)).toBeTruthy();
-    expect(screen.getByText('Next session: 2026-12-05')).toBeTruthy();
+    expect(
+      screen.getByText(`Next session: ${formatFriendlyDate('2026-12-05')}`),
+    ).toBeTruthy();
     expect(screen.getByText('Intervals')).toBeTruthy();
     expect(screen.queryByRole('button', { name: TEXT.completeAction })).toBeNull();
   });

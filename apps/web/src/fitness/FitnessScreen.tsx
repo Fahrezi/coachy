@@ -101,13 +101,17 @@ export function FitnessScreen({ services }: { readonly services: AppServices }):
             {text.loadDemo}
           </Button>
         </div>
-        {demoStatus === 'loaded' ? (
-          <p role="status" className="text-base text-[var(--foreground)]">
-            <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
-          </p>
-        ) : null}
+        <p role="status" aria-live="polite" className="text-base text-[var(--foreground)]">
+          {demoStatus === 'loaded' ? (
+            <>
+              <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
+            </>
+          ) : (
+            ''
+          )}
+        </p>
         {demoStatus === 'error' ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.demoFailed}
           </p>
         ) : null}
@@ -327,8 +331,9 @@ function FitnessContent({
           onChange={setForm}
           mode="full"
           disabled={saveStatus === 'saving' || applyStatus === 'saving'}
+          errors={errors}
         />
-        <ProfileErrorList errors={errors} />
+        <ProfileErrorList id="fitness-profile-errors" errors={errors} />
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -348,14 +353,20 @@ function FitnessContent({
           </Button>
         </div>
         {saveStatus === 'saving' ? <LoadingLine text={text.profileSaving} /> : null}
-        {saveStatus === 'saved' ? (
-          <div role="status" className="flex flex-col gap-1 text-base text-[var(--foreground)]">
-            <p>{text.profileSaved}</p>
-            <p className="text-sm text-[var(--muted-foreground)]">{text.profileOnlyNote}</p>
-          </div>
-        ) : null}
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-col gap-1 text-base text-[var(--foreground)]"
+        >
+          {saveStatus === 'saved' ? (
+            <>
+              <p>{text.profileSaved}</p>
+              <p className="text-sm text-[var(--muted-foreground)]">{text.profileOnlyNote}</p>
+            </>
+          ) : null}
+        </div>
         {saveStatus === 'error' ? (
-          <p role="alert" className="text-base text-[var(--warning)]">
+          <p role="alert" className="text-base text-[var(--danger)]">
             {text.profileSaveFailed}
           </p>
         ) : null}
@@ -363,7 +374,7 @@ function FitnessContent({
 
       {previewMessage === 'missing' ? <p role="alert">{text.previewMissing}</p> : null}
       {previewMessage === 'failed' ? (
-        <p role="alert" className="text-base text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {text.previewFailed}
         </p>
       ) : null}
@@ -399,19 +410,16 @@ function FitnessContent({
         <p className="text-base text-[var(--foreground)]">{text.previewIdentical}</p>
       ) : null}
       {applyStatus === 'saving' ? <LoadingLine text={text.applySaving} /> : null}
-      {applyStatus === 'applied' ? (
-        <p role="status" className="text-base text-[var(--foreground)]">
-          {text.applied}
-        </p>
-      ) : null}
+      <p role="status" aria-live="polite" className="text-base text-[var(--foreground)]">
+        {applyStatus === 'applied'
+          ? text.applied
+          : applyStatus === 'cancelled'
+            ? text.cancelled
+            : ''}
+      </p>
       {applyStatus === 'error' ? (
-        <p role="alert" className="text-base text-[var(--warning)]">
+        <p role="alert" className="text-base text-[var(--danger)]">
           {text.applyFailed}
-        </p>
-      ) : null}
-      {applyStatus === 'cancelled' ? (
-        <p role="status" className="text-base text-[var(--foreground)]">
-          {text.cancelled}
         </p>
       ) : null}
     </div>

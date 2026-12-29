@@ -11,6 +11,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { matchActivities } from '../../../apps/web/src/import/match';
+import { formatFriendlyDate } from '../../../apps/web/src/ui/formatters';
 import { formatPace, REVIEW_TRANSLATION_EN } from '@coach/shared';
 
 import {
@@ -201,7 +202,7 @@ describe('AC-F04-2 — ImportPanel stays on /plan and the session detail', () =>
 
     const text = mainText();
     expect(text).toContain(SESSION_W1_LONG.title);
-    expect(text).toContain(SESSION_W1_LONG.date);
+    expect(text).toContain(formatFriendlyDate(SESSION_W1_LONG.date));
     expect(text.toLowerCase()).toContain(SESSION_W1_LONG.kind.toLowerCase());
     expect(kmPattern(SESSION_W1_LONG.plannedDistanceM).test(text)).toBe(true);
 
@@ -240,7 +241,7 @@ describe('AC-F04-2 — ImportPanel stays on /plan and the session detail', () =>
     const text = mainText();
     expect(text, 'the strength template A').toMatch(/template[^a-zA-Z0-9]{0,8}A/i);
     expect(text).toContain(SESSION_W1_STRENGTH.title);
-    expect(text).toContain(SESSION_W1_STRENGTH.date);
+    expect(text).toContain(formatFriendlyDate(SESSION_W1_STRENGTH.date));
     expect(
       linkHrefs().some((href) => href === `/reviews?strength=${SESSION_W1_STRENGTH.id}`),
       `the strength review link; links: ${linkHrefs().join(', ')}`,

@@ -23,6 +23,9 @@ describe('WeekStrip', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.weekStripHeading })).toBeTruthy();
+    const list = screen.getByRole('list');
+    expect(list.className).toContain('grid-cols-7');
+    expect(list.className).toContain('gap-0.5');
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(7);
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toStrictEqual([
@@ -87,7 +90,8 @@ describe('WeekStrip', () => {
     for (const button of screen.getAllByRole('button')) {
       expect(button.getAttribute('aria-label')).toContain('rest day');
       expect(button.className).toContain('min-h-11');
-      expect(button.className).toContain('min-w-11');
+      expect(button.className).toContain('min-w-0');
+      expect(button.className).toContain('w-full');
       expect(button.className).toContain('focus-visible:outline-2');
     }
     expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[\d{3,}px\]/);

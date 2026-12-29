@@ -43,12 +43,19 @@ export function applyThemePreference(
     return;
   }
 
-  if (value === 'system') {
-    delete root.dataset['theme'];
-    return;
-  }
+  const apply = (): void => {
+    if (value === 'system') {
+      delete root.dataset['theme'];
+      return;
+    }
 
-  root.dataset['theme'] = value;
+    root.dataset['theme'] = value;
+  };
+
+  root.classList.add('theme-switching');
+  apply();
+  void root.offsetHeight;
+  root.classList.remove('theme-switching');
 }
 
 export function getThemePreference(): ThemePreference {

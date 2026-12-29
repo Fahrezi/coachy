@@ -15,6 +15,7 @@ import { getBrowserReviewServices, type ReviewServices } from '../reviews/servic
 import { FollowUpCard } from '../reviews/strength/FollowUpCard';
 import { StrengthSessionScreen } from '../reviews/strength/StrengthSessionScreen';
 import { REVIEW_UI_EN, formatReviewUi } from '../reviews/translation';
+import { formatFriendlyDate } from '../ui/formatters';
 
 /**
  * The `/reviews` route: the pending list, the 7B run review flow and the 7C strength session
@@ -193,7 +194,9 @@ function renderPendingEntry(entry: PendingReview): ReactElement {
       to={`/reviews?${parameter}=${encodeURIComponent(entry.plannedSessionId)}`}
     >
       <span className="text-base font-semibold">{title}</span>{' '}
-      <span className="text-sm text-[var(--muted-foreground)]">{entry.sessionDate}</span>{' '}
+      <span className="text-sm text-[var(--muted-foreground)]">
+        {formatFriendlyDate(entry.sessionDate)}
+      </span>{' '}
       {entry.isLate ? (
         <span className="text-sm text-[var(--muted-foreground)]">{REVIEW_UI_EN.homeCard.late}</span>
       ) : null}
@@ -327,7 +330,7 @@ function ReviewRoute({
 
   if (lookup.session === null) {
     return (
-      <p role="alert" className="text-base text-[var(--warning)]">
+      <p role="alert" className="text-base text-[var(--danger)]">
         {REVIEW_UI_EN.reviewsPage.unknownReview}
       </p>
     );
