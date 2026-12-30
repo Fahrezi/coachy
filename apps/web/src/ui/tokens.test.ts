@@ -92,7 +92,9 @@ describe('tokens.css (Dusk foundation)', () => {
     expect(tokenValue(lightCss, '--radius-sm')).toBe('0.625rem');
   });
 
-  it('contains no external font or URL', () => {
+  it('uses the self-hosted Knewave display face and Lato body face, keeping tokens URL-free', () => {
+    expect(tokenValue(lightCss, '--font-display')).toContain("'Knewave'");
+    expect(tokenValue(lightCss, '--font-body')).toContain("'Lato'");
     expect(tokensCss).not.toMatch(/https?:|\/\/|url\(|@font-face/i);
   });
 });

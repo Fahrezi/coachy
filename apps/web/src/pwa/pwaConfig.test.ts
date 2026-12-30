@@ -183,10 +183,11 @@ describe('pwaWorkboxOptions (REQ-F05-2, AC-F05-9)', () => {
 
   it('precaches the built app shell assets and passes the runtime-caching rules through', () => {
     expect(pwaWorkboxOptions.runtimeCaching).toBe(runtimeCaching);
-    expect(pwaWorkboxOptions.globPatterns).toEqual(['**/*.{js,css,html}']);
+    expect(pwaWorkboxOptions.globPatterns).toEqual(['**/*.{js,css,html,woff2}']);
     expect(pwaWorkboxOptions.globPatterns?.join(' ')).toContain('js');
     expect(pwaWorkboxOptions.globPatterns?.join(' ')).toContain('css');
     expect(pwaWorkboxOptions.globPatterns?.join(' ')).toContain('html');
+    expect(pwaWorkboxOptions.globPatterns?.join(' ')).toContain('woff2');
     expect(JSON.stringify(pwaWorkboxOptions.globPatterns)).not.toContain('api');
     expect(pwaWorkboxOptions.globPatterns).not.toContain('**/*');
   });

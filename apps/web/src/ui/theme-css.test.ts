@@ -20,7 +20,9 @@ describe('web stylesheets (Dusk redesign)', () => {
     expect(lines[0]).toContain('Hallmark');
     expect(lines[0]).toContain('scope: app');
     expect(lines[1]).toContain('pre-emit critique');
-    expect(indexCss).toMatch(/@import 'tailwindcss';\s*@import '\.\/ui\/tokens\.css';/);
+    expect(indexCss).toMatch(
+      /@import 'tailwindcss';\s*@import '\.\/ui\/tokens\.css';\s*@import '\.\/ui\/fonts\.css';/,
+    );
     expect(indexCss).not.toContain('glass.css');
   });
 

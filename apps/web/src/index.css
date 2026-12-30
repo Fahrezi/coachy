@@ -1,8 +1,9 @@
 /* Hallmark · scope: app · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · redesign: full · surface: absolute · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E5 S5 R4 V4 · weakest: E (icon-only chrome); finish polish follows on non-Home screens */
-/* Hallmark · waived: fonts — system stack (no external origin; system fonts only); danger — Dusk rose token; hero photograph — app scope */
+/* Hallmark · waived: fonts — Knewave titles + Lato body (Google Fonts, self-hosted woff2); danger — Dusk rose token; hero photograph — app scope */
 @import 'tailwindcss';
 @import './ui/tokens.css';
+@import './ui/fonts.css';
 
 @theme inline {
   --color-background: var(--background);

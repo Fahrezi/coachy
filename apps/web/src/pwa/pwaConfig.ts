@@ -109,7 +109,7 @@ export type PwaWorkboxOptions = {
  * out of both the precache and the navigation fallback.
  */
 export const pwaWorkboxOptions = {
-  globPatterns: ['**/*.{js,css,html}'],
+  globPatterns: ['**/*.{js,css,html,woff2}'],
   navigateFallback: PWA_NAVIGATE_FALLBACK,
   navigateFallbackDenylist: PWA_API_NAVIGATE_DENYLIST,
   runtimeCaching,

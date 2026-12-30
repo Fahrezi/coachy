@@ -1,8 +1,8 @@
 /* Hallmark · tokens: Dusk (by request) · scope: app · shape: app screen · genre: modern-minimal · modes: light+dark · v2.0.0 */
 /* Dusk theme tokens (Hallmark v2.0.0). Semantic shadcn names are the single source of truth.
  * Light: bone wells + day ink + deep periwinkle. Dark: slate paper + warm ink + periwinkle + apricot.
- * Waived: fonts — system stack (no external web fonts or remote assets allowed by source-scan);
- * danger — Dusk rose is the functional destructive/error token; no hero photograph (app scope). */
+ * Fonts: Knewave for display titles, Lato for body (Google Fonts, self-hosted woff2 in ui/fonts.css).
+ * Waived: danger — Dusk rose is the functional destructive/error token; no hero photograph (app scope). */
 :root {
   color-scheme: light;
   --background: #f3efea;
@@ -52,8 +52,8 @@
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-touch: 44px;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Knewave', 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --tracking-display: -0.022em;
   --dur-micro: 120ms;
   --dur-short: 180ms;
@@ -174,9 +174,11 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     font-family: var(--font-display);
     font-weight: 500;
+    font-synthesis-weight: none;
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
   }
