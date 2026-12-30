@@ -1,3 +1,4 @@
+import { PencilLine } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import type { Plan, PlannedSession } from '@coach/shared';
@@ -11,7 +12,13 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '../components/ui/sheet';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 
 const TEXT = UI_TRANSLATION_EN.plan.editor;
@@ -28,7 +35,10 @@ export interface PlanEditorSheetProps {
 }
 
 function weekContaining(plan: Plan, date: string): number | null {
-  return plan.weeks.find((week) => date >= week.startDate && date <= addDays(week.startDate, 6))?.weekNo ?? null;
+  return (
+    plan.weeks.find((week) => date >= week.startDate && date <= addDays(week.startDate, 6))
+      ?.weekNo ?? null
+  );
 }
 
 function addDays(localDate: string, days: number): string {
@@ -59,7 +69,9 @@ export function PlanEditorSheet({
   const [title, setTitle] = useState(session.title);
   const [kind, setKind] = useState(session.kind);
   const [distanceKm, setDistanceKm] = useState(String(session.plannedDistanceM / 1000));
-  const [pace, setPace] = useState(String(session.targets.find((t) => t.paceSecPerKm !== null)?.paceSecPerKm ?? ''));
+  const [pace, setPace] = useState(
+    String(session.targets.find((t) => t.paceSecPerKm !== null)?.paceSecPerKm ?? ''),
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [invalidFields, setInvalidFields] = useState<readonly EditorField[]>([]);
@@ -223,10 +235,18 @@ export function PlanEditorSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{TEXT.title}</SheetTitle>
+          <SheetTitle className="flex items-center gap-2">
+            <PencilLine aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
+            <span>{TEXT.title}</span>
+          </SheetTitle>
           <SheetDescription>{editable ? TEXT.description : TEXT.pastLocked}</SheetDescription>
         </SheetHeader>
         {editable ? (
@@ -339,7 +359,9 @@ export function PlanEditorSheet({
             )}
           </div>
         ) : (
-          <Button variant="secondary" onClick={onClose}>{TEXT.cancel}</Button>
+          <Button variant="secondary" onClick={onClose}>
+            {TEXT.cancel}
+          </Button>
         )}
       </SheetContent>
     </Sheet>

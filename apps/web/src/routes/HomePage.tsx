@@ -1,3 +1,4 @@
+import { House } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 
@@ -52,11 +53,14 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
   const dashboardServices = appServices ?? providedAppServices;
 
   return (
-    <section className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold text-[var(--foreground)]">Home</h1>
+    <section className="flex flex-col gap-6">
+      <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[var(--tracking-display)] text-[var(--foreground)]">
+        <House aria-hidden="true" className="h-6 w-6 text-[var(--primary-strong)]" />
+        Home
+      </h1>
+      {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
       {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
       {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}
-      {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
     </section>
   );
 }

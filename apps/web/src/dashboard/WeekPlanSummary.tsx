@@ -1,3 +1,4 @@
+import { ClipboardList } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import type { Activity, Plan, PlanWeek } from '@coach/shared';
@@ -70,31 +71,32 @@ export function WeekPlanSummary({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
+        <ClipboardList aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
         {TEXT.dashboard.weekSummaryHeading}
       </h2>
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)]">
-        <p>
+      <div className="flex flex-col divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--muted-foreground)] shadow-[var(--shadow-card)] tabular-nums">
+        <p className="px-4 py-3">
           {formatUiText(TEXT.dashboard.weekSummaryRange, {
             start: formatFriendlyDate(week.startDate),
             end: formatFriendlyDate(weekEnd),
           })}
         </p>
-        <p>
+        <p className="px-4 py-3 text-base text-[var(--foreground)]">
           {formatUiText(TEXT.dashboard.weekSummarySessions, {
             done: String(done),
             partial: String(partial),
             planned: String(week.sessions.length),
           })}
         </p>
-        <p>
+        <p className="px-4 py-3 text-base text-[var(--foreground)]">
           {formatUiText(TEXT.dashboard.weekSummaryDistance, {
             actual: formatDistanceKm(actualDistanceM, units),
             planned: formatDistanceKm(plannedDistanceM, units),
           })}
         </p>
         {done + partial === 0 && actualDistanceM === 0 ? (
-          <p>{TEXT.dashboard.weekSummaryEmpty}</p>
+          <p className="px-4 py-3">{TEXT.dashboard.weekSummaryEmpty}</p>
         ) : null}
       </div>
     </section>

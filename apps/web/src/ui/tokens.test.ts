@@ -29,16 +29,16 @@ function tokenValue(css: string, name: string): string {
   return match?.[1]?.trim() ?? '';
 }
 
-describe('tokens.css (white/orange foundation)', () => {
+describe('tokens.css (Dusk foundation)', () => {
   it('supports both light and dark color schemes through tokens, including explicit data-theme', () => {
     expect(lightCss).toContain('color-scheme: light;');
     expect(darkCss).toContain('color-scheme: dark;');
-    expect(lightCss).toContain('--background: #ffffff;');
-    expect(lightCss).toContain('--primary: #f97316;');
+    expect(lightCss).toContain('--background: #f3efea;');
+    expect(lightCss).toContain('--primary: #3e4999;');
     expect(tokensCss).toContain("[data-theme='dark']");
     expect(tokensCss).toContain(':root:not([data-theme])');
-    expect(darkCss).toContain('--background: #1c1917;');
-    expect(darkCss).toContain('--primary: #fb923c;');
+    expect(darkCss).toContain('--background: #0e1017;');
+    expect(darkCss).toContain('--primary: #a0b0f4;');
     expect(tokensCss).toContain('modes: light+dark');
   });
 
@@ -53,32 +53,32 @@ describe('tokens.css (white/orange foundation)', () => {
     ]) {
       expect(tokensCss.split(token).length - 1).toBe(3);
     }
-    expect(contrast('#166534', '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#166534', '#f0fdf4')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#b91c1c', '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#b91c1c', '#fef2f2')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#86efac', '#1c1917')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#86efac', '#1c2a22')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#fca5a5', '#1c1917')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#fca5a5', '#2a1c1c')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#3e4999', '#fffdfb')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#3e4999', '#d9e0fb')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#862c81', '#fffdfb')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#862c81', '#fce8f2')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#a0b0f4', '#0e1017')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#a0b0f4', '#101526')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#df9ed9', '#0e1017')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#df9ed9', '#291927')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps light text/primary pairs at AA contrast and field borders at 3:1', () => {
-    expect(contrast('#1c1917', '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#57534e', '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#c2410c', '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#1c1917', '#f97316')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#78716c', '#ffffff')).toBeGreaterThanOrEqual(3);
-    expect(contrast('#c2410c', '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrast('#151820', '#f3efea')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#565b64', '#f3efea')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#3e4999', '#f3efea')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#fffdfb', '#3e4999')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#70757d', '#f3efea')).toBeGreaterThanOrEqual(3);
+    expect(contrast('#3e4999', '#f3efea')).toBeGreaterThanOrEqual(3);
   });
 
   it('keeps dark text/primary pairs at AA contrast and field borders at 3:1', () => {
-    expect(contrast('#fafaf9', '#1c1917')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#d6d3d1', '#1c1917')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#fdba74', '#1c1917')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#1c1917', '#fb923c')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#a8a29e', '#1c1917')).toBeGreaterThanOrEqual(3);
-    expect(contrast('#fdba74', '#1c1917')).toBeGreaterThanOrEqual(3);
+    expect(contrast('#f4f1ed', '#0e1017')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#999fa9', '#0e1017')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#b9c7ff', '#0e1017')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#0f1223', '#a0b0f4')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#6b707c', '#0e1017')).toBeGreaterThanOrEqual(3);
+    expect(contrast('#a9b9ff', '#0e1017')).toBeGreaterThanOrEqual(3);
   });
 
   it('declares the app-level accessibility and layout floor', () => {
@@ -87,9 +87,9 @@ describe('tokens.css (white/orange foundation)', () => {
     expect(tokensCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(tokensCss).toContain('--space-touch: 44px;');
     expect(indexCss).toContain('Hallmark');
-    expect(tokenValue(lightCss, '--background')).toBe('#ffffff');
-    expect(tokenValue(lightCss, '--foreground')).toBe('#1c1917');
-    expect(tokenValue(lightCss, '--radius-sm')).toBe('0.5rem');
+    expect(tokenValue(lightCss, '--background')).toBe('#f3efea');
+    expect(tokenValue(lightCss, '--foreground')).toBe('#151820');
+    expect(tokenValue(lightCss, '--radius-sm')).toBe('0.625rem');
   });
 
   it('contains no external font or URL', () => {

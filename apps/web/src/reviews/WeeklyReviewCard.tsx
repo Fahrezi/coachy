@@ -1,3 +1,4 @@
+import { ClipboardCheck } from 'lucide-react';
 import { Textarea } from '../components/ui/textarea';
 import { Button } from '../components/ui/button';
 import { useEffect, useState, type ReactElement } from 'react';
@@ -154,7 +155,10 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
       data-week={weekNo}
       className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]"
     >
-      <h2 className="text-lg font-semibold">{TEXT.weeklyReview.heading}</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <ClipboardCheck aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
+        {TEXT.weeklyReview.heading}
+      </h2>
       <p className="text-sm text-[var(--muted-foreground)]">{TEXT.weeklyReview.intro}</p>
 
       {saved ? (

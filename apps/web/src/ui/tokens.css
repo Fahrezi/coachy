@@ -1,52 +1,60 @@
-/* Hallmark · tokens: white/orange · scope: app · surface: absolute · modes: light+dark · v2.0.0 */
-/* White/orange design tokens. Semantic shadcn names are the single source of truth. */
+/* Hallmark · tokens: Dusk (by request) · scope: app · shape: app screen · genre: modern-minimal · modes: light+dark · v2.0.0 */
+/* Dusk theme tokens (Hallmark v2.0.0). Semantic shadcn names are the single source of truth.
+ * Light: bone wells + day ink + deep periwinkle. Dark: slate paper + warm ink + periwinkle + apricot.
+ * Waived: fonts — system stack (no external web fonts or remote assets allowed by source-scan);
+ * danger — Dusk rose is the functional destructive/error token; no hero photograph (app scope). */
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #1c1917;
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #f97316;
-  --primary-foreground: #1c1917;
-  --primary-hover: #ea580c;
-  --primary-strong: #c2410c;
-  --secondary: #fff7ed;
-  --secondary-foreground: #7c2d12;
-  --muted: #f5f5f4;
-  --muted-foreground: #57534e;
-  --accent: #ffedd5;
-  --accent-foreground: #7c2d12;
-  --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
-  --success: #166534;
-  --success-surface: #f0fdf4;
-  --success-border: #15803d;
-  --danger: #b91c1c;
-  --danger-surface: #fef2f2;
-  --danger-border: #b91c1c;
-  --warning: #92400e;
-  --warning-border: #b45309;
-  --warning-surface: #fffbeb;
-  --border: #e7e5e4;
-  --input: #78716c;
-  --ring: #c2410c;
-  --overlay: rgba(28, 25, 23, 0.45);
+  --background: #f3efea;
+  --foreground: #151820;
+  --card: #fffdfb;
+  --card-foreground: #151820;
+  --popover: #fffdfb;
+  --popover-foreground: #151820;
+  --primary: #3e4999;
+  --primary-foreground: #fffdfb;
+  --primary-hover: #323b7c;
+  --primary-strong: #3e4999;
+  --secondary: #e9e4dd;
+  --secondary-foreground: #151820;
+  --muted: #e9e4dd;
+  --muted-foreground: #565b64;
+  --accent: #d9e0fb;
+  --accent-foreground: #151820;
+  --destructive: #862c81;
+  --destructive-foreground: #fffdfb;
+  --success: #3e4999;
+  --success-surface: #d9e0fb;
+  --success-border: #3e4999;
+  --danger: #862c81;
+  --danger-surface: #fce8f2;
+  --danger-border: #862c81;
+  --warning: #964e00;
+  --warning-border: #964e00;
+  --warning-surface: #fbecd9;
+  --border: #d9d5cf;
+  --input: #70757d;
+  --ring: #3e4999;
+  --overlay: rgba(21, 24, 32, 0.45);
 
-  --radius: 0.75rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --radius: 1.125rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.375rem;
   --radius-pill: 9999px;
-  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06);
-  --shadow-panel: 0 8px 24px rgba(28, 25, 23, 0.12);
+  --shadow-card: 0 1px 2px rgba(21, 24, 32, 0.06);
+  --shadow-panel: 0 18px 40px -18px rgba(21, 24, 32, 0.25);
+  --glass: rgba(255, 253, 251, 0.8);
+  --glass-blur: 22px;
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-touch: 44px;
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tracking-display: -0.022em;
   --dur-micro: 120ms;
   --dur-short: 180ms;
 
@@ -58,77 +66,83 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --background: #1c1917;
-  --foreground: #fafaf9;
-  --card: #292524;
-  --card-foreground: #fafaf9;
-  --popover: #292524;
-  --popover-foreground: #fafaf9;
-  --primary: #fb923c;
-  --primary-foreground: #1c1917;
-  --primary-hover: #fdba74;
-  --primary-strong: #fdba74;
-  --secondary: #44403c;
-  --secondary-foreground: #fafaf9;
-  --muted: #292524;
-  --muted-foreground: #d6d3d1;
-  --accent: #44403c;
-  --accent-foreground: #fafaf9;
-  --destructive: #fca5a5;
-  --destructive-foreground: #1c1917;
-  --success: #86efac;
-  --success-surface: #1c2a22;
-  --success-border: #4ade80;
-  --danger: #fca5a5;
-  --danger-surface: #2a1c1c;
-  --danger-border: #fca5a5;
-  --warning: #fcd34d;
-  --warning-border: #fbbf24;
-  --warning-surface: #292524;
-  --border: #44403c;
-  --input: #a8a29e;
-  --ring: #fdba74;
-  --overlay: rgba(0, 0, 0, 0.6);
-  --shadow-card: none;
-  --shadow-panel: none;
+  --background: #0e1017;
+  --foreground: #f4f1ed;
+  --card: #151820;
+  --card-foreground: #f4f1ed;
+  --popover: #151820;
+  --popover-foreground: #f4f1ed;
+  --primary: #a0b0f4;
+  --primary-foreground: #0f1223;
+  --primary-hover: #b9c7ff;
+  --primary-strong: #b9c7ff;
+  --secondary: #1e212a;
+  --secondary-foreground: #f4f1ed;
+  --muted: #1e212a;
+  --muted-foreground: #999fa9;
+  --accent: #d9e0fb;
+  --accent-foreground: #0f1223;
+  --destructive: #df9ed9;
+  --destructive-foreground: #0f1223;
+  --success: #a0b0f4;
+  --success-surface: #101526;
+  --success-border: #a0b0f4;
+  --danger: #df9ed9;
+  --danger-surface: #291927;
+  --danger-border: #df9ed9;
+  --warning: #f4ba87;
+  --warning-border: #f4ba87;
+  --warning-surface: #2d1e14;
+  --border: #2a2e36;
+  --input: #6b707c;
+  --ring: #a9b9ff;
+  --overlay: rgba(2, 3, 9, 0.6);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(2, 3, 9, 0.7);
+  --shadow-panel: 0 24px 60px -28px rgba(2, 3, 9, 0.8);
+  --glass: rgba(21, 24, 32, 0.58);
+  --glass-blur: 22px;
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: #1c1917;
-    --foreground: #fafaf9;
-    --card: #292524;
-    --card-foreground: #fafaf9;
-    --popover: #292524;
-    --popover-foreground: #fafaf9;
-    --primary: #fb923c;
-    --primary-foreground: #1c1917;
-    --primary-hover: #fdba74;
-    --primary-strong: #fdba74;
-    --secondary: #44403c;
-    --secondary-foreground: #fafaf9;
-    --muted: #292524;
-    --muted-foreground: #d6d3d1;
-    --accent: #44403c;
-    --accent-foreground: #fafaf9;
-    --destructive: #fca5a5;
-    --destructive-foreground: #1c1917;
-    --success: #86efac;
-    --success-surface: #1c2a22;
-    --success-border: #4ade80;
-    --danger: #fca5a5;
-    --danger-surface: #2a1c1c;
-    --danger-border: #fca5a5;
-    --warning: #fcd34d;
-    --warning-border: #fbbf24;
-    --warning-surface: #292524;
-    --border: #44403c;
-    --input: #a8a29e;
-    --ring: #fdba74;
-    --overlay: rgba(0, 0, 0, 0.6);
-    --shadow-card: none;
-    --shadow-panel: none;
+    --background: #0e1017;
+    --foreground: #f4f1ed;
+    --card: #151820;
+    --card-foreground: #f4f1ed;
+    --popover: #151820;
+    --popover-foreground: #f4f1ed;
+    --primary: #a0b0f4;
+    --primary-foreground: #0f1223;
+    --primary-hover: #b9c7ff;
+    --primary-strong: #b9c7ff;
+    --secondary: #1e212a;
+    --secondary-foreground: #f4f1ed;
+    --muted: #1e212a;
+    --muted-foreground: #999fa9;
+    --accent: #d9e0fb;
+    --accent-foreground: #0f1223;
+    --destructive: #df9ed9;
+    --destructive-foreground: #0f1223;
+    --success: #a0b0f4;
+    --success-surface: #101526;
+    --success-border: #a0b0f4;
+    --danger: #df9ed9;
+    --danger-surface: #291927;
+    --danger-border: #df9ed9;
+    --warning: #f4ba87;
+    --warning-border: #f4ba87;
+    --warning-surface: #2d1e14;
+    --border: #2a2e36;
+    --input: #6b707c;
+    --ring: #a9b9ff;
+    --overlay: rgba(2, 3, 9, 0.6);
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(2, 3, 9, 0.7);
+    --shadow-panel: 0 24px 60px -28px rgba(2, 3, 9, 0.8);
+    --glass: rgba(21, 24, 32, 0.58);
+    --glass-blur: 22px;
+    --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
 }
 
@@ -154,7 +168,17 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-body);
-    line-height: 1.5;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
   }
 
   :where(button, a, input, select, textarea, [role='button']):focus-visible {
@@ -173,4 +197,3 @@
     }
   }
 }
-

@@ -23,21 +23,21 @@ function isDeepFrozen(value: unknown): boolean {
   return Object.isFrozen(value) && Object.values(value).every(isDeepFrozen);
 }
 
-describe('GLASS_TOKENS (white/orange rework v3)', () => {
-  it('uses the white ground and orange primary in the light palette', () => {
-    expect(GLASS_TOKENS.light.primary).toBe('#f97316');
-    expect(GLASS_TOKENS.light.background).toBe('#ffffff');
-    expect(GLASS_TOKENS.light.surface).toBe('#ffffff');
-    expect(GLASS_TOKENS.light.surfaceFallback).toBe('#ffffff');
-    expect(GLASS_TOKENS.light.surfaceGlass).toBe('#ffffff');
+describe('GLASS_TOKENS (Dusk redesign)', () => {
+  it('uses the Dusk bone-well ground and deep periwinkle primary in the light palette', () => {
+    expect(GLASS_TOKENS.light.primary).toBe('#3e4999');
+    expect(GLASS_TOKENS.light.background).toBe('#f3efea');
+    expect(GLASS_TOKENS.light.surface).toBe('#fffdfb');
+    expect(GLASS_TOKENS.light.surfaceFallback).toBe('#fffdfb');
+    expect(GLASS_TOKENS.light.surfaceGlass).toBe('#fffdfb');
   });
 
-  it('uses deep charcoal with orange accents in the dark palette', () => {
-    expect(GLASS_TOKENS.dark.primary).toBe('#fb923c');
-    expect(GLASS_TOKENS.dark.background).toBe('#1c1917');
-    expect(GLASS_TOKENS.dark.surface).toBe('#292524');
-    expect(GLASS_TOKENS.dark.surfaceFallback).toBe('#292524');
-    expect(GLASS_TOKENS.dark.surfaceGlass).toBe('#292524');
+  it('uses Dusk slate paper with periwinkle accents in the dark palette', () => {
+    expect(GLASS_TOKENS.dark.primary).toBe('#a0b0f4');
+    expect(GLASS_TOKENS.dark.background).toBe('#0e1017');
+    expect(GLASS_TOKENS.dark.surface).toBe('#151820');
+    expect(GLASS_TOKENS.dark.surfaceFallback).toBe('#151820');
+    expect(GLASS_TOKENS.dark.surfaceGlass).toBe('#151820');
   });
 
   it('defines a 44 px touch target alongside the spacing scale', () => {

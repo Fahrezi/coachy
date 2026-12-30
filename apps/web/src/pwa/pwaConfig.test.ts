@@ -49,7 +49,7 @@ describe('pwaManifest (REQ-F05-1, REQ-F05-4)', () => {
     expect(HEX_COLOR.test(PWA_BACKGROUND_COLOR)).toBe(true);
   });
 
-  it('uses the orange theme color and white-orange background from the glass tokens', () => {
+  it('uses the Dusk theme color and bone background from the design tokens', () => {
     expect(PWA_THEME_COLOR).toBe(GLASS_TOKENS.light.primary);
     expect(PWA_BACKGROUND_COLOR).toBe(GLASS_TOKENS.light.background);
   });

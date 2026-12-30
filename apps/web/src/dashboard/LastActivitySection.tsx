@@ -1,8 +1,11 @@
-import type { ReactElement } from 'react';
+import { Activity, CalendarDays, Clock, Gauge, Heart, Ruler } from 'lucide-react';
+import type { ReactElement, ReactNode } from 'react';
 
-import { formatDuration, type Activity, type RunReview } from '@coach/shared';
+import { formatDuration, type Activity as ActivityRecord, type RunReview } from '@coach/shared';
 
 import { useDistanceUnits } from '../app/services';
+import { AppLink } from '../components/AppLink';
+import { Button } from '../components/ui/button';
 import { InfoTip } from '../components/ui/InfoTip';
 import { formatDistanceKm, formatFriendlyDate, formatNumber } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
@@ -16,12 +19,32 @@ import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 const TEXT = UI_TRANSLATION_EN;
 
 export interface LastActivitySectionProps {
-  readonly activity: Activity | null;
+  readonly activity: ActivityRecord | null;
   readonly review: RunReview | null;
 }
 
 function activityHref(activityId: string): string {
   return `/activity/${encodeURIComponent(activityId)}`;
+}
+
+function FactRow({
+  icon,
+  children,
+  tip,
+}: {
+  readonly icon: ReactNode;
+  readonly children: ReactNode;
+  readonly tip?: ReactNode;
+}): ReactElement {
+  return (
+    <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
+      <span aria-hidden="true" className="text-[var(--muted-foreground)]">
+        {icon}
+      </span>
+      {children}
+      {tip === undefined ? null : tip}
+    </div>
+  );
 }
 
 export function LastActivitySection({ activity, review }: LastActivitySectionProps): ReactElement {
@@ -30,30 +53,37 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
+        <Activity aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
         {TEXT.dashboard.lastActivityHeading}
       </h2>
       {activity === null ? (
         <EmptyLine text={TEXT.dashboard.lastActivityEmpty} />
       ) : (
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3">
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {formatUiText(TEXT.dashboard.activityDate, {
-              date: formatFriendlyDate(activity.localDate),
-            })}
-          </p>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {formatUiText(TEXT.dashboard.activityDistance, {
-              distance: formatDistanceKm(activity.distanceM, units),
-            })}
-          </p>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {formatUiText(TEXT.dashboard.activityDuration, {
-              duration: formatDuration(activity.movingTimeS),
-            })}
-          </p>
-          <div className="flex flex-wrap items-center gap-1">
-            <p className="text-sm text-[var(--muted-foreground)]">
+        <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]">
+          <FactRow icon={<CalendarDays className="h-4 w-4" />}>
+            <p>
+              {formatUiText(TEXT.dashboard.activityDate, {
+                date: formatFriendlyDate(activity.localDate),
+              })}
+            </p>
+          </FactRow>
+          <FactRow icon={<Ruler className="h-4 w-4" />}>
+            <p className="tabular-nums">
+              {formatUiText(TEXT.dashboard.activityDistance, {
+                distance: formatDistanceKm(activity.distanceM, units),
+              })}
+            </p>
+          </FactRow>
+          <FactRow icon={<Clock className="h-4 w-4" />}>
+            <p className="tabular-nums">
+              {formatUiText(TEXT.dashboard.activityDuration, {
+                duration: formatDuration(activity.movingTimeS),
+              })}
+            </p>
+          </FactRow>
+          <FactRow icon={<Heart className="h-4 w-4" />} tip={<InfoTip term="heartRate" />}>
+            <p className="tabular-nums">
               {formatUiText(TEXT.dashboard.activityAvgHr, {
                 value:
                   activity.avgHr === null
@@ -63,22 +93,19 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
                       }),
               })}
             </p>
-            <InfoTip term="heartRate" />
-          </div>
+          </FactRow>
           {reviewRpe === null ? null : (
-            <div className="flex flex-wrap items-center gap-1">
-              <p className="text-sm text-[var(--muted-foreground)]">
+            <FactRow icon={<Gauge className="h-4 w-4" />} tip={<InfoTip term="rpe" />}>
+              <p className="tabular-nums">
                 {formatUiText(TEXT.dashboard.activityRpe, { value: String(reviewRpe) })}
               </p>
-              <InfoTip term="rpe" />
-            </div>
+            </FactRow>
           )}
-          <a
-            className="inline-flex min-h-11 items-center rounded text-sm font-medium text-[var(--foreground)] underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
-            href={activityHref(activity.id)}
-          >
-            {TEXT.dashboard.activityLink}
-          </a>
+          <div className="border-t border-[var(--border)] pt-3">
+            <Button asChild variant="secondary" size="sm" className="w-fit">
+              <AppLink to={activityHref(activity.id)}>{TEXT.dashboard.activityLink}</AppLink>
+            </Button>
+          </div>
         </div>
       )}
     </section>

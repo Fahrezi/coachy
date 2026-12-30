@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 import type { AdjustmentDiff, ValidationViolation } from '@coach/coach-engine';
@@ -6,6 +7,7 @@ import type { Adjustment } from '@coach/shared';
 import type { AppServices } from '../app/services';
 import { acceptAdjustment, rejectAdjustment, undoLastAccepted } from '../advice/engine';
 import { adjustmentSummary, adjustmentTypeLabel } from '../advice/format';
+import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -77,21 +79,23 @@ export function AdjustmentCard({
   const blockedId = `adjustment-blocked-${adjustment.id}`;
 
   return (
-    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+    <li className="flex flex-col gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-base font-semibold text-[var(--foreground)]">
           {adjustmentTypeLabel(adjustment.type)}
         </span>
-        <span className="text-sm text-[var(--muted-foreground)]">
+        <Badge variant="outline" className="text-[var(--muted-foreground)]">
           {TEXT.engine.statuses[adjustment.status]}
-        </span>
+        </Badge>
       </div>
       <p className="text-base text-[var(--foreground)]">{adjustmentSummary(adjustment)}</p>
-      {adjustment.ruleId === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.engine.rule, { ruleId: adjustment.ruleId })}
-        </p>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {adjustment.ruleId === null ? null : (
+          <Badge variant="secondary">
+            {formatUiText(TEXT.engine.rule, { ruleId: adjustment.ruleId })}
+          </Badge>
+        )}
+      </div>
       <p className="text-sm text-[var(--muted-foreground)]">{adjustment.reason}</p>
 
       {violations.length > 0 ? (
@@ -229,7 +233,10 @@ export function AdjustmentsSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">{heading}</h2>
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
+        <SlidersHorizontal aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
+        {heading}
+      </h2>
       {sectionNotice === null ? null : (
         <p role="status" className="text-sm text-[var(--muted-foreground)]">
           {noticeText(sectionNotice)}

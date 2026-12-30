@@ -1,53 +1,58 @@
 /**
- * White/orange design tokens. `tokens.css` mirrors these values as CSS variables and
- * `tokens.test.ts` keeps the semantic names, contrast and reduced-motion rules in step. No web
- * fonts and no remote assets.
+ * Dusk design tokens (Hallmark theme `Dusk`, by request). `tokens.css` mirrors these values as
+ * CSS variables and `tokens.test.ts` keeps the semantic names, contrast and reduced-motion rules
+ * in step. No web fonts and no remote assets: the display/body faces are the system stack.
  *
- * `primary` is the orange fill and takes `onPrimary` dark ink for AA contrast; orange text on a
- * white surface uses `primaryStrong`. Dark values are re-derived from the light palette, and the
- * explicit `data-theme` block wins over the OS media fallback.
+ * Light mode uses Dusk's bone wells and deep day ink with the deep periwinkle primary for AA
+ * contrast. Dark mode uses Dusk's slate paper, warm ink, periwinkle signal (done/on/focus) and
+ * apricot second signal (open/waiting); destructive/error maps to Dusk's rose token. The explicit
+ * `data-theme` block wins over the OS media fallback.
  */
 export const GLASS_TOKENS = Object.freeze({
   light: Object.freeze({
-    primary: '#f97316',
-    primaryStrong: '#c2410c',
-    onPrimary: '#1c1917',
-    background: '#ffffff',
-    surface: '#ffffff',
-    surfaceGlass: '#ffffff',
-    surfaceFallback: '#ffffff',
-    border: '#e7e5e4',
-    text: '#1c1917',
-    textMuted: '#57534e',
-    success: '#166534',
-    successSurface: '#f0fdf4',
-    successBorder: '#15803d',
-    danger: '#b91c1c',
-    dangerSurface: '#fef2f2',
-    dangerBorder: '#b91c1c',
+    primary: '#3e4999',
+    primaryStrong: '#3e4999',
+    onPrimary: '#fffdfb',
+    background: '#f3efea',
+    surface: '#fffdfb',
+    surfaceGlass: '#fffdfb',
+    surfaceFallback: '#fffdfb',
+    border: '#d9d5cf',
+    text: '#151820',
+    textMuted: '#565b64',
+    success: '#3e4999',
+    successSurface: '#d9e0fb',
+    successBorder: '#3e4999',
+    danger: '#862c81',
+    dangerSurface: '#fce8f2',
+    dangerBorder: '#862c81',
+    warning: '#964e00',
+    warningSurface: '#fbecd9',
   }),
   dark: Object.freeze({
-    primary: '#fb923c',
-    primaryStrong: '#fdba74',
-    onPrimary: '#1c1917',
-    background: '#1c1917',
-    surface: '#292524',
-    surfaceGlass: '#292524',
-    surfaceFallback: '#292524',
-    border: '#44403c',
-    text: '#fafaf9',
-    textMuted: '#d6d3d1',
-    success: '#86efac',
-    successSurface: '#1c2a22',
-    successBorder: '#4ade80',
-    danger: '#fca5a5',
-    dangerSurface: '#2a1c1c',
-    dangerBorder: '#fca5a5',
+    primary: '#a0b0f4',
+    primaryStrong: '#b9c7ff',
+    onPrimary: '#0f1223',
+    background: '#0e1017',
+    surface: '#151820',
+    surfaceGlass: '#151820',
+    surfaceFallback: '#151820',
+    border: '#2a2e36',
+    text: '#f4f1ed',
+    textMuted: '#999fa9',
+    success: '#a0b0f4',
+    successSurface: '#101526',
+    successBorder: '#a0b0f4',
+    danger: '#df9ed9',
+    dangerSurface: '#291927',
+    dangerBorder: '#df9ed9',
+    warning: '#f4ba87',
+    warningSurface: '#2d1e14',
   }),
-  radii: Object.freeze({ sm: '0.5rem', md: '0.75rem', lg: '1rem', pill: '9999px' }),
+  radii: Object.freeze({ sm: '0.625rem', md: '1.125rem', lg: '1.375rem', pill: '9999px' }),
   shadow: Object.freeze({
-    card: '0 1px 2px rgba(28, 25, 23, 0.06)',
-    panel: '0 8px 24px rgba(28, 25, 23, 0.12)',
+    card: '0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(2, 3, 9, 0.7)',
+    panel: '0 24px 60px -28px rgba(2, 3, 9, 0.8)',
   }),
   spacing: Object.freeze({
     xs: '0.25rem',
@@ -58,5 +63,7 @@ export const GLASS_TOKENS = Object.freeze({
   }),
   typography: Object.freeze({
     family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    displayWeight: 500,
+    displayTracking: '-0.022em',
   }),
 });

@@ -1,8 +1,10 @@
+import { CalendarDays, Lightbulb } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import type { Advice } from '@coach/shared';
 
 import { ruleWhy, severityIcon, severityWord } from '../advice/format';
+import { Badge } from '../components/ui/badge';
 import { EmptyLine, ErrorLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
@@ -15,6 +17,12 @@ import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
  */
 const TEXT = UI_TRANSLATION_EN;
 export const MAX_HOME_ADVICE_CARDS = 5;
+
+const SEVERITY_TONE: Readonly<Record<Advice['severity'], string>> = {
+  info: 'border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)]',
+  warn: 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning)]',
+  alert: 'border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger)]',
+};
 
 export interface AdviceCardsSectionProps {
   /** Every stored advice record, newest first. */
@@ -34,7 +42,8 @@ export function AdviceCardsSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
+        <Lightbulb aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
         {TEXT.dashboard.adviceHeading}
       </h2>
       {engineFailed ? (
@@ -51,16 +60,21 @@ export function AdviceCardsSection({
             return (
               <li
                 key={record.id}
-                className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
+                className="flex flex-col gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]"
               >
-                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)]">
-                  <span aria-hidden="true">{severityIcon(record.severity)}</span>
-                  <span>{severityWord(record.severity)}</span>
-                  <span className="text-[var(--muted-foreground)]">{record.date}</span>
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className={SEVERITY_TONE[record.severity]}>
+                    <span aria-hidden="true">{severityIcon(record.severity)}</span>
+                    <span>{severityWord(record.severity)}</span>
+                  </Badge>
+                  <Badge variant="secondary" className="gap-1 tabular-nums">
+                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>{formatUiText(TEXT.dashboard.adviceDate, { date: record.date })}</span>
+                  </Badge>
+                </div>
                 <p className="text-base text-[var(--foreground)]">{record.message}</p>
                 {why === null ? null : (
-                  <p className="text-sm text-[var(--muted-foreground)]">
+                  <p className="border-t border-[var(--border)] pt-2 text-sm text-[var(--muted-foreground)]">
                     {formatUiText(TEXT.engine.why, { why })}
                   </p>
                 )}

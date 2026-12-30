@@ -7445,6 +7445,42 @@ The owner approved the 2026-12-27 UI/UX audit and rework plan
   remain where their semantics are needed. Showcase files keep the focus-visible/active/disabled
   utilities visible for the Hallmark sloplint contract (the shared primitives own the styling).
 
+## DR-146: Dusk theme redesign — Home first
+
+Owner direction (2026-12-30): "revamp UI style like dusk hallmark theme, start from homepage",
+with pending list as a stack card + See more bottom sheet, badges/gaps instead of plain text
+runs, and icons on titles. Hallmark verb **redesign**, depth **full**, scope **app screen**,
+theme **Dusk (by request)**.
+
+- **Tokens:** `ui/tokens.css` and `ui/theme.ts` swapped from white/orange to Dusk — light mode
+  uses Dusk bone wells (`#f3efea` ground, `#fffdfb` card, first `#151820` ink) with deep
+  periwinkle primary (`#3e4999`); dark mode uses Dusk slate paper (`#0e1017` ground, `#151820`
+  card), warm ink (`#f4f1ed`), periwinkle primary (`#a0b0f4`), apricot second signal
+  (`#f4ba87` warning), and Dusk rose (`#df9ed9`/`#862c81`) for functional danger/error. Semantic
+  token names are unchanged so every component and guard keeps working. Radii are Dusk
+  18px card / 10px inner / pill; headings use display weight 500 and `-0.022em` tracking; body is
+  17px/1.55.
+- **Surfaces:** smoked-glass tokens (`--glass`, `--glass-blur`, `--glass-hi`, Dusk shadow) are
+  used on Home's today panel (dark) and bone-well card (light); no glass-on-glass, no glow. No
+  hero photograph in app scope. Pills: `Button` now `rounded-full` with the lit inset edge on the
+  primary action.
+- **Waivers (recorded in stamps):** system font stack (external origins/`@font-face` forbidden
+  by source-scan/theme tests); Dusk rose accepted as the functional danger token; no hero
+  photograph (app screen scope).
+- **Home composition:** WeekStrip (Dusk strip-of-nights day columns), DaySchedule (glass today
+  ledger), WeekPlanSummary (ruled tally), Update-plan row, UpcomingSessions (stacked card + See
+  more bottom Sheet listing every upcoming session with Edit), ExpectedTimesCard (goal block),
+  SessionActualSummary, LastActivitySection, AdviceCardsSection, AdjustmentsSection, then
+  HomeReviewCards and WeeklyReviewCard below the dashboard. Every section title uses a lucide
+  icon (`aria-hidden`); context is split with Badges, dividers and gaps; all existing copy,
+  roles, labels, handlers, links and test hooks are preserved.
+- **Guards:** token/theme/PWA tests re-pinned to Dusk values while keeping AA contrast, 3:1 field
+  borders, frozen tokens, tokens-only and no-URL assertions; `HomeReviewCards.test`
+  width-regex made word-boundary safe and SVG-className safe (no assertion weakened). New
+  translation keys: `dashboard.{adviceDate,upcomingSeeMore,upcomingCount,upcomingSheetTitle,upcomingSheetDescription}`.
+  Legacy suites stay green (phase-09/10/11 Vitest 190/91/161; phase-09 Node pins 19/19);
+  Hallmark sloplint clean (0 FAIL/0 REFLEX/0 WARN) on 26 changed production files.
+
 ## DR-145: UI/UX Phase C2 completion and Phase D — shell controls, URL state, native selects and guard re-pin
 
 - **Shell/shared controls:** `AppShell`, `BottomNav`, `MoreSheet` and `InfoTip` use the shadcn

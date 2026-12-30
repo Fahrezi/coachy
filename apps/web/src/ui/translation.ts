@@ -774,6 +774,10 @@ export const UI_TRANSLATION_EN = {
     },
     upcomingHeading: 'Upcoming',
     upcomingEditAction: 'Edit',
+    upcomingSeeMore: 'See more',
+    upcomingCount: '{count} planned',
+    upcomingSheetTitle: 'Upcoming sessions',
+    upcomingSheetDescription: 'Every planned session after today.',
     sessionKind: 'Kind: {kind}',
     sessionDistance: 'Distance: {distance}',
     targetsHeading: 'Target paces',
@@ -790,6 +794,7 @@ export const UI_TRANSLATION_EN = {
     hrValue: '{value} bpm',
     activityLink: 'Open activity',
     adviceHeading: 'Advice',
+    adviceDate: 'Date: {date}',
     adviceEmpty: 'No advice yet. Advice appears after you log sessions and reviews.',
     adviceEmptyOnboarding:
       'Finish onboarding first. Advice appears once your profile, goal and plan are saved.',

@@ -69,7 +69,7 @@ describe('AppShell mobile shell (375 px)', () => {
     expect(main).toContain('var(--safe-area-right)');
   });
 
-  it('uses the white/orange token background with a dark counterpart and no external origin', () => {
+  it('uses the Dusk token background with a dark counterpart and no external origin', () => {
     const container = renderShell();
 
     expect(classes(container.querySelector('div'))).toEqual(

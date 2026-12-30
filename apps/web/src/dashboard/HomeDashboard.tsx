@@ -1,3 +1,4 @@
+import { PencilLine } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 import type { AppServices } from '../app/services';
@@ -92,7 +93,7 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
   });
 
   return (
-    <div className="text-[var(--foreground)] flex flex-col gap-4">
+    <div className="flex flex-col gap-6 text-[var(--foreground)]">
       {snapshot.plan === null ? null : (
         <WeekStrip
           plan={snapshot.plan}
@@ -109,10 +110,16 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
         onComplete={setActiveSessionId}
         onEdit={setActiveSessionId}
       />
+      <WeekPlanSummary
+        plan={snapshot.plan}
+        activities={snapshot.activities}
+        todayLocalDate={snapshot.today}
+      />
       {snapshot.plan === null ? null : (
-        <section className="flex flex-wrap items-center justify-between gap-3">
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 shadow-[var(--shadow-card)]">
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold text-[var(--foreground)]">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-[var(--foreground)]">
+              <PencilLine aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
               {TEXT.dashboard.updatePlanHeading}
             </h2>
             <p className="text-sm text-[var(--muted-foreground)]">
@@ -124,25 +131,20 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
           </Button>
         </section>
       )}
-      <WeekPlanSummary
+      <UpcomingSessions
         plan={snapshot.plan}
-        activities={snapshot.activities}
         todayLocalDate={snapshot.today}
-      />
-      <SessionActualSummary
-        plan={snapshot.plan}
-        activities={snapshot.activities}
-        todayLocalDate={snapshot.today}
+        onEdit={setEditingSessionId}
       />
       <ExpectedTimesCard
         estimate={expectedTimes.estimate}
         actualAvg={expectedTimes.actualAvg}
         outlook={expectedTimes.outlook}
       />
-      <UpcomingSessions
+      <SessionActualSummary
         plan={snapshot.plan}
+        activities={snapshot.activities}
         todayLocalDate={snapshot.today}
-        onEdit={setEditingSessionId}
       />
       <LastActivitySection activity={snapshot.lastActivity} review={snapshot.lastActivityReview} />
       <AdviceCardsSection

@@ -13,7 +13,7 @@ const tokensCss = readCss('./tokens.css');
 const DARK_QUERY = '@media (prefers-color-scheme: dark)';
 const [lightCss = '', darkCss = ''] = tokensCss.split(DARK_QUERY);
 
-describe('web stylesheets (rework v3 + Phase A/C)', () => {
+describe('web stylesheets (Dusk redesign)', () => {
   it('opens index.css with the Hallmark stamp and imports Tailwind then tokens', () => {
     const lines = indexCss.split('\n');
 
@@ -24,33 +24,33 @@ describe('web stylesheets (rework v3 + Phase A/C)', () => {
     expect(indexCss).not.toContain('glass.css');
   });
 
-  it('declares the white/orange semantic tokens without legacy glass aliases', () => {
-    expect(lightCss).toContain('--background: #ffffff;');
+  it('declares the Dusk semantic tokens without legacy glass aliases', () => {
+    expect(lightCss).toContain('--background: #f3efea;');
     expect(lightCss).toContain(`--foreground: ${GLASS_TOKENS.light.text};`);
-    expect(lightCss).toContain('--card: #ffffff;');
+    expect(lightCss).toContain('--card: #fffdfb;');
     expect(lightCss).toContain(`--primary: ${GLASS_TOKENS.light.primary};`);
     expect(lightCss).toContain(`--primary-foreground: ${GLASS_TOKENS.light.onPrimary};`);
     expect(lightCss).toContain(`--primary-strong: ${GLASS_TOKENS.light.primaryStrong};`);
     expect(lightCss).toContain(`--muted-foreground: ${GLASS_TOKENS.light.textMuted};`);
     expect(lightCss).toContain(`--border: ${GLASS_TOKENS.light.border};`);
     expect(lightCss).toContain('--space-touch: 44px;');
-    expect(tokensCss).not.toContain('--glass-');
+    expect(tokensCss).not.toMatch(/--glass-(?:card|panel|button|input|text|muted)\b/);
   });
 
   it('overrides every semantic token in dark mode for explicit and OS preferences', () => {
     expect(tokensCss).toContain("[data-theme='dark'] {");
     expect(tokensCss).toContain(':root:not([data-theme])');
-    expect(darkCss).toContain('--background: #1c1917;');
+    expect(darkCss).toContain('--background: #0e1017;');
     expect(darkCss).toContain(`--foreground: ${GLASS_TOKENS.dark.text};`);
-    expect(darkCss).toContain('--card: #292524;');
+    expect(darkCss).toContain('--card: #151820;');
     expect(darkCss).toContain(`--primary: ${GLASS_TOKENS.dark.primary};`);
     expect(darkCss).toContain(`--primary-foreground: ${GLASS_TOKENS.dark.onPrimary};`);
     expect(darkCss).toContain(`--muted-foreground: ${GLASS_TOKENS.dark.textMuted};`);
-    expect(darkCss).toContain('--border: #44403c;');
-    expect(tokensCss).toContain('--shadow-card: none;');
-    expect(tokensCss).toContain('--shadow-panel: none;');
-    expect(GLASS_TOKENS.dark.success).toBe('#86efac');
-    expect(GLASS_TOKENS.dark.danger).toBe('#fca5a5');
+    expect(darkCss).toContain('--border: #2a2e36;');
+    expect(tokensCss).toContain('--shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset');
+    expect(tokensCss).toContain('--shadow-panel: 0 24px 60px -28px rgba(2, 3, 9, 0.8);');
+    expect(GLASS_TOKENS.dark.success).toBe('#a0b0f4');
+    expect(GLASS_TOKENS.dark.danger).toBe('#df9ed9');
   });
 
   it('maps the semantic tokens into Tailwind theme utilities', () => {

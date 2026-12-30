@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 
+import { ClipboardCheck } from 'lucide-react';
+
 import {
   localDateSchema,
   stripControlChars,
@@ -325,10 +327,18 @@ export function CompleteSessionSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{existingActivity === null ? TEXT.heading : TEXT.editHeading}</SheetTitle>
+          <SheetTitle className="flex items-center gap-2">
+            <ClipboardCheck aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
+            <span>{existingActivity === null ? TEXT.heading : TEXT.editHeading}</span>
+          </SheetTitle>
         </SheetHeader>
         {session === null ? null : (
           <div className="flex flex-col gap-3">

@@ -1,5 +1,6 @@
-/* Hallmark · scope: app · shape: app screen · genre: modern-minimal (inferred) · theme: custom (vibe: "white ground, orange signal, calm guidance") · surface: absolute · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, partial shadcn adoption; finish migration, goal-aware flow and manual dark mode */
+/* Hallmark · scope: app · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · redesign: full · surface: absolute · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E5 S5 R4 V4 · weakest: E (icon-only chrome); finish polish follows on non-Home screens */
+/* Hallmark · waived: fonts — system stack (no external origin; system fonts only); danger — Dusk rose token; hero photograph — app scope */
 @import 'tailwindcss';
 @import './ui/tokens.css';
 
@@ -28,6 +29,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-body);
+  --font-display: var(--font-display);
 }
 
 @layer base {

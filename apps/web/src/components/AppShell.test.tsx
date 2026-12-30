@@ -327,7 +327,7 @@ describe('AppShell', () => {
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
-  it('uses white/orange tokens, keeps the container centered and has no fixed wide layout', () => {
+  it('uses Dusk tokens, keeps the container centered and has no fixed wide layout', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/']}>
         <AppShell>

@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { CalendarDays, ChevronDown, Flag, Target, Trophy } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import type { InsightReasonCode, PlanActual, RaceOutlook, RaceTimeEstimate } from '@coach/fitness';
@@ -76,7 +76,10 @@ export function ExpectedTimesCard({
   return (
     <Card className="w-full min-w-0">
       <CardHeader>
-        <CardTitle>{TEXT.heading}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Trophy aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
+          {TEXT.heading}
+        </CardTitle>
         {estimate === null ? null : (
           <div className="flex flex-wrap items-center gap-1">
             <CardDescription>
@@ -114,31 +117,40 @@ export function ExpectedTimesCard({
         ) : (
           <>
             {outlook === null ? null : (
-              <div className="flex flex-col gap-1">
-                <p className="text-base font-semibold text-[var(--foreground)]">
-                  {formatUiText(TEXT.goalSummary, {
-                    distance: distanceLabel(outlook.goalDistanceM, units),
-                    time: formatDuration(outlook.goalTimeS),
-                  })}
-                </p>
-                <p className="text-sm text-[var(--muted-foreground)]">
-                  {formatUiText(TEXT.raceDay, {
-                    date: formatFriendlyDate(outlook.raceDate),
-                  })}{' '}
-                  {outlook.daysUntilRace >= 14
-                    ? formatUiText(TEXT.weeksToRace, {
-                        weeks: String(outlook.weeksAvailable),
-                      })
-                    : formatUiText(TEXT.daysToRace, {
-                        days: String(outlook.daysUntilRace),
-                      })}
-                </p>
-                <p className="text-base text-[var(--foreground)]">
-                  {formatUiText(TEXT.nowExpected, {
-                    time: formatDuration(outlook.predictedGoalTimeS ?? 0),
-                  })}
-                </p>
-                <p className="text-sm text-[var(--foreground)]">
+              <div className="flex flex-col gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--card)] p-3 tabular-nums">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Flag aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
+                  <p className="text-lg font-semibold text-[var(--foreground)]">
+                    {formatUiText(TEXT.goalSummary, {
+                      distance: distanceLabel(outlook.goalDistanceM, units),
+                      time: formatDuration(outlook.goalTimeS),
+                    })}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
+                  <CalendarDays aria-hidden="true" className="h-4 w-4" />
+                  <p>
+                    {formatUiText(TEXT.raceDay, {
+                      date: formatFriendlyDate(outlook.raceDate),
+                    })}{' '}
+                    {outlook.daysUntilRace >= 14
+                      ? formatUiText(TEXT.weeksToRace, {
+                          weeks: String(outlook.weeksAvailable),
+                        })
+                      : formatUiText(TEXT.daysToRace, {
+                          days: String(outlook.daysUntilRace),
+                        })}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Target aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
+                  <p className="text-xl font-semibold text-[var(--foreground)]">
+                    {formatUiText(TEXT.nowExpected, {
+                      time: formatDuration(outlook.predictedGoalTimeS ?? 0),
+                    })}
+                  </p>
+                </div>
+                <p className="text-sm text-[var(--primary-strong)]">
                   {gapLabel(outlook.gapToGoalS ?? 0)}
                 </p>
                 <p className="text-sm text-[var(--muted-foreground)]">

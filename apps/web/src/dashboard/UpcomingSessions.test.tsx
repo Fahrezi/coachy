@@ -13,19 +13,15 @@ afterEach(() => {
 });
 
 describe('UpcomingSessions', () => {
-  it('lists the next three future sessions in date order with a quick Edit action', () => {
+  it('shows the next upcoming session as a stacked card with a quick Edit action', () => {
     const onEdit = vi.fn();
     render(<UpcomingSessions plan={makePlan()} todayLocalDate={TEST_TODAY} onEdit={onEdit} />);
 
     expect(screen.getByRole('heading', { level: 2, name: TEXT.upcomingHeading })).toBeTruthy();
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(1);
     expect(items[0]?.textContent).toContain(formatFriendlyDate('2026-12-09'));
     expect(items[0]?.textContent).toContain('Intervals');
-    expect(items[1]?.textContent).toContain(formatFriendlyDate('2026-12-13'));
-    expect(items[1]?.textContent).toContain('Long run');
-    expect(items[2]?.textContent).toContain(formatFriendlyDate('2026-12-20'));
-    expect(items[2]?.textContent).toContain('Long run');
 
     const edit = within(items[0] as HTMLElement).getByRole('button', {
       name: TEXT.upcomingEditAction,
@@ -36,29 +32,57 @@ describe('UpcomingSessions', () => {
     expect(onEdit).toHaveBeenCalledWith(sid(120));
   });
 
-  it('excludes past sessions and today from the list', () => {
+  it('opens the bottom sheet from See more and lists every upcoming session with Edit', () => {
+    const onEdit = vi.fn();
+    render(<UpcomingSessions plan={makePlan()} todayLocalDate={TEST_TODAY} onEdit={onEdit} />);
+
+    const seeMore = screen.getByRole('button', { name: TEXT.upcomingSeeMore });
+    expect(seeMore.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(seeMore.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(seeMore);
+
+    const dialog = screen.getByRole('dialog', { name: TEXT.upcomingSheetTitle });
+    const items = within(dialog).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[0]?.textContent).toContain(formatFriendlyDate('2026-12-09'));
+    expect(items[0]?.textContent).toContain('Intervals');
+    expect(items[1]?.textContent).toContain('Long run');
+    expect(items[2]?.textContent).toContain('Long run');
+
+    const edit = within(items[1] as HTMLElement).getByRole('button', {
+      name: TEXT.upcomingEditAction,
+    });
+    fireEvent.click(edit);
+    expect(onEdit).toHaveBeenCalledWith(sid(121));
+    expect(screen.queryByRole('dialog', { name: TEXT.upcomingSheetTitle })).toBeNull();
+  });
+
+  it('excludes past sessions and today from the stack and the sheet', () => {
     render(<UpcomingSessions plan={makePlan()} todayLocalDate="2026-12-10" onEdit={vi.fn()} />);
 
     expect(screen.queryByText(formatFriendlyDate('2026-12-09'))).toBeNull();
     expect(screen.queryByText(formatFriendlyDate('2026-12-06'))).toBeNull();
     expect(screen.queryByText(formatFriendlyDate('2026-11-07'))).toBeNull();
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(1);
     expect(items[0]?.textContent).toContain(formatFriendlyDate('2026-12-13'));
     expect(items[0]?.textContent).toContain('Long run');
-    expect(items[1]?.textContent).toContain(formatFriendlyDate('2026-12-20'));
-    expect(items[1]?.textContent).toContain('Long run');
+
+    fireEvent.click(screen.getByRole('button', { name: TEXT.upcomingSeeMore }));
+    const dialog = screen.getByRole('dialog', { name: TEXT.upcomingSheetTitle });
+    const sheetItems = within(dialog).getAllByRole('listitem');
+    expect(sheetItems).toHaveLength(2);
+    expect(sheetItems[0]?.textContent).toContain('Long run');
+    expect(sheetItems[1]?.textContent).toContain('Long run');
   });
 
-  it('shows the distance line and renders values as text', () => {
+  it('shows the distance badge and renders values as text', () => {
     render(<UpcomingSessions plan={makePlan()} todayLocalDate={TEST_TODAY} onEdit={vi.fn()} />);
 
     const items = screen.getAllByRole('listitem');
     expect(items[0]?.textContent).toContain(
       formatUiText(TEXT.sessionDistance, { distance: '8 km' }),
     );
-    expect(items[1]?.textContent).toContain('Long run');
-    expect(items[1]?.textContent).toContain(formatFriendlyDate('2026-12-13'));
   });
 
   it('hides itself when there is no plan or no future session', () => {
@@ -71,7 +95,7 @@ describe('UpcomingSessions', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('keeps the layout fluid at 375 px', () => {
+  it('keeps the layout fluid at 375 px and every button at 44 px', () => {
     const { container } = render(
       <UpcomingSessions plan={makePlan()} todayLocalDate={TEST_TODAY} onEdit={vi.fn()} />,
     );

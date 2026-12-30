@@ -122,3 +122,19 @@ Base commit: `7aea0e4`
   **65/65**; typecheck **8/8**; eslint **0**; web build passed (**2753 modules**); Hallmark
   sloplint **0 FAIL / 0 REFLEX / 0 WARN across 36 changed production files**.
 - No push performed.
+
+## Dusk theme redesign — Home (2026-12-30, owner "revamp UI style like dusk hallmark theme, start from homepage")
+
+- Report: `docs/superpowers/plans/2026-12-30-dusk-home-redesign-report.md`; DR-146.
+- Tokens: Dusk light (bone wells) + dark (slate paper, periwinkle, apricot, dusk rose danger);
+  pill `Button`, display type treatment, smoked-glass tokens, PWA colors; Hallmark stamps updated
+  with theme/redesign/waivers (system fonts, Dusk rose danger, no hero photo in app scope).
+- Home: WeekStrip strip-of-nights; DaySchedule smoked-glass today ledger; WeekPlanSummary ruled
+  tally; Update-plan row; UpcomingSessions stacked card + See more bottom Sheet (all upcoming
+  sessions with Edit); ExpectedTimesCard goal block; SessionActualSummary; LastActivity;
+  AdviceCards; AdjustmentsSection; review cards moved below dashboard. Icons on all titles;
+  badges/gaps split context (kind, distance, template, targets, status, date, rule, delta).
+- Verification: root vitest 223 files / 3344 tests; typecheck 8 Done; lint 0; web build passed;
+  legacy phase-09/10/11 190/91/161 + phase-09 node pins 19/19; sloplint 0 FAIL/0 REFLEX/0 WARN
+  on 26 files (render tier unavailable).
+- Next: owner review; then Dusk composition for remaining screens.

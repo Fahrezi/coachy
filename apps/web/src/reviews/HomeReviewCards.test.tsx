@@ -213,7 +213,8 @@ describe('HomeReviewCards — pending cards and badge (REQ-F01-6)', () => {
     for (const link of container.querySelectorAll('a')) {
       expect(link.className).toMatch(/min-h-11|min-h-\[44px\]|min-h-\[2\.75rem\]/);
       for (const element of [link, ...link.querySelectorAll('*')]) {
-        expect(element.className ?? '').not.toMatch(/(?:min-|max-)?w-\[\d+px\]/);
+        const className = element.getAttribute('class') ?? '';
+        expect(className).not.toMatch(/\b(?:min-|max-)?w-\[/);
         expect(element.getAttribute('style')).toBeNull();
       }
     }
