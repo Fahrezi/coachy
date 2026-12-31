@@ -330,6 +330,6 @@ describe('F05 production build artifacts', () => {
     assert.ok(jsAssets().length >= 1, 'no built JS asset');
     assert.ok(cssAssets().length >= 1, 'no built CSS asset');
     assert.match(builtHtml, /<div[^>]*id=["']root["'][^>]*>/i);
-    assert.match(builtHtml, /<title>Running Coach<\/title>/);
+    assert.match(builtHtml, /<title>Coachy<\/title>/);
   });
 });

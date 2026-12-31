@@ -84,7 +84,7 @@ describe('route pages', () => {
     );
 
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toStrictEqual([
-      'Home',
+      'Welcome back',
     ]);
     await waitFor(() => {
       expect(document.body.textContent).toContain(TEXT.dashboard.noPlan);

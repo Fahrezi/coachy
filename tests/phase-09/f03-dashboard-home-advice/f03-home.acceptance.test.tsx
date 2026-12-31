@@ -516,7 +516,7 @@ describe('AC-F03-11 — existing Home behaviour is preserved', () => {
     await waitForMainText('Today', 'Home did not load');
 
     expect(h1s()).toHaveLength(1);
-    expect(h1s()[0]?.textContent ?? '').toMatch(/home/i);
+    expect(h1s()[0]?.textContent ?? '').toMatch(/welcome back/i);
     expect(mainText()).not.toMatch(/API: ok/);
     cleanup();
 

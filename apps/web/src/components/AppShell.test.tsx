@@ -57,7 +57,7 @@ describe('AppShell', () => {
     renderShell('/');
 
     const header = screen.getByRole('banner');
-    expect(within(header).getByText('Running Coach')).toBeTruthy();
+    expect(within(header).getByText('Coachy')).toBeTruthy();
     expect(within(header).queryAllByRole('link')).toHaveLength(0);
     const help = within(header).getByRole('button', { name: NAV.helpLabel });
     expect(help.getAttribute('aria-haspopup')).toBe('dialog');
@@ -161,7 +161,6 @@ describe('AppShell', () => {
     '/strength',
     '/fitness',
     '/reviews',
-    '/onboarding',
     '/activity/01J000000000000000000000A1',
   ])('leaves every bottom-nav tab inactive on non-tab path %s', (path) => {
     renderShell(path);
@@ -315,14 +314,14 @@ describe('AppShell', () => {
     expect(main.getAttribute('id')).toBe('main-content');
     expect(main.tabIndex).toBe(-1);
     await waitFor(() => {
-      expect(document.title).toBe('Home — Running Coach');
+      expect(document.title).toBe('Home — Coachy');
     });
 
     fireEvent.click(screen.getByRole('link', { name: 'Go to plan' }));
 
     await waitFor(() => {
       expect(screen.getByTestId('location').textContent).toBe('/plan');
-      expect(document.title).toBe('Plan — Running Coach');
+      expect(document.title).toBe('Plan — Coachy');
     });
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });

@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
 
 import type { TemplateIssue } from '../../../../packages/planner/src/index';
@@ -272,8 +273,9 @@ function WizardBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
-      <WizardStepIndicator current={step} />
+      <div className="sticky top-0 z-10 -mx-4 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 text-[var(--foreground)]">
+        <WizardStepIndicator current={step} />
+      </div>
 
       {step === 1 ? (
         <StepGoal
@@ -343,18 +345,33 @@ function WizardBody({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {step > 1 ? (
-          <Button variant="secondary" onClick={goBack} disabled={busy}>
-            {text.back}
-          </Button>
-        ) : null}
-        {step < 6 ? (
-          <Button onClick={() => void handleNext()} disabled={nextDisabled}>
-            {text.next}
-          </Button>
-        ) : null}
-        {busy ? <LoadingLine text={text.saving} /> : null}
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          {step > 1 ? (
+            <Button
+              variant="secondary"
+              onClick={goBack}
+              disabled={busy}
+              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+            >
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              <span>{text.back}</span>
+            </Button>
+          ) : null}
+        </div>
+        <div className="flex items-center gap-2">
+          {busy ? <LoadingLine text={text.saving} /> : null}
+          {step < 6 ? (
+            <Button
+              onClick={() => void handleNext()}
+              disabled={nextDisabled}
+              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+            >
+              <span>{text.next}</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          ) : null}
+        </div>
       </div>
     </div>
   );

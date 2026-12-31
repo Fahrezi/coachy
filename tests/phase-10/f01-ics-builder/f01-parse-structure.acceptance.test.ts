@@ -44,7 +44,7 @@ describe('AC-F01-1/AC-F01-2 — the export parses with ical.js as one VCALENDAR'
   });
 
   it('carries the contracted PRODID, VERSION, CALSCALE, METHOD and X-WR-TIMEZONE', () => {
-    expect(textValue(root, 'prodid')).toBe('-//Running Coach//Plan Export 1.0//EN');
+    expect(textValue(root, 'prodid')).toBe('-//Coachy//Plan Export 1.0//EN');
     expect(textValue(root, 'version')).toBe('2.0');
     expect(textValue(root, 'calscale')).toBe('GREGORIAN');
     expect(textValue(root, 'method')).toBe('PUBLISH');
@@ -52,8 +52,8 @@ describe('AC-F01-1/AC-F01-2 — the export parses with ical.js as one VCALENDAR'
     expect(root.hasProperty('x-wr-calname')).toBe(true);
   });
 
-  it('defaults X-WR-CALNAME to Running Coach and honours the calendarName input', () => {
-    expect(textValue(root, 'x-wr-calname')).toBe('Running Coach');
+  it('defaults X-WR-CALNAME to Coachy and honours the calendarName input', () => {
+    expect(textValue(root, 'x-wr-calname')).toBe('Coachy');
 
     const named = buildPlanIcs(inputFor(plan, { calendarName: 'Marathon Block' }));
     const namedRoot = parseCalendar(named.content);

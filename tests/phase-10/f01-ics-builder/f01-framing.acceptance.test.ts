@@ -161,7 +161,7 @@ describe('AC-F01-8 — hostile free text stays data', () => {
     expect(events).toHaveLength(sessions.length);
     expect(countLogicalLines(built.content, 'BEGIN:VEVENT')).toBe(sessions.length);
     expect(countLogicalLines(built.content, 'END:VEVENT')).toBe(sessions.length);
-    expect(textValue(root, 'x-wr-calname')).toBe('Running Coach');
+    expect(textValue(root, 'x-wr-calname')).toBe('Coachy');
 
     // The injected UID never becomes a UID, and no injected UID line exists.
     expect(built.uids).toEqual(sessions.map((entry) => `${entry.id}@coach-app.local`));

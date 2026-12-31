@@ -62,10 +62,10 @@ const MAX_DESCRIPTION_LENGTH = 1_000;
 const MAX_SUMMARY_LENGTH = 200;
 
 /** The default calendar name when `calendarName` is omitted. */
-const DEFAULT_CALENDAR_NAME = 'Running Coach';
+const DEFAULT_CALENDAR_NAME = 'Coachy';
 
 /** Fixed calendar metadata (DR-122 item 2). */
-const PRODID = '-//Running Coach//Plan Export 1.0//EN';
+const PRODID = '-//Coachy//Plan Export 1.0//EN';
 const VERSION = '2.0';
 const CALSCALE = 'GREGORIAN';
 const METHOD = 'PUBLISH';

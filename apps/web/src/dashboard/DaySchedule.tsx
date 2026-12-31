@@ -153,7 +153,10 @@ export function DaySchedule({
       {plan === null ? (
         <>
           <EmptyLine text={TEXT.dashboard.noPlan} />
-          <Button asChild variant="secondary" className="w-fit">
+          <Button
+            asChild
+            className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+          >
             <AppLink to="/onboarding">{TEXT.plan.onboardingLink}</AppLink>
           </Button>
         </>

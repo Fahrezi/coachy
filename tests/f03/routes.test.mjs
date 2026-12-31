@@ -8,7 +8,7 @@
  *    matching nav link carries `aria-current="page"`.
  *  - AC-F03-2: unknown paths render `Not found` and keep the nav.
  *  - AC-F03-3 / REQ-F03-6: exactly seven nav links, contract labels/hrefs/order,
- *    header with `Running Coach`, content wrapped in `<main>`.
+ *    header with `Coachy`, content wrapped in `<main>`.
  *  - AC-F03-4 / REQ-F03-7: exactly one `<h1>` per page, `<main>` present.
  *  - AC-F03-10: no console output during render.
  *
@@ -74,14 +74,14 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
     }
   });
 
-  it('REQ-F03-6: every page shows the Running Coach header with the nav outside <main>', () => {
+  it('REQ-F03-6: every page shows the Coachy header with the nav outside <main>', () => {
     for (const routePath of [...ROUTES.map((route) => route.path), NOT_FOUND.path]) {
       const facts = scenario(`route:${routePath}`);
       assert.equal(facts.headerCount, 1, `${routePath} must render exactly one <header>`);
       assert.match(
         facts.headerText.join(' '),
-        /Running Coach/,
-        `${routePath} header must name the app Running Coach`,
+        /Coachy/,
+        `${routePath} header must name the app Coachy`,
       );
       for (const link of facts.navLinks) {
         assert.equal(link.inMain, false, `${routePath} nav must not be nested inside <main>`);
@@ -92,7 +92,7 @@ describe('F03 routes, AppShell and render hygiene (AC-F03-1/2/3/4/10)', () => {
   it('REQ-F03-6: AppShell renders header, seven nav links and wraps children in exactly one <main>', () => {
     const facts = scenario('shell-direct');
     assert.equal(facts.headerCount, 1);
-    assert.match(facts.headerText.join(' '), /Running Coach/);
+    assert.match(facts.headerText.join(' '), /Coachy/);
     assert.deepEqual(
       facts.navLinks.map((link) => ({ label: link.text, href: link.href })),
       NAV_LINKS,

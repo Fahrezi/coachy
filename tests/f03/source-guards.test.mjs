@@ -74,10 +74,10 @@ describe('F03 index.html contract (REQ-F03-2, AC-F03-6)', () => {
     assert.match(meta[0], /initial-scale=1(\.0)?\b/i);
   });
 
-  it('has the exact title Running Coach', () => {
+  it('has the exact title Coachy', () => {
     const title = html.match(/<title>([\s\S]*?)<\/title>/i);
     assert.ok(title, '<title> is required');
-    assert.equal(title[1].trim(), 'Running Coach');
+    assert.equal(title[1].trim(), 'Coachy');
   });
 
   it('mounts the app into #root from a local module script', () => {

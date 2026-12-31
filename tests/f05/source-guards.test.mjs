@@ -178,7 +178,7 @@ describe('REQ-F05-5 index.html theme-color and shell metadata', () => {
     const viewport = html.match(/<meta[^>]*name=["']viewport["'][^>]*>/i);
     assert.ok(viewport, 'viewport meta is required');
     assert.match(viewport[0], /width=device-width/i);
-    assert.match(html, /<title>Running Coach<\/title>/);
+    assert.match(html, /<title>Coachy<\/title>/);
     assert.match(html, /<div[^>]*id=["']root["'][^>]*>/i);
   });
 

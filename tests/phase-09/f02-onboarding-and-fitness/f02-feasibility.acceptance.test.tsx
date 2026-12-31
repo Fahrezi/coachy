@@ -83,8 +83,9 @@ describe('AC-F02-4 — feasibility values come from the package oracle', () => {
     const feasibility = ownerFeasibility(WIZARD_NOW, APPENDIX_A_GOAL, APPENDIX_A_PROFILE);
     const tables = screen.getAllByRole('table');
     expect(tables.length).toBeGreaterThanOrEqual(1);
-    const table = tables[0];
-    const rows = within(table).getAllByRole('row');
+    const table = tables.find((node) => within(node).queryAllByRole('columnheader').length === 6);
+    expect(table).toBeDefined();
+    const rows = within(table as HTMLElement).getAllByRole('row');
     expect(rows.length).toBeGreaterThanOrEqual(1 + feasibility.bGoalTable.length);
 
     const tableText = table.textContent ?? '';

@@ -345,11 +345,11 @@ describe('buildPlanIcs — result contract and determinism (REQ-F01-1, REQ-F01-1
     const lines = physicalLines(result.content);
 
     expect(lines[0]).toBe('BEGIN:VCALENDAR');
-    expect(lines).toContain('PRODID:-//Running Coach//Plan Export 1.0//EN');
+    expect(lines).toContain('PRODID:-//Coachy//Plan Export 1.0//EN');
     expect(lines).toContain('VERSION:2.0');
     expect(lines).toContain('CALSCALE:GREGORIAN');
     expect(lines).toContain('METHOD:PUBLISH');
-    expect(lines).toContain('X-WR-CALNAME:Running Coach');
+    expect(lines).toContain('X-WR-CALNAME:Coachy');
     expect(lines).toContain('X-WR-TIMEZONE:Asia/Jakarta');
     expect(lines[lines.length - 1]).toBe('END:VCALENDAR');
     expect(result.content.endsWith('\r\n')).toBe(true);

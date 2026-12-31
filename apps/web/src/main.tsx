@@ -7,7 +7,7 @@ import './index.css';
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
-  throw new Error('Running Coach could not start: #root element is missing.');
+  throw new Error('Coachy could not start: #root element is missing.');
 }
 
 createRoot(rootElement).render(

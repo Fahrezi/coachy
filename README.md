@@ -1,6 +1,6 @@
-# Running Coach
+# Coachy
 
-Running Coach is a single-user training app for one runner, laid out as one workspace: a
+Coachy is a single-user training app for one runner, laid out as one workspace: a
 React + Vite + Tailwind PWA in `apps/web`, a Cloudflare Worker API in `apps/api`, six domain
 packages under `packages/*`, and `db/migrations` for the D1 schema notes. The web shell still
 routes Home, Plan, Reviews and Settings, the Home page calls `GET /api/health`, and the

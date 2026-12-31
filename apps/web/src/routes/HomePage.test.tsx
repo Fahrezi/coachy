@@ -81,7 +81,7 @@ describe('HomePage — pending review card mount (Phase 07 F01, DR-84)', () => {
       screen.getByText(formatReviewUi(REVIEW_UI_EN.homeCard.pendingBadge, { count: '1' })),
     ).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 }).map((node) => node.textContent)).toEqual([
-      'Home',
+      'Welcome back',
     ]);
   });
 
@@ -121,7 +121,7 @@ describe('HomePage — dashboard mount (F03, REQ-F03-6, AC-F03-11)', () => {
       screen.getByRole('link', { name: UI_TRANSLATION_EN.dashboard.activityLink }),
     ).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 }).map((node) => node.textContent)).toEqual([
-      'Home',
+      'Welcome back',
     ]);
     clearAppliedInSession();
   });

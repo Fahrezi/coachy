@@ -30,7 +30,7 @@ import {
 const SERVICES = makeServices(createFakeAdapter().adapter);
 
 const PRIMARY_ROUTES = [
-  ['/', 'Home'],
+  ['/', 'Welcome back'],
   ['/plan', 'Plan'],
   ['/trends', 'Trends'],
   ['/advice', 'Advice'],
@@ -88,7 +88,7 @@ const DELIVERED_F02_ROUTES: readonly (readonly [string, string, string])[] = [
   [
     '/onboarding',
     UI_TRANSLATION_EN.common.arrivesInFeature.onboarding,
-    UI_TRANSLATION_EN.onboarding.intro,
+    UI_TRANSLATION_EN.onboarding.goal.intro,
   ],
   ['/fitness', UI_TRANSLATION_EN.common.arrivesInFeature.fitness, UI_TRANSLATION_EN.fitness.intro],
 ];
@@ -136,6 +136,15 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
       expect(screen.getAllByRole('main')).toHaveLength(1);
       const main = screen.getByRole('main');
       expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      if (path === '/onboarding') {
+        expect(container.querySelectorAll('nav')).toHaveLength(0);
+        expect(
+          screen.getByRole('button', { name: UI_TRANSLATION_EN.common.backLabel }),
+        ).toBeTruthy();
+        expect(screen.getByText(UI_TRANSLATION_EN.nav.dashboard)).toBeTruthy();
+        cleanup();
+        continue;
+      }
       expect(container.querySelectorAll('nav a')).toHaveLength(3);
       expect(container.querySelectorAll('nav li')).toHaveLength(5);
       expect(navLinks().map((link) => link.textContent)).toEqual(NAV.map((item) => item.label));
@@ -147,6 +156,11 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
     stubHealthFetch();
     for (const [path] of ALL_ROUTES) {
       renderAt(path);
+      if (path === '/onboarding') {
+        expect(screen.queryByRole('navigation')).toBeNull();
+        cleanup();
+        continue;
+      }
       const current = Array.from(
         screen
           .getByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel })
@@ -176,9 +190,7 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
     expect(
       screen.getByRole('button', { name: UI_TRANSLATION_EN.nav.updatePlanLabel }),
     ).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: UI_TRANSLATION_EN.nav.moreLabel }),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: UI_TRANSLATION_EN.nav.moreLabel })).toBeTruthy();
     expect(screen.getByRole('banner').textContent).toContain(UI_TRANSLATION_EN.common.appName);
     expect(container.querySelectorAll('main')).toHaveLength(1);
   });
@@ -306,7 +318,7 @@ describe('AC-F01-2 — HomePage keeps one h1 and the pending-review card', () =>
     );
 
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
-      'Home',
+      'Welcome back',
     ]);
     await waitFor(() => {
       expect(screen.getByText(REVIEW_UI_EN.homeCard.empty)).toBeTruthy();

@@ -63,7 +63,7 @@ describe('REQ-F05-8 / AC-F05-6 no service worker registration in dev', () => {
   it('dev-served HTML keeps the shell contract (lang, viewport, title, #root, entry module)', () => {
     assert.match(devHtml, /<html[^>]*\blang=["']en["']/i);
     assert.match(devHtml, /<meta[^>]*name=["']viewport["'][^>]*>/i);
-    assert.match(devHtml, /<title>Running Coach<\/title>/);
+    assert.match(devHtml, /<title>Coachy<\/title>/);
     assert.match(devHtml, /<div[^>]*id=["']root["'][^>]*>/i);
     assert.match(devHtml, /<script[^>]*type=["']module["'][^>]*src=["'][^"']*src\/main\.tsx["']/i);
   });

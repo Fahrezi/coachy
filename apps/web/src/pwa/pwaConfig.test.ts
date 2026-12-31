@@ -27,7 +27,7 @@ function manifestStrings(value: unknown): string[] {
 
 describe('pwaManifest (REQ-F05-1, REQ-F05-4)', () => {
   it('carries the contract identity fields', () => {
-    expect(pwaManifest.name).toBe('Running Coach');
+    expect(pwaManifest.name).toBe('Coachy');
     expect(pwaManifest.short_name).toBe('Coach');
     expect(pwaManifest.start_url).toBe('/');
     expect(pwaManifest.scope).toBe('/');

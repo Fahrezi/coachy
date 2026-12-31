@@ -1,9 +1,13 @@
-import { Input } from '../components/ui/input';
-import { Button } from '../components/ui/button';
 import { useEffect, useRef, type ChangeEvent, type ReactElement } from 'react';
 
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Checkbox } from '../components/ui/checkbox';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import {
+  RESULT_DISTANCE_PRESETS,
   WEEKDAYS,
   emptyResultRow,
   toggleWeekday,
@@ -32,11 +36,8 @@ export interface ProfileEditorProps {
   readonly errors?: readonly ProfileError[];
 }
 
-const INPUT_CLASS =
-  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-3 text-base';
-const LABEL_CLASS = 'text-base font-medium text-[var(--foreground)]';
-const SECONDARY_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60';
+const SELECT_CLASS =
+  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--destructive)]';
 
 function errorTemplate(code: ProfileErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.fitness.errors;
@@ -91,6 +92,14 @@ export function ProfileErrorList({
   );
 }
 
+function FieldError({ message }: { readonly message: string | null }): ReactElement | null {
+  if (message === null) {
+    return null;
+  }
+
+  return <p className="text-sm font-medium text-[var(--danger)]">{message}</p>;
+}
+
 export function ProfileEditor({
   idPrefix,
   values,
@@ -116,12 +125,27 @@ export function ProfileEditor({
   function hasError(code: ProfileErrorCode, index?: number): boolean {
     return errors.some(
       (error) =>
-        error.code === code && (index === undefined || error.index === undefined || error.index === index),
+        error.code === code &&
+        (index === undefined || error.index === undefined || error.index === index),
     );
   }
 
   function fieldDescribedBy(invalid: boolean): string | undefined {
     return invalid && errors.length > 0 ? errorListId : undefined;
+  }
+
+  function errorMessage(codes: readonly ProfileErrorCode[], index?: number): string | null {
+    const match = errors.find(
+      (error) =>
+        codes.includes(error.code) &&
+        (index === undefined || error.index === undefined || error.index === index),
+    );
+
+    if (match === undefined) {
+      return null;
+    }
+
+    return formatUiText(errorTemplate(match.code), { index: String((match.index ?? 0) + 1) });
   }
 
   function resultRowInvalid(index: number): boolean {
@@ -153,112 +177,174 @@ export function ProfileEditor({
     });
   }
 
+  const longestRunInvalid = hasError('longestRun');
+  const weeklyKmInvalid = hasError('weeklyKm');
+  const experienceInvalid = hasError('experience');
+  const injuryInvalid = hasError('injury');
+  const heartRateInvalid = hasError('heartRate');
+  const ageInvalid = hasError('age');
+  const daysInvalid = hasError('days');
+
   return (
     <div ref={containerRef} className="flex flex-col gap-4">
       {showFitness ? (
         <>
-          <section className="flex flex-col gap-2">
-            <h3 className="text-base font-semibold text-[var(--foreground)]">
-              {text.fitness.resultsHeading}
-            </h3>
-            <p className="text-sm text-[var(--muted-foreground)]">{text.fitness.resultsHint}</p>
-            {values.results.map((row, index) => (
-              <fieldset
-                key={index}
-                className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3"
-              >
-                <legend className="px-1 text-sm font-semibold text-[var(--foreground)]">
-                  {formatUiText(text.fitness.resultNumber, { index: String(index + 1) })}
-                </legend>
-                <label htmlFor={`${idPrefix}-result-${index}-distance`} className={LABEL_CLASS}>
-                  {text.fitness.resultDistanceLabel}
-                </label>
-                <Input
-                  id={`${idPrefix}-result-${index}-distance`}
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="any"
-                  disabled={disabled}
-                  aria-invalid={resultRowInvalid(index) || undefined}
-                  aria-describedby={fieldDescribedBy(resultRowInvalid(index))}
-                  value={row.distance}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    updateResult(index, { distance: event.target.value })
-                  }
-                  className={INPUT_CLASS}
-                />
-                <label htmlFor={`${idPrefix}-result-${index}-time`} className={LABEL_CLASS}>
-                  {text.fitness.resultTimeLabel}
-                </label>
-                <Input
-                  id={`${idPrefix}-result-${index}-time`}
-                  type="time"
-                  step={1}
-                  disabled={disabled}
-                  aria-invalid={resultRowInvalid(index) || undefined}
-                  aria-describedby={fieldDescribedBy(resultRowInvalid(index))}
-                  value={row.time}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    updateResult(index, { time: event.target.value })
-                  }
-                  className={INPUT_CLASS}
-                />
-                <label htmlFor={`${idPrefix}-result-${index}-date`} className={LABEL_CLASS}>
-                  {text.fitness.resultDateLabel}
-                </label>
-                <Input
-                  id={`${idPrefix}-result-${index}-date`}
-                  type="date"
-                  disabled={disabled}
-                  aria-invalid={resultRowInvalid(index) || undefined}
-                  aria-describedby={fieldDescribedBy(resultRowInvalid(index))}
-                  value={row.date}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    updateResult(index, { date: event.target.value })
-                  }
-                  className={INPUT_CLASS}
-                />
-                <label className="flex min-h-11 items-center gap-2 text-base text-[var(--foreground)]">
-                  <input
-                    type="checkbox"
-                    checked={row.allOut}
-                    disabled={disabled}
-                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                      updateResult(index, { allOut: event.target.checked })
-                    }
-                    className="min-h-11 min-w-11"
-                  />
-                  <span>{text.fitness.resultAllOutLabel}</span>
-                </label>
-                <div>
-                  <Button
-                    type="button"
-                    disabled={disabled || values.results.length <= 1}
-                    onClick={() => removeResult(index)}
-                    className={SECONDARY_BUTTON_CLASS}
-                  >
-                    {formatUiText(text.fitness.removeResult, { index: String(index + 1) })}
-                  </Button>
-                </div>
-              </fieldset>
-            ))}
-            <div>
-              <Button
-                type="button"
-                disabled={disabled}
-                onClick={addResult}
-                className={SECONDARY_BUTTON_CLASS}
-              >
-                {text.fitness.addResult}
-              </Button>
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-lg font-semibold tracking-[var(--tracking-display)] text-[var(--foreground)]">
+                {text.fitness.resultsHeading}
+              </h3>
+              <p className="text-sm text-[var(--muted-foreground)]">{text.fitness.resultsHint}</p>
             </div>
+            {values.results.map((row, index) => {
+              const distanceInvalid =
+                hasError('resultsRequired') || hasError('resultDistance', index);
+              const timeInvalid = hasError('resultTime', index);
+              const dateInvalid = hasError('resultDate', index);
+              const rowInvalid = resultRowInvalid(index);
+
+              return (
+                <Card key={index} className="flex flex-col overflow-hidden">
+                  <CardHeader className="pb-3">
+                    <CardTitle>
+                      {formatUiText(text.fitness.resultNumber, { index: String(index + 1) })}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor={`${idPrefix}-result-${index}-distance`}>
+                        {text.fitness.resultDistanceLabel}
+                      </Label>
+                      <select
+                        id={`${idPrefix}-result-${index}-distance`}
+                        disabled={disabled}
+                        aria-invalid={distanceInvalid || undefined}
+                        aria-describedby={fieldDescribedBy(rowInvalid)}
+                        value={row.distancePreset}
+                        onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+                          const preset = event.target.value;
+                          updateResult(index, {
+                            distancePreset: preset,
+                            distance: preset === 'custom' ? '' : preset,
+                          });
+                        }}
+                        className={SELECT_CLASS}
+                      >
+                        <option value="">{text.fitness.resultDistanceOptions.placeholder}</option>
+                        {RESULT_DISTANCE_PRESETS.map((preset) => (
+                          <option key={preset.value} value={preset.value}>
+                            {text.fitness.resultDistanceOptions[preset.key]}
+                          </option>
+                        ))}
+                        <option value="custom">{text.fitness.resultDistanceOptions.custom}</option>
+                      </select>
+                      <FieldError
+                        message={errorMessage(['resultsRequired', 'resultDistance'], index) ?? null}
+                      />
+                    </div>
+                    {row.distancePreset === 'custom' ? (
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor={`${idPrefix}-result-${index}-custom-distance`}>
+                          {text.fitness.resultCustomDistanceLabel}
+                        </Label>
+                        <Input
+                          id={`${idPrefix}-result-${index}-custom-distance`}
+                          type="number"
+                          inputMode="decimal"
+                          min="0"
+                          step="any"
+                          disabled={disabled}
+                          placeholder={text.fitness.resultCustomPlaceholder}
+                          aria-invalid={distanceInvalid || undefined}
+                          aria-describedby={fieldDescribedBy(rowInvalid)}
+                          value={row.distance}
+                          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                            updateResult(index, { distance: event.target.value })
+                          }
+                        />
+                        <FieldError message={errorMessage(['resultDistance'], index)} />
+                      </div>
+                    ) : null}
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor={`${idPrefix}-result-${index}-time`}>
+                        {text.fitness.resultTimeLabel}
+                      </Label>
+                      <Input
+                        id={`${idPrefix}-result-${index}-time`}
+                        type="time"
+                        step={1}
+                        disabled={disabled}
+                        aria-invalid={timeInvalid || undefined}
+                        aria-describedby={fieldDescribedBy(rowInvalid)}
+                        value={row.time}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                          updateResult(index, { time: event.target.value })
+                        }
+                      />
+                      <FieldError message={errorMessage(['resultTime'], index)} />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor={`${idPrefix}-result-${index}-date`}>
+                        {text.fitness.resultDateLabel}
+                      </Label>
+                      <Input
+                        id={`${idPrefix}-result-${index}-date`}
+                        type="date"
+                        disabled={disabled}
+                        aria-invalid={dateInvalid || undefined}
+                        aria-describedby={fieldDescribedBy(rowInvalid)}
+                        value={row.date}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                          updateResult(index, { date: event.target.value })
+                        }
+                      />
+                      <FieldError message={errorMessage(['resultDate'], index)} />
+                    </div>
+                    <div className="flex min-h-11 items-center gap-2">
+                      <Checkbox
+                        id={`${idPrefix}-result-${index}-all-out`}
+                        checked={row.allOut}
+                        disabled={disabled}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                          updateResult(index, { allOut: event.target.checked })
+                        }
+                      />
+                      <Label
+                        htmlFor={`${idPrefix}-result-${index}-all-out`}
+                        className="cursor-pointer text-base font-normal"
+                      >
+                        {text.fitness.resultAllOutLabel}
+                      </Label>
+                    </div>
+                    <div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={disabled || values.results.length <= 1}
+                        onClick={() => removeResult(index)}
+                      >
+                        {formatUiText(text.fitness.removeResult, {
+                          index: String(index + 1),
+                        })}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={disabled}
+              onClick={addResult}
+              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+            >
+              {text.fitness.addResult}
+            </Button>
           </section>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${idPrefix}-longest-run`} className={LABEL_CLASS}>
-              {text.fitness.longestRunLabel}
-            </label>
+            <Label htmlFor={`${idPrefix}-longest-run`}>{text.fitness.longestRunLabel}</Label>
             <Input
               id={`${idPrefix}-longest-run`}
               type="number"
@@ -266,18 +352,17 @@ export function ProfileEditor({
               min="0"
               step="any"
               disabled={disabled}
-              aria-invalid={hasError('longestRun') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('longestRun'))}
+              placeholder={text.fitness.placeholders.longestRun}
+              aria-invalid={longestRunInvalid || undefined}
+              aria-describedby={fieldDescribedBy(longestRunInvalid)}
               value={values.longestRecentRunKm}
               onChange={(event) => onChange({ ...values, longestRecentRunKm: event.target.value })}
-              className={INPUT_CLASS}
             />
+            <FieldError message={errorMessage(['longestRun'])} />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${idPrefix}-weekly-km`} className={LABEL_CLASS}>
-              {text.fitness.weeklyKmLabel}
-            </label>
+            <Label htmlFor={`${idPrefix}-weekly-km`}>{text.fitness.weeklyKmLabel}</Label>
             <Input
               id={`${idPrefix}-weekly-km`}
               type="number"
@@ -285,34 +370,19 @@ export function ProfileEditor({
               min="0"
               step="any"
               disabled={disabled}
-              aria-invalid={hasError('weeklyKm') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('weeklyKm'))}
+              placeholder={text.fitness.placeholders.weeklyKm}
+              aria-invalid={weeklyKmInvalid || undefined}
+              aria-describedby={fieldDescribedBy(weeklyKmInvalid)}
               value={values.avgWeeklyKm4w}
               onChange={(event) => onChange({ ...values, avgWeeklyKm4w: event.target.value })}
-              className={INPUT_CLASS}
             />
+            <FieldError message={errorMessage(['weeklyKm'])} />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${idPrefix}-experience-years`} className={LABEL_CLASS}>
-              {text.fitness.experienceYearsLabel}
-            </label>
-            <Input
-              id={`${idPrefix}-experience-years`}
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="1"
-              disabled={disabled}
-              aria-invalid={hasError('experience') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('experience'))}
-              value={values.experienceYears}
-              onChange={(event) => onChange({ ...values, experienceYears: event.target.value })}
-              className={INPUT_CLASS}
-            />
-            <label htmlFor={`${idPrefix}-experience-months`} className={LABEL_CLASS}>
+            <Label htmlFor={`${idPrefix}-experience-months`}>
               {text.fitness.experienceMonthsLabel}
-            </label>
+            </Label>
             <Input
               id={`${idPrefix}-experience-months`}
               type="number"
@@ -320,23 +390,22 @@ export function ProfileEditor({
               min="0"
               step="1"
               disabled={disabled}
-              aria-invalid={hasError('experience') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('experience'))}
+              placeholder={text.fitness.placeholders.experienceMonths}
+              aria-invalid={experienceInvalid || undefined}
+              aria-describedby={fieldDescribedBy(experienceInvalid)}
               value={values.experienceMonths}
               onChange={(event) => onChange({ ...values, experienceMonths: event.target.value })}
-              className={INPUT_CLASS}
             />
+            <FieldError message={errorMessage(['experience'])} />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${idPrefix}-injury`} className={LABEL_CLASS}>
-              {text.fitness.injuryLabel}
-            </label>
+            <Label htmlFor={`${idPrefix}-injury`}>{text.fitness.injuryLabel}</Label>
             <select
               id={`${idPrefix}-injury`}
               disabled={disabled}
-              aria-invalid={hasError('injury') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('injury'))}
+              aria-invalid={injuryInvalid || undefined}
+              aria-describedby={fieldDescribedBy(injuryInvalid)}
               value={values.injuryHistory}
               onChange={(event) =>
                 onChange({
@@ -344,125 +413,144 @@ export function ProfileEditor({
                   injuryHistory: event.target.value as ProfileFormValues['injuryHistory'],
                 })
               }
-              className={INPUT_CLASS}
+              className={SELECT_CLASS}
             >
               <option value="">{text.fitness.injuryOptions.placeholder}</option>
               <option value="none">{text.fitness.injuryOptions.none}</option>
               <option value="minor">{text.fitness.injuryOptions.minor}</option>
               <option value="recurring">{text.fitness.injuryOptions.recurring}</option>
             </select>
+            <FieldError message={errorMessage(['injury'])} />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${idPrefix}-resting-hr`} className={LABEL_CLASS}>
-              {text.fitness.restingHrLabel}
-            </label>
-            <Input
-              id={`${idPrefix}-resting-hr`}
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="1"
-              disabled={disabled}
-              aria-invalid={hasError('heartRate') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('heartRate'))}
-              value={values.restingHr}
-              onChange={(event) => onChange({ ...values, restingHr: event.target.value })}
-              className={INPUT_CLASS}
-            />
-            <label htmlFor={`${idPrefix}-max-hr`} className={LABEL_CLASS}>
-              {text.fitness.maxHrLabel}
-            </label>
-            <Input
-              id={`${idPrefix}-max-hr`}
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="1"
-              disabled={disabled}
-              aria-invalid={hasError('heartRate') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('heartRate'))}
-              value={values.maxHr}
-              onChange={(event) => onChange({ ...values, maxHr: event.target.value })}
-              className={INPUT_CLASS}
-            />
-            <label htmlFor={`${idPrefix}-age`} className={LABEL_CLASS}>
-              {text.fitness.ageLabel}
-            </label>
-            <Input
-              id={`${idPrefix}-age`}
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="1"
-              disabled={disabled}
-              aria-invalid={hasError('age') || undefined}
-              aria-describedby={fieldDescribedBy(hasError('age'))}
-              value={values.age}
-              onChange={(event) => onChange({ ...values, age: event.target.value })}
-              className={INPUT_CLASS}
-            />
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={`${idPrefix}-resting-hr`}>{text.fitness.restingHrLabel}</Label>
+              <Input
+                id={`${idPrefix}-resting-hr`}
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                disabled={disabled}
+                placeholder={text.fitness.placeholders.restingHr}
+                aria-invalid={heartRateInvalid || undefined}
+                aria-describedby={fieldDescribedBy(heartRateInvalid)}
+                value={values.restingHr}
+                onChange={(event) => onChange({ ...values, restingHr: event.target.value })}
+              />
+              <FieldError message={errorMessage(['heartRate'])} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={`${idPrefix}-max-hr`}>{text.fitness.maxHrLabel}</Label>
+              <Input
+                id={`${idPrefix}-max-hr`}
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                disabled={disabled}
+                placeholder={text.fitness.placeholders.maxHr}
+                aria-invalid={heartRateInvalid || undefined}
+                aria-describedby={fieldDescribedBy(heartRateInvalid)}
+                value={values.maxHr}
+                onChange={(event) => onChange({ ...values, maxHr: event.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={`${idPrefix}-age`}>{text.fitness.ageLabel}</Label>
+              <Input
+                id={`${idPrefix}-age`}
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                disabled={disabled}
+                placeholder={text.fitness.placeholders.age}
+                aria-invalid={ageInvalid || undefined}
+                aria-describedby={fieldDescribedBy(ageInvalid)}
+                value={values.age}
+                onChange={(event) => onChange({ ...values, age: event.target.value })}
+              />
+              <FieldError message={errorMessage(['age'])} />
+            </div>
           </div>
         </>
       ) : null}
 
       {showAvailability ? (
         <section className="flex flex-col gap-3">
-          <h3 className="text-base font-semibold text-[var(--foreground)]">
-            {text.availability.heading}
-          </h3>
           <p className="text-sm text-[var(--muted-foreground)]">{text.availability.intro}</p>
           <fieldset className="flex flex-col gap-2">
-            <legend className={LABEL_CLASS}>{text.availability.runDaysLegend}</legend>
-            {WEEKDAYS.map((day) => (
-              <label
-                key={`run-${day}`}
-                className="flex min-h-11 items-center gap-2 text-base text-[var(--foreground)]"
-              >
-                <input
-                  type="checkbox"
-                  checked={values.runDays.includes(day)}
-                  disabled={disabled}
-                  aria-invalid={hasError('days') || undefined}
-                  aria-describedby={fieldDescribedBy(hasError('days'))}
-                  onChange={() =>
-                    onChange({ ...values, runDays: toggleWeekday(values.runDays, day) })
-                  }
-                  className="min-h-11 min-w-11"
-                />
-                <span>{text.availability.weekdays[day]}</span>
-              </label>
-            ))}
+            <legend className="mb-1 text-base font-semibold text-[var(--foreground)]">
+              {text.availability.runDaysLegend}
+            </legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {WEEKDAYS.map((day) => (
+                <div
+                  key={`run-${day}`}
+                  className="flex min-h-11 items-center gap-2 rounded-md border border-[var(--input)] bg-[var(--card)] px-3"
+                >
+                  <Checkbox
+                    id={`${idPrefix}-run-${day}`}
+                    name={`${idPrefix}-run-${day}`}
+                    checked={values.runDays.includes(day)}
+                    disabled={disabled}
+                    aria-invalid={daysInvalid || undefined}
+                    aria-describedby={fieldDescribedBy(daysInvalid)}
+                    onChange={() =>
+                      onChange({ ...values, runDays: toggleWeekday(values.runDays, day) })
+                    }
+                  />
+                  <Label
+                    htmlFor={`${idPrefix}-run-${day}`}
+                    className="flex-1 cursor-pointer py-2 text-base font-normal"
+                  >
+                    {text.availability.weekdays[day]}
+                  </Label>
+                </div>
+              ))}
+            </div>
+            <FieldError message={errorMessage(['days'])} />
           </fieldset>
-          <p className="text-base text-[var(--foreground)]">
+          <p className="text-base font-medium text-[var(--foreground)]">
             {formatUiText(text.availability.runsPerWeek, {
               count: String(values.runDays.length),
             })}
           </p>
           <fieldset className="flex flex-col gap-2">
-            <legend className={LABEL_CLASS}>{text.availability.strengthDaysLegend}</legend>
-            {WEEKDAYS.map((day) => (
-              <label
-                key={`strength-${day}`}
-                className="flex min-h-11 items-center gap-2 text-base text-[var(--foreground)]"
-              >
-                <input
-                  type="checkbox"
-                  checked={values.strengthDays.includes(day)}
-                  disabled={disabled}
-                  aria-invalid={hasError('days') || undefined}
-                  aria-describedby={fieldDescribedBy(hasError('days'))}
-                  onChange={() =>
-                    onChange({
-                      ...values,
-                      strengthDays: toggleWeekday(values.strengthDays, day),
-                    })
-                  }
-                  className="min-h-11 min-w-11"
-                />
-                <span>{text.availability.weekdays[day]}</span>
-              </label>
-            ))}
+            <legend className="mb-1 text-base font-semibold text-[var(--foreground)]">
+              {text.availability.strengthDaysLegend}
+            </legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {WEEKDAYS.map((day) => (
+                <div
+                  key={`strength-${day}`}
+                  className="flex min-h-11 items-center gap-2 rounded-md border border-[var(--input)] bg-[var(--card)] px-3"
+                >
+                  <Checkbox
+                    id={`${idPrefix}-strength-${day}`}
+                    name={`${idPrefix}-strength-${day}`}
+                    checked={values.strengthDays.includes(day)}
+                    disabled={disabled}
+                    aria-invalid={daysInvalid || undefined}
+                    aria-describedby={fieldDescribedBy(daysInvalid)}
+                    onChange={() =>
+                      onChange({
+                        ...values,
+                        strengthDays: toggleWeekday(values.strengthDays, day),
+                      })
+                    }
+                  />
+                  <Label
+                    htmlFor={`${idPrefix}-strength-${day}`}
+                    className="flex-1 cursor-pointer py-2 text-base font-normal"
+                  >
+                    {text.availability.weekdays[day]}
+                  </Label>
+                </div>
+              ))}
+            </div>
           </fieldset>
         </section>
       ) : null}

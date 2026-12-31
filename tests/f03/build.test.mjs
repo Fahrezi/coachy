@@ -55,7 +55,7 @@ describe('F03 build output (AC-F03-5/6)', () => {
     assert.match(viewport[0], /initial-scale=1(\.0)?\b/i);
     const title = builtHtml.match(/<title>([\s\S]*?)<\/title>/i);
     assert.ok(title, 'built HTML must keep the title');
-    assert.equal(title[1].trim(), 'Running Coach');
+    assert.equal(title[1].trim(), 'Coachy');
     assert.match(builtHtml, /<div[^>]*id=["']root["'][^>]*>/i);
     const scriptTags = [...builtHtml.matchAll(/<script[^>]*>/gi)].map((match) => match[0]);
     assert.ok(scriptTags.length >= 1, 'built HTML must load a JS entry script');

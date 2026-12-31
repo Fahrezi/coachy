@@ -40,7 +40,7 @@ export const APP_ORIGIN = 'https://example.test';
 
 /** Exact manifest values fixed by REQ-F05-1 / plan.md §PWA contract. */
 export const MANIFEST_CONTRACT = {
-  name: 'Running Coach',
+  name: 'Coachy',
   short_name: 'Coach',
   start_url: '/',
   scope: '/',

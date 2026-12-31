@@ -1,13 +1,13 @@
-import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import type { ReactElement } from 'react';
 
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { GOAL_DISTANCE_PRESETS, type GoalErrorCode, type GoalFormValues } from './goalForm';
 
-const INPUT_CLASS =
-  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-3 text-base';
-const LABEL_CLASS = 'text-base font-medium text-[var(--foreground)]';
+const SELECT_CLASS =
+  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--destructive)]';
 
 function goalErrorText(code: GoalErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.goal.errors;
@@ -47,13 +47,13 @@ export function StepGoal({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.goal.heading}</h2>
-      <p className="text-base text-[var(--muted-foreground)]">{text.goal.intro}</p>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.goal.heading}</h2>
+        <p className="text-base text-[var(--muted-foreground)]">{text.goal.intro}</p>
+      </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="onboarding-goal-distance" className={LABEL_CLASS}>
-          {text.goal.distanceLabel}
-        </label>
+        <Label htmlFor="onboarding-goal-distance">{text.goal.distanceLabel}</Label>
         <select
           id="onboarding-goal-distance"
           disabled={disabled}
@@ -64,7 +64,7 @@ export function StepGoal({
               distancePreset: event.target.value as GoalFormValues['distancePreset'],
             })
           }
-          className={INPUT_CLASS}
+          className={SELECT_CLASS}
         >
           <option value="">{text.goal.distanceOptions.placeholder}</option>
           {GOAL_DISTANCE_PRESETS.map((preset) => (
@@ -78,9 +78,7 @@ export function StepGoal({
 
       {values.distancePreset === 'custom' ? (
         <div className="flex flex-col gap-2">
-          <label htmlFor="onboarding-goal-custom-distance" className={LABEL_CLASS}>
-            {text.goal.customDistanceLabel}
-          </label>
+          <Label htmlFor="onboarding-goal-custom-distance">{text.goal.customDistanceLabel}</Label>
           <Input
             id="onboarding-goal-custom-distance"
             type="number"
@@ -88,17 +86,15 @@ export function StepGoal({
             min="0"
             step="any"
             disabled={disabled}
+            placeholder={text.goal.customDistancePlaceholder}
             value={values.customDistance}
             onChange={(event) => onChange({ ...values, customDistance: event.target.value })}
-            className={INPUT_CLASS}
           />
         </div>
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="onboarding-goal-time" className={LABEL_CLASS}>
-          {text.goal.timeLabel}
-        </label>
+        <Label htmlFor="onboarding-goal-time">{text.goal.timeLabel}</Label>
         <Input
           id="onboarding-goal-time"
           type="time"
@@ -107,7 +103,6 @@ export function StepGoal({
           value={values.time}
           aria-describedby="onboarding-goal-time-hint"
           onChange={(event) => onChange({ ...values, time: event.target.value })}
-          className={INPUT_CLASS}
         />
         <p id="onboarding-goal-time-hint" className="text-sm text-[var(--muted-foreground)]">
           {text.goal.timeHint}
@@ -115,23 +110,18 @@ export function StepGoal({
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="onboarding-goal-race-date" className={LABEL_CLASS}>
-          {text.goal.raceDateLabel}
-        </label>
+        <Label htmlFor="onboarding-goal-race-date">{text.goal.raceDateLabel}</Label>
         <Input
           id="onboarding-goal-race-date"
           type="date"
           disabled={disabled}
           value={values.raceDate}
           onChange={(event) => onChange({ ...values, raceDate: event.target.value })}
-          className={INPUT_CLASS}
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="onboarding-goal-b-goal" className={LABEL_CLASS}>
-          {text.goal.bGoalLabel}
-        </label>
+        <Label htmlFor="onboarding-goal-b-goal">{text.goal.bGoalLabel}</Label>
         <Input
           id="onboarding-goal-b-goal"
           type="time"
@@ -140,7 +130,6 @@ export function StepGoal({
           value={values.bGoalTime}
           aria-describedby="onboarding-goal-b-goal-hint"
           onChange={(event) => onChange({ ...values, bGoalTime: event.target.value })}
-          className={INPUT_CLASS}
         />
         <p id="onboarding-goal-b-goal-hint" className="text-sm text-[var(--muted-foreground)]">
           {text.goal.bGoalPlaceholder}
@@ -158,9 +147,10 @@ export function StepGoal({
       <div className="flex flex-col gap-2">
         <Button
           type="button"
+          variant="secondary"
           onClick={onLoadDemo}
           disabled={disabled}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium disabled:opacity-60"
+          className="w-full"
         >
           {text.loadDemo}
         </Button>

@@ -1,14 +1,27 @@
-import { Button } from '../components/ui/button';
+import { AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { useDistanceUnits } from '../app/services';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../components/ui/table';
 import type { FeasibilityView, FeasibilityWarningCode } from './derivations';
 import { formatDistanceKm, formatNumber, formatPace, type DistanceUnits } from '../ui/formatters';
 import { formatTimeDisplay } from '../fitness/profileForm';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 
-const SECONDARY_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 text-sm font-medium';
+const TONE_CLASS = {
+  realistic: 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success)]',
+  ambitious: 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning)]',
+  unlikely: 'border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger)]',
+} as const;
 
 function distanceLabel(distance_m: number, units: DistanceUnits): string {
   const labels = UI_TRANSLATION_EN.onboarding.feasibility;
@@ -66,8 +79,10 @@ export function StepFeasibility({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.heading}</h2>
-      <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.heading}</h2>
+        <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
+      </div>
 
       {view === null ? (
         <div className="flex flex-col gap-2">
@@ -75,69 +90,161 @@ export function StepFeasibility({
             {failure === 'noBaseline' ? text.errorNoBaseline : text.errorInvalid}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={onBackToGoal} className={SECONDARY_BUTTON_CLASS}>
+            <Button type="button" variant="secondary" onClick={onBackToGoal}>
               {text.backToGoal}
             </Button>
-            <Button type="button" onClick={onBackToFitness} className={SECONDARY_BUTTON_CLASS}>
+            <Button type="button" variant="secondary" onClick={onBackToFitness}>
               {text.backToFitness}
             </Button>
           </div>
         </div>
       ) : (
         <>
-          <dl className="flex flex-col gap-1 text-base">
-            <dt className="font-medium text-[var(--foreground)]">{text.currentVdot}</dt>{' '}
-            <dd className="text-[var(--foreground)]">{formatNumber(view.baseline.vdot, 1)}</dd>{' '}
-            <dt className="font-medium text-[var(--foreground)]">{text.confidenceLabel}</dt>{' '}
-            <dd className="text-[var(--foreground)]">
-              {view.baseline.confidence === 'measured'
-                ? text.confidenceMeasured
-                : text.confidenceStale}
-            </dd>{' '}
-            <dt className="font-medium text-[var(--foreground)]">{text.easyRangeLabel}</dt>{' '}
-            <dd className="text-[var(--foreground)]">
-              {formatUiText(text.easyRangeValue, {
-                slow: formatPace(view.paces.easySlow),
-                fast: formatPace(view.paces.easyFast),
-              })}
-            </dd>{' '}
-            <dt className="font-medium text-[var(--foreground)]">{text.goalVdotLabel}</dt>{' '}
-            <dd className="text-[var(--foreground)]">
-              {formatNumber(view.feasibility.goalVdot, 1)}
-            </dd>{' '}
-            <dt className="font-medium text-[var(--foreground)]">{text.neededGainLabel}</dt>{' '}
-            <dd className="text-[var(--foreground)]">
-              {formatNumber(view.feasibility.neededGain, 2)}
-            </dd>{' '}
-            <dt className="font-medium text-[var(--foreground)]">{text.neededRateLabel}</dt>{' '}
-            <dd className="text-[var(--foreground)]">
-              {formatNumber(view.feasibility.neededRate, 2)} {text.neededRateUnit}
-            </dd>{' '}
-            <dt className="font-medium text-[var(--foreground)]">{text.labelLabel}</dt>{' '}
-            <dd className="flex items-center gap-2 text-[var(--foreground)]">
-              <span aria-hidden="true">{text.labelIcons[view.feasibility.label]}</span>
-              <span>{text.labels[view.feasibility.label]}</span>
-            </dd>
-          </dl>
+          <table className="w-full border-collapse text-left text-base">
+            <caption className="sr-only">{text.heading}</caption>
+            <tbody>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.currentVdot}
+                </th>
+                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                  {formatNumber(view.baseline.vdot, 1)}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.confidenceLabel}
+                </th>
+                <td className="py-1.5 align-top">
+                  <Badge
+                    variant="outline"
+                    className={
+                      view.baseline.confidence === 'measured'
+                        ? TONE_CLASS.realistic
+                        : TONE_CLASS.ambitious
+                    }
+                  >
+                    {view.baseline.confidence === 'measured' ? (
+                      <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    ) : (
+                      <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    {view.baseline.confidence === 'measured'
+                      ? text.confidenceMeasured
+                      : text.confidenceStale}
+                  </Badge>
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.easyRangeLabel}
+                </th>
+                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                  {formatUiText(text.easyRangeValue, {
+                    slow: formatPace(view.paces.easySlow),
+                    fast: formatPace(view.paces.easyFast),
+                  })}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.goalVdotLabel}
+                </th>
+                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                  {formatNumber(view.feasibility.goalVdot, 1)}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.neededGainLabel}
+                </th>
+                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                  {formatNumber(view.feasibility.neededGain, 2)}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.neededRateLabel}
+                </th>
+                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                  {formatNumber(view.feasibility.neededRate, 2)} {text.neededRateUnit}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                >
+                  {text.labelLabel}
+                </th>
+                <td className="py-1.5 align-top">
+                  <Badge variant="outline" className={TONE_CLASS[view.feasibility.label]}>
+                    {view.feasibility.label === 'realistic' ? (
+                      <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    ) : view.feasibility.label === 'ambitious' ? (
+                      <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
+                    ) : (
+                      <TrendingUp aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    {text.labels[view.feasibility.label]}
+                  </Badge>
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
           <section className="flex flex-col gap-2">
             <h3 className="text-base font-semibold text-[var(--foreground)]">
               {text.predictedHeading}
             </h3>
-            <ul className="flex flex-col gap-1 text-base text-[var(--foreground)]">
-              {view.predictions.map((prediction) => (
-                <li key={prediction.distance_m}>
-                  {distanceLabel(prediction.distance_m, units)}:{' '}
-                  {formatTimeDisplay(prediction.time_s)}
-                </li>
-              ))}
-              {view.goalDistancePrediction === null ? null : (
-                <li>
-                  {distanceLabel(view.goalDistancePrediction.distance_m, units)}:{' '}
-                  {formatTimeDisplay(view.goalDistancePrediction.time_s)}
-                </li>
-              )}
-            </ul>
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)]">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{text.predictedDistance}</TableHead>
+                    <TableHead>{text.predictedTime}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {view.predictions.map((prediction) => (
+                    <TableRow key={prediction.distance_m}>
+                      <TableCell>{distanceLabel(prediction.distance_m, units)}</TableCell>
+                      <TableCell className="tabular-nums">
+                        {formatTimeDisplay(prediction.time_s)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {view.goalDistancePrediction === null ? null : (
+                    <TableRow>
+                      <TableCell>
+                        {distanceLabel(view.goalDistancePrediction.distance_m, units)}
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {formatTimeDisplay(view.goalDistancePrediction.time_s)}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
             <p className="text-sm text-[var(--muted-foreground)]">{text.caution}</p>
           </section>
 
@@ -145,36 +252,48 @@ export function StepFeasibility({
             <h3 className="text-base font-semibold text-[var(--foreground)]">
               {text.bGoalHeading}
             </h3>
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm text-[var(--foreground)]">
-                <caption className="pb-1 text-left text-sm text-[var(--muted-foreground)]">
-                  {formatUiText(text.bGoalCaption, { weeks: String(view.weeksAvailable) })}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{text.bGoalRate}</th>
-                    <th scope="col">
+            <p className="text-sm text-[var(--muted-foreground)]">
+              {formatUiText(text.bGoalCaption, { weeks: String(view.weeksAvailable) })}
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--card)]">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="whitespace-nowrap">{text.bGoalRate}</TableHead>
+                    <TableHead className="whitespace-nowrap">
                       {formatUiText(text.bGoalVdot, { weeks: String(view.weeksAvailable) })}
-                    </th>
-                    <th scope="col">{text.distance5k}</th>
-                    <th scope="col">{text.distance10k}</th>
-                    <th scope="col">{text.bGoalHalf}</th>
-                    <th scope="col">{text.bGoalMarathon}</th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                    <TableHead className="whitespace-nowrap">{text.distance5k}</TableHead>
+                    <TableHead className="whitespace-nowrap">{text.distance10k}</TableHead>
+                    <TableHead className="whitespace-nowrap">{text.bGoalHalf}</TableHead>
+                    <TableHead className="whitespace-nowrap">{text.bGoalMarathon}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {view.feasibility.bGoalTable.map((row) => (
-                    <tr key={row.ratePerWeek}>
-                      <td>{formatNumber(row.ratePerWeek, 2)}</td>
-                      <td>{formatNumber(row.vdotAfterWeeks, 1)}</td>
-                      <td>{formatTimeDisplay(row.fiveKTime_s)}</td>
-                      <td>{formatTimeDisplay(row.tenKTime_s)}</td>
-                      <td>{formatTimeDisplay(row.halfTime_s)}</td>
-                      <td>{formatTimeDisplay(row.marathonTime_s)}</td>
-                    </tr>
+                    <TableRow key={row.ratePerWeek}>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatNumber(row.ratePerWeek, 2)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatNumber(row.vdotAfterWeeks, 1)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatTimeDisplay(row.fiveKTime_s)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatTimeDisplay(row.tenKTime_s)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatTimeDisplay(row.halfTime_s)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatTimeDisplay(row.marathonTime_s)}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </section>
 

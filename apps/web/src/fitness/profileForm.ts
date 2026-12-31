@@ -20,7 +20,35 @@ export const WEEKDAYS: readonly Weekday[] = Object.freeze([
   'sun',
 ]);
 
+export const RESULT_DISTANCE_PRESETS = Object.freeze([
+  { value: '5000', key: 'fiveK' },
+  { value: '10000', key: 'tenK' },
+  { value: '21097.5', key: 'half' },
+  { value: '42195', key: 'full' },
+] as const);
+
+export function distancePresetForMeters(meters: number): string {
+  if (Math.abs(meters - 5000) < 0.5) {
+    return '5000';
+  }
+
+  if (Math.abs(meters - 10000) < 0.5) {
+    return '10000';
+  }
+
+  if (Math.abs(meters - 21097.5) < 0.5) {
+    return '21097.5';
+  }
+
+  if (Math.abs(meters - 42195) < 0.5) {
+    return '42195';
+  }
+
+  return 'custom';
+}
+
 export interface ResultRowValues {
+  readonly distancePreset: string;
   readonly distance: string;
   readonly time: string;
   readonly date: string;
@@ -33,7 +61,6 @@ export interface ProfileFormValues {
   readonly results: readonly ResultRowValues[];
   readonly longestRecentRunKm: string;
   readonly avgWeeklyKm4w: string;
-  readonly experienceYears: string;
   readonly experienceMonths: string;
   readonly injuryHistory: InjuryHistoryValue;
   readonly restingHr: string;
@@ -67,7 +94,7 @@ export type ProfileValidationResult =
   | { readonly ok: false; readonly errors: readonly ProfileError[] };
 
 export function emptyResultRow(): ResultRowValues {
-  return { distance: '', time: '', date: '', allOut: false };
+  return { distancePreset: '', distance: '', time: '', date: '', allOut: false };
 }
 
 export function emptyProfileForm(): ProfileFormValues {
@@ -75,7 +102,6 @@ export function emptyProfileForm(): ProfileFormValues {
     results: [emptyResultRow()],
     longestRecentRunKm: '',
     avgWeeklyKm4w: '',
-    experienceYears: '',
     experienceMonths: '',
     injuryHistory: '',
     restingHr: '',
@@ -258,12 +284,10 @@ export function validateProfileForm(
     errors.push({ code: 'weeklyKm' });
   }
 
-  const yearsText = values.experienceYears.trim();
   const monthsText = values.experienceMonths.trim();
-  const years = yearsText === '' ? 0 : parseWholeText(yearsText);
   const months = monthsText === '' ? 0 : parseWholeText(monthsText);
 
-  if (years === null || months === null) {
+  if (months === null) {
     errors.push({ code: 'experience' });
   }
 
@@ -291,7 +315,6 @@ export function validateProfileForm(
     errors.length > 0 ||
     longestRecentRunKm === null ||
     avgWeeklyKm4w === null ||
-    years === null ||
     months === null ||
     values.injuryHistory === ''
   ) {
@@ -305,7 +328,7 @@ export function validateProfileForm(
     runsPerWeek: values.runDays.length,
     runDays: [...values.runDays],
     strengthDays: [...values.strengthDays],
-    experienceMonths: years * 12 + months,
+    experienceMonths: months,
     injuryHistory: values.injuryHistory,
     ...(restingHr === null ? {} : { restingHr }),
     ...(maxHr === null ? {} : { maxHr }),
@@ -342,11 +365,9 @@ function dedupeErrors(errors: readonly ProfileError[]): ProfileError[] {
 
 /** Fill the form from a saved profile input (used by Fitness and a resumed wizard). */
 export function profileFormFromInput(input: FitnessProfileInput): ProfileFormValues {
-  const years = Math.floor(input.experienceMonths / 12);
-  const months = input.experienceMonths % 12;
-
   return {
     results: input.results.map((result) => ({
+      distancePreset: distancePresetForMeters(result.distance_m),
       distance: String(result.distance_m),
       time: formatTimeInput(result.time_s),
       date: result.date,
@@ -354,8 +375,7 @@ export function profileFormFromInput(input: FitnessProfileInput): ProfileFormVal
     })),
     longestRecentRunKm: String(input.longestRecentRunKm),
     avgWeeklyKm4w: String(input.avgWeeklyKm4w),
-    experienceYears: years === 0 ? '' : String(years),
-    experienceMonths: months === 0 ? '' : String(months),
+    experienceMonths: input.experienceMonths === 0 ? '' : String(input.experienceMonths),
     injuryHistory: input.injuryHistory,
     restingHr: input.restingHr === undefined ? '' : String(input.restingHr),
     maxHr: input.maxHr === undefined ? '' : String(input.maxHr),

@@ -31,7 +31,7 @@ export const probeEntry = path.join(import.meta.dirname, 'probe', 'entry.mjs');
  * the seven primary destinations, in order, each marking its own nav link.
  */
 export const ROUTES = [
-  { path: '/', label: 'Home', title: 'Home' },
+  { path: '/', label: 'Home', title: 'Welcome back' },
   { path: '/plan', label: 'Plan', title: 'Plan' },
   { path: '/trends', label: 'Trends', title: 'Trends' },
   { path: '/advice', label: 'Advice', title: 'Advice' },

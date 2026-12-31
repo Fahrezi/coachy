@@ -1,13 +1,16 @@
 import type { ReactElement } from 'react';
 
+import { cn } from '../lib/utils';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import { ONBOARDING_STEPS, type OnboardingStepId } from './types';
 
 /**
- * The text step indicator (REQ-F02-1, REQ-F02-12).
+ * The top-of-viewport step pagination (REQ-F02-1, REQ-F02-12).
  *
- * Every step is named in text and the current step carries `aria-current="step"` plus a text
- * "Step N of 6: label" line, so meaning never relies on color.
+ * Every step is named in text and the current step carries `aria-current="step"` plus the
+ * text "Step N of 6: label" line. The indicators are stacked like a pile of pills: completed
+ * steps sit behind in the accent surface, the current step sits on top, wider and in the
+ * primary signal. Meaning never relies on color alone.
  */
 export function WizardStepIndicator({
   current,
@@ -19,30 +22,40 @@ export function WizardStepIndicator({
     ONBOARDING_STEPS.find((step) => step.id === current) ?? ONBOARDING_STEPS[0];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-center gap-1.5">
       <ol
         aria-label={text.stepIndicatorLabel}
-        className="flex flex-wrap gap-2 text-sm text-[var(--muted-foreground)]"
+        className="flex items-center justify-center -space-x-2"
       >
         {ONBOARDING_STEPS.map((step) => {
           const isCurrent = step.id === current;
+          const isDone = step.id < current;
 
           return (
             <li
               key={step.id}
               aria-current={isCurrent ? 'step' : undefined}
-              className={`rounded border px-2 py-1 ${
+              className={cn(
+                'relative flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold tabular-nums',
                 isCurrent
-                  ? 'border-[var(--primary-strong)] font-semibold text-[var(--foreground)]'
-                  : 'border-[var(--border)] text-[var(--muted-foreground)]'
-              }`}
+                  ? 'z-20 h-10 w-16 border-[var(--primary-strong)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--glass-hi)]'
+                  : isDone
+                    ? 'z-10 border-[var(--border)] bg-[var(--accent)] text-[var(--accent-foreground)]'
+                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]',
+              )}
             >
-              {step.id}. {text.steps[step.key]}{' '}
+              <span aria-hidden="true">{step.id}.</span>{' '}
+              {isCurrent ? (
+                <span aria-hidden="true" className="text-[11px] font-medium">
+                  {step.id}
+                </span>
+              ) : null}{' '}
+              <span className="sr-only">{text.steps[step.key]}</span>{' '}
             </li>
           );
         })}
       </ol>
-      <p className="text-base font-medium text-[var(--foreground)]">
+      <p className="text-xs font-medium text-[var(--muted-foreground)]">
         {formatUiText(text.stepNumber, {
           current: String(current),
           label: text.steps[currentDefinition.key],

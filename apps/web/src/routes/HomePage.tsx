@@ -1,7 +1,7 @@
-import { House } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 
+import { UI_TRANSLATION_EN } from '../ui/translation';
 import { useOptionalAppServices, type AppServices } from '../app/services';
 import { HomeDashboard } from '../dashboard/HomeDashboard';
 import { HomeReviewCards } from '../reviews/HomeReviewCards';
@@ -54,9 +54,8 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[var(--tracking-display)] text-[var(--foreground)]">
-        <House aria-hidden="true" className="h-6 w-6 text-[var(--primary-strong)]" />
-        Home
+      <h1 className="text-2xl font-semibold tracking-[var(--tracking-display)] text-[var(--foreground)]">
+        {UI_TRANSLATION_EN.common.homeGreeting}
       </h1>
       {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
       {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}

@@ -137,7 +137,7 @@ describe('PlanUpdateWizard — goal and condition steps', () => {
       (screen.getByLabelText(/Longest run in the last 4 weeks/) as HTMLInputElement).value,
     ).toBe('12');
 
-    const resultDistance = screen.getAllByLabelText('Distance (meters)')[0] as HTMLInputElement;
+    const resultDistance = screen.getAllByLabelText('Distance (meters)')[0] as HTMLSelectElement;
     fireEvent.change(resultDistance, { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: TEXT.requirements.next }));
 

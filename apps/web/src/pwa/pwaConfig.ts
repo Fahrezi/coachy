@@ -1,5 +1,5 @@
 /**
- * PWA configuration for the Running Coach app shell (F05).
+ * PWA configuration for the Coachy app shell (F05).
  *
  * Everything here is same-origin: the manifest points at local icons, the
  * Workbox navigation fallback is a local file, and the only runtime-caching
@@ -42,7 +42,7 @@ export type PwaManifestIcon = {
 };
 
 export type PwaManifest = {
-  name: 'Running Coach';
+  name: 'Coachy';
   short_name: 'Coach';
   description: string;
   start_url: '/';
@@ -69,7 +69,7 @@ export type PwaRuntimeCachingRule = {
 };
 
 export const pwaManifest: PwaManifest = {
-  name: 'Running Coach',
+  name: 'Coachy',
   short_name: 'Coach',
   description: 'Personal running coach: training plans, reviews and an offline app shell.',
   start_url: '/',

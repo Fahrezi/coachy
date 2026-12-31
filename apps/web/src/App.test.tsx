@@ -9,7 +9,7 @@ import type { AppServices } from './app/services';
 import { UI_TRANSLATION_EN } from './ui/translation';
 
 const ROUTES = [
-  { path: '/', heading: 'Home', current: 'Home' },
+  { path: '/', heading: 'Welcome back', current: 'Home' },
   { path: '/plan', heading: 'Plan', current: 'Plan' },
   { path: '/plan/update', heading: 'Update plan', current: null },
   { path: '/activity/01J000000000000000000000A1', heading: 'Activity', current: null },
@@ -81,6 +81,16 @@ describe('AppRoutes', () => {
 
       expect(headingTexts()).toStrictEqual([heading]);
       expect(screen.getAllByRole('main')).toHaveLength(1);
+      if (path === '/onboarding') {
+        expect(
+          screen.queryByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel }),
+        ).toBeNull();
+        expect(
+          screen.getByRole('button', { name: UI_TRANSLATION_EN.common.backLabel }),
+        ).toBeTruthy();
+        expect(screen.getByText(UI_TRANSLATION_EN.nav.dashboard)).toBeTruthy();
+        return;
+      }
       const dock = nav();
       expect(within(dock).getAllByRole('listitem')).toHaveLength(5);
       expect(
@@ -100,6 +110,12 @@ describe('AppRoutes', () => {
     'marks only the $current dock tab as aria-current="page" on $path',
     ({ path, current }) => {
       renderAt(path);
+      if (path === '/onboarding') {
+        expect(
+          screen.queryByRole('navigation', { name: UI_TRANSLATION_EN.nav.primaryLabel }),
+        ).toBeNull();
+        return;
+      }
 
       const marked = within(nav())
         .getAllByRole('link')
@@ -188,7 +204,7 @@ describe('AppRoutes', () => {
   it('default-exports App with the router in place', () => {
     render(<App />);
 
-    expect(headingTexts()).toStrictEqual(['Home']);
+    expect(headingTexts()).toStrictEqual(['Welcome back']);
     expect(within(nav()).getAllByRole('listitem')).toHaveLength(5);
     expect(
       within(nav())
