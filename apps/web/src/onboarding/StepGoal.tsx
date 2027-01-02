@@ -1,13 +1,14 @@
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
 import type { ReactElement } from 'react';
 
-import { UI_TRANSLATION_EN } from '../ui/translation';
-import { GOAL_DISTANCE_PRESETS, type GoalErrorCode, type GoalFormValues } from './goalForm';
-
-const SELECT_CLASS =
-  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--destructive)]';
+import { Button } from '../components/ui/button';
+import { FormField } from '../components/form/FormField';
+import { DurationInput } from '../components/form/DurationInput';
+import { durationPartsToText } from '../components/form/duration';
+import { Input } from '../components/ui/input';
+import { cn } from '../lib/utils';
+import type { DistancePreset, GoalErrorCode, GoalFormValues } from './goalForm';
+import { GOAL_DISTANCE_PRESETS } from './goalForm';
+import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 
 function goalErrorText(code: GoalErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.goal.errors;
@@ -21,9 +22,38 @@ function goalErrorText(code: GoalErrorCode): string {
       return errors.raceDate;
     case 'bGoal':
       return errors.bGoal;
+    case 'bGoalSlower':
+      return errors.bGoalSlower;
     default:
       return errors.goal;
   }
+}
+
+function timeExampleFor(preset: DistancePreset): string {
+  const examples = UI_TRANSLATION_EN.onboarding.goal.timeExamples;
+
+  switch (preset) {
+    case '5000':
+      return examples.fiveK;
+    case '10000':
+      return examples.tenK;
+    case '21097.5':
+      return examples.half;
+    case '42195':
+      return examples.marathon;
+    case 'custom':
+      return examples.custom;
+    default:
+      return examples.placeholder;
+  }
+}
+
+function describedBy(id: string, hint: boolean, error: boolean): string | undefined {
+  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(
+    (value): value is string => value !== null,
+  );
+
+  return ids.length > 0 ? ids.join(' ') : undefined;
 }
 
 export interface StepGoalProps {
@@ -32,6 +62,8 @@ export interface StepGoalProps {
   readonly errors: readonly GoalErrorCode[];
   readonly demoLoaded: boolean;
   readonly disabled?: boolean;
+  readonly busy?: boolean;
+  readonly onContinue: () => void;
   readonly onLoadDemo: () => void;
 }
 
@@ -41,125 +73,197 @@ export function StepGoal({
   errors,
   demoLoaded,
   disabled = false,
+  busy = false,
+  onContinue,
   onLoadDemo,
 }: StepGoalProps): ReactElement {
   const text = UI_TRANSLATION_EN.onboarding;
+  const isDisabled = disabled || busy;
+  const hasError = (code: GoalErrorCode): boolean => errors.includes(code);
+  const fieldError = (code: GoalErrorCode): string | null =>
+    hasError(code) ? goalErrorText(code) : null;
+  const distanceError = fieldError('distance');
+  const bGoalError = hasError('bGoalSlower') ? goalErrorText('bGoalSlower') : fieldError('bGoal');
+  const targetTimeText = durationPartsToText(values.time);
+  const bGoalHint =
+    targetTimeText === ''
+      ? text.goal.bGoalPlaceholder
+      : formatUiText(text.goal.bGoalSlowerHint, { time: targetTimeText });
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.goal.heading}</h2>
-        <p className="text-base text-[var(--muted-foreground)]">{text.goal.intro}</p>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="onboarding-goal-distance">{text.goal.distanceLabel}</Label>
-        <select
-          id="onboarding-goal-distance"
-          disabled={disabled}
-          value={values.distancePreset}
-          onChange={(event) =>
-            onChange({
-              ...values,
-              distancePreset: event.target.value as GoalFormValues['distancePreset'],
-            })
-          }
-          className={SELECT_CLASS}
-        >
-          <option value="">{text.goal.distanceOptions.placeholder}</option>
-          {GOAL_DISTANCE_PRESETS.map((preset) => (
-            <option key={preset.value} value={preset.value}>
-              {text.goal.distanceOptions[preset.key]}
-            </option>
-          ))}
-          <option value="custom">{text.goal.distanceOptions.custom}</option>
-        </select>
-      </div>
-
-      {values.distancePreset === 'custom' ? (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="onboarding-goal-custom-distance">{text.goal.customDistanceLabel}</Label>
-          <Input
-            id="onboarding-goal-custom-distance"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="any"
-            disabled={disabled}
-            placeholder={text.goal.customDistancePlaceholder}
-            value={values.customDistance}
-            onChange={(event) => onChange({ ...values, customDistance: event.target.value })}
-          />
+    <form
+      className="mx-auto flex min-h-full w-full max-w-md flex-1 flex-col justify-between gap-[var(--form-section-gap)]"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onContinue();
+      }}
+    >
+      <div className="flex flex-col gap-[var(--form-section-gap)]">
+        <div className="mb-2 flex flex-col gap-2">
+          <h2 className="text-[length:var(--font-size-heading)] font-extrabold leading-tight tracking-[var(--tracking-display)] text-[var(--foreground)]">
+            {text.goal.heading}
+          </h2>
+          <p className="text-[length:var(--font-size-body)] text-[var(--muted-foreground)]">
+            {text.goal.intro}
+          </p>
         </div>
-      ) : null}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="onboarding-goal-time">{text.goal.timeLabel}</Label>
-        <Input
+        <div
+          id="onboarding-goal-distance"
+          role="group"
+          aria-labelledby="onboarding-goal-distance-label"
+          aria-describedby={distanceError === null ? undefined : 'onboarding-goal-distance-error'}
+          className="flex flex-col gap-[var(--form-label-gap)]"
+        >
+          <span
+            id="onboarding-goal-distance-label"
+            className="text-[length:var(--font-size-label)] font-bold leading-none text-[var(--color-text)]"
+          >
+            {text.goal.distanceLabel}
+          </span>
+          <div className="grid w-full grid-cols-4 gap-1.5">
+            {GOAL_DISTANCE_PRESETS.map((preset) => {
+              const label = text.goal.distanceOptions[preset.key];
+              const selected = values.distancePreset === preset.value;
+
+              return (
+                <label
+                  key={preset.value}
+                  className={cn(
+                    'relative flex min-h-11 h-12 cursor-pointer items-center justify-center rounded-[var(--radius-option)] border px-1 text-center shadow-none transition-colors',
+                    'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-primary)]',
+                    selected
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]'
+                      : 'border-[var(--color-primary)] bg-[var(--color-on-primary)] text-[var(--color-primary)]',
+                    distanceError !== null && !selected ? 'border-[var(--color-error)]' : '',
+                    isDisabled ? 'cursor-not-allowed opacity-50' : '',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="onboarding-goal-distance"
+                    value={preset.value}
+                    checked={selected}
+                    disabled={isDisabled}
+                    aria-invalid={distanceError !== null ? true : undefined}
+                    aria-describedby={
+                      distanceError === null ? undefined : 'onboarding-goal-distance-error'
+                    }
+                    onChange={() =>
+                      onChange({ ...values, distancePreset: preset.value, customDistance: '' })
+                    }
+                    className="sr-only"
+                  />
+                  <span className="truncate text-[length:var(--font-size-hint)] font-bold leading-none sm:text-[length:var(--font-size-label)]">
+                    {label}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          {distanceError === null ? null : (
+            <p
+              id="onboarding-goal-distance-error"
+              role="alert"
+              className="text-[length:var(--font-size-hint)] font-semibold leading-snug text-[var(--color-error)]"
+            >
+              {distanceError}
+            </p>
+          )}
+        </div>
+
+        <FormField
           id="onboarding-goal-time"
-          type="time"
-          step={1}
-          disabled={disabled}
-          value={values.time}
-          aria-describedby="onboarding-goal-time-hint"
-          onChange={(event) => onChange({ ...values, time: event.target.value })}
-        />
-        <p id="onboarding-goal-time-hint" className="text-sm text-[var(--muted-foreground)]">
-          {text.goal.timeHint}
-        </p>
-      </div>
+          label={text.goal.timeLabel}
+          hint={timeExampleFor(values.distancePreset)}
+          error={fieldError('time')}
+        >
+          <DurationInput
+            idPrefix="onboarding-goal-time"
+            value={values.time}
+            onChange={(time) => onChange({ ...values, time })}
+            ariaLabel={text.goal.timeLabel}
+            disabled={isDisabled}
+            error={hasError('time')}
+            describedBy={describedBy('onboarding-goal-time', true, hasError('time'))}
+            variant="card"
+          />
+        </FormField>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="onboarding-goal-race-date">{text.goal.raceDateLabel}</Label>
-        <Input
+        <FormField
           id="onboarding-goal-race-date"
-          type="date"
-          disabled={disabled}
-          value={values.raceDate}
-          onChange={(event) => onChange({ ...values, raceDate: event.target.value })}
-        />
-      </div>
+          label={text.goal.raceDateLabel}
+          htmlFor="onboarding-goal-race-date"
+          error={fieldError('raceDate')}
+        >
+          <Input
+            id="onboarding-goal-race-date"
+            type="date"
+            disabled={isDisabled}
+            value={values.raceDate}
+            aria-invalid={hasError('raceDate') ? true : undefined}
+            aria-describedby={describedBy('onboarding-goal-race-date', false, hasError('raceDate'))}
+            onChange={(event) => onChange({ ...values, raceDate: event.target.value })}
+          />
+        </FormField>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="onboarding-goal-b-goal">{text.goal.bGoalLabel}</Label>
-        <Input
+        <FormField
           id="onboarding-goal-b-goal"
-          type="time"
-          step={1}
-          disabled={disabled}
-          value={values.bGoalTime}
-          aria-describedby="onboarding-goal-b-goal-hint"
-          onChange={(event) => onChange({ ...values, bGoalTime: event.target.value })}
-        />
-        <p id="onboarding-goal-b-goal-hint" className="text-sm text-[var(--muted-foreground)]">
-          {text.goal.bGoalPlaceholder}
-        </p>
-      </div>
+          label={text.goal.bGoalLabel}
+          optional
+          hint={bGoalHint}
+          error={bGoalError}
+        >
+          <DurationInput
+            idPrefix="onboarding-goal-b-goal"
+            value={values.bGoalTime}
+            onChange={(bGoalTime) => onChange({ ...values, bGoalTime })}
+            ariaLabel={text.goal.bGoalLabel}
+            disabled={isDisabled}
+            error={bGoalError !== null}
+            describedBy={describedBy('onboarding-goal-b-goal', true, bGoalError !== null)}
+            variant="compact"
+          />
+        </FormField>
 
-      {errors.length > 0 ? (
-        <ul role="alert" className="flex flex-col gap-1 text-base text-[var(--danger)]">
-          {errors.map((code) => (
-            <li key={code}>{goalErrorText(code)}</li>
-          ))}
-        </ul>
-      ) : null}
+        {hasError('goal') ? (
+          <p role="alert" className="text-[length:var(--font-size-hint)] text-[var(--color-error)]">
+            {goalErrorText('goal')}
+          </p>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-2">
         <Button
+          type="submit"
+          disabled={isDisabled}
+          className="min-h-11 h-14 w-full text-[length:var(--font-size-body)] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] active:opacity-90 disabled:opacity-50"
+        >
+          {text.continue}
+        </Button>
+        {busy ? (
+          <p
+            role="status"
+            className="text-center text-[length:var(--font-size-hint)] text-[var(--muted-foreground)]"
+          >
+            {text.saving}
+          </p>
+        ) : null}
+        <Button
           type="button"
-          variant="secondary"
+          variant="link"
           onClick={onLoadDemo}
-          disabled={disabled}
-          className="w-full"
+          disabled={isDisabled}
+          className="min-h-11 self-center text-[length:var(--font-size-body)] font-bold text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50"
         >
           {text.loadDemo}
         </Button>
         {demoLoaded ? (
-          <p role="status" className="text-base text-[var(--foreground)]">
-            <span className="font-semibold">{text.demoLabel}:</span> {text.demoLoaded}
+          <p role="status" className="text-[length:var(--font-size-hint)] text-[var(--foreground)]">
+            <span className="font-bold">{text.demoLabel}:</span> {text.demoLoaded}
           </p>
         ) : null}
       </div>
-    </section>
+    </form>
   );
 }

@@ -154,6 +154,7 @@ export const DR06_APP_DEPS = {
     'react-dom',
     'react-router-dom',
     'zod',
+    'motion',
     'vite',
     '@vitejs/plugin-react',
     'typescript',

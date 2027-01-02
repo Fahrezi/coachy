@@ -36,7 +36,7 @@ export default function OnboardingPage({ services }: OnboardingPageProps = {}): 
   const resolved = provided ?? browser;
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-1 flex-col gap-4">
       <h1 className="sr-only text-[var(--foreground)]">
         {UI_TRANSLATION_EN.common.onboardingHeading}
       </h1>

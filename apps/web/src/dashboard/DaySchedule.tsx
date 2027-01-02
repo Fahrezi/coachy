@@ -1,4 +1,4 @@
-import { CalendarDays, Dumbbell, Footprints, Moon, Ruler, Tag, Timer } from 'lucide-react';
+import { Dumbbell, Footprints, Ruler, Tag, Timer } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 
 import type { Activity, Plan, PlannedSession } from '@coach/shared';
@@ -103,7 +103,7 @@ function nextSessionAfter(
   return later[0] ?? null;
 }
 
-/** Dusk badge with a small context icon and the exact existing sentence text. */
+/** Compact meta badge with a small context icon and the exact existing sentence text. */
 function MetaBadge({
   icon,
   text,
@@ -114,7 +114,10 @@ function MetaBadge({
   readonly tone?: 'secondary' | 'outline';
 }): ReactElement {
   return (
-    <Badge variant={tone} className="gap-1.5 py-1 normal-case">
+    <Badge
+      variant={tone}
+      className="gap-1.5 rounded-[var(--radius-option)] border-[var(--color-field-border)] bg-[var(--card)] py-1 normal-case text-[var(--foreground)]"
+    >
       <span aria-hidden="true" className="text-[var(--muted-foreground)]">
         {icon}
       </span>
@@ -146,92 +149,103 @@ export function DaySchedule({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
-        <CalendarDays aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
-        {heading}
-      </h2>
-      {plan === null ? (
-        <>
-          <EmptyLine text={TEXT.dashboard.noPlan} />
-          <Button
-            asChild
-            className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+      <Card className="flex flex-col gap-3 p-4 text-[var(--color-text)]">
+        <div className="flex flex-col gap-1">
+          <h2
+            aria-label={heading}
+            className="text-[length:var(--font-size-hint)] font-bold uppercase leading-none tracking-wide text-[var(--primary)]"
           >
-            <AppLink to="/onboarding">{TEXT.plan.onboardingLink}</AppLink>
-          </Button>
-        </>
-      ) : (
-        <>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {isToday
-              ? formatUiText(TEXT.dashboard.todayDate, { date: formatFriendlyDate(selectedDate) })
-              : formatUiText(TEXT.dashboard.selectedDateLabel, {
-                  date: formatFriendlyDate(selectedDate),
-                })}
-          </p>
-          {selectedSessions.length === 0 ? (
-            <Card className="flex flex-col gap-3 p-4">
-              <p className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
-                <Moon aria-hidden="true" className="h-4 w-4 text-[var(--muted-foreground)]" />
-                {TEXT.dashboard.restDayHeading}
-              </p>
-              <EmptyLine
-                text={isToday ? TEXT.dashboard.noSessionToday : TEXT.dashboard.restDayBody}
-              />
-              {next === null ? null : (
-                <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-3">
-                  <p className="text-sm font-medium text-[var(--foreground)]">
-                    {formatUiText(TEXT.dashboard.restDayNext, {
-                      date: formatFriendlyDate(next.date),
-                    })}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{next.title}</Badge>
-                    <MetaBadge
-                      icon={<Ruler className="h-3.5 w-3.5" />}
-                      text={formatUiText(TEXT.dashboard.sessionDistance, {
-                        distance: formatDistanceKm(next.plannedDistanceM, units),
-                      })}
-                    />
-                  </div>
-                </div>
-              )}
-            </Card>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {selectedSessions.map((session) => {
-                const match = matchById.get(session.id) ?? null;
-                const status: SessionStatus = match?.status ?? 'pending';
-                const completed = (match?.activityIds.length ?? 0) > 0;
-                const isStrength = session.slot === 'strength';
+            {heading}
+          </h2>
+          {plan === null ? null : (
+            <p className="text-[length:var(--font-size-hint)] text-[var(--muted-foreground)]">
+              {isToday
+                ? formatUiText(TEXT.dashboard.todayDate, {
+                    date: formatFriendlyDate(selectedDate),
+                  })
+                : formatUiText(TEXT.dashboard.selectedDateLabel, {
+                    date: formatFriendlyDate(selectedDate),
+                  })}
+            </p>
+          )}
+        </div>
 
-                return (
-                  <article
-                    key={session.id}
-                    className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--glass)] p-4 text-[var(--card-foreground)] shadow-[var(--glass-hi),var(--shadow-card)] backdrop-blur-[var(--glass-blur)]"
+        {plan === null ? (
+          <>
+            <EmptyLine text={TEXT.dashboard.noPlan} />
+            <Button
+              asChild
+              className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+            >
+              <AppLink to="/onboarding">{TEXT.plan.onboardingLink}</AppLink>
+            </Button>
+          </>
+        ) : selectedSessions.length === 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-[length:var(--font-size-body)] font-bold text-[var(--foreground)]">
+              {TEXT.dashboard.restDayHeading}
+            </p>
+            <EmptyLine
+              text={isToday ? TEXT.dashboard.noSessionToday : TEXT.dashboard.restDayBody}
+            />
+            {next === null ? null : (
+              <div className="flex flex-col gap-2 border-t border-[var(--color-field-border)] pt-3">
+                <p className="text-[length:var(--font-size-hint)] font-medium text-[var(--foreground)]">
+                  {formatUiText(TEXT.dashboard.restDayNext, {
+                    date: formatFriendlyDate(next.date),
+                  })}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant="secondary"
+                    className="rounded-[var(--radius-option)] border-[var(--color-field-border)] bg-[var(--card)] text-[var(--foreground)]"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
+                    {next.title}
+                  </Badge>
+                  <MetaBadge
+                    icon={<Ruler className="h-3.5 w-3.5" />}
+                    text={formatUiText(TEXT.dashboard.sessionDistance, {
+                      distance: formatDistanceKm(next.plannedDistanceM, units),
+                    })}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {selectedSessions.map((session) => {
+              const match = matchById.get(session.id) ?? null;
+              const status: SessionStatus = match?.status ?? 'pending';
+              const completed = (match?.activityIds.length ?? 0) > 0;
+              const isStrength = session.slot === 'strength';
+
+              return (
+                <Card asChild key={session.id}>
+                  <article className="flex flex-col gap-3 p-4 text-[var(--color-text)]">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-option)] bg-[var(--color-primary-soft)] text-[var(--primary)]">
                         {isStrength ? (
-                          <Dumbbell
-                            aria-hidden="true"
-                            className="h-4 w-4 text-[var(--primary-strong)]"
-                          />
+                          <Dumbbell aria-hidden="true" className="h-6 w-6" />
                         ) : (
-                          <Footprints
-                            aria-hidden="true"
-                            className="h-4 w-4 text-[var(--primary-strong)]"
-                          />
+                          <Footprints aria-hidden="true" className="h-6 w-6" />
                         )}
-                        {session.title}
-                      </h3>
-                      <Badge variant="outline" className={STATUS_CLASS[status]}>
-                        {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
-                      </Badge>
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h3 className="text-[length:var(--font-size-body)] font-bold leading-tight text-[var(--foreground)]">
+                            {session.title}
+                          </h3>
+                          <Badge variant="outline" className={STATUS_CLASS[status]}>
+                            {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
+                          </Badge>
+                        </div>
+                        <p className="text-[length:var(--font-size-hint)] text-[var(--muted-foreground)]">
+                          {TEXT.dashboard.meaning[meaningKey(session)]}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                      {TEXT.dashboard.meaning[meaningKey(session)]}
-                    </p>
+
                     <div className="flex flex-wrap gap-2">
                       <MetaBadge
                         icon={<Tag className="h-3.5 w-3.5" />}
@@ -244,8 +258,9 @@ export function DaySchedule({
                         })}
                       />
                     </div>
+
                     {isStrength && session.strengthTemplate !== null ? (
-                      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+                      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-field-border)] pt-3">
                         <MetaBadge
                           icon={<Dumbbell className="h-3.5 w-3.5" />}
                           text={formatUiText(TEXT.dashboard.strengthTemplateLine, {
@@ -257,9 +272,10 @@ export function DaySchedule({
                         </Button>
                       </div>
                     ) : null}
+
                     {session.targets.length === 0 ? null : (
-                      <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-3">
-                        <p className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
+                      <div className="flex flex-col gap-2 border-t border-[var(--color-field-border)] pt-3">
+                        <p className="flex items-center gap-2 text-[length:var(--font-size-hint)] font-bold text-[var(--foreground)]">
                           <Timer
                             aria-hidden="true"
                             className="h-4 w-4 text-[var(--muted-foreground)]"
@@ -282,7 +298,7 @@ export function DaySchedule({
                             return (
                               <li
                                 key={`${target.label}-${String(index)}`}
-                                className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--muted-foreground)] tabular-nums"
+                                className="flex flex-wrap items-center justify-between gap-2 text-[length:var(--font-size-hint)] text-[var(--muted-foreground)] tabular-nums"
                               >
                                 <span>{targetText}</span>
                                 {term === null ? null : <InfoTip term={term} />}
@@ -292,7 +308,8 @@ export function DaySchedule({
                         </ul>
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] pt-3">
+
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-field-border)] pt-3">
                       <Button
                         variant="default"
                         onClick={() => {
@@ -307,12 +324,12 @@ export function DaySchedule({
                       </Button>
                     </div>
                   </article>
-                );
-              })}
-            </div>
-          )}
-        </>
-      )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </Card>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { durationPartsToText, emptyDurationParts } from '../components/form/duration';
 import { profileFormFromInput } from '../fitness/profileForm';
 import { goalFormFromInput } from '../onboarding/goalForm';
 import { goalInputFromRecord, profileInputFromRecord } from '../onboarding/store';
@@ -22,7 +23,7 @@ describe('plan update form initialization', () => {
     const goalForm = initialGoalForm(records);
 
     expect(goalForm.distancePreset).toBe('42195');
-    expect(goalForm.time).toBe('04:00:00');
+    expect(durationPartsToText(goalForm.time)).toBe('04:00:00');
     expect(goalForm.raceDate).toBe('2027-04-01');
 
     const profileForm = initialProfileForm(records);
@@ -102,7 +103,13 @@ describe('validatePlanUpdateGoal', () => {
     expect(result.ok).toBe(true);
 
     const invalid = validatePlanUpdateGoal(
-      { distancePreset: '', customDistance: '', time: '', raceDate: '', bGoalTime: '' },
+      {
+        distancePreset: '',
+        customDistance: '',
+        time: emptyDurationParts(),
+        raceDate: '',
+        bGoalTime: emptyDurationParts(),
+      },
       TEST_TODAY,
     );
     expect(invalid.ok).toBe(false);

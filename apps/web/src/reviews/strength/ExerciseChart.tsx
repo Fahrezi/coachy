@@ -2,6 +2,7 @@ import { useId, type ReactElement } from 'react';
 
 import { isValidLocalDate, type StrengthSet } from '@coach/shared';
 
+import { Card } from '../../components/ui/card';
 import { REVIEW_UI_EN, formatReviewUi } from '../translation';
 import { exerciseName } from './templates';
 
@@ -132,9 +133,13 @@ export function ExerciseChart({ sessions, exerciseId }: ExerciseChartProps): Rea
 
   if (points.length === 0) {
     return (
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-[var(--foreground)]">
-        <p className="text-sm text-[var(--muted-foreground)]">{REVIEW_UI_EN.exerciseChart.empty}</p>
-      </section>
+      <Card asChild>
+        <section className="flex flex-col gap-1 p-4 text-[var(--foreground)]">
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {REVIEW_UI_EN.exerciseChart.empty}
+          </p>
+        </section>
+      </Card>
     );
   }
 
@@ -155,66 +160,68 @@ export function ExerciseChart({ sessions, exerciseId }: ExerciseChartProps): Rea
   ].join(' ');
 
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 text-[var(--foreground)]">
-      <ul className="flex flex-wrap gap-3 text-sm text-[var(--muted-foreground)]">
-        <li>{REVIEW_UI_EN.exerciseChart.weightSeries}</li>
-        <li>{REVIEW_UI_EN.exerciseChart.repsSeries}</li>
-      </ul>
+    <Card asChild>
+      <section className="flex flex-col gap-2 p-4 text-[var(--foreground)]">
+        <ul className="flex flex-wrap gap-3 text-sm text-[var(--muted-foreground)]">
+          <li>{REVIEW_UI_EN.exerciseChart.weightSeries}</li>
+          <li>{REVIEW_UI_EN.exerciseChart.repsSeries}</li>
+        </ul>
 
-      <svg
-        role="img"
-        aria-labelledby={`${titleId} ${descId}`}
-        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        width="100%"
-        height="160"
-        className="h-40 w-full"
-        preserveAspectRatio="none"
-      >
-        <title id={titleId}>{title}</title>
-        <desc id={descId}>{summary}</desc>
+        <svg
+          role="img"
+          aria-labelledby={`${titleId} ${descId}`}
+          viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+          width="100%"
+          height="160"
+          className="h-40 w-full"
+          preserveAspectRatio="none"
+        >
+          <title id={titleId}>{title}</title>
+          <desc id={descId}>{summary}</desc>
 
-        <g data-series="weight">
-          <polyline
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            points={xyList(points, (point) => point.weightKg, weightRange)}
-          />
-          {points.map((point, index) => (
-            <circle
-              key={`weight-${point.date}-${String(index)}`}
-              data-date={point.date}
-              data-value={String(point.weightKg)}
-              cx={xAt(index, points.length)}
-              cy={yAt(point.weightKg, weightRange.min, weightRange.max)}
-              r={MARKER_RADIUS}
-              fill="currentColor"
+          <g data-series="weight">
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              points={xyList(points, (point) => point.weightKg, weightRange)}
             />
-          ))}
-        </g>
+            {points.map((point, index) => (
+              <circle
+                key={`weight-${point.date}-${String(index)}`}
+                data-date={point.date}
+                data-value={String(point.weightKg)}
+                cx={xAt(index, points.length)}
+                cy={yAt(point.weightKg, weightRange.min, weightRange.max)}
+                r={MARKER_RADIUS}
+                fill="currentColor"
+              />
+            ))}
+          </g>
 
-        <g data-series="reps">
-          <polyline
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="4 3"
-            points={xyList(points, (point) => point.reps, repsRange)}
-          />
-          {points.map((point, index) => (
-            <rect
-              key={`reps-${point.date}-${String(index)}`}
-              data-date={point.date}
-              data-value={String(point.reps)}
-              x={xAt(index, points.length) - MARKER_RADIUS}
-              y={yAt(point.reps, repsRange.min, repsRange.max) - MARKER_RADIUS}
-              width={MARKER_RADIUS * 2}
-              height={MARKER_RADIUS * 2}
-              fill="currentColor"
+          <g data-series="reps">
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeDasharray="4 3"
+              points={xyList(points, (point) => point.reps, repsRange)}
             />
-          ))}
-        </g>
-      </svg>
-    </section>
+            {points.map((point, index) => (
+              <rect
+                key={`reps-${point.date}-${String(index)}`}
+                data-date={point.date}
+                data-value={String(point.reps)}
+                x={xAt(index, points.length) - MARKER_RADIUS}
+                y={yAt(point.reps, repsRange.min, repsRange.max) - MARKER_RADIUS}
+                width={MARKER_RADIUS * 2}
+                height={MARKER_RADIUS * 2}
+                fill="currentColor"
+              />
+            ))}
+          </g>
+        </svg>
+      </section>
+    </Card>
   );
 }

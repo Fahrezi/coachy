@@ -1,9 +1,9 @@
-import { ClipboardList } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import type { Activity, Plan, PlanWeek } from '@coach/shared';
 
 import { useDistanceUnits } from '../app/services';
+import { Card } from '../components/ui/card';
 import { matchActivities } from '../import/match';
 import { addDaysLocalDate } from '../onboarding/dates';
 import { formatDistanceKm, formatFriendlyDate } from '../ui/formatters';
@@ -70,12 +70,11 @@ export function WeekPlanSummary({
   const plannedDistanceM = Math.round(week.plannedKm * 1000);
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
-        <ClipboardList aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[length:var(--font-size-body)] font-bold leading-tight text-[var(--foreground)]">
         {TEXT.dashboard.weekSummaryHeading}
       </h2>
-      <div className="flex flex-col divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--muted-foreground)] shadow-[var(--shadow-card)] tabular-nums">
+      <Card className="flex flex-col divide-y divide-[var(--color-field-border)] text-sm text-[var(--muted-foreground)] tabular-nums">
         <p className="px-4 py-3">
           {formatUiText(TEXT.dashboard.weekSummaryRange, {
             start: formatFriendlyDate(week.startDate),
@@ -98,7 +97,7 @@ export function WeekPlanSummary({
         {done + partial === 0 && actualDistanceM === 0 ? (
           <p className="px-4 py-3">{TEXT.dashboard.weekSummaryEmpty}</p>
         ) : null}
-      </div>
+      </Card>
     </section>
   );
 }

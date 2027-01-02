@@ -1,4 +1,5 @@
 import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 import { useState, type ReactElement } from 'react';
 
 import {
@@ -89,91 +90,93 @@ export function SessionReviewFields({ value, onChange }: SessionReviewFieldsProp
   }
 
   return (
-    <section
-      aria-label={REVIEW_UI_EN.afterSession.heading}
-      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-4 p-3 text-[var(--foreground)]"
-    >
-      <h2 className="text-lg font-semibold">{REVIEW_UI_EN.afterSession.heading}</h2>
+    <Card asChild>
+      <section
+        aria-label={REVIEW_UI_EN.afterSession.heading}
+        className="flex flex-col gap-4 p-4 text-[var(--foreground)]"
+      >
+        <h2 className="text-lg font-semibold">{REVIEW_UI_EN.afterSession.heading}</h2>
 
-      <ScaleRow
-        legend={REVIEW_UI_EN.afterSession.strengthFeelLegend}
-        options={STRENGTH_FEEL_OPTIONS}
-        value={value.strengthFeel}
-        onChange={(strengthFeel: number) => {
-          change({ strengthFeel });
-        }}
-      />
+        <ScaleRow
+          legend={REVIEW_UI_EN.afterSession.strengthFeelLegend}
+          options={STRENGTH_FEEL_OPTIONS}
+          value={value.strengthFeel}
+          onChange={(strengthFeel: number) => {
+            change({ strengthFeel });
+          }}
+        />
 
-      <ScaleRow
-        legend={REVIEW_UI_EN.afterSession.rpeLegend}
-        hint={REVIEW_UI_EN.afterSession.rpeHint}
-        options={RPE_OPTIONS}
-        value={value.rpe}
-        onChange={(rpe: number) => {
-          change({ rpe });
-        }}
-      />
+        <ScaleRow
+          legend={REVIEW_UI_EN.afterSession.rpeLegend}
+          hint={REVIEW_UI_EN.afterSession.rpeHint}
+          options={RPE_OPTIONS}
+          value={value.rpe}
+          onChange={(rpe: number) => {
+            change({ rpe });
+          }}
+        />
 
-      <ScaleRow
-        legend={REVIEW_UI_EN.afterSession.energyBeforeLegend}
-        options={ENERGY_OPTIONS}
-        value={value.energyBefore}
-        onChange={(energyBefore: number) => {
-          change({ energyBefore });
-        }}
-      />
+        <ScaleRow
+          legend={REVIEW_UI_EN.afterSession.energyBeforeLegend}
+          options={ENERGY_OPTIONS}
+          value={value.energyBefore}
+          onChange={(energyBefore: number) => {
+            change({ energyBefore });
+          }}
+        />
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-base font-medium text-[var(--foreground)]">
-          {REVIEW_UI_EN.afterSession.challengesLegend}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {CHALLENGE_OPTIONS.map((option) => {
-            const selected = value.challenges.includes(option.id);
-            const atLimit = value.challenges.length >= CHALLENGE_LIMIT;
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-base font-medium text-[var(--foreground)]">
+            {REVIEW_UI_EN.afterSession.challengesLegend}
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {CHALLENGE_OPTIONS.map((option) => {
+              const selected = value.challenges.includes(option.id);
+              const atLimit = value.challenges.length >= CHALLENGE_LIMIT;
 
-            return (
-              <Button
-                key={option.id}
-                type="button"
-                aria-pressed={selected}
-                aria-disabled={!selected && atLimit}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
-                onClick={() => {
-                  toggleChallenge(option.id);
-                }}
-              >
-                {option.label}
-              </Button>
-            );
-          })}
-        </div>
-        <p aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
-          {refused
-            ? formatReviewUi(REVIEW_UI_EN.afterSession.challengesLimit, {
-                max: String(CHALLENGE_LIMIT),
-              })
-            : ''}
-        </p>
-      </fieldset>
+              return (
+                <Button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-disabled={!selected && atLimit}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-3 py-2 text-base aria-pressed:border-[var(--primary-strong)] aria-pressed:font-semibold"
+                  onClick={() => {
+                    toggleChallenge(option.id);
+                  }}
+                >
+                  {option.label}
+                </Button>
+              );
+            })}
+          </div>
+          <p aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
+            {refused
+              ? formatReviewUi(REVIEW_UI_EN.afterSession.challengesLimit, {
+                  max: String(CHALLENGE_LIMIT),
+                })
+              : ''}
+          </p>
+        </fieldset>
 
-      <PainBlock
-        value={{ painLabel: value.painLabel, pain: value.pain }}
-        onChange={(next: {
-          readonly painLabel: SessionReviewFormState['painLabel'];
-          readonly pain: readonly RunReviewPainEntryForm[];
-        }) => {
-          change({ painLabel: next.painLabel, pain: next.pain });
-        }}
-      />
+        <PainBlock
+          value={{ painLabel: value.painLabel, pain: value.pain }}
+          onChange={(next: {
+            readonly painLabel: SessionReviewFormState['painLabel'];
+            readonly pain: readonly RunReviewPainEntryForm[];
+          }) => {
+            change({ painLabel: next.painLabel, pain: next.pain });
+          }}
+        />
 
-      <NoteField
-        value={value.note}
-        max={NOTE_LIMIT}
-        onChange={(note: string) => {
-          change({ note });
-        }}
-      />
-    </section>
+        <NoteField
+          value={value.note}
+          max={NOTE_LIMIT}
+          onChange={(note: string) => {
+            change({ note });
+          }}
+        />
+      </section>
+    </Card>
   );
 }

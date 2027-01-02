@@ -10,7 +10,10 @@ export function Label({
   return (
     <LabelPrimitive.Root
       data-slot="label"
-      className={cn('text-sm font-medium leading-none text-[var(--foreground)]', className)}
+      className={cn(
+        'text-[length:var(--font-size-label)] font-bold leading-none text-[var(--color-text)]',
+        className,
+      )}
       {...props}
     />
   );

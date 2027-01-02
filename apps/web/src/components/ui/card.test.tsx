@@ -30,7 +30,9 @@ describe('shadcn Card', () => {
     expect(screen.getByText('Footer')).toBeTruthy();
     const card = container.querySelector('[data-slot="card"]');
     expect(card?.className).toContain('bg-[var(--card)]');
-    expect(card?.className).toContain('border-[var(--border)]');
+    expect(card?.className).toContain('rounded-[var(--radius-card)]');
+    expect(card?.className).toContain('shadow-[var(--shadow-card-soft)]');
+    expect(card?.className).not.toContain('border');
   });
 
   it('supports asChild so a section keeps its semantics', () => {

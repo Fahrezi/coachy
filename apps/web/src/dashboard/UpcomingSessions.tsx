@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronDown, Dumbbell, Footprints } from 'lucide-react';
+import { ChevronDown, Dumbbell, Footprints } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 import type { Plan, PlannedSession } from '@coach/shared';
@@ -6,6 +6,7 @@ import type { Plan, PlannedSession } from '@coach/shared';
 import { useDistanceUnits } from '../app/services';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import {
   Sheet,
   SheetContent,
@@ -17,10 +18,10 @@ import { formatDistanceKm, formatFriendlyDate } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
 /**
- * Home upcoming sessions: the next future planned sessions as a stacked card. The front card
- * shows the next session with its Edit action; "See more" spreads the stack to a bottom sheet
- * with the full upcoming list and an Edit action per row. Today and past sessions are excluded,
- * and the whole section hides when there is no future session.
+ * Home upcoming sessions: the next future planned sessions as a simple list. The front row
+ * shows the next session with its Edit action; "See more" opens a bottom sheet with the full
+ * upcoming list and an Edit action per row. Today and past sessions are excluded, and the whole
+ * section hides when there is no future session.
  */
 const TEXT = UI_TRANSLATION_EN;
 
@@ -53,31 +54,38 @@ function SessionRow({
   const isStrength = session.slot === 'strength';
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="mt-0.5 rounded-full bg-[var(--accent)] p-1.5 text-[var(--accent-foreground)]">
+    <Card asChild>
+      <li className="flex items-center gap-3 p-4 text-[var(--color-text)]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-option)] bg-[var(--color-primary-soft)] text-[var(--primary)]">
           {isStrength ? (
-            <Dumbbell aria-hidden="true" className="h-4 w-4" />
+            <Dumbbell aria-hidden="true" className="h-6 w-6" />
           ) : (
-            <Footprints aria-hidden="true" className="h-4 w-4" />
+            <Footprints aria-hidden="true" className="h-6 w-6" />
           )}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="text-sm text-[var(--muted-foreground)]">
+          <p className="text-[length:var(--font-size-hint)] text-[var(--muted-foreground)]">
             {formatFriendlyDate(session.date)}
           </p>
-          <p className="text-base font-semibold text-[var(--foreground)]">{session.title}</p>
-          <Badge variant="outline" className="w-fit tabular-nums">
-            {formatUiText(TEXT.dashboard.sessionDistance, {
-              distance: formatDistanceKm(session.plannedDistanceM, units),
-            })}
-          </Badge>
+          <p className="text-[length:var(--font-size-body)] font-bold leading-snug text-[var(--foreground)]">
+            {session.title}
+          </p>
+          {session.plannedDistanceM > 0 ? (
+            <Badge
+              variant="secondary"
+              className="w-fit rounded-[var(--radius-option)] border-transparent bg-[var(--color-primary-soft)] font-bold tabular-nums text-[var(--primary)]"
+            >
+              {formatUiText(TEXT.dashboard.sessionDistance, {
+                distance: formatDistanceKm(session.plannedDistanceM, units),
+              })}
+            </Badge>
+          ) : null}
         </div>
-      </div>
-      <Button variant="secondary" size="sm" onClick={onEdit}>
-        {TEXT.dashboard.upcomingEditAction}
-      </Button>
-    </li>
+        <Button variant="secondary" size="sm" onClick={onEdit} className="shrink-0">
+          {TEXT.dashboard.upcomingEditAction}
+        </Button>
+      </li>
+    </Card>
   );
 }
 
@@ -99,36 +107,19 @@ export function UpcomingSessions({
     return null;
   }
 
-  const hasStack = upcoming.length > 1;
-
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-2 text-xl font-semibold text-[var(--foreground)]">
-        <CalendarClock aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[length:var(--font-size-body)] font-bold leading-tight text-[var(--foreground)]">
         {TEXT.dashboard.upcomingHeading}
       </h2>
-      <div className="relative">
-        {hasStack ? (
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-3 top-2 h-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--muted)]"
-          />
-        ) : null}
-        {hasStack ? (
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-6 top-4 h-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)]"
-          />
-        ) : null}
-        <ul className="relative flex flex-col gap-2">
-          <SessionRow
-            session={next}
-            onEdit={() => {
-              onEdit(next.id);
-            }}
-          />
-        </ul>
-      </div>
+      <ul className="flex flex-col gap-2">
+        <SessionRow
+          session={next}
+          onEdit={() => {
+            onEdit(next.id);
+          }}
+        />
+      </ul>
       <Button
         variant="secondary"
         size="sm"

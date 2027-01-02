@@ -30,8 +30,8 @@ export function ChartFrame({
 }: ChartFrameProps): ReactElement {
   return (
     <Card asChild>
-      <figure className="flex flex-col gap-2 p-3">
-        <figcaption className="text-base font-semibold text-[var(--foreground)]">
+      <figure className="flex flex-col gap-3 p-4">
+        <figcaption className="font-semibold leading-snug text-[var(--foreground)]">
           {title}
         </figcaption>
         <svg
@@ -39,11 +39,11 @@ export function ChartFrame({
           aria-label={ariaLabel}
           viewBox={viewBox}
           preserveAspectRatio="xMidYMid meet"
-          className="h-auto w-full"
+          className="h-auto w-full text-[var(--primary-strong)]"
         >
           {children}
         </svg>
-        <p className="text-sm text-[var(--muted-foreground)]">
+        <p className="rounded-[var(--radius-option)] bg-[var(--muted)] px-3 py-2 text-sm text-[var(--muted-foreground)]">
           <span className="sr-only">{UI_TRANSLATION_EN.charts.summaryLabel}: </span>
           {summary}
         </p>

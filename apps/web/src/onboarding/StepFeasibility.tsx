@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { useDistanceUnits } from '../app/services';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import {
   Table,
   TableBody,
@@ -78,10 +79,14 @@ export function StepFeasibility({
   const units = useDistanceUnits();
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.heading}</h2>
-        <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
+    <section className="flex flex-col gap-[var(--form-section-gap)]">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-[length:var(--font-size-heading)] font-extrabold leading-tight tracking-[var(--tracking-display)] text-[var(--foreground)]">
+          {text.heading}
+        </h2>
+        <p className="text-[length:var(--font-size-body)] text-[var(--muted-foreground)]">
+          {text.intro}
+        </p>
       </div>
 
       {view === null ? (
@@ -106,22 +111,22 @@ export function StepFeasibility({
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.currentVdot}
                 </th>
-                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                <td className="py-3 align-top font-medium tabular-nums text-[var(--foreground)]">
                   {formatNumber(view.baseline.vdot, 1)}
                 </td>
               </tr>
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.confidenceLabel}
                 </th>
-                <td className="py-1.5 align-top">
+                <td className="py-3 align-top">
                   <Badge
                     variant="outline"
                     className={
@@ -144,11 +149,11 @@ export function StepFeasibility({
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.easyRangeLabel}
                 </th>
-                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                <td className="py-3 align-top font-medium tabular-nums text-[var(--foreground)]">
                   {formatUiText(text.easyRangeValue, {
                     slow: formatPace(view.paces.easySlow),
                     fast: formatPace(view.paces.easyFast),
@@ -158,44 +163,44 @@ export function StepFeasibility({
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.goalVdotLabel}
                 </th>
-                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                <td className="py-3 align-top font-medium tabular-nums text-[var(--foreground)]">
                   {formatNumber(view.feasibility.goalVdot, 1)}
                 </td>
               </tr>
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.neededGainLabel}
                 </th>
-                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                <td className="py-3 align-top font-medium tabular-nums text-[var(--foreground)]">
                   {formatNumber(view.feasibility.neededGain, 2)}
                 </td>
               </tr>
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.neededRateLabel}
                 </th>
-                <td className="py-1.5 align-top font-medium tabular-nums text-[var(--foreground)]">
+                <td className="py-3 align-top font-medium tabular-nums text-[var(--foreground)]">
                   {formatNumber(view.feasibility.neededRate, 2)} {text.neededRateUnit}
                 </td>
               </tr>
               <tr>
                 <th
                   scope="row"
-                  className="py-1.5 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
+                  className="py-3 pr-4 align-top text-sm font-normal text-[var(--muted-foreground)]"
                 >
                   {text.labelLabel}
                 </th>
-                <td className="py-1.5 align-top">
+                <td className="py-3 align-top">
                   <Badge variant="outline" className={TONE_CLASS[view.feasibility.label]}>
                     {view.feasibility.label === 'realistic' ? (
                       <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -215,7 +220,7 @@ export function StepFeasibility({
             <h3 className="text-base font-semibold text-[var(--foreground)]">
               {text.predictedHeading}
             </h3>
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)]">
+            <Card className="overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -244,7 +249,7 @@ export function StepFeasibility({
                   )}
                 </TableBody>
               </Table>
-            </div>
+            </Card>
             <p className="text-sm text-[var(--muted-foreground)]">{text.caution}</p>
           </section>
 
@@ -255,7 +260,7 @@ export function StepFeasibility({
             <p className="text-sm text-[var(--muted-foreground)]">
               {formatUiText(text.bGoalCaption, { weeks: String(view.weeksAvailable) })}
             </p>
-            <div className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--card)]">
+            <Card className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -294,7 +299,7 @@ export function StepFeasibility({
                   ))}
                 </TableBody>
               </Table>
-            </div>
+            </Card>
           </section>
 
           {view.warnings.length > 0 ? (

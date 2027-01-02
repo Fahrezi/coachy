@@ -4,6 +4,7 @@ import type { Advice } from '@coach/shared';
 
 import type { AppServices } from '../app/services';
 import { ruleWhy, severityIcon, severityWord } from '../advice/format';
+import { Card } from '../components/ui/card';
 import { EmptyLine, ErrorLine, LoadingLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { AdjustmentsSection } from './AdjustmentsSection';
@@ -59,33 +60,35 @@ function AdviceItem({
     record.activityId === null ? null : (snapshot.activityLabels.get(record.activityId) ?? null);
 
   return (
-    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3">
-      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)]">
-        <span aria-hidden="true">{severityIcon(record.severity)}</span>
-        <span>{severityWord(record.severity)}</span>
-      </p>
-      <p className="text-base text-[var(--foreground)]">{record.message}</p>
-      {record.ruleId === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.engine.rule, { ruleId: record.ruleId })}
+    <Card asChild>
+      <li className="flex flex-col gap-1 p-4">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--foreground)]">
+          <span aria-hidden="true">{severityIcon(record.severity)}</span>
+          <span>{severityWord(record.severity)}</span>
         </p>
-      )}
-      {why === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.engine.why, { why })}
-        </p>
-      )}
-      {sessionTitle === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.advice.sessionLink, { title: sessionTitle })}
-        </p>
-      )}
-      {activityLabel === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.advice.activityLink, { label: activityLabel })}
-        </p>
-      )}
-    </li>
+        <p className="text-base text-[var(--foreground)]">{record.message}</p>
+        {record.ruleId === null ? null : (
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.engine.rule, { ruleId: record.ruleId })}
+          </p>
+        )}
+        {why === null ? null : (
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.engine.why, { why })}
+          </p>
+        )}
+        {sessionTitle === null ? null : (
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.advice.sessionLink, { title: sessionTitle })}
+          </p>
+        )}
+        {activityLabel === null ? null : (
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.advice.activityLink, { label: activityLabel })}
+          </p>
+        )}
+      </li>
+    </Card>
   );
 }
 

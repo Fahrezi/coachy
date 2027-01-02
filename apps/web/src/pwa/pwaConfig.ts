@@ -11,8 +11,8 @@
  */
 
 /** Manifest colors. `theme_color` must match the `<meta name="theme-color">` in index.html. */
-export const PWA_THEME_COLOR = '#3e4999';
-export const PWA_BACKGROUND_COLOR = '#f3efea';
+export const PWA_THEME_COLOR = '#6b4fbb';
+export const PWA_BACKGROUND_COLOR = '#f8f6fc';
 
 /** App-shell navigation fallback served from the precache by the service worker. */
 export const PWA_NAVIGATE_FALLBACK = '/index.html';

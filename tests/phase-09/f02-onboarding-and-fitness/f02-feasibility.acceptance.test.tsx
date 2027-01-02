@@ -127,7 +127,7 @@ describe('REQ-F02-5 — invalid feasibility input is a clear, blocking message w
     expect(hasControl(/start date/i)).toBe(false);
     expect(screen.getByRole('main').querySelector('input[type="file"]')).toBeNull();
 
-    const back = findButton(/back/i);
+    const back = findButton(/back/i, document.body);
     fireEvent.click(back);
     await waitFor(() => {
       const message = mainText();

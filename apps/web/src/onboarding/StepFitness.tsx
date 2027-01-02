@@ -21,9 +21,15 @@ export function StepFitness({
   const text = UI_TRANSLATION_EN.onboarding.fitness;
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.heading}</h2>
-      <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
+    <section className="flex flex-col gap-[var(--form-section-gap)]">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-[length:var(--font-size-heading)] font-extrabold leading-tight tracking-[var(--tracking-display)] text-[var(--foreground)]">
+          {text.heading}
+        </h2>
+        <p className="text-[length:var(--font-size-body)] text-[var(--muted-foreground)]">
+          {text.intro}
+        </p>
+      </div>
       <ProfileEditor
         idPrefix="onboarding-fitness"
         values={values}

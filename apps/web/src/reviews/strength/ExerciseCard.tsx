@@ -1,5 +1,6 @@
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 import { useId, type ReactElement } from 'react';
 
 import {
@@ -137,244 +138,248 @@ export function ExerciseCard({ exercise, onChange }: ExerciseCardProps): ReactEl
   }
 
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]">
-      <h3 className="text-lg font-semibold">{exercise.name}</h3>
-      {planned === null ? null : (
-        <p className="text-sm text-[var(--muted-foreground)]">{plannedLine(planned)}</p>
-      )}
+    <Card asChild>
+      <section className="flex flex-col gap-3 p-4 text-[var(--foreground)]">
+        <h3 className="text-lg font-semibold">{exercise.name}</h3>
+        {planned === null ? null : (
+          <p className="text-sm text-[var(--muted-foreground)]">{plannedLine(planned)}</p>
+        )}
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          aria-pressed={exercise.skipped}
-          className={BUTTON_CLASS}
-          onClick={toggleSkipped}
-        >
-          {REVIEW_UI_EN.strengthSession.skipExercise}
-        </Button>
-      </div>
-
-      {exercise.skipped ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-base text-[var(--muted-foreground)]">
-            {reasonLabel === null
-              ? REVIEW_UI_EN.strengthSession.skippedNoReason
-              : formatReviewUi(REVIEW_UI_EN.strengthSession.skippedNotice, { reason: reasonLabel })}
-          </p>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-base font-medium text-[var(--foreground)]">
-              {REVIEW_UI_EN.strengthSession.skipReasonsLegend}
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {SKIP_REASONS.map((reason) => (
-                <Button
-                  key={reason}
-                  type="button"
-                  aria-pressed={exercise.skipReason === reason}
-                  className={BUTTON_CLASS}
-                  onClick={() => {
-                    toggleSkip(reason);
-                  }}
-                >
-                  {skipReasonLabel(reason)}
-                </Button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" className={BUTTON_CLASS} onClick={toggleSkipped}>
-              {REVIEW_UI_EN.strengthSession.unskip}
-            </Button>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            aria-pressed={exercise.skipped}
+            className={BUTTON_CLASS}
+            onClick={toggleSkipped}
+          >
+            {REVIEW_UI_EN.strengthSession.skipExercise}
+          </Button>
         </div>
-      ) : (
-        <>
-          <ul className="flex flex-col gap-2">
-            {exercise.sets.map((set) => {
-              const values = { set: String(set.setNo) };
 
-              return (
-                <li key={set.setNo} className="flex flex-wrap items-end gap-2">
-                  <span className="text-base text-[var(--foreground)]">
-                    {formatReviewUi(REVIEW_UI_EN.strengthSession.setLabel, { set: values.set })}
-                  </span>
+        {exercise.skipped ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-base text-[var(--muted-foreground)]">
+              {reasonLabel === null
+                ? REVIEW_UI_EN.strengthSession.skippedNoReason
+                : formatReviewUi(REVIEW_UI_EN.strengthSession.skippedNotice, {
+                    reason: reasonLabel,
+                  })}
+            </p>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="text-base font-medium text-[var(--foreground)]">
+                {REVIEW_UI_EN.strengthSession.skipReasonsLegend}
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {SKIP_REASONS.map((reason) => (
+                  <Button
+                    key={reason}
+                    type="button"
+                    aria-pressed={exercise.skipReason === reason}
+                    className={BUTTON_CLASS}
+                    onClick={() => {
+                      toggleSkip(reason);
+                    }}
+                  >
+                    {skipReasonLabel(reason)}
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" className={BUTTON_CLASS} onClick={toggleSkipped}>
+                {REVIEW_UI_EN.strengthSession.unskip}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <ul className="flex flex-col gap-2">
+              {exercise.sets.map((set) => {
+                const values = { set: String(set.setNo) };
+
+                return (
+                  <li key={set.setNo} className="flex flex-wrap items-end gap-2">
+                    <span className="text-base text-[var(--foreground)]">
+                      {formatReviewUi(REVIEW_UI_EN.strengthSession.setLabel, { set: values.set })}
+                    </span>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={100}
+                      aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.repsLabel, values)}
+                      className={INPUT_CLASS}
+                      value={set.reps === null ? '' : String(set.reps)}
+                      onChange={(event) => {
+                        editSet(set.setNo, { reps: parseNumberInput(event.target.value) });
+                      }}
+                    />
+                    <Input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      max={500}
+                      aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.weightLabel, values)}
+                      className={INPUT_CLASS}
+                      value={set.weightKg === null ? '' : String(set.weightKg)}
+                      onChange={(event) => {
+                        editSet(set.setNo, { weightKg: parseNumberInput(event.target.value) });
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      aria-pressed={set.done}
+                      aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.confirmSet, values)}
+                      className={BUTTON_CLASS}
+                      onClick={() => {
+                        confirmSet(set);
+                      }}
+                    >
+                      {set.done
+                        ? REVIEW_UI_EN.strengthSession.confirmed
+                        : REVIEW_UI_EN.strengthSession.confirm}
+                    </Button>
+                    <Button
+                      type="button"
+                      aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.removeSet, values)}
+                      disabled={exercise.sets.length <= 1}
+                      className={BUTTON_CLASS}
+                      onClick={() => {
+                        change({ sets: removeSet(exercise.sets, set.setNo) });
+                      }}
+                    >
+                      {REVIEW_UI_EN.strengthSession.remove}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <p className="text-sm text-[var(--muted-foreground)]">
+              {REVIEW_UI_EN.strengthSession.setBlockedHint}
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                className={BUTTON_CLASS}
+                onClick={() => {
+                  change({ sets: addSet(exercise.sets) });
+                }}
+              >
+                {REVIEW_UI_EN.strengthSession.addSet}
+              </Button>
+            </div>
+
+            <fieldset className="flex flex-col gap-3">
+              <legend className="text-base font-medium text-[var(--foreground)]">
+                {REVIEW_UI_EN.strengthSession.effortLegend}
+              </legend>
+              <ScaleRow
+                legend={REVIEW_UI_EN.strengthSession.repsInReserveLegend}
+                hint={
+                  effortAllowed
+                    ? REVIEW_UI_EN.strengthSession.repsInReserveHint
+                    : REVIEW_UI_EN.strengthSession.effortDisabledHint
+                }
+                options={REPS_IN_RESERVE_OPTIONS}
+                value={exercise.repsInReserve}
+                disabled={!effortAllowed}
+                hintId={repsHintId}
+                onChange={(repsInReserve: number) => {
+                  change({ repsInReserve });
+                }}
+              />
+              <ScaleRow
+                legend={REVIEW_UI_EN.strengthSession.extraSetsLegend}
+                hint={
+                  effortAllowed
+                    ? REVIEW_UI_EN.strengthSession.extraSetsHint
+                    : REVIEW_UI_EN.strengthSession.effortDisabledHint
+                }
+                options={EXTRA_SETS_OPTIONS}
+                value={exercise.extraSetsPossible}
+                disabled={!effortAllowed}
+                hintId={extraSetsHintId}
+                onChange={(extraSetsPossible: number) => {
+                  change({ extraSetsPossible });
+                }}
+              />
+              <ScaleRow
+                legend={REVIEW_UI_EN.strengthSession.formLegend}
+                options={FORM_OPTIONS}
+                value={exercise.form}
+                onChange={(form: StrengthForm) => {
+                  change({ form });
+                }}
+              />
+              <ScaleRow
+                legend={REVIEW_UI_EN.strengthSession.difficultyLegend}
+                options={DIFFICULTY_OPTIONS}
+                value={exercise.difficulty}
+                onChange={(difficulty: StrengthDifficulty) => {
+                  change({ difficulty });
+                }}
+              />
+
+              <fieldset className="flex flex-col gap-2">
+                <legend className="text-base font-medium text-[var(--foreground)]">
+                  {REVIEW_UI_EN.strengthSession.jointLegend}
+                </legend>
+                <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+                  <span>{REVIEW_UI_EN.painBlock.area}</span>
+                  <select
+                    aria-label={REVIEW_UI_EN.painBlock.area}
+                    className={INPUT_CLASS}
+                    value={exercise.jointDiscomfort.area ?? ''}
+                    onChange={(event) => {
+                      change({
+                        jointDiscomfort: {
+                          ...exercise.jointDiscomfort,
+                          area: parseBodyArea(event.target.value),
+                        },
+                      });
+                    }}
+                  >
+                    <option value="">{REVIEW_UI_EN.painBlock.notAnswered}</option>
+                    {BODY_AREAS.map((area) => (
+                      <option key={area} value={area}>
+                        {REVIEW_TRANSLATION_EN.bodyAreas[area]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+                  <span>{REVIEW_UI_EN.strengthSession.jointSeverity}</span>
                   <Input
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    max={100}
-                    aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.repsLabel, values)}
+                    max={10}
+                    aria-label={REVIEW_UI_EN.strengthSession.jointSeverity}
                     className={INPUT_CLASS}
-                    value={set.reps === null ? '' : String(set.reps)}
+                    value={
+                      exercise.jointDiscomfort.severity === null ||
+                      !Number.isFinite(exercise.jointDiscomfort.severity)
+                        ? ''
+                        : String(exercise.jointDiscomfort.severity)
+                    }
                     onChange={(event) => {
-                      editSet(set.setNo, { reps: parseNumberInput(event.target.value) });
+                      change({
+                        jointDiscomfort: {
+                          ...exercise.jointDiscomfort,
+                          severity: parseNumberInput(event.target.value),
+                        },
+                      });
                     }}
                   />
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    max={500}
-                    aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.weightLabel, values)}
-                    className={INPUT_CLASS}
-                    value={set.weightKg === null ? '' : String(set.weightKg)}
-                    onChange={(event) => {
-                      editSet(set.setNo, { weightKg: parseNumberInput(event.target.value) });
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    aria-pressed={set.done}
-                    aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.confirmSet, values)}
-                    className={BUTTON_CLASS}
-                    onClick={() => {
-                      confirmSet(set);
-                    }}
-                  >
-                    {set.done
-                      ? REVIEW_UI_EN.strengthSession.confirmed
-                      : REVIEW_UI_EN.strengthSession.confirm}
-                  </Button>
-                  <Button
-                    type="button"
-                    aria-label={formatReviewUi(REVIEW_UI_EN.strengthSession.removeSet, values)}
-                    disabled={exercise.sets.length <= 1}
-                    className={BUTTON_CLASS}
-                    onClick={() => {
-                      change({ sets: removeSet(exercise.sets, set.setNo) });
-                    }}
-                  >
-                    {REVIEW_UI_EN.strengthSession.remove}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {REVIEW_UI_EN.strengthSession.setBlockedHint}
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              className={BUTTON_CLASS}
-              onClick={() => {
-                change({ sets: addSet(exercise.sets) });
-              }}
-            >
-              {REVIEW_UI_EN.strengthSession.addSet}
-            </Button>
-          </div>
-
-          <fieldset className="flex flex-col gap-3">
-            <legend className="text-base font-medium text-[var(--foreground)]">
-              {REVIEW_UI_EN.strengthSession.effortLegend}
-            </legend>
-            <ScaleRow
-              legend={REVIEW_UI_EN.strengthSession.repsInReserveLegend}
-              hint={
-                effortAllowed
-                  ? REVIEW_UI_EN.strengthSession.repsInReserveHint
-                  : REVIEW_UI_EN.strengthSession.effortDisabledHint
-              }
-              options={REPS_IN_RESERVE_OPTIONS}
-              value={exercise.repsInReserve}
-              disabled={!effortAllowed}
-              hintId={repsHintId}
-              onChange={(repsInReserve: number) => {
-                change({ repsInReserve });
-              }}
-            />
-            <ScaleRow
-              legend={REVIEW_UI_EN.strengthSession.extraSetsLegend}
-              hint={
-                effortAllowed
-                  ? REVIEW_UI_EN.strengthSession.extraSetsHint
-                  : REVIEW_UI_EN.strengthSession.effortDisabledHint
-              }
-              options={EXTRA_SETS_OPTIONS}
-              value={exercise.extraSetsPossible}
-              disabled={!effortAllowed}
-              hintId={extraSetsHintId}
-              onChange={(extraSetsPossible: number) => {
-                change({ extraSetsPossible });
-              }}
-            />
-            <ScaleRow
-              legend={REVIEW_UI_EN.strengthSession.formLegend}
-              options={FORM_OPTIONS}
-              value={exercise.form}
-              onChange={(form: StrengthForm) => {
-                change({ form });
-              }}
-            />
-            <ScaleRow
-              legend={REVIEW_UI_EN.strengthSession.difficultyLegend}
-              options={DIFFICULTY_OPTIONS}
-              value={exercise.difficulty}
-              onChange={(difficulty: StrengthDifficulty) => {
-                change({ difficulty });
-              }}
-            />
-
-            <fieldset className="flex flex-col gap-2">
-              <legend className="text-base font-medium text-[var(--foreground)]">
-                {REVIEW_UI_EN.strengthSession.jointLegend}
-              </legend>
-              <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-                <span>{REVIEW_UI_EN.painBlock.area}</span>
-                <select
-                  aria-label={REVIEW_UI_EN.painBlock.area}
-                  className={INPUT_CLASS}
-                  value={exercise.jointDiscomfort.area ?? ''}
-                  onChange={(event) => {
-                    change({
-                      jointDiscomfort: {
-                        ...exercise.jointDiscomfort,
-                        area: parseBodyArea(event.target.value),
-                      },
-                    });
-                  }}
-                >
-                  <option value="">{REVIEW_UI_EN.painBlock.notAnswered}</option>
-                  {BODY_AREAS.map((area) => (
-                    <option key={area} value={area}>
-                      {REVIEW_TRANSLATION_EN.bodyAreas[area]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-                <span>{REVIEW_UI_EN.strengthSession.jointSeverity}</span>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={10}
-                  aria-label={REVIEW_UI_EN.strengthSession.jointSeverity}
-                  className={INPUT_CLASS}
-                  value={
-                    exercise.jointDiscomfort.severity === null ||
-                    !Number.isFinite(exercise.jointDiscomfort.severity)
-                      ? ''
-                      : String(exercise.jointDiscomfort.severity)
-                  }
-                  onChange={(event) => {
-                    change({
-                      jointDiscomfort: {
-                        ...exercise.jointDiscomfort,
-                        severity: parseNumberInput(event.target.value),
-                      },
-                    });
-                  }}
-                />
-              </label>
+                </label>
+              </fieldset>
             </fieldset>
-          </fieldset>
-        </>
-      )}
-    </section>
+          </>
+        )}
+      </section>
+    </Card>
   );
 }
 

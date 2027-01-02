@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { stripControlChars, type Plan, type PlannedSession } from '@coach/shared';
 
 import { Badge } from '../components/ui/badge';
+import { Card } from '../components/ui/card';
 
 import { countPendingReviews, derivePendingReviews, type PendingReview } from './pending';
 import { useOptionalReviewServices, type ReviewServices } from './services';
@@ -145,27 +146,29 @@ function PendingReviewCards({ services }: { services: ReviewServices }): ReactEl
       <ul className="flex flex-col gap-2">
         {pending.map((review) => (
           <li key={review.plannedSessionId}>
-            <a
-              className="flex min-h-11 flex-col gap-1 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-              href={reviewHref(review)}
-            >
-              <span className="flex items-center gap-2 text-base font-semibold">
-                <ClipboardCheck
-                  aria-hidden="true"
-                  className="h-4 w-4 text-[var(--primary-strong)]"
-                />
-                <span>
-                  {formatReviewUi(REVIEW_UI_EN.homeCard.title, {
-                    title: displayTitle(review.title),
-                  })}
+            <Card asChild className="transition-colors hover:bg-[var(--muted)] active:opacity-90">
+              <a
+                className="flex min-h-11 flex-col gap-1 p-4 text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                href={reviewHref(review)}
+              >
+                <span className="flex items-center gap-2 text-base font-semibold">
+                  <ClipboardCheck
+                    aria-hidden="true"
+                    className="h-4 w-4 text-[var(--primary-strong)]"
+                  />
+                  <span>
+                    {formatReviewUi(REVIEW_UI_EN.homeCard.title, {
+                      title: displayTitle(review.title),
+                    })}
+                  </span>
                 </span>
-              </span>
-              {review.isLate ? (
-                <Badge variant="outline" className="w-fit text-[var(--warning)]">
-                  {REVIEW_UI_EN.homeCard.late}
-                </Badge>
-              ) : null}
-            </a>
+                {review.isLate ? (
+                  <Badge variant="outline" className="w-fit text-[var(--warning)]">
+                    {REVIEW_UI_EN.homeCard.late}
+                  </Badge>
+                ) : null}
+              </a>
+            </Card>
           </li>
         ))}
       </ul>

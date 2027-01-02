@@ -184,6 +184,7 @@ describe('AC-F01-1 — packages/shared/package.json declares only zod', () => {
         '@coach/coach-engine',
         'fast-xml-parser',
         'fit-file-parser',
+        'motion',
         'vite',
         '@vitejs/plugin-react',
         'typescript',

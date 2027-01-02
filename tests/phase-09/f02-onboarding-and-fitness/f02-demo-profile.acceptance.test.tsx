@@ -80,15 +80,11 @@ describe('AC-F02-8 — labelled demo profile fills the wizard', () => {
 
     expect(['04:00:00', '4:00:00']).toContain(controlValue(/target time|goal time|finish time/i));
     expect(controlValue(/race date/i)).toBe('2027-06-20');
-    const distance = queryControl(/target distance|race distance|goal distance/i);
+    const distance = queryControl(/marathon/i);
     expect(distance).not.toBeNull();
     if (distance !== null) {
-      if (distance instanceof HTMLSelectElement) {
-        const selected = distance.options[distance.selectedIndex]?.textContent ?? '';
-        expect(`${selected} ${distance.value}`).toMatch(/marathon|42195|42[.,]195/i);
-      } else {
-        expect(Number(distance.value)).toBeGreaterThan(0);
-      }
+      expect(distance instanceof HTMLInputElement).toBe(true);
+      expect((distance as HTMLInputElement).checked).toBe(true);
     }
   });
 

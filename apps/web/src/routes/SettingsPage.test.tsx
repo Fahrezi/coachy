@@ -663,4 +663,20 @@ describe('SettingsPage — Demo data section (F02, AC-F02-1, AC-F02-5)', () => {
     expect(await screen.findByText(TEXT.demoDataError)).toBeTruthy();
     expect(document.body.textContent).not.toContain('write failed');
   });
+
+  it('shows the Reset demo plan control only when the DEV flag is on', async () => {
+    vi.stubEnv('DEV', true);
+    const development = fakeAdapter();
+    renderSettings(development.adapter);
+
+    expect(await screen.findByRole('button', { name: 'Reset demo plan' })).toBeTruthy();
+
+    cleanup();
+    vi.stubEnv('DEV', false);
+    const production = fakeAdapter();
+    renderSettings(production.adapter);
+
+    expect(await screen.findByRole('button', { name: TEXT.demoDataButton })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reset demo plan' })).toBeNull();
+  });
 });

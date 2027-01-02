@@ -69,12 +69,12 @@ describe('WeekStrip', () => {
     );
     const saturday = screen.getByRole('button', { name: 'Sat 05, planned sessions: 1' });
     expect(saturday.getAttribute('aria-pressed')).toBe('true');
-    expect(saturday.className).toContain('bg-[var(--accent)]');
-    expect(
-      screen
-        .getByRole('button', { name: 'Sun 06, planned sessions: 1' })
-        .getAttribute('aria-current'),
-    ).toBe('date');
+    expect(saturday.className).toContain('border-[var(--accent)]');
+    expect(saturday.className).not.toContain('bg-[var(--accent)]');
+    const sunday = screen.getByRole('button', { name: 'Sun 06, planned sessions: 1' });
+    expect(sunday.getAttribute('aria-current')).toBe('date');
+    expect(sunday.className).toContain('bg-[var(--accent)]');
+    expect(sunday.className).not.toContain('border-[var(--accent)]');
   });
 
   it('treats every day as a rest day when there is no plan and keeps 44 px targets', () => {

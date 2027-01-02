@@ -1,5 +1,11 @@
 import { formatDuration, isValidLocalDate, parseDuration, type Weekday } from '@coach/shared';
 
+import {
+  durationPartsFromSeconds,
+  emptyDurationParts,
+  parseDurationParts,
+  type DurationParts,
+} from '../components/form/duration';
 import { fitnessProfileInputSchema } from '../onboarding/schemas';
 import type { FitnessProfileInput } from '../onboarding/types';
 
@@ -50,7 +56,7 @@ export function distancePresetForMeters(meters: number): string {
 export interface ResultRowValues {
   readonly distancePreset: string;
   readonly distance: string;
-  readonly time: string;
+  readonly time: DurationParts;
   readonly date: string;
   readonly allOut: boolean;
 }
@@ -94,7 +100,13 @@ export type ProfileValidationResult =
   | { readonly ok: false; readonly errors: readonly ProfileError[] };
 
 export function emptyResultRow(): ResultRowValues {
-  return { distancePreset: '', distance: '', time: '', date: '', allOut: false };
+  return {
+    distancePreset: '',
+    distance: '',
+    time: emptyDurationParts(),
+    date: '',
+    allOut: false,
+  };
 }
 
 export function emptyProfileForm(): ProfileFormValues {
@@ -248,7 +260,7 @@ export function validateProfileForm(
 
   values.results.forEach((row, index) => {
     const distance = parseDecimalText(row.distance);
-    const time = parseTimeText(row.time);
+    const time = parseDurationParts(row.time);
 
     if (distance === null || distance <= 0) {
       errors.push({ code: 'resultDistance', index });
@@ -369,7 +381,7 @@ export function profileFormFromInput(input: FitnessProfileInput): ProfileFormVal
     results: input.results.map((result) => ({
       distancePreset: distancePresetForMeters(result.distance_m),
       distance: String(result.distance_m),
-      time: formatTimeInput(result.time_s),
+      time: durationPartsFromSeconds(result.time_s),
       date: result.date,
       allOut: result.allOut,
     })),

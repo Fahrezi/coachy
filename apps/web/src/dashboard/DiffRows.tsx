@@ -6,6 +6,7 @@ import type { Adjustment } from '@coach/shared';
 import { diffRows, isDiffEmpty, type DiffRow } from '../advice/diff';
 import { adjustmentParamRows, diffFieldLabel, formatDiffValue } from '../advice/format';
 import { useDistanceUnits } from '../app/services';
+import { Card } from '../components/ui/card';
 import type { DistanceUnits } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
@@ -41,22 +42,24 @@ function DiffRowItem({
       : formatUiText(TEXT.engine.diffSession, { session: row.sessionId });
 
   return (
-    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-2">
-      <span className="text-sm font-medium text-[var(--foreground)]">{label}</span>
-      {row.field === 'session' ? (
-        <span className="text-sm text-[var(--muted-foreground)]">
-          {row.before === null ? TEXT.engine.sessionAdded : TEXT.engine.sessionRemoved}
-        </span>
-      ) : (
-        <span className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.engine.diffField, {
-            field: diffFieldLabel(row.field),
-            before: rowValue(row.field, row.before, units),
-            after: rowValue(row.field, row.after, units),
-          })}
-        </span>
-      )}
-    </li>
+    <Card asChild>
+      <li className="flex flex-col gap-1 p-4">
+        <span className="text-sm font-medium text-[var(--foreground)]">{label}</span>
+        {row.field === 'session' ? (
+          <span className="text-sm text-[var(--muted-foreground)]">
+            {row.before === null ? TEXT.engine.sessionAdded : TEXT.engine.sessionRemoved}
+          </span>
+        ) : (
+          <span className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.engine.diffField, {
+              field: diffFieldLabel(row.field),
+              before: rowValue(row.field, row.before, units),
+              after: rowValue(row.field, row.after, units),
+            })}
+          </span>
+        )}
+      </li>
+    </Card>
   );
 }
 

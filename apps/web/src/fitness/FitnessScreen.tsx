@@ -7,6 +7,7 @@ import { useDistanceUnits, type AppServices } from '../app/services';
 import { useResource } from '../app/useResource';
 import { AppLink } from '../components/AppLink';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { localToday } from '../onboarding/dates';
 import { saveDemoProfile } from '../onboarding/demoProfile';
 import { writePlanRecord } from '../onboarding/store';
@@ -243,85 +244,89 @@ function FitnessContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">{text.profileHeading}</h2>
-        <p className="text-base text-[var(--foreground)]">
-          {text.currentVdotLabel}:{' '}
-          {baseline === null ? text.notSet : formatNumber(baseline.vdot, 1)}
-        </p>
-        <p className="text-base text-[var(--foreground)]">
-          {text.confidenceLabel}: {confidenceText}
-        </p>
-        <h3 className="text-base font-semibold text-[var(--foreground)]">{text.resultsHeading}</h3>
-        {currentProfile.results.length === 0 ? (
-          <p className="text-base text-[var(--muted-foreground)]">{text.resultsEmpty}</p>
-        ) : (
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--foreground)]">
-            {currentProfile.results.map((result, index) => (
-              <li key={`${result.date}:${index}`}>
-                {result.date}: {formatDistanceKm(result.distance_m, units)}{' '}
-                {formatTimeDisplay(result.time_s)}
-                {result.allOut
-                  ? ` — ${UI_TRANSLATION_EN.onboarding.fitness.resultAllOutLabel}`
-                  : ''}
-              </li>
-            ))}
-          </ul>
-        )}
-        <dl className="flex flex-col gap-1 text-base">
-          <dt className="font-medium text-[var(--foreground)]">{text.longestRunLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">
-            {formatNumber(currentProfile.longestRecentRunKm, 1)} km
-          </dd>{' '}
-          <dt className="font-medium text-[var(--foreground)]">{text.weeklyKmLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">
-            {formatNumber(currentProfile.avgWeeklyKm4w, 1)} km
-          </dd>{' '}
-          <dt className="font-medium text-[var(--foreground)]">{text.experienceLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">
-            {formatUiText(text.experienceValue, {
-              years: String(experienceYears),
-              months: String(experienceMonths),
-            })}
-          </dd>{' '}
-          <dt className="font-medium text-[var(--foreground)]">{text.injuryLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">
-            {text.injuryValues[currentProfile.injuryHistory]}
-          </dd>{' '}
-          <dt className="font-medium text-[var(--foreground)]">{text.runsPerWeekLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">{String(currentProfile.runsPerWeek)}</dd>
-          {currentProfile.restingHr === undefined ? null : (
-            <>
-              <dt className="font-medium text-[var(--foreground)]">{text.restingHrLabel}</dt>{' '}
-              <dd className="text-[var(--foreground)]">{String(currentProfile.restingHr)}</dd>
-            </>
+      <Card asChild>
+        <section className="flex flex-col gap-2 p-4">
+          <h2 className="text-lg font-semibold text-[var(--foreground)]">{text.profileHeading}</h2>
+          <p className="text-base text-[var(--foreground)]">
+            {text.currentVdotLabel}:{' '}
+            {baseline === null ? text.notSet : formatNumber(baseline.vdot, 1)}
+          </p>
+          <p className="text-base text-[var(--foreground)]">
+            {text.confidenceLabel}: {confidenceText}
+          </p>
+          <h3 className="text-base font-semibold text-[var(--foreground)]">
+            {text.resultsHeading}
+          </h3>
+          {currentProfile.results.length === 0 ? (
+            <p className="text-base text-[var(--muted-foreground)]">{text.resultsEmpty}</p>
+          ) : (
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-[var(--foreground)]">
+              {currentProfile.results.map((result, index) => (
+                <li key={`${result.date}:${index}`}>
+                  {result.date}: {formatDistanceKm(result.distance_m, units)}{' '}
+                  {formatTimeDisplay(result.time_s)}
+                  {result.allOut
+                    ? ` — ${UI_TRANSLATION_EN.onboarding.fitness.resultAllOutLabel}`
+                    : ''}
+                </li>
+              ))}
+            </ul>
           )}
-          {currentProfile.maxHr === undefined ? null : (
-            <>
-              <dt className="font-medium text-[var(--foreground)]">{text.maxHrLabel}</dt>{' '}
-              <dd className="text-[var(--foreground)]">{String(currentProfile.maxHr)}</dd>
-            </>
-          )}
-          {currentProfile.age === undefined ? null : (
-            <>
-              <dt className="font-medium text-[var(--foreground)]">{text.ageLabel}</dt>{' '}
-              <dd className="text-[var(--foreground)]">{String(currentProfile.age)}</dd>
-            </>
-          )}
-          <dt className="font-medium text-[var(--foreground)]">{text.runDaysLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">
-            {currentProfile.runDays.length === 0
-              ? text.notSet
-              : currentProfile.runDays.map((day) => weekdayLabel(day)).join(', ')}
-          </dd>{' '}
-          <dt className="font-medium text-[var(--foreground)]">{text.strengthDaysLabel}</dt>{' '}
-          <dd className="text-[var(--foreground)]">
-            {currentProfile.strengthDays.length === 0
-              ? text.notSet
-              : currentProfile.strengthDays.map((day) => weekdayLabel(day)).join(', ')}
-          </dd>
-        </dl>
-      </section>
+          <dl className="flex flex-col gap-1 text-base">
+            <dt className="font-medium text-[var(--foreground)]">{text.longestRunLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">
+              {formatNumber(currentProfile.longestRecentRunKm, 1)} km
+            </dd>{' '}
+            <dt className="font-medium text-[var(--foreground)]">{text.weeklyKmLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">
+              {formatNumber(currentProfile.avgWeeklyKm4w, 1)} km
+            </dd>{' '}
+            <dt className="font-medium text-[var(--foreground)]">{text.experienceLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">
+              {formatUiText(text.experienceValue, {
+                years: String(experienceYears),
+                months: String(experienceMonths),
+              })}
+            </dd>{' '}
+            <dt className="font-medium text-[var(--foreground)]">{text.injuryLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">
+              {text.injuryValues[currentProfile.injuryHistory]}
+            </dd>{' '}
+            <dt className="font-medium text-[var(--foreground)]">{text.runsPerWeekLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">{String(currentProfile.runsPerWeek)}</dd>
+            {currentProfile.restingHr === undefined ? null : (
+              <>
+                <dt className="font-medium text-[var(--foreground)]">{text.restingHrLabel}</dt>{' '}
+                <dd className="text-[var(--foreground)]">{String(currentProfile.restingHr)}</dd>
+              </>
+            )}
+            {currentProfile.maxHr === undefined ? null : (
+              <>
+                <dt className="font-medium text-[var(--foreground)]">{text.maxHrLabel}</dt>{' '}
+                <dd className="text-[var(--foreground)]">{String(currentProfile.maxHr)}</dd>
+              </>
+            )}
+            {currentProfile.age === undefined ? null : (
+              <>
+                <dt className="font-medium text-[var(--foreground)]">{text.ageLabel}</dt>{' '}
+                <dd className="text-[var(--foreground)]">{String(currentProfile.age)}</dd>
+              </>
+            )}
+            <dt className="font-medium text-[var(--foreground)]">{text.runDaysLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">
+              {currentProfile.runDays.length === 0
+                ? text.notSet
+                : currentProfile.runDays.map((day) => weekdayLabel(day)).join(', ')}
+            </dd>{' '}
+            <dt className="font-medium text-[var(--foreground)]">{text.strengthDaysLabel}</dt>{' '}
+            <dd className="text-[var(--foreground)]">
+              {currentProfile.strengthDays.length === 0
+                ? text.notSet
+                : currentProfile.strengthDays.map((day) => weekdayLabel(day)).join(', ')}
+            </dd>
+          </dl>
+        </section>
+      </Card>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-[var(--foreground)]">{text.editHeading}</h2>
@@ -380,30 +385,34 @@ function FitnessContent({
       ) : null}
 
       {preview !== null ? (
-        <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
-          <h2 className="text-lg font-semibold text-[var(--foreground)]">{text.previewHeading}</h2>
-          <p className="text-base text-[var(--foreground)]">{text.raceDateNote}</p>
-          <h3 className="text-base font-semibold text-[var(--foreground)]">{text.diffHeading}</h3>
-          <RebaselineDiff diff={preview.diff} />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              onClick={() => void handleApply()}
-              disabled={applyStatus === 'saving'}
-              className={`${PRIMARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
-            >
-              {text.apply}
-            </Button>
-            <Button
-              type="button"
-              onClick={handleCancel}
-              disabled={applyStatus === 'saving'}
-              className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
-            >
-              {text.cancel}
-            </Button>
-          </div>
-        </section>
+        <Card asChild>
+          <section className="flex flex-col gap-2 p-4">
+            <h2 className="text-lg font-semibold text-[var(--foreground)]">
+              {text.previewHeading}
+            </h2>
+            <p className="text-base text-[var(--foreground)]">{text.raceDateNote}</p>
+            <h3 className="text-base font-semibold text-[var(--foreground)]">{text.diffHeading}</h3>
+            <RebaselineDiff diff={preview.diff} />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                onClick={() => void handleApply()}
+                disabled={applyStatus === 'saving'}
+                className={`${PRIMARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {text.apply}
+              </Button>
+              <Button
+                type="button"
+                onClick={handleCancel}
+                disabled={applyStatus === 'saving'}
+                className={`${SECONDARY_BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {text.cancel}
+              </Button>
+            </div>
+          </section>
+        </Card>
       ) : null}
 
       {previewMessage === 'identical' && preview === null ? (

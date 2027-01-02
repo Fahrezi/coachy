@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -8,7 +9,7 @@ import type { ProfileError, ProfileFormValues } from '../fitness/profileForm';
 import { localToday } from '../onboarding/dates';
 import type { GoalFormValues } from '../onboarding/goalForm';
 import type { WizardRecords } from '../onboarding/store';
-import type { GoalInput } from '../onboarding/types';
+import type { FitnessProfileInput, GoalInput } from '../onboarding/types';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import {
   initialGoalForm,
@@ -27,6 +28,7 @@ import type { PlanUpdatePreview, PlanUpdateStepId } from './types';
 import { WizardProgress } from './WizardProgress';
 
 const TEXT = UI_TRANSLATION_EN.planUpdate;
+const STEP_EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 export interface PlanUpdateWizardProps {
   readonly services: AppServices;
@@ -35,6 +37,7 @@ export interface PlanUpdateWizardProps {
 
 export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): ReactElement {
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
   const today = useMemo(() => localToday(services), [services]);
   const [step, setStep] = useState<PlanUpdateStepId>(1);
   const [goalForm, setGoalForm] = useState<GoalFormValues>(() => initialGoalForm(records));
@@ -69,6 +72,72 @@ export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): 
     }
   }
 
+  function previewFrom(goal: GoalInput, profile: FitnessProfileInput): boolean {
+    try {
+      const built = buildPlanUpdatePreview({
+        records,
+        goal,
+        profile,
+        today,
+      });
+
+      if (built === null) {
+        setPreview(null);
+        setRequirementsState('nobaseline');
+        return false;
+      }
+
+      setPreview(built);
+      setRequirementsState('ok');
+      return true;
+    } catch {
+      setPreview(null);
+      setRequirementsState('error');
+      return false;
+    }
+  }
+
+  function goToStep(target: PlanUpdateStepId): void {
+    if (applying) {
+      return;
+    }
+
+    setApplyError(false);
+
+    if (target === 1) {
+      setStep(1);
+      return;
+    }
+
+    if (target === 2) {
+      setStep(2);
+      return;
+    }
+
+    const goalValidation = validatePlanUpdateGoal(goalForm, today);
+
+    if (!goalValidation.ok) {
+      setGoalErrors(goalValidation.errors);
+      setStep(1);
+      return;
+    }
+
+    setGoalErrors([]);
+    setGoalInput(goalValidation.input);
+
+    const conditionValidation = validatePlanUpdateCondition(profileForm);
+
+    if (!conditionValidation.ok) {
+      setProfileErrors(conditionValidation.errors);
+      setStep(2);
+      return;
+    }
+
+    setProfileErrors([]);
+    const ready = previewFrom(goalValidation.input, conditionValidation.input);
+    setStep(target === 4 && ready ? 4 : 3);
+  }
+
   function handleGoalNext(): void {
     const validation = validatePlanUpdateGoal(goalForm, today);
 
@@ -78,47 +147,9 @@ export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): 
     }
 
     setGoalErrors([]);
+    setApplyError(false);
     setGoalInput(validation.input);
     setStep(2);
-  }
-
-  function handleConditionNext(): void {
-    if (goalInput === null) {
-      setStep(1);
-      return;
-    }
-
-    const validation = validatePlanUpdateCondition(profileForm);
-
-    if (!validation.ok) {
-      setProfileErrors(validation.errors);
-      return;
-    }
-
-    setProfileErrors([]);
-
-    try {
-      const built = buildPlanUpdatePreview({
-        records,
-        goal: goalInput,
-        profile: validation.input,
-        today,
-      });
-
-      if (built === null) {
-        setPreview(null);
-        setRequirementsState('nobaseline');
-      } else {
-        setPreview(built);
-        setRequirementsState('ok');
-      }
-    } catch {
-      setPreview(null);
-      setRequirementsState('error');
-    }
-
-    setApplyError(false);
-    setStep(3);
   }
 
   function handleBack(): void {
@@ -152,57 +183,52 @@ export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): 
   }
 
   function handleStepSelect(target: PlanUpdateStepId): void {
-    if (applyError) {
+    if (target === step) {
       return;
     }
-    if (target === 1 || target === 2) {
-      setApplyError(false);
-      setStep(target);
-      return;
-    }
-    if (preview === null || requirementsState !== 'ok') {
-      return;
-    }
-    if (target === 3) {
-      setStep(3);
-      return;
-    }
-    if (goalInput !== null) {
-      setStep(4);
-    }
+
+    goToStep(target);
   }
 
   return (
     <div className="flex flex-col gap-4 text-[var(--foreground)]">
       <WizardProgress step={step} onSelect={handleStepSelect} />
 
-      {step === 1 ? (
-        <StepGoalType
-          values={goalForm}
-          onChange={handleGoalChange}
-          errors={goalErrors}
-          disabled={applying}
-        />
-      ) : null}
+      <motion.div
+        key={step}
+        className="flex flex-col gap-4"
+        initial={reduceMotion === true ? { opacity: 0 } : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: STEP_EASE_OUT }}
+      >
+        {step === 1 ? (
+          <StepGoalType
+            values={goalForm}
+            onChange={handleGoalChange}
+            errors={goalErrors}
+            disabled={applying}
+          />
+        ) : null}
 
-      {step === 2 ? (
-        <StepCondition
-          values={profileForm}
-          onChange={handleProfileChange}
-          errors={profileErrors}
-          disabled={applying}
-        />
-      ) : null}
+        {step === 2 ? (
+          <StepCondition
+            values={profileForm}
+            onChange={handleProfileChange}
+            errors={profileErrors}
+            disabled={applying}
+          />
+        ) : null}
 
-      {step === 3 ? (
-        <StepRequirements preview={preview} state={requirementsState} goal={goalInput} />
-      ) : null}
+        {step === 3 ? (
+          <StepRequirements preview={preview} state={requirementsState} goal={goalInput} />
+        ) : null}
 
-      {step === 4 && preview !== null && goalInput !== null ? (
-        <StepReviewApply preview={preview} goal={goalInput} applyError={applyError} />
-      ) : null}
+        {step === 4 && preview !== null && goalInput !== null ? (
+          <StepReviewApply preview={preview} goal={goalInput} applyError={applyError} />
+        ) : null}
+      </motion.div>
 
-      <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
+      <Card className="flex flex-wrap items-center justify-between gap-2 p-4">
         <div className="flex flex-wrap items-center gap-2">
           {step > 1 ? (
             <Button variant="secondary" onClick={handleBack} disabled={applying}>
@@ -218,7 +244,13 @@ export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): 
             </Button>
           ) : null}
           {step === 2 ? (
-            <Button variant="default" onClick={handleConditionNext} disabled={applying}>
+            <Button
+              variant="default"
+              onClick={() => {
+                goToStep(3);
+              }}
+              disabled={applying}
+            >
               {TEXT.requirements.next}
             </Button>
           ) : null}
@@ -226,7 +258,7 @@ export function PlanUpdateWizard({ services, records }: PlanUpdateWizardProps): 
             <Button
               variant="default"
               onClick={() => {
-                setStep(4);
+                goToStep(4);
               }}
               disabled={requirementsState !== 'ok' || preview === null}
             >

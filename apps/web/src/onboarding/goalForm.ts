@@ -1,12 +1,19 @@
-import { formatTimeInput, parseTimeText } from '../fitness/profileForm';
+import {
+  durationPartsFromSeconds,
+  emptyDurationParts,
+  isDurationPartsBlank,
+  parseDurationParts,
+  type DurationParts,
+} from '../components/form/duration';
 import { goalInputSchema } from './schemas';
 import type { GoalInput } from './types';
 
 /**
  * The step 1 goal form model (REQ-F02-2).
  *
- * Values live as strings while typing; parsing builds a `GoalInput` and validation delegates
- * every bound to the shared `goalSchema` (via `goalInputSchema`).
+ * Values live as strings while typing (duration fields as hours / minutes / seconds parts);
+ * parsing builds a `GoalInput` and validation delegates every bound to the shared `goalSchema`
+ * (via `goalInputSchema`). The saved record still stores seconds only.
  */
 export type DistancePreset = '' | '5000' | '10000' | '21097.5' | '42195' | 'custom';
 
@@ -23,12 +30,12 @@ export const GOAL_DISTANCE_PRESETS: readonly {
 export interface GoalFormValues {
   readonly distancePreset: DistancePreset;
   readonly customDistance: string;
-  readonly time: string;
+  readonly time: DurationParts;
   readonly raceDate: string;
-  readonly bGoalTime: string;
+  readonly bGoalTime: DurationParts;
 }
 
-export type GoalErrorCode = 'distance' | 'time' | 'raceDate' | 'bGoal' | 'goal';
+export type GoalErrorCode = 'distance' | 'time' | 'raceDate' | 'bGoal' | 'bGoalSlower' | 'goal';
 
 export type GoalValidationResult =
   | { readonly ok: true; readonly input: GoalInput }
@@ -38,9 +45,9 @@ export function emptyGoalForm(): GoalFormValues {
   return {
     distancePreset: '',
     customDistance: '',
-    time: '',
+    time: emptyDurationParts(),
     raceDate: '',
-    bGoalTime: '',
+    bGoalTime: emptyDurationParts(),
   };
 }
 
@@ -52,9 +59,12 @@ export function goalFormFromInput(input: GoalInput): GoalFormValues {
   return {
     distancePreset: preset === undefined ? 'custom' : preset.value,
     customDistance: preset === undefined ? String(input.distance_m) : '',
-    time: formatTimeInput(input.time_s),
+    time: durationPartsFromSeconds(input.time_s),
     raceDate: input.raceDate,
-    bGoalTime: input.bGoalTimeS === undefined ? '' : formatTimeInput(input.bGoalTimeS),
+    bGoalTime:
+      input.bGoalTimeS === undefined
+        ? emptyDurationParts()
+        : durationPartsFromSeconds(input.bGoalTimeS),
   };
 }
 
@@ -95,9 +105,10 @@ export function validateGoalForm(values: GoalFormValues): GoalValidationResult {
       : values.distancePreset === ''
         ? null
         : Number(values.distancePreset);
-  const time_s = parseTimeText(values.time);
+  const time_s = parseDurationParts(values.time);
   const raceDate = values.raceDate.trim();
-  const bGoalTimeS = values.bGoalTime.trim() === '' ? undefined : parseTimeText(values.bGoalTime);
+  const bGoalBlank = isDurationPartsBlank(values.bGoalTime);
+  const bGoalTimeS = bGoalBlank ? undefined : parseDurationParts(values.bGoalTime);
 
   if (distance_m === null) {
     errors.push('distance');
@@ -111,8 +122,12 @@ export function validateGoalForm(values: GoalFormValues): GoalValidationResult {
     errors.push('raceDate');
   }
 
-  if (bGoalTimeS === null) {
+  if (!bGoalBlank && bGoalTimeS === null) {
     errors.push('bGoal');
+  }
+
+  if (time_s !== null && bGoalTimeS !== null && bGoalTimeS !== undefined && bGoalTimeS <= time_s) {
+    errors.push('bGoalSlower');
   }
 
   if (errors.length > 0 || distance_m === null || time_s === null || bGoalTimeS === null) {
@@ -130,7 +145,7 @@ export function validateGoalForm(values: GoalFormValues): GoalValidationResult {
   if (!parsed.success) {
     return {
       ok: false,
-      errors: parsed.error.issues.map((issue) => firstGoalError(issue.path)),
+      errors: [...new Set(parsed.error.issues.map((issue) => firstGoalError(issue.path)))],
     };
   }
 

@@ -925,6 +925,7 @@ describe('AC-F02-11 — no new dependency and no new link (REQ-F02-8, DR-65)', (
       '@coach/storage',
       'fast-xml-parser',
       'fit-file-parser',
+      'motion',
       'react',
       'react-dom',
       'react-router-dom',

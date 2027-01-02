@@ -13,6 +13,7 @@ import {
 import { canEditSession } from '../../../../packages/planner/src/index';
 import { useDistanceUnits } from '../app/services';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import type { SessionMatch, SessionStatus } from '../import/match';
 import { addDaysLocalDate } from '../onboarding/dates';
 import { templateExercises } from '../reviews/strength/templates';
@@ -149,114 +150,113 @@ export function PlanView({
           onAddSession !== undefined && todayLocalDate !== '' && weekEnd >= todayLocalDate;
 
         return (
-          <section
-            key={week.weekNo}
-            ref={(node) => {
-              if (node === null) {
-                weekRefs.current.delete(week.weekNo);
-              } else {
-                weekRefs.current.set(week.weekNo, node);
-              }
-            }}
-            data-week={week.weekNo}
-            data-focused={week.weekNo === focusedWeekNo ? 'true' : undefined}
-            className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-[var(--foreground)]">
-                {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
-              </h3>
-              {isCurrentWeek ? (
-                <span className="rounded-md bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-foreground)]">
-                  {TEXT.plan.currentWeekLabel}
-                </span>
+          <Card asChild key={week.weekNo}>
+            <section
+              ref={(node) => {
+                if (node === null) {
+                  weekRefs.current.delete(week.weekNo);
+                } else {
+                  weekRefs.current.set(week.weekNo, node);
+                }
+              }}
+              data-week={week.weekNo}
+              data-focused={week.weekNo === focusedWeekNo ? 'true' : undefined}
+              className="flex flex-col gap-3 p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h3 className="text-base font-semibold text-[var(--foreground)]">
+                  {formatUiText(TEXT.plan.weekHeading, { week: String(week.weekNo) })}
+                </h3>
+                {isCurrentWeek ? (
+                  <span className="rounded-[var(--radius-pill)] bg-[var(--secondary)] px-2.5 py-1 text-xs font-bold text-[var(--primary-strong)]">
+                    {TEXT.plan.currentWeekLabel}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-1 rounded-[var(--radius-option)] bg-[var(--muted)] px-3 py-2 text-sm text-[var(--muted-foreground)]">
+                <p>
+                  {formatUiText(TEXT.plan.weekRange, {
+                    start: formatFriendlyDate(week.startDate),
+                    end: formatFriendlyDate(weekEnd),
+                  })}
+                </p>
+                <p>
+                  {formatUiText(TEXT.plan.phaseLabel, {
+                    phase: phaseLabel(week.phase),
+                  })}
+                </p>
+                <p>{formatUiText(TEXT.plan.plannedKm, { value: formatNumber(week.plannedKm) })}</p>
+                <p>{week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}</p>
+              </div>
+              {canAdd ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-fit"
+                  onClick={() => {
+                    onAddSession?.(week.weekNo);
+                  }}
+                >
+                  {TEXT.plan.addSession}
+                </Button>
               ) : null}
-            </div>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {formatUiText(TEXT.plan.weekRange, {
-                start: formatFriendlyDate(week.startDate),
-                end: formatFriendlyDate(weekEnd),
-              })}
-            </p>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {formatUiText(TEXT.plan.phaseLabel, {
-                phase: phaseLabel(week.phase),
-              })}
-            </p>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {formatUiText(TEXT.plan.plannedKm, { value: formatNumber(week.plannedKm) })}
-            </p>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {week.isRecovery ? `${TEXT.plan.recovery} ⟳` : TEXT.plan.normal}
-            </p>
-            {canAdd ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-fit"
-                onClick={() => {
-                  onAddSession?.(week.weekNo);
-                }}
-              >
-                {TEXT.plan.addSession}
-              </Button>
-            ) : null}
-            {sessions.length === 0 ? (
-              <p className="text-sm text-[var(--muted-foreground)]">{TEXT.plan.noSessions}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {sessions.map((session) => {
-                  const match = matchesById.get(session.id) ?? null;
-                  const status: SessionStatus = match?.status ?? 'pending';
-                  const selected = selectedId === session.id;
+              {sessions.length === 0 ? (
+                <p className="text-sm text-[var(--muted-foreground)]">{TEXT.plan.noSessions}</p>
+              ) : (
+                <ul className="flex flex-col gap-2.5">
+                  {sessions.map((session) => {
+                    const match = matchesById.get(session.id) ?? null;
+                    const status: SessionStatus = match?.status ?? 'pending';
+                    const selected = selectedId === session.id;
 
-                  return (
-                    <li key={session.id} className="flex flex-col gap-2">
-                      <Button
-                        variant="secondary"
-                        aria-expanded={selected}
-                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm"
-                        onClick={() => {
-                          selectSession(selected ? null : session.id);
-                        }}
-                      >
-                        <span className="font-medium">{session.title}</span>
-                        <span className="text-xs text-[var(--muted-foreground)]">
-                          {formatFriendlyDate(session.date)}
-                        </span>
-                        <span>{formatDistanceKm(session.plannedDistanceM, units)}</span>
-                        <span
-                          data-status={status}
-                          className={`font-semibold ${STATUS_TONE[status]}`}
+                    return (
+                      <li key={session.id} className="flex flex-col gap-2">
+                        <Button
+                          variant="secondary"
+                          aria-expanded={selected}
+                          className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-option)] px-3 py-2.5 text-left text-sm"
+                          onClick={() => {
+                            selectSession(selected ? null : session.id);
+                          }}
                         >
-                          {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
-                        </span>
-                      </Button>
-                      <SessionRowMarkers
-                        session={session}
-                        runReviews={runReviews}
-                        strengthReviews={strengthReviews}
-                      />
-                      {selected ? (
-                        <SessionDetail
+                          <span className="font-medium">{session.title}</span>
+                          <span className="text-xs text-[var(--muted-foreground)]">
+                            {formatFriendlyDate(session.date)}
+                          </span>
+                          <span>{formatDistanceKm(session.plannedDistanceM, units)}</span>
+                          <span
+                            data-status={status}
+                            className={`font-semibold ${STATUS_TONE[status]}`}
+                          >
+                            {`${TEXT.plan.statusIcons[status]} ${TEXT.plan.statuses[status]}`}
+                          </span>
+                        </Button>
+                        <SessionRowMarkers
                           session={session}
-                          match={match}
-                          activities={activities}
                           runReviews={runReviews}
                           strengthReviews={strengthReviews}
-                          canEdit={
-                            onEditSession !== undefined && canEditSession(session, todayLocalDate)
-                          }
-                          onEdit={onEditSession}
-                          onComplete={onCompleteSession}
                         />
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+                        {selected ? (
+                          <SessionDetail
+                            session={session}
+                            match={match}
+                            activities={activities}
+                            runReviews={runReviews}
+                            strengthReviews={strengthReviews}
+                            canEdit={
+                              onEditSession !== undefined && canEditSession(session, todayLocalDate)
+                            }
+                            onEdit={onEditSession}
+                            onComplete={onCompleteSession}
+                          />
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </Card>
         );
       })}
     </section>
@@ -386,116 +386,118 @@ function SessionDetail({
   const completed = (match?.activityIds.length ?? 0) > 0;
 
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3 text-sm text-[var(--muted-foreground)]">
-      <p>{formatUiText(TEXT.plan.sessionDate, { date: formatFriendlyDate(session.date) })}</p>
-      <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
-      <p>
-        {formatUiText(TEXT.plan.sessionDistance, {
-          distance: formatDistanceKm(session.plannedDistanceM, units),
-        })}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {onComplete === undefined ? null : (
-          <Button
-            size="sm"
-            className="w-fit"
-            onClick={() => {
-              onComplete(session);
-            }}
-          >
-            {completed ? TEXT.dashboard.updateAction : TEXT.dashboard.completeAction}
-          </Button>
+    <Card asChild>
+      <section className="flex flex-col gap-2 p-4 text-sm text-[var(--muted-foreground)]">
+        <p>{formatUiText(TEXT.plan.sessionDate, { date: formatFriendlyDate(session.date) })}</p>
+        <p>{formatUiText(TEXT.plan.sessionKind, { kind: formatPlanLabel(session.kind) })}</p>
+        <p>
+          {formatUiText(TEXT.plan.sessionDistance, {
+            distance: formatDistanceKm(session.plannedDistanceM, units),
+          })}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {onComplete === undefined ? null : (
+            <Button
+              size="sm"
+              className="w-fit"
+              onClick={() => {
+                onComplete(session);
+              }}
+            >
+              {completed ? TEXT.dashboard.updateAction : TEXT.dashboard.completeAction}
+            </Button>
+          )}
+          {canEdit && onEdit !== undefined ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="w-fit"
+              onClick={() => {
+                onEdit(session);
+              }}
+            >
+              {TEXT.plan.editor.editAction}
+            </Button>
+          ) : null}
+        </div>
+
+        <h4 className="text-base font-semibold text-[var(--foreground)]">
+          {TEXT.plan.targetsHeading}
+        </h4>
+        {session.targets.length === 0 ? (
+          <p>{TEXT.plan.targetsNone}</p>
+        ) : (
+          session.targets.map((target, index) => (
+            <p key={`${target.label}-${String(index)}`}>{targetLine(target)}</p>
+          ))
         )}
-        {canEdit && onEdit !== undefined ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-fit"
-            onClick={() => {
-              onEdit(session);
-            }}
-          >
-            {TEXT.plan.editor.editAction}
-          </Button>
-        ) : null}
-      </div>
 
-      <h4 className="text-base font-semibold text-[var(--foreground)]">
-        {TEXT.plan.targetsHeading}
-      </h4>
-      {session.targets.length === 0 ? (
-        <p>{TEXT.plan.targetsNone}</p>
-      ) : (
-        session.targets.map((target, index) => (
-          <p key={`${target.label}-${String(index)}`}>{targetLine(target)}</p>
-        ))
-      )}
+        {session.strengthTemplate === null ? null : (
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">
+              {formatUiText(TEXT.plan.strengthTemplate, { template: session.strengthTemplate })}
+            </p>
+            <p className="font-medium">{TEXT.plan.strengthExercisesHeading}</p>
+            {templateExercises(session.strengthTemplate).map((exercise) => (
+              <p key={exercise.exerciseId}>
+                {formatUiText(TEXT.plan.strengthExerciseLine, {
+                  name: exercise.name,
+                  sets: String(exercise.plannedSets),
+                  reps: String(exercise.plannedReps),
+                })}
+              </p>
+            ))}
+          </div>
+        )}
 
-      {session.strengthTemplate === null ? null : (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">
-            {formatUiText(TEXT.plan.strengthTemplate, { template: session.strengthTemplate })}
-          </p>
-          <p className="font-medium">{TEXT.plan.strengthExercisesHeading}</p>
-          {templateExercises(session.strengthTemplate).map((exercise) => (
-            <p key={exercise.exerciseId}>
-              {formatUiText(TEXT.plan.strengthExerciseLine, {
-                name: exercise.name,
-                sets: String(exercise.plannedSets),
-                reps: String(exercise.plannedReps),
+        <h4 className="text-base font-semibold text-[var(--foreground)]">
+          {TEXT.plan.linkedActivityHeading}
+        </h4>
+        {linkedActivity === null ? (
+          <p>{TEXT.plan.linkedActivityNone}</p>
+        ) : (
+          <>
+            <p>
+              {formatUiText(TEXT.plan.linkedActivityLine, {
+                date: formatFriendlyDate(linkedActivity.localDate),
+                distance: formatDistanceKm(linkedActivity.distanceM, units),
+                duration: formatDuration(linkedActivity.movingTimeS),
               })}
             </p>
-          ))}
-        </div>
-      )}
+            <a
+              href={`/activity/${encodeURIComponent(linkedActivity.id)}`}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 w-fit px-3 text-sm font-medium"
+            >
+              {TEXT.plan.openActivity}
+            </a>
+          </>
+        )}
 
-      <h4 className="text-base font-semibold text-[var(--foreground)]">
-        {TEXT.plan.linkedActivityHeading}
-      </h4>
-      {linkedActivity === null ? (
-        <p>{TEXT.plan.linkedActivityNone}</p>
-      ) : (
-        <>
-          <p>
-            {formatUiText(TEXT.plan.linkedActivityLine, {
-              date: formatFriendlyDate(linkedActivity.localDate),
-              distance: formatDistanceKm(linkedActivity.distanceM, units),
-              duration: formatDuration(linkedActivity.movingTimeS),
-            })}
-          </p>
-          <a
-            href={`/activity/${encodeURIComponent(linkedActivity.id)}`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 w-fit px-3 text-sm font-medium"
-          >
-            {TEXT.plan.openActivity}
-          </a>
-        </>
-      )}
-
-      <h4 className="text-base font-semibold text-[var(--foreground)]">
-        {TEXT.plan.linkedReviewHeading}
-      </h4>
-      {fields === null ? (
-        <p>{TEXT.plan.linkedReviewNone}</p>
-      ) : (
-        <>
-          <ReviewMarkers fields={fields} />
-          {reviewNote(runReview ?? strengthReview) === null ? null : (
-            <p className="whitespace-pre-wrap">{reviewNote(runReview ?? strengthReview)}</p>
-          )}
-        </>
-      )}
-      <a
-        href={linkedReviewLink}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-3 text-sm font-semibold"
-      >
-        {hasReview
-          ? TEXT.plan.openReview
-          : isStrength
-            ? TEXT.plan.logStrength
-            : TEXT.plan.logReview}
-      </a>
-    </section>
+        <h4 className="text-base font-semibold text-[var(--foreground)]">
+          {TEXT.plan.linkedReviewHeading}
+        </h4>
+        {fields === null ? (
+          <p>{TEXT.plan.linkedReviewNone}</p>
+        ) : (
+          <>
+            <ReviewMarkers fields={fields} />
+            {reviewNote(runReview ?? strengthReview) === null ? null : (
+              <p className="whitespace-pre-wrap">{reviewNote(runReview ?? strengthReview)}</p>
+            )}
+          </>
+        )}
+        <a
+          href={linkedReviewLink}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-3 text-sm font-semibold"
+        >
+          {hasReview
+            ? TEXT.plan.openReview
+            : isStrength
+              ? TEXT.plan.logStrength
+              : TEXT.plan.logReview}
+        </a>
+      </section>
+    </Card>
   );
 }
 

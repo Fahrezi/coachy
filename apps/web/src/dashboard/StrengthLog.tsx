@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { REVIEW_TRANSLATION_EN, type StrengthReview, type PlannedSession } from '@coach/shared';
 
 import type { AppServices } from '../app/services';
+import { Card } from '../components/ui/card';
 import { ErrorLine, LoadingLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { loadDashboardRecords, type DashboardRecords } from './records';
@@ -87,38 +88,37 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
           {TEXT.strengthLog.templatesHeading}
         </h2>
         {STRENGTH_TEMPLATE_IDS.map((template) => (
-          <section
-            key={template}
-            className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
-          >
-            <h3 className="text-base font-semibold text-[var(--foreground)]">
-              {formatUiText(TEXT.strengthLog.templateHeading, {
-                template: STRENGTH_TEMPLATES[template].template,
-              })}
-            </h3>
-            <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-              {templateExercises(template).map((exercise) => (
-                <li key={exercise.exerciseId} className="flex flex-col">
-                  <span className="font-medium text-[var(--foreground)]">
-                    {formatUiText(TEXT.strengthLog.exerciseLine, { name: exercise.name })}
-                  </span>
-                  <span>
-                    {formatUiText(TEXT.strengthLog.exercisePlanned, {
-                      sets: String(exercise.plannedSets),
-                      reps: String(exercise.plannedReps),
-                    })}
-                  </span>
-                  <span>
-                    {exercise.plannedWeightKg === null
-                      ? TEXT.strengthLog.weightNotSet
-                      : formatUiText(TEXT.strengthLog.plannedWeight, {
-                          weight: String(exercise.plannedWeightKg),
-                        })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Card asChild key={template}>
+            <section className="flex flex-col gap-1 p-4">
+              <h3 className="text-base font-semibold text-[var(--foreground)]">
+                {formatUiText(TEXT.strengthLog.templateHeading, {
+                  template: STRENGTH_TEMPLATES[template].template,
+                })}
+              </h3>
+              <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+                {templateExercises(template).map((exercise) => (
+                  <li key={exercise.exerciseId} className="flex flex-col">
+                    <span className="font-medium text-[var(--foreground)]">
+                      {formatUiText(TEXT.strengthLog.exerciseLine, { name: exercise.name })}
+                    </span>
+                    <span>
+                      {formatUiText(TEXT.strengthLog.exercisePlanned, {
+                        sets: String(exercise.plannedSets),
+                        reps: String(exercise.plannedReps),
+                      })}
+                    </span>
+                    <span>
+                      {exercise.plannedWeightKg === null
+                        ? TEXT.strengthLog.weightNotSet
+                        : formatUiText(TEXT.strengthLog.plannedWeight, {
+                            weight: String(exercise.plannedWeightKg),
+                          })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </Card>
         ))}
       </section>
 
@@ -135,30 +135,29 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
         ) : (
           <ul className="flex flex-col gap-2">
             {plannedSessions.map((session) => (
-              <li
-                key={session.id}
-                className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)]"
-              >
-                <span className="font-medium text-[var(--foreground)]">
-                  {formatUiText(TEXT.strengthLog.plannedDate, {
-                    date: session.date,
-                    title: session.title,
-                  })}
-                </span>
-                {session.strengthTemplate === null ? null : (
-                  <span>
-                    {formatUiText(TEXT.strengthLog.sessionTemplate, {
-                      template: session.strengthTemplate,
+              <Card asChild key={session.id}>
+                <li className="flex flex-col gap-1 p-4 text-sm text-[var(--muted-foreground)]">
+                  <span className="font-medium text-[var(--foreground)]">
+                    {formatUiText(TEXT.strengthLog.plannedDate, {
+                      date: session.date,
+                      title: session.title,
                     })}
                   </span>
-                )}
-                <a
-                  href={`/reviews?strength=${encodeURIComponent(session.id)}`}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-3 text-sm font-semibold"
-                >
-                  {TEXT.strengthLog.openSession}
-                </a>
-              </li>
+                  {session.strengthTemplate === null ? null : (
+                    <span>
+                      {formatUiText(TEXT.strengthLog.sessionTemplate, {
+                        template: session.strengthTemplate,
+                      })}
+                    </span>
+                  )}
+                  <a
+                    href={`/reviews?strength=${encodeURIComponent(session.id)}`}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 w-fit px-3 text-sm font-semibold"
+                  >
+                    {TEXT.strengthLog.openSession}
+                  </a>
+                </li>
+              </Card>
             ))}
           </ul>
         )}
@@ -177,31 +176,30 @@ export function StrengthLog({ services }: { readonly services: AppServices }): R
               const challenges = strengthChallengeLabels(review.challenges);
 
               return (
-                <li
-                  key={review.id}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 text-sm text-[var(--muted-foreground)]"
-                >
-                  <span className="font-medium text-[var(--foreground)]">
-                    {formatUiText(TEXT.strengthLog.recentLine, {
-                      date: review.date,
-                      template: review.template,
-                    })}
-                  </span>
-                  <span>
-                    {formatUiText(TEXT.strengthLog.strengthFeel, {
-                      word: word ?? REVIEW_TRANSLATION_EN.feltStrength.ok,
-                      value: String(review.strengthFeel),
-                    })}
-                  </span>
-                  <span>{formatUiText(TEXT.strengthLog.rpe, { value: String(review.rpe) })}</span>
-                  {challenges.length === 0 ? null : (
-                    <span>
-                      {formatUiText(TEXT.strengthLog.challenges, {
-                        labels: challenges.join(', '),
+                <Card asChild key={review.id}>
+                  <li className="flex flex-col gap-1 p-4 text-sm text-[var(--muted-foreground)]">
+                    <span className="font-medium text-[var(--foreground)]">
+                      {formatUiText(TEXT.strengthLog.recentLine, {
+                        date: review.date,
+                        template: review.template,
                       })}
                     </span>
-                  )}
-                </li>
+                    <span>
+                      {formatUiText(TEXT.strengthLog.strengthFeel, {
+                        word: word ?? REVIEW_TRANSLATION_EN.feltStrength.ok,
+                        value: String(review.strengthFeel),
+                      })}
+                    </span>
+                    <span>{formatUiText(TEXT.strengthLog.rpe, { value: String(review.rpe) })}</span>
+                    {challenges.length === 0 ? null : (
+                      <span>
+                        {formatUiText(TEXT.strengthLog.challenges, {
+                          labels: challenges.join(', '),
+                        })}
+                      </span>
+                    )}
+                  </li>
+                </Card>
               );
             })}
           </ul>

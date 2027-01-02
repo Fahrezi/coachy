@@ -41,32 +41,39 @@ const apiPkg = readJson(path.join(repoRoot, 'apps/api/package.json'));
  * per-importer structure is unchanged, both `apps/*` branches are unchanged and
  * the resolved-copy assertions stay exactly as they were.
  */
-const ALLOWED_RUNTIME = [
+const WEB_RUNTIME_SET = [
+  '@coach/coach-engine',
+  '@coach/fitness',
+  '@coach/planner',
+  '@coach/shared',
+  '@coach/storage',
+  '@radix-ui/react-dialog',
+  '@radix-ui/react-label',
+  '@radix-ui/react-popover',
+  '@radix-ui/react-progress',
+  '@radix-ui/react-radio-group',
+  '@radix-ui/react-scroll-area',
+  '@radix-ui/react-select',
+  '@radix-ui/react-separator',
+  '@radix-ui/react-slot',
+  '@radix-ui/react-switch',
+  '@radix-ui/react-tabs',
+  '@radix-ui/react-tooltip',
+  'class-variance-authority',
+  'clsx',
+  'fast-xml-parser',
+  'fit-file-parser',
+  'lucide-react',
+  'motion',
   'react',
   'react-dom',
   'react-router-dom',
+  'tailwind-merge',
   'zod',
-  '@coach/shared',
-  '@coach/storage',
-  '@coach/fitness',
-  '@coach/planner',
-  '@coach/coach-engine',
-  'fit-file-parser',
-  'fast-xml-parser',
 ];
-const REQUIRED_RUNTIME = [
-  'react',
-  'react-dom',
-  'react-router-dom',
-  'zod',
-  '@coach/shared',
-  '@coach/storage',
-  '@coach/fitness',
-  '@coach/planner',
-  '@coach/coach-engine',
-  'fit-file-parser',
-  'fast-xml-parser',
-];
+
+const ALLOWED_RUNTIME = [...WEB_RUNTIME_SET];
+const REQUIRED_RUNTIME = [...WEB_RUNTIME_SET];
 
 /** DR-06 `apps/web` dev allowlist as amended by DR-09. */
 const ALLOWED_DEV = [

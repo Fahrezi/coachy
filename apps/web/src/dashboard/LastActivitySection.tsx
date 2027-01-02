@@ -6,6 +6,7 @@ import { formatDuration, type Activity as ActivityRecord, type RunReview } from 
 import { useDistanceUnits } from '../app/services';
 import { AppLink } from '../components/AppLink';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { InfoTip } from '../components/ui/InfoTip';
 import { formatDistanceKm, formatFriendlyDate, formatNumber } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
@@ -60,7 +61,7 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
       {activity === null ? (
         <EmptyLine text={TEXT.dashboard.lastActivityEmpty} />
       ) : (
-        <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]">
+        <Card className="flex flex-col gap-2 p-4">
           <FactRow icon={<CalendarDays className="h-4 w-4" />}>
             <p>
               {formatUiText(TEXT.dashboard.activityDate, {
@@ -106,7 +107,7 @@ export function LastActivitySection({ activity, review }: LastActivitySectionPro
               <AppLink to={activityHref(activity.id)}>{TEXT.dashboard.activityLink}</AppLink>
             </Button>
           </div>
-        </div>
+        </Card>
       )}
     </section>
   );

@@ -228,7 +228,7 @@ export function ImportPanel({ onSaved }: ImportPanelProps = {}): ReactElement {
   }
 
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-4">
+    <section className="flex flex-col gap-3">
       <p className="text-base text-[var(--muted-foreground)]">{HINT}</p>
 
       {state === 'idle' ? (

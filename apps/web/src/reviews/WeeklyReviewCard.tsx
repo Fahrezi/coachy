@@ -1,6 +1,7 @@
 import { ClipboardCheck } from 'lucide-react';
 import { Textarea } from '../components/ui/textarea';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import {
@@ -151,127 +152,126 @@ export function WeeklyReviewCard({ services }: WeeklyReviewCardProps): ReactElem
   }
 
   return (
-    <section
-      data-week={weekNo}
-      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]"
-    >
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <ClipboardCheck aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
-        {TEXT.weeklyReview.heading}
-      </h2>
-      <p className="text-sm text-[var(--muted-foreground)]">{TEXT.weeklyReview.intro}</p>
+    <Card asChild>
+      <section data-week={weekNo} className="flex flex-col gap-3 p-4 text-[var(--foreground)]">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <ClipboardCheck aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
+          {TEXT.weeklyReview.heading}
+        </h2>
+        <p className="text-sm text-[var(--muted-foreground)]">{TEXT.weeklyReview.intro}</p>
 
-      {saved ? (
-        <p role="status" className="text-base text-[var(--muted-foreground)]">
-          {TEXT.weeklyReview.saved}
-        </p>
-      ) : (
-        <>
-          <ScaleRow
-            legend={TEXT.weeklyReview.energyLegend}
-            options={SCALE_OPTIONS}
-            value={energy}
-            onChange={(value) => {
-              setEnergy(value);
-              setError(null);
-            }}
-          />
-          <ScaleRow
-            legend={TEXT.weeklyReview.motivationLegend}
-            options={SCALE_OPTIONS}
-            value={motivation}
-            onChange={(value) => {
-              setMotivation(value);
-              setError(null);
-            }}
-          />
-          <ScaleRow
-            legend={TEXT.weeklyReview.sleepLegend}
-            options={OPTIONAL_OPTIONS}
-            value={sleep}
-            onChange={setSleep}
-          />
-          <ScaleRow
-            legend={TEXT.weeklyReview.stressLegend}
-            options={OPTIONAL_OPTIONS}
-            value={stress}
-            onChange={setStress}
-          />
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="weekly-top-challenge" className="text-base font-medium">
-              {TEXT.weeklyReview.topChallengeLegend}
-            </label>
-            <select
-              id="weekly-top-challenge"
-              value={topChallenge}
-              className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 text-base"
-              onChange={(event) => {
-                setTopChallenge(event.target.value);
-              }}
-            >
-              <option value="">{TEXT.weeklyReview.topChallengeNone}</option>
-              {CHALLENGE_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="weekly-note" className="text-base font-medium">
-              {TEXT.weeklyReview.noteLabel}
-            </label>
-            <Textarea
-              id="weekly-note"
-              value={note}
-              rows={3}
-              maxLength={NOTE_MAX}
-              aria-describedby="weekly-note-hint"
-              className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full p-2 text-base"
-              onChange={(event) => {
-                setNote(event.target.value.slice(0, NOTE_MAX));
+        {saved ? (
+          <p role="status" className="text-base text-[var(--muted-foreground)]">
+            {TEXT.weeklyReview.saved}
+          </p>
+        ) : (
+          <>
+            <ScaleRow
+              legend={TEXT.weeklyReview.energyLegend}
+              options={SCALE_OPTIONS}
+              value={energy}
+              onChange={(value) => {
+                setEnergy(value);
+                setError(null);
               }}
             />
-            <p id="weekly-note-hint" className="text-sm text-[var(--muted-foreground)]">
-              {formatUiText(TEXT.weeklyReview.noteHint, { max: String(NOTE_MAX) })}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              disabled={saving}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-base font-semibold"
-              onClick={() => {
-                void save();
+            <ScaleRow
+              legend={TEXT.weeklyReview.motivationLegend}
+              options={SCALE_OPTIONS}
+              value={motivation}
+              onChange={(value) => {
+                setMotivation(value);
+                setError(null);
               }}
-            >
-              {saving ? TEXT.weeklyReview.saving : TEXT.weeklyReview.save}
-            </Button>
-            <Button
-              type="button"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-base"
-              onClick={() => {
-                setDismissed(true);
-              }}
-            >
-              {TEXT.weeklyReview.dismiss}
-            </Button>
-          </div>
+            />
+            <ScaleRow
+              legend={TEXT.weeklyReview.sleepLegend}
+              options={OPTIONAL_OPTIONS}
+              value={sleep}
+              onChange={setSleep}
+            />
+            <ScaleRow
+              legend={TEXT.weeklyReview.stressLegend}
+              options={OPTIONAL_OPTIONS}
+              value={stress}
+              onChange={setStress}
+            />
 
-          {error === null ? null : (
-            <p role="alert" className="text-sm text-[var(--danger)]">
-              {error === 'required'
-                ? TEXT.weeklyReview.errorRequired
-                : error === 'schema'
-                  ? TEXT.weeklyReview.errorSchema
-                  : TEXT.weeklyReview.errorStore}
-            </p>
-          )}
-        </>
-      )}
-    </section>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="weekly-top-challenge" className="text-base font-medium">
+                {TEXT.weeklyReview.topChallengeLegend}
+              </label>
+              <select
+                id="weekly-top-challenge"
+                value={topChallenge}
+                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full px-2 text-base"
+                onChange={(event) => {
+                  setTopChallenge(event.target.value);
+                }}
+              >
+                <option value="">{TEXT.weeklyReview.topChallengeNone}</option>
+                {CHALLENGE_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="weekly-note" className="text-base font-medium">
+                {TEXT.weeklyReview.noteLabel}
+              </label>
+              <Textarea
+                id="weekly-note"
+                value={note}
+                rows={3}
+                maxLength={NOTE_MAX}
+                aria-describedby="weekly-note-hint"
+                className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-[var(--destructive)] min-h-11 w-full p-2 text-base"
+                onChange={(event) => {
+                  setNote(event.target.value.slice(0, NOTE_MAX));
+                }}
+              />
+              <p id="weekly-note-hint" className="text-sm text-[var(--muted-foreground)]">
+                {formatUiText(TEXT.weeklyReview.noteHint, { max: String(NOTE_MAX) })}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                disabled={saving}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 text-base font-semibold"
+                onClick={() => {
+                  void save();
+                }}
+              >
+                {saving ? TEXT.weeklyReview.saving : TEXT.weeklyReview.save}
+              </Button>
+              <Button
+                type="button"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 px-4 text-base"
+                onClick={() => {
+                  setDismissed(true);
+                }}
+              >
+                {TEXT.weeklyReview.dismiss}
+              </Button>
+            </div>
+
+            {error === null ? null : (
+              <p role="alert" className="text-sm text-[var(--danger)]">
+                {error === 'required'
+                  ? TEXT.weeklyReview.errorRequired
+                  : error === 'schema'
+                    ? TEXT.weeklyReview.errorSchema
+                    : TEXT.weeklyReview.errorStore}
+              </p>
+            )}
+          </>
+        )}
+      </section>
+    </Card>
   );
 }

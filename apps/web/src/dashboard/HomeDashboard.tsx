@@ -1,9 +1,9 @@
-import { PencilLine } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 import type { AppServices } from '../app/services';
 import { AppLink } from '../components/AppLink';
-import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { ErrorLine, LoadingLine } from '../ui/states';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { AdjustmentsSection } from './AdjustmentsSection';
@@ -94,14 +94,12 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
 
   return (
     <div className="flex flex-col gap-6 text-[var(--foreground)]">
-      {snapshot.plan === null ? null : (
-        <WeekStrip
-          plan={snapshot.plan}
-          todayLocalDate={snapshot.today}
-          selectedDate={activeDate}
-          onSelectDate={setSelectedDate}
-        />
-      )}
+      <WeekStrip
+        plan={snapshot.plan}
+        todayLocalDate={snapshot.today}
+        selectedDate={activeDate}
+        onSelectDate={setSelectedDate}
+      />
       <DaySchedule
         plan={snapshot.plan}
         activities={snapshot.activities}
@@ -110,31 +108,40 @@ export function HomeDashboard({ services }: HomeDashboardProps): ReactElement {
         onComplete={setActiveSessionId}
         onEdit={setActiveSessionId}
       />
-      <WeekPlanSummary
-        plan={snapshot.plan}
-        activities={snapshot.activities}
-        todayLocalDate={snapshot.today}
-      />
       {snapshot.plan === null ? null : (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 shadow-[var(--shadow-card)]">
-          <div className="flex flex-col gap-1">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-[var(--foreground)]">
-              <PencilLine aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
-              {TEXT.dashboard.updatePlanHeading}
-            </h2>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {TEXT.dashboard.updatePlanBody}
-            </p>
-          </div>
-          <Button asChild>
-            <AppLink to="/plan/update">{TEXT.nav.updatePlanLabel}</AppLink>
-          </Button>
-        </section>
+        <Card
+          asChild
+          className="transition-colors hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90"
+        >
+          <AppLink
+            to="/plan/update"
+            aria-label={TEXT.nav.updatePlanLabel}
+            className="flex min-h-11 items-center justify-between gap-3 p-4 text-[var(--card-foreground)]"
+          >
+            <div className="flex flex-col gap-1">
+              <h2 className="text-[length:var(--font-size-body)] font-bold leading-tight text-[var(--foreground)]">
+                {TEXT.dashboard.updatePlanHeading}
+              </h2>
+              <p className="text-[length:var(--font-size-hint)] text-[var(--muted-foreground)]">
+                {TEXT.dashboard.updatePlanBody}
+              </p>
+            </div>
+            <ChevronRight
+              aria-hidden="true"
+              className="h-[1.25rem] w-[1.25rem] shrink-0 text-[var(--primary)]"
+            />
+          </AppLink>
+        </Card>
       )}
       <UpcomingSessions
         plan={snapshot.plan}
         todayLocalDate={snapshot.today}
         onEdit={setEditingSessionId}
+      />
+      <WeekPlanSummary
+        plan={snapshot.plan}
+        activities={snapshot.activities}
+        todayLocalDate={snapshot.today}
       />
       <ExpectedTimesCard
         estimate={expectedTimes.estimate}

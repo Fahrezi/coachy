@@ -60,6 +60,7 @@ const MANIFESTS = {
       '@coach/storage',
       'fast-xml-parser',
       'fit-file-parser',
+      'motion',
       'react',
       'react-dom',
       'react-router-dom',

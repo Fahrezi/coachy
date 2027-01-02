@@ -51,7 +51,11 @@ describe('HomeDashboard empty states (REQ-F03-6, AC-F03-6)', () => {
     expect(screen.getByText(TEXT.dashboard.lastActivityEmpty)).toBeTruthy();
     expect(screen.getByText(TEXT.dashboard.adviceEmptyOnboarding)).toBeTruthy();
     expect(screen.getByText(TEXT.dashboard.adjustmentsEmpty)).toBeTruthy();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    const restDayButtons = screen.getAllByRole('button');
+    expect(restDayButtons).toHaveLength(7);
+    expect(
+      restDayButtons.every((button) => /rest day/i.test(button.getAttribute('aria-label') ?? '')),
+    ).toBe(true);
   });
 
   it('shows "no session today" for a plan without a session on the local date', async () => {

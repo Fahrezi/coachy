@@ -22,11 +22,11 @@ describe('shadcn Input, Label and Textarea', () => {
     expect(input.tagName).toBe('INPUT');
     expect(input.getAttribute('placeholder')).toBe('6');
     expect(input.className).toContain('min-h-11');
-    expect(input.className).toContain('border-[var(--input)]');
+    expect(input.className).toContain('border-[var(--color-field-border)]');
     expect(input.className).toContain('focus-visible:outline-2');
   });
 
-  it('marks an invalid input and a textarea with the destructive token class', () => {
+  it('marks an invalid input and a textarea with the error token class', () => {
     render(
       <div>
         <Input aria-label="RPE" aria-invalid />
@@ -35,10 +35,10 @@ describe('shadcn Input, Label and Textarea', () => {
     );
 
     expect(screen.getByLabelText('RPE').className).toContain(
-      'aria-invalid:border-[var(--destructive)]',
+      'aria-invalid:border-[var(--color-error)]',
     );
     const textarea = screen.getByLabelText('Note');
     expect(textarea.className).toContain('min-h-11');
-    expect(textarea.className).toContain('aria-invalid:border-[var(--destructive)]');
+    expect(textarea.className).toContain('aria-invalid:border-[var(--color-error)]');
   });
 });

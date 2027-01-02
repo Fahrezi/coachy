@@ -13,7 +13,7 @@ const tokensCss = readCss('./tokens.css');
 const DARK_QUERY = '@media (prefers-color-scheme: dark)';
 const [lightCss = '', darkCss = ''] = tokensCss.split(DARK_QUERY);
 
-describe('web stylesheets (Dusk redesign)', () => {
+describe('web stylesheets (form redesign)', () => {
   it('opens index.css with the Hallmark stamp and imports Tailwind then tokens', () => {
     const lines = indexCss.split('\n');
 
@@ -26,39 +26,41 @@ describe('web stylesheets (Dusk redesign)', () => {
     expect(indexCss).not.toContain('glass.css');
   });
 
-  it('declares the Dusk semantic tokens without legacy glass aliases', () => {
-    expect(lightCss).toContain('--background: #f3efea;');
-    expect(lightCss).toContain(`--foreground: ${GLASS_TOKENS.light.text};`);
-    expect(lightCss).toContain('--card: #fffdfb;');
-    expect(lightCss).toContain(`--primary: ${GLASS_TOKENS.light.primary};`);
-    expect(lightCss).toContain(`--primary-foreground: ${GLASS_TOKENS.light.onPrimary};`);
-    expect(lightCss).toContain(`--primary-strong: ${GLASS_TOKENS.light.primaryStrong};`);
-    expect(lightCss).toContain(`--muted-foreground: ${GLASS_TOKENS.light.textMuted};`);
-    expect(lightCss).toContain(`--border: ${GLASS_TOKENS.light.border};`);
+  it('declares the canonical semantic tokens and aliases without legacy glass aliases', () => {
+    expect(lightCss).toContain('--color-bg: #f8f6fc;');
+    expect(lightCss).toContain(`--color-text: ${GLASS_TOKENS.light.text};`);
+    expect(lightCss).toContain('--color-surface: #ffffff;');
+    expect(lightCss).toContain(`--color-primary: ${GLASS_TOKENS.light.primary};`);
+    expect(lightCss).toContain(`--color-on-primary: ${GLASS_TOKENS.light.onPrimary};`);
+    expect(lightCss).toContain('--primary-strong: var(--color-primary);');
+    expect(lightCss).toContain('--muted-foreground: var(--color-text-muted);');
+    expect(lightCss).toContain(`--color-border: ${GLASS_TOKENS.light.border};`);
     expect(lightCss).toContain('--space-touch: 44px;');
+    expect(lightCss).toContain('--color-accent: #ff9442;');
+    expect(lightCss).toContain('--color-track: #ddd6ee;');
+    expect(lightCss).toContain('--color-error: #b3261e;');
     expect(tokensCss).not.toMatch(/--glass-(?:card|panel|button|input|text|muted)\b/);
   });
 
   it('overrides every semantic token in dark mode for explicit and OS preferences', () => {
     expect(tokensCss).toContain("[data-theme='dark'] {");
     expect(tokensCss).toContain(':root:not([data-theme])');
-    expect(darkCss).toContain('--background: #0e1017;');
-    expect(darkCss).toContain(`--foreground: ${GLASS_TOKENS.dark.text};`);
-    expect(darkCss).toContain('--card: #151820;');
-    expect(darkCss).toContain(`--primary: ${GLASS_TOKENS.dark.primary};`);
-    expect(darkCss).toContain(`--primary-foreground: ${GLASS_TOKENS.dark.onPrimary};`);
-    expect(darkCss).toContain(`--muted-foreground: ${GLASS_TOKENS.dark.textMuted};`);
-    expect(darkCss).toContain('--border: #2a2e36;');
+    expect(darkCss).toContain('--color-bg: #15121f;');
+    expect(darkCss).toContain(`--color-text: ${GLASS_TOKENS.dark.text};`);
+    expect(darkCss).toContain('--color-surface: #211c30;');
+    expect(darkCss).toContain(`--color-primary: ${GLASS_TOKENS.dark.primary};`);
+    expect(darkCss).toContain(`--color-on-primary: ${GLASS_TOKENS.dark.onPrimary};`);
+    expect(darkCss).toContain(`--muted-foreground: var(--color-text-muted);`);
+    expect(darkCss).toContain(`--color-border: ${GLASS_TOKENS.dark.border};`);
     expect(tokensCss).toContain('--shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset');
     expect(tokensCss).toContain('--shadow-panel: 0 24px 60px -28px rgba(2, 3, 9, 0.8);');
-    expect(GLASS_TOKENS.dark.success).toBe('#a0b0f4');
-    expect(GLASS_TOKENS.dark.danger).toBe('#df9ed9');
+    expect(GLASS_TOKENS.dark.success).toBe('#b9a5f5');
+    expect(GLASS_TOKENS.dark.danger).toBe('#ffb4ab');
   });
 
-  it('maps the semantic tokens into Tailwind theme utilities', () => {
+  it('maps the remaining semantic tokens into Tailwind theme utilities', () => {
     expect(indexCss).toContain('@theme inline');
     expect(indexCss).toContain('--color-background: var(--background);');
-    expect(indexCss).toContain('--color-primary: var(--primary);');
     expect(indexCss).toContain('--color-primary-foreground: var(--primary-foreground);');
     expect(indexCss).toContain('--color-ring: var(--ring);');
   });

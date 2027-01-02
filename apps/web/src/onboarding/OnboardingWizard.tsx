@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import type { TemplateIssue } from '../../../../packages/planner/src/index';
 import type { FitnessProfile, Goal, Plan, Template } from '@coach/shared';
@@ -42,9 +43,11 @@ import { StepGoal } from './StepGoal';
 import { StepPlanPreview } from './StepPlanPreview';
 import { StepTemplate } from './StepTemplate';
 import type { FitnessProfileInput, GoalInput, OnboardingStepId } from './types';
+import { ONBOARDING_STEPS } from './types';
 import { WizardStepIndicator } from './WizardStepIndicator';
 import { ErrorLine, LoadingLine } from '../ui/states';
-import { UI_TRANSLATION_EN } from '../ui/translation';
+import { useFormHeaderRegistration } from '../ui/formHeader';
+import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 
 /** The onboarding wizard: steps 1-6 with local save at every step (REQ-F02-1 .. REQ-F02-9). */
 export function OnboardingWizard({ services }: { readonly services: AppServices }): ReactElement {
@@ -73,6 +76,7 @@ function WizardBody({
   readonly records: WizardRecords;
 }): ReactElement {
   const text = UI_TRANSLATION_EN.onboarding;
+  const navigate = useNavigate();
   const today = useMemo(() => localToday(services), [services]);
   const [step, setStep] = useState<OnboardingStepId>(() => deriveStepId(records));
   const [goalForm, setGoalForm] = useState<GoalFormValues>(() =>
@@ -270,109 +274,138 @@ function WizardBody({
 
   const nextDisabled =
     busy || (step === 4 && feasibilityState.view === null) || (step === 5 && template === null);
+  const stepHeaderLabel = formatUiText(text.stepOf, {
+    current: String(step),
+    total: String(ONBOARDING_STEPS.length),
+  });
+
+  useFormHeaderRegistration({
+    stepLabel: stepHeaderLabel,
+    onBack: () => {
+      if (step === 1) {
+        navigate('/');
+        return;
+      }
+
+      goBack();
+    },
+  });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="sticky top-0 z-10 -mx-4 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 text-[var(--foreground)]">
-        <WizardStepIndicator current={step} />
-      </div>
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[var(--form-section-gap)]">
+      <WizardStepIndicator current={step} />
 
       {step === 1 ? (
-        <StepGoal
-          values={goalForm}
-          onChange={setGoalForm}
-          errors={goalErrors}
-          demoLoaded={demoLoaded}
-          disabled={busy}
-          onLoadDemo={() => void handleLoadDemo()}
-        />
-      ) : null}
-
-      {step === 2 ? (
-        <StepFitness
-          values={profileForm}
-          onChange={setProfileForm}
-          errors={profileErrors}
-          disabled={busy}
-        />
-      ) : null}
-
-      {step === 3 ? (
-        <StepAvailability
-          values={profileForm}
-          onChange={setProfileForm}
-          errors={profileErrors}
-          disabled={busy}
-        />
-      ) : null}
-
-      {step === 4 ? (
-        <StepFeasibility
-          view={feasibilityState.view}
-          failure={feasibilityState.failure}
-          onBackToGoal={() => setStep(1)}
-          onBackToFitness={() => setStep(2)}
-        />
-      ) : null}
-
-      {step === 5 ? (
-        <StepTemplate
-          template={template}
-          templateSource={templateSource}
-          issues={templateIssues}
-          loadFailed={templateLoadFailed}
-          disabled={busy}
-          onSelectBuiltin={handleSelectBuiltin}
-          onUploadFile={(file) => void handleUploadFile(file)}
-        />
-      ) : null}
-
-      {step === 6 ? (
-        <StepPlanPreview
-          services={services}
-          template={template}
-          profile={savedProfile}
-          goal={savedGoal}
-          savedPlan={plan}
-          today={today}
-          onPlanSaved={setPlan}
-        />
-      ) : null}
-
-      {stepError === null ? null : (
-        <p role="alert" className="text-base text-[var(--danger)]">
-          {stepError}
-        </p>
-      )}
-
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          {step > 1 ? (
-            <Button
-              variant="secondary"
-              onClick={goBack}
-              disabled={busy}
-              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
+        <>
+          <StepGoal
+            values={goalForm}
+            onChange={setGoalForm}
+            errors={goalErrors}
+            demoLoaded={demoLoaded}
+            disabled={busy}
+            busy={busy}
+            onContinue={() => void handleNext()}
+            onLoadDemo={() => void handleLoadDemo()}
+          />
+          {stepError === null ? null : (
+            <p
+              role="alert"
+              className="text-[length:var(--font-size-hint)] text-[var(--color-error)]"
             >
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              <span>{text.back}</span>
-            </Button>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2">
-          {busy ? <LoadingLine text={text.saving} /> : null}
+              {stepError}
+            </p>
+          )}
+        </>
+      ) : (
+        <div className="flex flex-1 flex-col justify-between gap-[var(--form-section-gap)]">
+          <div className="flex flex-1 flex-col gap-[var(--form-section-gap)]">
+            {step === 2 ? (
+              <StepFitness
+                values={profileForm}
+                onChange={setProfileForm}
+                errors={profileErrors}
+                disabled={busy}
+              />
+            ) : null}
+
+            {step === 3 ? (
+              <StepAvailability
+                values={profileForm}
+                onChange={setProfileForm}
+                errors={profileErrors}
+                disabled={busy}
+              />
+            ) : null}
+
+            {step === 4 ? (
+              <StepFeasibility
+                view={feasibilityState.view}
+                failure={feasibilityState.failure}
+                onBackToGoal={() => setStep(1)}
+                onBackToFitness={() => setStep(2)}
+              />
+            ) : null}
+
+            {step === 5 ? (
+              <StepTemplate
+                template={template}
+                templateSource={templateSource}
+                issues={templateIssues}
+                loadFailed={templateLoadFailed}
+                disabled={busy}
+                onSelectBuiltin={handleSelectBuiltin}
+                onUploadFile={(file) => void handleUploadFile(file)}
+              />
+            ) : null}
+
+            {step === 6 ? (
+              <StepPlanPreview
+                services={services}
+                template={template}
+                profile={savedProfile}
+                goal={savedGoal}
+                savedPlan={plan}
+                today={today}
+                onPlanSaved={(saved) => {
+                  setPlan(saved);
+                  navigate('/');
+                }}
+              />
+            ) : null}
+
+            {stepError === null ? null : (
+              <p
+                role="alert"
+                className="text-[length:var(--font-size-hint)] text-[var(--color-error)]"
+              >
+                {stepError}
+              </p>
+            )}
+          </div>
+
           {step < 6 ? (
-            <Button
-              onClick={() => void handleNext()}
-              disabled={nextDisabled}
-              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:opacity-50"
-            >
-              <span>{text.next}</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Button>
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                onClick={() => void handleNext()}
+                disabled={nextDisabled}
+                className="min-h-11 h-14 w-full text-[length:var(--font-size-body)] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] active:opacity-90 disabled:opacity-50"
+              >
+                <span>{text.next}</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Button>
+              {busy ? (
+                <p
+                  role="status"
+                  className="text-center text-[length:var(--font-size-hint)] text-[var(--muted-foreground)]"
+                >
+                  {text.saving}
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
-      </div>
+      )}
     </div>
   );
 }

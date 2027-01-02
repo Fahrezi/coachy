@@ -163,7 +163,10 @@ export default function SettingsPage({ services }: SettingsPageProps = {}): Reac
         </p>
       </section>
 
-      <LoadDemoDataButton services={resolved} />
+      <LoadDemoDataButton
+        services={resolved}
+        devTools={import.meta.env.DEV}
+      />
 
       {import.meta.env.DEV ? <LoadDemoProfileStub /> : null}
     </section>

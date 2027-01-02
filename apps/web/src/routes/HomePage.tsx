@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 
+import { formatFriendlyDate, formatLocalDate } from '../ui/formatters';
 import { UI_TRANSLATION_EN } from '../ui/translation';
 import { useOptionalAppServices, type AppServices } from '../app/services';
 import { HomeDashboard } from '../dashboard/HomeDashboard';
@@ -51,12 +52,23 @@ export default function HomePage({ services, appServices }: HomePageProps = {}):
   const reviewServices = useResolvedReviewServices(services);
   const providedAppServices = useOptionalAppServices();
   const dashboardServices = appServices ?? providedAppServices;
+  const today =
+    dashboardServices === null
+      ? null
+      : formatLocalDate(dashboardServices.now(), dashboardServices.timeZone);
 
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-[var(--tracking-display)] text-[var(--foreground)]">
-        {UI_TRANSLATION_EN.common.homeGreeting}
-      </h1>
+    <section className="flex flex-col gap-6 px-2">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[length:var(--font-size-heading)] font-extrabold leading-tight tracking-[var(--tracking-display)] text-[var(--foreground)]">
+          {UI_TRANSLATION_EN.common.homeGreeting}
+        </h1>
+        {today === null || today === '—' ? null : (
+          <p className="text-[length:var(--font-size-body)] text-[var(--muted-foreground)]">
+            {formatFriendlyDate(today)}
+          </p>
+        )}
+      </div>
       {dashboardServices === null ? null : <HomeDashboard services={dashboardServices} />}
       {reviewServices === null ? null : <HomeReviewCards services={reviewServices} />}
       {dashboardServices === null ? null : <WeeklyReviewCard services={dashboardServices} />}

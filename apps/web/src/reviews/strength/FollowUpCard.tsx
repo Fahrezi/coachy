@@ -1,4 +1,5 @@
 import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import {
@@ -204,71 +205,73 @@ function FollowUpContent({
         : REVIEW_UI_EN.followUp.errorStore;
 
   return (
-    <section
-      aria-label={REVIEW_UI_EN.followUp.question}
-      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-3 p-3 text-[var(--foreground)]"
-    >
-      <h2 className="text-lg font-semibold">{REVIEW_UI_EN.followUp.question}</h2>
-      <p className="text-sm text-[var(--muted-foreground)]">
-        {formatReviewUi(REVIEW_UI_EN.followUp.sessionDate, { date: current.sessionDate })}
-      </p>
-
-      <ScaleRow
-        legend={REVIEW_UI_EN.followUp.sorenessLegend}
-        options={SORENESS_OPTIONS}
-        value={legSoreness}
-        onChange={(value: number) => {
-          setLegSoreness(value);
-          setError(null);
-        }}
-      />
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-base font-medium text-[var(--foreground)]">
-          {REVIEW_UI_EN.followUp.areasLegend}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {AREA_OPTIONS.map((option) => {
-            const selected = areas.includes(option.id);
-
-            return (
-              <Button
-                key={option.id}
-                type="button"
-                aria-pressed={selected}
-                className={BUTTON_CLASS}
-                onClick={() => {
-                  toggleArea(option.id);
-                }}
-              >
-                {option.label}
-              </Button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          disabled={saving || legSoreness === null}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 py-2 text-base font-semibold"
-          onClick={() => {
-            void save();
-          }}
-        >
-          {saving ? REVIEW_UI_EN.followUp.saving : REVIEW_UI_EN.followUp.save}
-        </Button>
-        <Button type="button" disabled={saving} className={BUTTON_CLASS} onClick={dismiss}>
-          {REVIEW_UI_EN.followUp.dismiss}
-        </Button>
-      </div>
-
-      {errorText === null ? null : (
-        <p role="alert" className="text-base text-[var(--danger)]">
-          {errorText}
+    <Card asChild>
+      <section
+        aria-label={REVIEW_UI_EN.followUp.question}
+        className="flex flex-col gap-3 p-4 text-[var(--foreground)]"
+      >
+        <h2 className="text-lg font-semibold">{REVIEW_UI_EN.followUp.question}</h2>
+        <p className="text-sm text-[var(--muted-foreground)]">
+          {formatReviewUi(REVIEW_UI_EN.followUp.sessionDate, { date: current.sessionDate })}
         </p>
-      )}
-    </section>
+
+        <ScaleRow
+          legend={REVIEW_UI_EN.followUp.sorenessLegend}
+          options={SORENESS_OPTIONS}
+          value={legSoreness}
+          onChange={(value: number) => {
+            setLegSoreness(value);
+            setError(null);
+          }}
+        />
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-base font-medium text-[var(--foreground)]">
+            {REVIEW_UI_EN.followUp.areasLegend}
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {AREA_OPTIONS.map((option) => {
+              const selected = areas.includes(option.id);
+
+              return (
+                <Button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selected}
+                  className={BUTTON_CLASS}
+                  onClick={() => {
+                    toggleArea(option.id);
+                  }}
+                >
+                  {option.label}
+                </Button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            disabled={saving || legSoreness === null}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] min-h-11 px-4 py-2 text-base font-semibold"
+            onClick={() => {
+              void save();
+            }}
+          >
+            {saving ? REVIEW_UI_EN.followUp.saving : REVIEW_UI_EN.followUp.save}
+          </Button>
+          <Button type="button" disabled={saving} className={BUTTON_CLASS} onClick={dismiss}>
+            {REVIEW_UI_EN.followUp.dismiss}
+          </Button>
+        </div>
+
+        {errorText === null ? null : (
+          <p role="alert" className="text-base text-[var(--danger)]">
+            {errorText}
+          </p>
+        )}
+      </section>
+    </Card>
   );
 }

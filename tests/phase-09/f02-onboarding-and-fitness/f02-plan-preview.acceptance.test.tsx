@@ -243,7 +243,7 @@ describe('AC-F02-6 — Save plan, deterministic regeneration and the editable st
     expect(adapter.rows('plans')).toHaveLength(0);
     expect(adapter.writes.filter((write) => write.collection === 'plans')).toHaveLength(0);
 
-    const back = queryButton(/back/i);
+    const back = queryButton(/back/i, document.body);
     expect(back).not.toBeNull();
     if (back !== null) fireEvent.click(back);
     await waitFor(() => {

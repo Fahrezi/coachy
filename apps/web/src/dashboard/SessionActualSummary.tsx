@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 
 import { useDistanceUnits } from '../app/services';
 import { Badge } from '../components/ui/badge';
+import { Card } from '../components/ui/card';
 import { formatDistanceKm, formatPace } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
@@ -90,52 +91,57 @@ export function SessionActualSummary({
         <ListChecks aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
         {TEXT.dashboard.actualSummaryHeading}
       </h2>
-      <ul className="flex flex-col divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)]">
-        {orderedSessions(sessions).map((session) => {
-          const delta = deltaText(session);
-          const deltaTone =
-            session.status === 'faster'
-              ? 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success)]'
-              : session.status === 'slower'
-                ? 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning)]'
-                : 'border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)]';
+      <Card asChild>
+        <ul className="flex flex-col divide-y divide-[var(--color-field-border)]">
+          {orderedSessions(sessions).map((session) => {
+            const delta = deltaText(session);
+            const deltaTone =
+              session.status === 'faster'
+                ? 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success)]'
+                : session.status === 'slower'
+                  ? 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning)]'
+                  : 'border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)]';
 
-          return (
-            <li key={session.sessionId} className="flex flex-col gap-1.5 bg-[var(--card)] p-4">
-              <p className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
-                <Footprints aria-hidden="true" className="h-4 w-4 text-[var(--muted-foreground)]" />
-                {session.title}
-              </p>
-              <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
-                {formatUiText(TEXT.dashboard.actualSummaryDurationLine, {
-                  duration: formatDuration(session.actualDurationS),
-                })}
-              </p>
-              <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
-                {delta === ''
-                  ? formatUiText(TEXT.dashboard.actualSummaryPaceNoTargetLine, {
-                      actualPace: formatPace(session.actualPaceSecPerKm),
-                    })
-                  : formatUiText(TEXT.dashboard.actualSummaryPaceLine, {
-                      actualPace: formatPace(session.actualPaceSecPerKm),
-                      plannedPace: formatPace(session.plannedPaceSecPerKm ?? 0),
-                    })}
-              </p>
-              {delta === '' ? null : (
-                <Badge variant="outline" className={`w-fit ${deltaTone}`}>
-                  {delta}
-                </Badge>
-              )}
-              <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
-                {formatUiText(TEXT.dashboard.actualSummaryDistanceLine, {
-                  actual: formatDistanceKm(session.actualDistanceM, units),
-                  planned: formatDistanceKm(session.plannedDistanceM, units),
-                })}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+            return (
+              <li key={session.sessionId} className="flex flex-col gap-1.5 p-4">
+                <p className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
+                  <Footprints
+                    aria-hidden="true"
+                    className="h-4 w-4 text-[var(--muted-foreground)]"
+                  />
+                  {session.title}
+                </p>
+                <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
+                  {formatUiText(TEXT.dashboard.actualSummaryDurationLine, {
+                    duration: formatDuration(session.actualDurationS),
+                  })}
+                </p>
+                <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
+                  {delta === ''
+                    ? formatUiText(TEXT.dashboard.actualSummaryPaceNoTargetLine, {
+                        actualPace: formatPace(session.actualPaceSecPerKm),
+                      })
+                    : formatUiText(TEXT.dashboard.actualSummaryPaceLine, {
+                        actualPace: formatPace(session.actualPaceSecPerKm),
+                        plannedPace: formatPace(session.plannedPaceSecPerKm ?? 0),
+                      })}
+                </p>
+                {delta === '' ? null : (
+                  <Badge variant="outline" className={`w-fit ${deltaTone}`}>
+                    {delta}
+                  </Badge>
+                )}
+                <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
+                  {formatUiText(TEXT.dashboard.actualSummaryDistanceLine, {
+                    actual: formatDistanceKm(session.actualDistanceM, units),
+                    planned: formatDistanceKm(session.plannedDistanceM, units),
+                  })}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
     </section>
   );
 }

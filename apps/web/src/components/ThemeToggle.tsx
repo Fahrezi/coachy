@@ -26,12 +26,12 @@ const THEME_LABELS: Readonly<Record<ThemePreference, string>> = {
 
 function ThemeIcon({ preference, className }: { readonly preference: ThemePreference; readonly className?: string }): ReactElement {
   if (preference === 'light') {
-    return <Sun aria-hidden="true" className={cn('h-5 w-5', className)} />;
+    return <Sun aria-hidden="true" className={cn('h-[1.375rem] w-[1.375rem]', className)} />;
   }
   if (preference === 'dark') {
-    return <Moon aria-hidden="true" className={cn('h-5 w-5', className)} />;
+    return <Moon aria-hidden="true" className={cn('h-[1.375rem] w-[1.375rem]', className)} />;
   }
-  return <Monitor aria-hidden="true" className={cn('h-5 w-5', className)} />;
+  return <Monitor aria-hidden="true" className={cn('h-[1.375rem] w-[1.375rem]', className)} />;
 }
 
 function useThemePreference(): readonly [ThemePreference, (value: ThemePreference) => void] {

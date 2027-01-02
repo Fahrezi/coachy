@@ -5,6 +5,7 @@ import type { Advice } from '@coach/shared';
 
 import { ruleWhy, severityIcon, severityWord } from '../advice/format';
 import { Badge } from '../components/ui/badge';
+import { Card } from '../components/ui/card';
 import { EmptyLine, ErrorLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 
@@ -58,27 +59,26 @@ export function AdviceCardsSection({
             const why = ruleWhy(record.ruleId);
 
             return (
-              <li
-                key={record.id}
-                className="flex flex-col gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className={SEVERITY_TONE[record.severity]}>
-                    <span aria-hidden="true">{severityIcon(record.severity)}</span>
-                    <span>{severityWord(record.severity)}</span>
-                  </Badge>
-                  <Badge variant="secondary" className="gap-1 tabular-nums">
-                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>{formatUiText(TEXT.dashboard.adviceDate, { date: record.date })}</span>
-                  </Badge>
-                </div>
-                <p className="text-base text-[var(--foreground)]">{record.message}</p>
-                {why === null ? null : (
-                  <p className="border-t border-[var(--border)] pt-2 text-sm text-[var(--muted-foreground)]">
-                    {formatUiText(TEXT.engine.why, { why })}
-                  </p>
-                )}
-              </li>
+              <Card asChild key={record.id}>
+                <li className="flex flex-col gap-2 p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className={SEVERITY_TONE[record.severity]}>
+                      <span aria-hidden="true">{severityIcon(record.severity)}</span>
+                      <span>{severityWord(record.severity)}</span>
+                    </Badge>
+                    <Badge variant="secondary" className="gap-1 tabular-nums">
+                      <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+                      <span>{formatUiText(TEXT.dashboard.adviceDate, { date: record.date })}</span>
+                    </Badge>
+                  </div>
+                  <p className="text-base text-[var(--foreground)]">{record.message}</p>
+                  {why === null ? null : (
+                    <p className="border-t border-[var(--border)] pt-2 text-sm text-[var(--muted-foreground)]">
+                      {formatUiText(TEXT.engine.why, { why })}
+                    </p>
+                  )}
+                </li>
+              </Card>
             );
           })}
         </ul>

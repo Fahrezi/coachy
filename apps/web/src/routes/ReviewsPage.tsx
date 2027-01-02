@@ -10,6 +10,7 @@ import {
 } from '@coach/shared';
 
 import { derivePendingReviews, type PendingReview } from '../reviews/pending';
+import { Card } from '../components/ui/card';
 import { RunReviewScreen } from '../reviews/run/RunReviewScreen';
 import { getBrowserReviewServices, type ReviewServices } from '../reviews/services';
 import { FollowUpCard } from '../reviews/strength/FollowUpCard';
@@ -189,18 +190,25 @@ function renderPendingEntry(entry: PendingReview): ReactElement {
   const parameter = entry.kind === 'strength' ? STRENGTH_QUERY_PARAMETER : RUN_QUERY_PARAMETER;
 
   return (
-    <Link
-      className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex min-h-11 flex-col gap-1 p-3 text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-      to={`/reviews?${parameter}=${encodeURIComponent(entry.plannedSessionId)}`}
+    <Card
+      asChild
+      className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
     >
-      <span className="text-base font-semibold">{title}</span>{' '}
-      <span className="text-sm text-[var(--muted-foreground)]">
-        {formatFriendlyDate(entry.sessionDate)}
-      </span>{' '}
-      {entry.isLate ? (
-        <span className="text-sm text-[var(--muted-foreground)]">{REVIEW_UI_EN.homeCard.late}</span>
-      ) : null}
-    </Link>
+      <Link
+        className="flex min-h-11 flex-col gap-1 p-4 text-[var(--foreground)]"
+        to={`/reviews?${parameter}=${encodeURIComponent(entry.plannedSessionId)}`}
+      >
+        <span className="text-base font-semibold">{title}</span>{' '}
+        <span className="text-sm text-[var(--muted-foreground)]">
+          {formatFriendlyDate(entry.sessionDate)}
+        </span>{' '}
+        {entry.isLate ? (
+          <span className="text-sm text-[var(--muted-foreground)]">
+            {REVIEW_UI_EN.homeCard.late}
+          </span>
+        ) : null}
+      </Link>
+    </Card>
   );
 }
 

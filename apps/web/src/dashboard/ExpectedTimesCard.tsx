@@ -74,7 +74,7 @@ export function ExpectedTimesCard({
   const units = useDistanceUnits();
 
   return (
-    <Card className="w-full min-w-0">
+    <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Trophy aria-hidden="true" className="h-5 w-5 text-[var(--primary-strong)]" />
@@ -117,7 +117,7 @@ export function ExpectedTimesCard({
         ) : (
           <>
             {outlook === null ? null : (
-              <div className="flex flex-col gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--card)] p-3 tabular-nums">
+              <div className="flex flex-col gap-2 rounded-[var(--radius-field)] bg-[var(--color-bg)] p-3 tabular-nums">
                 <div className="flex flex-wrap items-center gap-2">
                   <Flag aria-hidden="true" className="h-4 w-4 text-[var(--primary-strong)]" />
                   <p className="text-lg font-semibold text-[var(--foreground)]">

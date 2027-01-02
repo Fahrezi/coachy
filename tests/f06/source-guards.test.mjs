@@ -365,6 +365,7 @@ describe('REQ-F06-8: no new dependency and no server/API change', () => {
         '@coach/storage',
         'fast-xml-parser',
         'fit-file-parser',
+        'motion',
         'react',
         'react-dom',
         'react-router-dom',

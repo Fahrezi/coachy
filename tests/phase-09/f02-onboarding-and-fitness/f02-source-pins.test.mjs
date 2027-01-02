@@ -55,6 +55,7 @@ const WEB_DEPENDENCIES = [
   'fast-xml-parser',
   'fit-file-parser',
   'lucide-react',
+  'motion',
   'react',
   'react-dom',
   'react-router-dom',

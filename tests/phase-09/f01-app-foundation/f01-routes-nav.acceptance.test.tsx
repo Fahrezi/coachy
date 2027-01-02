@@ -141,7 +141,7 @@ describe('AC-F01-4 — every route renders the shell, one h1 inside one main and
         expect(
           screen.getByRole('button', { name: UI_TRANSLATION_EN.common.backLabel }),
         ).toBeTruthy();
-        expect(screen.getByText(UI_TRANSLATION_EN.nav.dashboard)).toBeTruthy();
+        expect(screen.queryByText(UI_TRANSLATION_EN.nav.dashboard)).toBeNull();
         cleanup();
         continue;
       }

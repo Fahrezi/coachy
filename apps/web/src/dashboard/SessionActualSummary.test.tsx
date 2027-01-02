@@ -176,6 +176,7 @@ describe('SessionActualSummary', () => {
     );
 
     expect(container.innerHTML).not.toMatch(/\b(?:min-|max-)?w-\[\d+px\]/);
-    expect(container.querySelector('li')?.className).toContain('bg-[var(--card)]');
+    const card = container.querySelector('[data-slot="card"]');
+    expect(card?.className).toContain('bg-[var(--card)]');
   });
 });

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { DurationInput } from '../components/DurationInput';
+import { DurationInput } from '../components/form/DurationInput';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
@@ -93,12 +93,13 @@ export function StepGoalType({
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="plan-update-goal-time">{TEXT.goal.expectedTimeLabel}</Label>
+        <Label htmlFor="plan-update-goal-time-hours">{TEXT.goal.expectedTimeLabel}</Label>
         <DurationInput
-          id="plan-update-goal-time"
+          idPrefix="plan-update-goal-time"
+          ariaLabel={TEXT.goal.expectedTimeLabel}
           disabled={disabled}
           value={values.time}
-          aria-describedby="plan-update-goal-time-hint"
+          describedBy="plan-update-goal-time-hint"
           onChange={(value) => onChange({ ...values, time: value })}
         />
         <p id="plan-update-goal-time-hint" className="text-sm text-[var(--muted-foreground)]">
@@ -118,12 +119,14 @@ export function StepGoalType({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="plan-update-b-goal">{TEXT.goal.bGoalLabel}</Label>
+        <Label htmlFor="plan-update-b-goal-hours">{TEXT.goal.bGoalLabel}</Label>
         <DurationInput
-          id="plan-update-b-goal"
+          idPrefix="plan-update-b-goal"
+          ariaLabel={TEXT.goal.bGoalLabel}
           disabled={disabled}
           value={values.bGoalTime}
-          aria-describedby="plan-update-b-goal-hint"
+          describedBy="plan-update-b-goal-hint"
+          variant="compact"
           onChange={(value) => onChange({ ...values, bGoalTime: value })}
         />
         <p id="plan-update-b-goal-hint" className="text-sm text-[var(--muted-foreground)]">

@@ -15,7 +15,7 @@ const TabsList = forwardRef<
       ref={ref}
       data-slot="tabs-list"
       className={cn(
-        'inline-flex w-full flex-wrap items-center gap-1 rounded-md bg-[var(--muted)] p-1 text-[var(--muted-foreground)]',
+        'inline-flex w-full flex-wrap items-center gap-1 rounded-[var(--radius-option)] border border-[var(--border)] bg-[var(--muted)] p-1 text-[var(--muted-foreground)]',
         className,
       )}
       {...props}
@@ -32,7 +32,7 @@ const TabsTrigger = forwardRef<
       ref={ref}
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-sm border-b-2 border-transparent px-3 text-sm font-medium transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-[var(--primary-strong)] data-[state=active]:bg-[var(--secondary)] data-[state=active]:text-[var(--primary-strong)] data-[state=active]:shadow-[var(--shadow-card)]',
+        'inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-[length:var(--font-size-label)] font-bold text-[var(--muted-foreground)] transition-[color,background-color,box-shadow,transform] duration-[var(--dur-short)] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none hover:bg-[var(--card)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-[var(--card)] data-[state=active]:text-[var(--primary-strong)] data-[state=active]:shadow-[var(--shadow-card)]',
         className,
       )}
       {...props}
@@ -48,7 +48,10 @@ const TabsContent = forwardRef<
     <TabsPrimitive.Content
       ref={ref}
       data-slot="tabs-content"
-      className={cn('flex flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]', className)}
+      className={cn(
+        'flex flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+        className,
+      )}
       {...props}
     />
   );

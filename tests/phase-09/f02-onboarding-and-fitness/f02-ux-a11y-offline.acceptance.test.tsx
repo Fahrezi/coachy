@@ -129,7 +129,7 @@ describe('AC-F02-11 — 375 px layout and ≥ 44 px targets', () => {
     const first = renderAppAt('/onboarding', onboardingServices);
     await waitForStep(1);
     expectViewportHygiene(first.container);
-    expect(findButton(/^\s*next\b/i).className).toMatch(/(?:^|\s)(?:min-h-11|h-11)(?:\s|$)/);
+    expect(findButton(/^\s*continue\b/i).className).toMatch(/(?:^|\s)(?:min-h-11|h-11)(?:\s|$)/);
     cleanup();
 
     const fitness = createMemoryAdapter();
@@ -196,7 +196,7 @@ describe('AC-F02-11 — labels, native keyboard controls and text error meaning'
       );
     }
 
-    const next = findButton(/^\s*next\b/i);
+    const next = findButton(/^\s*continue\b/i);
     next.focus();
     expect(document.activeElement).toBe(next);
 

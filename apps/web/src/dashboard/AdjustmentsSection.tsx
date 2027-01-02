@@ -9,6 +9,7 @@ import { acceptAdjustment, rejectAdjustment, undoLastAccepted } from '../advice/
 import { adjustmentSummary, adjustmentTypeLabel } from '../advice/format';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
 import { DiffRows } from './DiffRows';
@@ -79,72 +80,74 @@ export function AdjustmentCard({
   const blockedId = `adjustment-blocked-${adjustment.id}`;
 
   return (
-    <li className="flex flex-col gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 text-[var(--card-foreground)] shadow-[var(--shadow-card)]">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-base font-semibold text-[var(--foreground)]">
-          {adjustmentTypeLabel(adjustment.type)}
-        </span>
-        <Badge variant="outline" className="text-[var(--muted-foreground)]">
-          {TEXT.engine.statuses[adjustment.status]}
-        </Badge>
-      </div>
-      <p className="text-base text-[var(--foreground)]">{adjustmentSummary(adjustment)}</p>
-      <div className="flex flex-wrap gap-2">
-        {adjustment.ruleId === null ? null : (
-          <Badge variant="secondary">
-            {formatUiText(TEXT.engine.rule, { ruleId: adjustment.ruleId })}
+    <Card asChild>
+      <li className="flex flex-col gap-2 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-base font-semibold text-[var(--foreground)]">
+            {adjustmentTypeLabel(adjustment.type)}
+          </span>
+          <Badge variant="outline" className="text-[var(--muted-foreground)]">
+            {TEXT.engine.statuses[adjustment.status]}
           </Badge>
-        )}
-      </div>
-      <p className="text-sm text-[var(--muted-foreground)]">{adjustment.reason}</p>
-
-      {violations.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <p id={blockedId} className="text-sm text-[var(--danger)]" role="alert">
-            {blocked ? TEXT.engine.acceptBlocked : TEXT.engine.violationsHeading}
-          </p>
-          <ul className="flex flex-col gap-1">
-            {violations.map((violation) => (
-              <li key={violation.code} className="text-sm text-[var(--danger)]">
-                {violation.code}
-              </li>
-            ))}
-          </ul>
         </div>
-      ) : null}
-
-      <DiffRows adjustment={adjustment} diff={diff} />
-
-      {notice === null ? null : (
-        <p role="status" className="text-sm text-[var(--muted-foreground)]">
-          {notice}
-        </p>
-      )}
-
-      {onAccept === undefined && onReject === undefined && onUndo === undefined ? null : (
+        <p className="text-base text-[var(--foreground)]">{adjustmentSummary(adjustment)}</p>
         <div className="flex flex-wrap gap-2">
-          {adjustment.status === 'proposed' && onAccept !== undefined ? (
-            <Button
-              disabled={busy || blocked}
-              aria-describedby={blocked ? blockedId : undefined}
-              onClick={onAccept}
-            >
-              {TEXT.engine.accept}
-            </Button>
-          ) : null}
-          {adjustment.status === 'proposed' && onReject !== undefined ? (
-            <Button variant="secondary" disabled={busy} onClick={onReject}>
-              {TEXT.engine.reject}
-            </Button>
-          ) : null}
-          {undoable && onUndo !== undefined ? (
-            <Button variant="secondary" disabled={busy} onClick={onUndo}>
-              {TEXT.engine.undo}
-            </Button>
-          ) : null}
+          {adjustment.ruleId === null ? null : (
+            <Badge variant="secondary">
+              {formatUiText(TEXT.engine.rule, { ruleId: adjustment.ruleId })}
+            </Badge>
+          )}
         </div>
-      )}
-    </li>
+        <p className="text-sm text-[var(--muted-foreground)]">{adjustment.reason}</p>
+
+        {violations.length > 0 ? (
+          <div className="flex flex-col gap-1">
+            <p id={blockedId} className="text-sm text-[var(--danger)]" role="alert">
+              {blocked ? TEXT.engine.acceptBlocked : TEXT.engine.violationsHeading}
+            </p>
+            <ul className="flex flex-col gap-1">
+              {violations.map((violation) => (
+                <li key={violation.code} className="text-sm text-[var(--danger)]">
+                  {violation.code}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <DiffRows adjustment={adjustment} diff={diff} />
+
+        {notice === null ? null : (
+          <p role="status" className="text-sm text-[var(--muted-foreground)]">
+            {notice}
+          </p>
+        )}
+
+        {onAccept === undefined && onReject === undefined && onUndo === undefined ? null : (
+          <div className="flex flex-wrap gap-2">
+            {adjustment.status === 'proposed' && onAccept !== undefined ? (
+              <Button
+                disabled={busy || blocked}
+                aria-describedby={blocked ? blockedId : undefined}
+                onClick={onAccept}
+              >
+                {TEXT.engine.accept}
+              </Button>
+            ) : null}
+            {adjustment.status === 'proposed' && onReject !== undefined ? (
+              <Button variant="secondary" disabled={busy} onClick={onReject}>
+                {TEXT.engine.reject}
+              </Button>
+            ) : null}
+            {undoable && onUndo !== undefined ? (
+              <Button variant="secondary" disabled={busy} onClick={onUndo}>
+                {TEXT.engine.undo}
+              </Button>
+            ) : null}
+          </div>
+        )}
+      </li>
+    </Card>
   );
 }
 

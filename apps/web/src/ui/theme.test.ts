@@ -23,21 +23,21 @@ function isDeepFrozen(value: unknown): boolean {
   return Object.isFrozen(value) && Object.values(value).every(isDeepFrozen);
 }
 
-describe('GLASS_TOKENS (Dusk redesign)', () => {
-  it('uses the Dusk bone-well ground and deep periwinkle primary in the light palette', () => {
-    expect(GLASS_TOKENS.light.primary).toBe('#3e4999');
-    expect(GLASS_TOKENS.light.background).toBe('#f3efea');
-    expect(GLASS_TOKENS.light.surface).toBe('#fffdfb');
-    expect(GLASS_TOKENS.light.surfaceFallback).toBe('#fffdfb');
-    expect(GLASS_TOKENS.light.surfaceGlass).toBe('#fffdfb');
+describe('GLASS_TOKENS (form redesign)', () => {
+  it('uses the light palette tokens', () => {
+    expect(GLASS_TOKENS.light.primary).toBe('#6b4fbb');
+    expect(GLASS_TOKENS.light.background).toBe('#f8f6fc');
+    expect(GLASS_TOKENS.light.surface).toBe('#ffffff');
+    expect(GLASS_TOKENS.light.surfaceFallback).toBe('#ffffff');
+    expect(GLASS_TOKENS.light.surfaceGlass).toBe('#ffffff');
   });
 
-  it('uses Dusk slate paper with periwinkle accents in the dark palette', () => {
-    expect(GLASS_TOKENS.dark.primary).toBe('#a0b0f4');
-    expect(GLASS_TOKENS.dark.background).toBe('#0e1017');
-    expect(GLASS_TOKENS.dark.surface).toBe('#151820');
-    expect(GLASS_TOKENS.dark.surfaceFallback).toBe('#151820');
-    expect(GLASS_TOKENS.dark.surfaceGlass).toBe('#151820');
+  it('uses the dark palette tokens', () => {
+    expect(GLASS_TOKENS.dark.primary).toBe('#b9a5f5');
+    expect(GLASS_TOKENS.dark.background).toBe('#15121f');
+    expect(GLASS_TOKENS.dark.surface).toBe('#211c30');
+    expect(GLASS_TOKENS.dark.surfaceFallback).toBe('#211c30');
+    expect(GLASS_TOKENS.dark.surfaceGlass).toBe('#211c30');
   });
 
   it('defines a 44 px touch target alongside the spacing scale', () => {

@@ -14,7 +14,7 @@ export function Card({ className, asChild = false, ...props }: CardProps): React
     <Comp
       data-slot="card"
       className={cn(
-        'rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)]',
+        'min-w-0 rounded-[var(--radius-card)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card-soft)]',
         className,
       )}
       {...props}

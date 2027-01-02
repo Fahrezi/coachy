@@ -148,6 +148,21 @@ export function findControl(
 }
 
 export function controlValue(labelRegex: RegExp, options: { index?: number } = {}): string {
+  if (options.index === undefined) {
+    const duration = durationControls(labelRegex);
+    if (duration !== null) {
+      const [hours, minutes, seconds] = duration.map((control) =>
+        (control as HTMLInputElement).value.trim(),
+      );
+      if ((hours ?? '') === '' && (minutes ?? '') === '' && (seconds ?? '') === '') {
+        return '';
+      }
+      return `${(hours ?? '').padStart(2, '0')}:${(minutes ?? '').padStart(2, '0')}:${(
+        seconds ?? ''
+      ).padStart(2, '0')}`;
+    }
+  }
+
   const control = findControl(labelRegex, options);
   if (control instanceof HTMLSelectElement) {
     return control.value;
@@ -309,7 +324,44 @@ export function fillTargetDistance(meters: number): void {
   setDistanceValue(numeric, meters);
 }
 
+function durationControls(labelRegex: RegExp): FormControl[] | null {
+  const controls = matchingControls(labelRegex).filter(
+    (control) => !(control instanceof HTMLSelectElement),
+  );
+  const grouped = new Map<string, { hours?: FormControl; minutes?: FormControl; seconds?: FormControl }>();
+
+  for (const control of controls) {
+    const match = /^(.*?)\b(hours?|minutes?|seconds?)\b/i.exec(accessibleLabel(control).trim());
+    if (match === null) continue;
+    const base = (match[1] ?? '').trim().toLowerCase();
+    const part = (match[2] ?? '').toLowerCase();
+    const bucket = grouped.get(base) ?? {};
+    if (part.startsWith('h')) bucket.hours = control;
+    else if (part.startsWith('m')) bucket.minutes = control;
+    else bucket.seconds = control;
+    grouped.set(base, bucket);
+  }
+
+  for (const bucket of grouped.values()) {
+    if (bucket.hours !== undefined && bucket.minutes !== undefined && bucket.seconds !== undefined) {
+      return [bucket.hours, bucket.minutes, bucket.seconds];
+    }
+  }
+
+  return null;
+}
+
 export function fillTime(labelRegex: RegExp, seconds: number): void {
+  const duration = durationControls(labelRegex);
+
+  if (duration !== null) {
+    const [hours = '00', minutes = '00', secs = '00'] = formatTimeInput(seconds).split(':');
+    setValue(duration[0] ?? findControl(labelRegex), hours);
+    setValue(duration[1] ?? findControl(labelRegex), minutes);
+    setValue(duration[2] ?? findControl(labelRegex), secs);
+    return;
+  }
+
   const control = findControl(labelRegex);
   if (control instanceof HTMLSelectElement) {
     throw new Error(`Expected a time input for ${labelRegex}, found a select`);
@@ -542,14 +594,14 @@ export async function waitForMainText(pattern: RegExp | string): Promise<void> {
 }
 
 export async function goNext(services: TestServices, nextStep: number): Promise<void> {
-  const next = findButton(/^\s*next\b/i);
+  const next = findButton(/^\s*(?:next|continue)\b/i);
   fireEvent.click(next);
   await waitForStep(nextStep);
   services.advanceMs(1000);
 }
 
 export async function goBack(services: TestServices, previousStep: number): Promise<void> {
-  const back = findButton(/^\s*back\b/i);
+  const back = findButton(/^\s*back\b/i, document.body);
   fireEvent.click(back);
   await waitForStep(previousStep);
   services.advanceMs(1000);

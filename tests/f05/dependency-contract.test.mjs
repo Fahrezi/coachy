@@ -40,6 +40,7 @@ const DR74_RUNTIME = [
   '@coach/storage',
   'fast-xml-parser',
   'fit-file-parser',
+  'motion',
   // Phase 09 F01 QA-only re-pin (DR-108 A / DR-111 C, pre-authorized, exact and
   // additive): the three Phase 09 internal workspace links, no external package.
   '@coach/fitness',

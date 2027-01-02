@@ -3,7 +3,9 @@ import { useEffect, useRef, type ChangeEvent, type ReactElement } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Checkbox } from '../components/ui/checkbox';
+import { DurationInput } from '../components/form/DurationInput';
 import { Input } from '../components/ui/input';
+import { NativeSelect } from '../components/ui/native-select';
 import { Label } from '../components/ui/label';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import {
@@ -35,9 +37,6 @@ export interface ProfileEditorProps {
   readonly disabled?: boolean;
   readonly errors?: readonly ProfileError[];
 }
-
-const SELECT_CLASS =
-  'min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--destructive)]';
 
 function errorTemplate(code: ProfileErrorCode): string {
   const errors = UI_TRANSLATION_EN.onboarding.fitness.errors;
@@ -215,7 +214,7 @@ export function ProfileEditor({
                       <Label htmlFor={`${idPrefix}-result-${index}-distance`}>
                         {text.fitness.resultDistanceLabel}
                       </Label>
-                      <select
+                      <NativeSelect
                         id={`${idPrefix}-result-${index}-distance`}
                         disabled={disabled}
                         aria-invalid={distanceInvalid || undefined}
@@ -228,7 +227,6 @@ export function ProfileEditor({
                             distance: preset === 'custom' ? '' : preset,
                           });
                         }}
-                        className={SELECT_CLASS}
                       >
                         <option value="">{text.fitness.resultDistanceOptions.placeholder}</option>
                         {RESULT_DISTANCE_PRESETS.map((preset) => (
@@ -237,7 +235,7 @@ export function ProfileEditor({
                           </option>
                         ))}
                         <option value="custom">{text.fitness.resultDistanceOptions.custom}</option>
-                      </select>
+                      </NativeSelect>
                       <FieldError
                         message={errorMessage(['resultsRequired', 'resultDistance'], index) ?? null}
                       />
@@ -266,20 +264,20 @@ export function ProfileEditor({
                       </div>
                     ) : null}
                     <div className="flex flex-col gap-2">
-                      <Label htmlFor={`${idPrefix}-result-${index}-time`}>
+                      <span className="text-[length:var(--font-size-label)] font-bold leading-none text-[var(--color-text)]">
                         {text.fitness.resultTimeLabel}
-                      </Label>
-                      <Input
-                        id={`${idPrefix}-result-${index}-time`}
-                        type="time"
-                        step={1}
-                        disabled={disabled}
-                        aria-invalid={timeInvalid || undefined}
-                        aria-describedby={fieldDescribedBy(rowInvalid)}
+                      </span>
+                      <DurationInput
+                        idPrefix={`${idPrefix}-result-${index}-time`}
                         value={row.time}
-                        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                          updateResult(index, { time: event.target.value })
-                        }
+                        onChange={(time) => updateResult(index, { time })}
+                        ariaLabel={`${formatUiText(text.fitness.resultNumber, {
+                          index: String(index + 1),
+                        })} ${text.fitness.resultTimeLabel}`}
+                        disabled={disabled}
+                        error={timeInvalid}
+                        describedBy={fieldDescribedBy(rowInvalid)}
+                        variant="compact"
                       />
                       <FieldError message={errorMessage(['resultTime'], index)} />
                     </div>
@@ -401,7 +399,7 @@ export function ProfileEditor({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${idPrefix}-injury`}>{text.fitness.injuryLabel}</Label>
-            <select
+            <NativeSelect
               id={`${idPrefix}-injury`}
               disabled={disabled}
               aria-invalid={injuryInvalid || undefined}
@@ -413,13 +411,12 @@ export function ProfileEditor({
                   injuryHistory: event.target.value as ProfileFormValues['injuryHistory'],
                 })
               }
-              className={SELECT_CLASS}
             >
               <option value="">{text.fitness.injuryOptions.placeholder}</option>
               <option value="none">{text.fitness.injuryOptions.none}</option>
               <option value="minor">{text.fitness.injuryOptions.minor}</option>
               <option value="recurring">{text.fitness.injuryOptions.recurring}</option>
-            </select>
+            </NativeSelect>
             <FieldError message={errorMessage(['injury'])} />
           </div>
 

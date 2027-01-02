@@ -88,7 +88,7 @@ describe('AppRoutes', () => {
         expect(
           screen.getByRole('button', { name: UI_TRANSLATION_EN.common.backLabel }),
         ).toBeTruthy();
-        expect(screen.getByText(UI_TRANSLATION_EN.nav.dashboard)).toBeTruthy();
+        expect(screen.queryByText(UI_TRANSLATION_EN.nav.dashboard)).toBeNull();
         return;
       }
       const dock = nav();

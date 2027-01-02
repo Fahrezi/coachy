@@ -31,14 +31,14 @@ export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCel
     <th
       data-slot="table-head"
       scope="col"
-      className={cn('py-2 pr-3 text-left align-middle text-sm font-medium text-[var(--muted-foreground)]', className)}
+      className={cn('px-4 py-3 text-left align-middle text-sm font-medium text-[var(--muted-foreground)]', className)}
       {...props}
     />
   );
 }
 
 export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>): React.ReactElement {
-  return <td data-slot="table-cell" className={cn('py-2 pr-3 align-middle text-[var(--foreground)]', className)} {...props} />;
+  return <td data-slot="table-cell" className={cn('px-4 py-3 align-middle text-[var(--foreground)]', className)} {...props} />;
 }
 
 export function TableCaption({ className, ...props }: HTMLAttributes<HTMLTableCaptionElement>): React.ReactElement {

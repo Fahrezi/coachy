@@ -92,9 +92,15 @@ describe('PlanUpdateWizard — goal and condition steps', () => {
     expect(screen.getByRole('radio', { name: 'Marathon' }).getAttribute('aria-checked')).toBe(
       'true',
     );
-    expect((screen.getByLabelText(TEXT.goal.expectedTimeLabel) as HTMLInputElement).value).toBe(
-      '04:00:00',
-    );
+    expect(
+      (screen.getByLabelText(`${TEXT.goal.expectedTimeLabel} Hours`) as HTMLInputElement).value,
+    ).toBe('04');
+    expect(
+      (screen.getByLabelText(`${TEXT.goal.expectedTimeLabel} Minutes`) as HTMLInputElement).value,
+    ).toBe('00');
+    expect(
+      (screen.getByLabelText(`${TEXT.goal.expectedTimeLabel} Seconds`) as HTMLInputElement).value,
+    ).toBe('00');
     expect((screen.getByLabelText(TEXT.goal.raceDateLabel) as HTMLInputElement).value).toBe(
       '2027-06-28',
     );

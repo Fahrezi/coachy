@@ -1,50 +1,75 @@
-/* Hallmark · tokens: Dusk (by request) · scope: app · shape: app screen · genre: modern-minimal · modes: light+dark · v2.0.0 */
-/* Dusk theme tokens (Hallmark v2.0.0). Semantic shadcn names are the single source of truth.
- * Light: bone wells + day ink + deep periwinkle. Dark: slate paper + warm ink + periwinkle + apricot.
- * Fonts: Knewave for display titles, Lato for body (Google Fonts, self-hosted woff2 in ui/fonts.css).
- * Waived: danger — Dusk rose is the functional destructive/error token; no hero photograph (app scope). */
+/* Hallmark · tokens: form redesign · scope: app · shape: app screen · genre: modern-minimal · modes: light+dark · v2.0.0 */
+/* Form redesign theme tokens. Canonical `--color-*` names hold the palette; legacy semantic
+ * names stay aliased so existing screens keep working while forms migrate one at a time.
+ * Fonts: Plus Jakarta Sans for headings and body (self-hosted woff2 in ui/fonts.css). */
 :root {
   color-scheme: light;
-  --background: #f3efea;
-  --foreground: #151820;
-  --card: #fffdfb;
-  --card-foreground: #151820;
-  --popover: #fffdfb;
-  --popover-foreground: #151820;
-  --primary: #3e4999;
-  --primary-foreground: #fffdfb;
-  --primary-hover: #323b7c;
-  --primary-strong: #3e4999;
-  --secondary: #e9e4dd;
-  --secondary-foreground: #151820;
-  --muted: #e9e4dd;
-  --muted-foreground: #565b64;
-  --accent: #d9e0fb;
-  --accent-foreground: #151820;
-  --destructive: #862c81;
-  --destructive-foreground: #fffdfb;
-  --success: #3e4999;
-  --success-surface: #d9e0fb;
-  --success-border: #3e4999;
-  --danger: #862c81;
-  --danger-surface: #fce8f2;
-  --danger-border: #862c81;
-  --warning: #964e00;
-  --warning-border: #964e00;
-  --warning-surface: #fbecd9;
-  --border: #d9d5cf;
-  --input: #70757d;
-  --ring: #3e4999;
-  --overlay: rgba(21, 24, 32, 0.45);
+  --color-bg: #f8f6fc;
+  --color-surface: #ffffff;
+  --color-text: #1d1830;
+  --color-text-muted: #625d75;
 
-  --radius: 1.125rem;
+  --color-primary: #6b4fbb;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #ede7fb;
+
+  --color-accent: #ff9442;
+  --color-on-accent: #2b1400;
+  --color-accent-text: #a34700;
+
+  --color-border: #857d9f;
+  --color-field-border: #dcd9e6;
+  --color-track: #ddd6ee;
+  --color-error: #b3261e;
+
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-on-primary);
+  --primary-hover: #5a42a0;
+  --primary-strong: var(--color-primary);
+  --secondary: var(--color-primary-soft);
+  --secondary-foreground: var(--color-text);
+  --muted: #efebfa;
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-on-accent);
+  --destructive: var(--color-error);
+  --destructive-foreground: #ffffff;
+  --success: var(--color-primary);
+  --success-surface: var(--color-primary-soft);
+  --success-border: var(--color-primary);
+  --danger: var(--color-error);
+  --danger-surface: #fce9e7;
+  --danger-border: var(--color-error);
+  --warning: var(--color-accent-text);
+  --warning-border: var(--color-accent-text);
+  --warning-surface: #fff0e2;
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-primary);
+  --overlay: rgba(29, 24, 48, 0.45);
+
+  --radius: 1rem;
   --radius-sm: 0.625rem;
-  --radius-md: 1.125rem;
+  --radius-md: 1rem;
   --radius-lg: 1.375rem;
   --radius-pill: 9999px;
-  --shadow-card: 0 1px 2px rgba(21, 24, 32, 0.06);
-  --shadow-panel: 0 18px 40px -18px rgba(21, 24, 32, 0.25);
-  --glass: rgba(255, 253, 251, 0.8);
+  --radius-field: 1rem;
+  --radius-card: 1.25rem;
+  --radius-option: 0.875rem;
+  --radius-button: 1.125rem;
+  --height-field: 3.5rem;
+  --height-option: 3rem;
+  --height-button-primary: 3.5rem;
+  --shadow-card: 0 1px 2px rgba(29, 24, 48, 0.06);
+  --shadow-card-soft: 0 1px 2px rgba(29, 24, 48, 0.08), 0 1px 1px rgba(29, 24, 48, 0.04);
+  --shadow-panel: 0 18px 40px -18px rgba(29, 24, 48, 0.25);
+  --glass: rgba(255, 255, 255, 0.8);
   --glass-blur: 22px;
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --space-xs: 0.25rem;
@@ -52,11 +77,24 @@
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-touch: 44px;
-  --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Knewave', 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --form-page-pad: 1.5rem;
+  --form-section-gap: 1.5rem;
+  --form-label-gap: 0.625rem;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-heading: 2.125rem;
+  --font-weight-heading: 800;
+  --font-size-label: 0.875rem;
+  --font-weight-label: 700;
+  --font-size-body: 0.9375rem;
+  --font-size-hint: 0.8125rem;
   --tracking-display: -0.022em;
   --dur-micro: 120ms;
   --dur-short: 180ms;
+  --dur-medium: 200ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-right: env(safe-area-inset-right, 0px);
@@ -66,40 +104,59 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --background: #0e1017;
-  --foreground: #f4f1ed;
-  --card: #151820;
-  --card-foreground: #f4f1ed;
-  --popover: #151820;
-  --popover-foreground: #f4f1ed;
-  --primary: #a0b0f4;
-  --primary-foreground: #0f1223;
-  --primary-hover: #b9c7ff;
-  --primary-strong: #b9c7ff;
-  --secondary: #1e212a;
-  --secondary-foreground: #f4f1ed;
-  --muted: #1e212a;
-  --muted-foreground: #999fa9;
-  --accent: #d9e0fb;
-  --accent-foreground: #0f1223;
-  --destructive: #df9ed9;
-  --destructive-foreground: #0f1223;
-  --success: #a0b0f4;
-  --success-surface: #101526;
-  --success-border: #a0b0f4;
-  --danger: #df9ed9;
-  --danger-surface: #291927;
-  --danger-border: #df9ed9;
-  --warning: #f4ba87;
-  --warning-border: #f4ba87;
-  --warning-surface: #2d1e14;
-  --border: #2a2e36;
-  --input: #6b707c;
-  --ring: #a9b9ff;
-  --overlay: rgba(2, 3, 9, 0.6);
+  --color-bg: #15121f;
+  --color-surface: #211c30;
+  --color-text: #f2effa;
+  --color-text-muted: #b4adc9;
+
+  --color-primary: #b9a5f5;
+  --color-on-primary: #1d1240;
+  --color-primary-soft: #322a4d;
+
+  --color-accent: #ffa45c;
+  --color-on-accent: #2b1400;
+  --color-accent-text: #ffb77d;
+
+  --color-border: #7d7599;
+  --color-field-border: #4a4560;
+  --color-track: #3a3350;
+  --color-error: #ffb4ab;
+
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-on-primary);
+  --primary-hover: #c9b8f8;
+  --primary-strong: var(--color-primary);
+  --secondary: var(--color-primary-soft);
+  --secondary-foreground: var(--color-text);
+  --muted: #262135;
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-on-accent);
+  --destructive: var(--color-error);
+  --destructive-foreground: #1d1240;
+  --success: var(--color-primary);
+  --success-surface: var(--color-primary-soft);
+  --success-border: var(--color-primary);
+  --danger: var(--color-error);
+  --danger-surface: #4a2422;
+  --danger-border: var(--color-error);
+  --warning: var(--color-accent-text);
+  --warning-border: var(--color-accent-text);
+  --warning-surface: #3b2414;
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-primary);
+  --overlay: rgba(0, 0, 0, 0.65);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(2, 3, 9, 0.7);
+  --shadow-card-soft: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-panel: 0 24px 60px -28px rgba(2, 3, 9, 0.8);
-  --glass: rgba(21, 24, 32, 0.58);
+  --glass: rgba(33, 28, 48, 0.58);
   --glass-blur: 22px;
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
@@ -107,40 +164,59 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: #0e1017;
-    --foreground: #f4f1ed;
-    --card: #151820;
-    --card-foreground: #f4f1ed;
-    --popover: #151820;
-    --popover-foreground: #f4f1ed;
-    --primary: #a0b0f4;
-    --primary-foreground: #0f1223;
-    --primary-hover: #b9c7ff;
-    --primary-strong: #b9c7ff;
-    --secondary: #1e212a;
-    --secondary-foreground: #f4f1ed;
-    --muted: #1e212a;
-    --muted-foreground: #999fa9;
-    --accent: #d9e0fb;
-    --accent-foreground: #0f1223;
-    --destructive: #df9ed9;
-    --destructive-foreground: #0f1223;
-    --success: #a0b0f4;
-    --success-surface: #101526;
-    --success-border: #a0b0f4;
-    --danger: #df9ed9;
-    --danger-surface: #291927;
-    --danger-border: #df9ed9;
-    --warning: #f4ba87;
-    --warning-border: #f4ba87;
-    --warning-surface: #2d1e14;
-    --border: #2a2e36;
-    --input: #6b707c;
-    --ring: #a9b9ff;
-    --overlay: rgba(2, 3, 9, 0.6);
+    --color-bg: #15121f;
+    --color-surface: #211c30;
+    --color-text: #f2effa;
+    --color-text-muted: #b4adc9;
+
+    --color-primary: #b9a5f5;
+    --color-on-primary: #1d1240;
+    --color-primary-soft: #322a4d;
+
+    --color-accent: #ffa45c;
+    --color-on-accent: #2b1400;
+    --color-accent-text: #ffb77d;
+
+    --color-border: #7d7599;
+    --color-field-border: #4a4560;
+    --color-track: #3a3350;
+    --color-error: #ffb4ab;
+
+    --background: var(--color-bg);
+    --foreground: var(--color-text);
+    --card: var(--color-surface);
+    --card-foreground: var(--color-text);
+    --popover: var(--color-surface);
+    --popover-foreground: var(--color-text);
+    --primary: var(--color-primary);
+    --primary-foreground: var(--color-on-primary);
+    --primary-hover: #c9b8f8;
+    --primary-strong: var(--color-primary);
+    --secondary: var(--color-primary-soft);
+    --secondary-foreground: var(--color-text);
+    --muted: #262135;
+    --muted-foreground: var(--color-text-muted);
+    --accent: var(--color-accent);
+    --accent-foreground: var(--color-on-accent);
+    --destructive: var(--color-error);
+    --destructive-foreground: #1d1240;
+    --success: var(--color-primary);
+    --success-surface: var(--color-primary-soft);
+    --success-border: var(--color-primary);
+    --danger: var(--color-error);
+    --danger-surface: #4a2422;
+    --danger-border: var(--color-error);
+    --warning: var(--color-accent-text);
+    --warning-border: var(--color-accent-text);
+    --warning-surface: #3b2414;
+    --border: var(--color-border);
+    --input: var(--color-border);
+    --ring: var(--color-primary);
+    --overlay: rgba(0, 0, 0, 0.65);
     --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(2, 3, 9, 0.7);
+    --shadow-card-soft: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     --shadow-panel: 0 24px 60px -28px rgba(2, 3, 9, 0.8);
-    --glass: rgba(21, 24, 32, 0.58);
+    --glass: rgba(33, 28, 48, 0.58);
     --glass-blur: 22px;
     --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
@@ -165,11 +241,11 @@
 
   body {
     margin: 0;
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-body);
-    font-size: 1.0625rem;
-    line-height: 1.55;
+    font-size: var(--font-size-body);
+    line-height: 1.5;
   }
 
   h1,
@@ -177,14 +253,14 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: var(--font-weight-heading);
     font-synthesis-weight: none;
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
   }
 
   :where(button, a, input, select, textarea, [role='button']):focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 

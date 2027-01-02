@@ -7515,3 +7515,27 @@ theme **Dusk (by request)**.
   manifests, old seven-link nav, native-button/dark-class literals, package file inventory).
   They are outside this UI/UX guard scope; Phase 09 Node pins are kept green as required by the
   approved plan.
+
+## DR-147: Motion runtime dependency and animation audit (owner-authorized)
+
+Owner decision (2027-01-02, explicit override of the DR-06 "no new dependency without a PM record"
+gate; "add new library if that get block on PM rule, update the rule, I am the boss").
+
+- **Dependency:** `apps/web` runtime `"motion": "15.1.0"` (Motion, motion.dev; MIT, free, no
+  account, no paid service). One resolved copy; transitive `motion-dom` and `motion-utils` are
+  runtime packages of the same MIT project and are never declared directly. Used only through
+  `motion/react` (`motion`, `useReducedMotion`) in the plan-update step transition and the Trends
+  tab panel entrance. This amends the DR-06 `apps/web` runtime allowlist and the matching guard
+  lists (`tests/f01/lib.mjs`, `tests/f04/dependency-contract.test.mjs`, and the Phase 09/10/11
+  exact dependency pins). No contract, privacy, offline or no-network assertion is weakened.
+- **Animation audit (emil-design-eng):** every animation is purposeful and cheap. Step and tab
+  panels are occasional state changes: Motion entrance only (`opacity` 0→1 and `y` 6px→0, 200 ms,
+  strong `ease-out` cubic-bezier(0.23, 1, 0.32, 1)); no exit animation and no keyboard-frequency
+  motion. Reduced motion drops the movement and keeps a short opacity fade (`useReducedMotion`).
+  Press feedback uses `scale(0.97)` on `:active` with named property transitions; `active` is
+  suppressed under `motion-reduce`. Tabs, cards, buttons and the week strip use named
+  `transition-[…]` properties with the shared duration/easing tokens (`--dur-short`,
+  `--dur-medium`, `--ease-out`, `--ease-in-out`, `--ease-drawer`), never `transition: all`.
+  Charts keep no animation (REQ-F04-9) and no colour-only encoding.
+- **Rule update:** the DR-06 allowlist is amended additively with `motion`. Any later removal or
+  major bump re-verifies the reduced-motion path and the two animated screens.

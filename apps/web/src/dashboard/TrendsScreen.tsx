@@ -1,9 +1,11 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 import type { ReadinessStatus } from '@coach/coach-engine';
 import { REVIEW_TRANSLATION_EN, type StrengthReview } from '@coach/shared';
 
 import type { AppServices } from '../app/services';
+import { Card } from '../components/ui/card';
 import { ExerciseChart } from '../reviews/strength/ExerciseChart';
 import { exerciseAttempts, exerciseSessions } from '../reviews/strength/ExerciseHistory';
 import { exerciseName } from '../reviews/strength/templates';
@@ -12,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { ErrorLine, LoadingLine } from '../ui/states';
 import { formatNumber, formatPace } from '../ui/formatters';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
-import { BarSeries, DEFAULT_BOX, Histogram, LineSeries, TimelineDots } from './charts';
+import { DEFAULT_BOX, Histogram, LineSeries, TimelineDots } from './charts';
 import { ExpectedTimesCard } from './ExpectedTimesCard';
 import { buildExpectedTimes } from './expectedTimes';
 import { loadDashboardRecords } from './records';
@@ -134,28 +136,51 @@ export function TrendsScreen({
           <TabsTrigger value="recovery">{TEXT.trends.tabs.recovery}</TabsTrigger>
         </TabsList>
         <TabsContent value="training">
-          <VolumeSection model={model} />
-          <LongRunSection model={model} />
+          <TabPanel>
+            <VolumeSection model={model} />
+            <LongRunSection model={model} />
+          </TabPanel>
         </TabsContent>
         <TabsContent value="fitness">
-          <EasyPaceSection model={model} />
-          <VdotSection model={model} />
-          <ExpectedTimesCard
-            estimate={expectedTimes.estimate}
-            actualAvg={expectedTimes.actualAvg}
-            outlook={expectedTimes.outlook}
-          />
+          <TabPanel>
+            <EasyPaceSection model={model} />
+            <VdotSection model={model} />
+            <ExpectedTimesCard
+              estimate={expectedTimes.estimate}
+              actualAvg={expectedTimes.actualAvg}
+              outlook={expectedTimes.outlook}
+            />
+          </TabPanel>
         </TabsContent>
         <TabsContent value="recovery">
-          <ReadinessSection model={model} />
-          <FeltRpeSection model={model} />
-          <PainMapSection model={model} />
-          <ChallengeSection model={model} />
-          <ExerciseProgressSection model={model} />
-          <ReadinessHistorySection model={model} />
+          <TabPanel>
+            <ReadinessSection model={model} />
+            <FeltRpeSection model={model} />
+            <PainMapSection model={model} />
+            <ChallengeSection model={model} />
+            <ExerciseProgressSection model={model} />
+            <ReadinessHistorySection model={model} />
+          </TabPanel>
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+
+function TabPanel({ children }: { readonly children: ReactNode }): ReactElement {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      className="flex flex-col gap-4"
+      initial={reduceMotion === true ? { opacity: 0 } : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: EASE_OUT }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -190,6 +215,16 @@ function VolumeSection({ model }: { readonly model: TrendsModel }): ReactElement
           actualKm: formatNumber(latest.actualKm),
         });
 
+  const maxValue = Math.max(1, ...planned, ...actual);
+  const plannedPoints = weeks.flatMap((week, index) => {
+    const value = planned[index] ?? 0;
+    return value > 0 ? [{ date: week.startDate, value }] : [];
+  });
+  const actualPoints = weeks.flatMap((week, index) => {
+    const value = actual[index] ?? 0;
+    return value > 0 ? [{ date: week.startDate, value }] : [];
+  });
+
   return (
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.volumeTitle}</SectionHeading>
@@ -201,10 +236,11 @@ function VolumeSection({ model }: { readonly model: TrendsModel }): ReactElement
         viewBox={`0 0 ${DEFAULT_BOX.width} ${DEFAULT_BOX.height}`}
       >
         {weeks.length === 0 ? null : (
-          <BarSeries
+          <LineSeries
+            domain={{ min: 0, max: maxValue }}
             series={[
-              { id: 'planned', values: planned, opacity: 0.35 },
-              { id: 'actual', values: actual, opacity: 0.85 },
+              { id: 'planned', points: plannedPoints, marker: 'circle' },
+              { id: 'actual', points: actualPoints, marker: 'square', dash: '5 3' },
             ]}
           />
         )}
@@ -233,6 +269,22 @@ function LongRunSection({ model }: { readonly model: TrendsModel }): ReactElemen
           planned: formatNumber(latest.plannedLongM / 1000),
         });
 
+  const maxValue = Math.max(
+    1,
+    ...planned,
+    ...actual.filter((value): value is number => value !== null),
+  );
+  const plannedPoints = weeks.flatMap((week, index) => {
+    const value = planned[index] ?? 0;
+    return value > 0 ? [{ date: week.startDate, value }] : [];
+  });
+  const actualPoints = weeks.flatMap((week, index) => {
+    const value = actual[index];
+    return value !== null && value !== undefined && value > 0
+      ? [{ date: week.startDate, value }]
+      : [];
+  });
+
   return (
     <section className="flex flex-col gap-2">
       <SectionHeading>{TEXT.trends.longRunTitle}</SectionHeading>
@@ -244,10 +296,11 @@ function LongRunSection({ model }: { readonly model: TrendsModel }): ReactElemen
         viewBox={`0 0 ${DEFAULT_BOX.width} ${DEFAULT_BOX.height}`}
       >
         {weeks.length === 0 ? null : (
-          <BarSeries
+          <LineSeries
+            domain={{ min: 0, max: maxValue }}
             series={[
-              { id: 'plannedLong', values: planned, opacity: 0.35 },
-              { id: 'actualLong', values: actual, opacity: 0.85 },
+              { id: 'plannedLong', points: plannedPoints, marker: 'circle' },
+              { id: 'actualLong', points: actualPoints, marker: 'square', dash: '5 3' },
             ]}
           />
         )}
@@ -355,9 +408,9 @@ const READINESS_ICON: Readonly<Record<ReadinessStatus, string>> = {
 };
 
 const READINESS_TONE: Readonly<Record<ReadinessStatus, string>> = {
-  green: 'border-[var(--success-border)] text-[var(--success)]',
-  amber: 'border-[var(--warning-border)] text-[var(--warning)]',
-  red: 'border-[var(--danger-border)] text-[var(--danger)]',
+  green: 'text-[var(--success)]',
+  amber: 'text-[var(--warning)]',
+  red: 'text-[var(--danger)]',
 };
 
 function readinessWord(status: ReadinessStatus): string {
@@ -373,29 +426,31 @@ function ReadinessSection({ model }: { readonly model: TrendsModel }): ReactElem
       {current === null ? (
         <p className="text-base text-[var(--muted-foreground)]">{TEXT.trends.readinessEmpty}</p>
       ) : (
-        <section
-          data-status={current.status}
-          className={`rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3 ${READINESS_TONE[current.status]}`}
-        >
-          <p className="text-base font-semibold">
-            <span aria-hidden="true">{`${READINESS_ICON[current.status]} `}</span>
-            {formatUiText(TEXT.trends.statusLine, { status: readinessWord(current.status) })}
-          </p>
-          <h3 className="text-base font-semibold text-[var(--foreground)]">
-            {TEXT.trends.readinessReasonsHeading}
-          </h3>
-          {current.reasons.length === 0 ? (
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {TEXT.trends.readinessNoReasons}
+        <Card asChild>
+          <section
+            data-status={current.status}
+            className={`flex flex-col gap-2 p-4 ${READINESS_TONE[current.status]}`}
+          >
+            <p className="text-base font-semibold">
+              <span aria-hidden="true">{`${READINESS_ICON[current.status]} `}</span>
+              {formatUiText(TEXT.trends.statusLine, { status: readinessWord(current.status) })}
             </p>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-              {current.reasons.map((reason) => (
-                <li key={`${reason.code}-${reason.message}`}>{reason.message}</li>
-              ))}
-            </ul>
-          )}
-        </section>
+            <h3 className="text-base font-semibold text-[var(--foreground)]">
+              {TEXT.trends.readinessReasonsHeading}
+            </h3>
+            {current.reasons.length === 0 ? (
+              <p className="text-sm text-[var(--muted-foreground)]">
+                {TEXT.trends.readinessNoReasons}
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+                {current.reasons.map((reason) => (
+                  <li key={`${reason.code}-${reason.message}`}>{reason.message}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </Card>
       )}
     </section>
   );
@@ -470,32 +525,33 @@ function PainMapSection({ model }: { readonly model: TrendsModel }): ReactElemen
         <>
           <div className="flex flex-col gap-2">
             {groups.map((group) => (
-              <section
-                key={group.key}
-                data-area={group.area}
-                data-side={group.side}
-                className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-1 p-3"
-              >
-                <h3 className="text-base font-semibold text-[var(--foreground)]">
-                  {formatUiText(TEXT.trends.painGroupHeading, {
-                    area: areaText(group.area),
-                    side: sideText(group.side),
-                  })}
-                </h3>
-                <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-                  {group.entries.map((entry) => (
-                    <li
-                      key={`${entry.reviewKind}-${entry.reviewId}-${entry.date}-${String(entry.index)}`}
-                    >
-                      {formatUiText(TEXT.trends.painEntryLine, {
-                        date: entry.date,
-                        severity: String(entry.severity),
-                        level: painLevelText(entry.derivedLevel),
-                      })}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <Card asChild key={group.key}>
+                <section
+                  data-area={group.area}
+                  data-side={group.side}
+                  className="flex flex-col gap-2 p-4"
+                >
+                  <h3 className="text-base font-semibold text-[var(--foreground)]">
+                    {formatUiText(TEXT.trends.painGroupHeading, {
+                      area: areaText(group.area),
+                      side: sideText(group.side),
+                    })}
+                  </h3>
+                  <ul className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+                    {group.entries.map((entry) => (
+                      <li
+                        key={`${entry.reviewKind}-${entry.reviewId}-${entry.date}-${String(entry.index)}`}
+                      >
+                        {formatUiText(TEXT.trends.painEntryLine, {
+                          date: entry.date,
+                          severity: String(entry.severity),
+                          level: painLevelText(entry.derivedLevel),
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </Card>
             ))}
           </div>
 

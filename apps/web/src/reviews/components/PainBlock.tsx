@@ -17,6 +17,7 @@ import {
 } from '@coach/shared';
 
 import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 import { Label } from '../../components/ui/label';
 import {
   EMPTY_PAIN_ENTRY,
@@ -178,103 +179,105 @@ function PainEntryFields({
   const severityTextId = `${idPrefix}-severity-text`;
 
   return (
-    <fieldset className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
-      <legend className="text-base font-medium text-[var(--foreground)]">
-        {formatReviewUi(REVIEW_UI_EN.painBlock.entryLegend, { index: String(index + 1) })}
-      </legend>
+    <Card asChild>
+      <fieldset className="flex flex-col gap-2 p-4">
+        <legend className="text-base font-medium text-[var(--foreground)]">
+          {formatReviewUi(REVIEW_UI_EN.painBlock.entryLegend, { index: String(index + 1) })}
+        </legend>
 
-      <OptionSelect
-        id={`${idPrefix}-area`}
-        label={REVIEW_UI_EN.painBlock.area}
-        value={entry.area}
-        options={BODY_AREAS.map((area) => ({
-          value: area,
-          label: REVIEW_TRANSLATION_EN.bodyAreas[area],
-        }))}
-        onChange={(area: BodyArea | null) => {
-          if (area !== null) {
-            onChange({ area });
-          }
-        }}
-      />
-
-      <ScaleRow
-        legend={REVIEW_UI_EN.painBlock.side}
-        options={SIDE_OPTIONS}
-        value={entry.side}
-        onChange={(side: PainSide) => {
-          onChange({ side });
-        }}
-      />
-
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={severityId}>{REVIEW_UI_EN.painBlock.severity}</Label>
-        <input
-          id={severityId}
-          type="range"
-          min={0}
-          max={10}
-          step={1}
-          value={severity}
-          aria-describedby={severityTextId}
-          aria-valuetext={REVIEW_UI_EN.painBlock.severityBands[painSeverityBand(severity)]}
-          className="min-h-11 w-full"
-          onChange={(event) => {
-            onChange({ severity: Number(event.target.value) });
+        <OptionSelect
+          id={`${idPrefix}-area`}
+          label={REVIEW_UI_EN.painBlock.area}
+          value={entry.area}
+          options={BODY_AREAS.map((area) => ({
+            value: area,
+            label: REVIEW_TRANSLATION_EN.bodyAreas[area],
+          }))}
+          onChange={(area: BodyArea | null) => {
+            if (area !== null) {
+              onChange({ area });
+            }
           }}
         />
-        <p id={severityTextId} className="text-sm text-[var(--muted-foreground)]">
-          {`${String(severity)} — ${REVIEW_UI_EN.painBlock.severityBands[painSeverityBand(severity)]}`}
-        </p>
-      </div>
 
-      <OptionSelect
-        id={`${idPrefix}-character`}
-        label={REVIEW_UI_EN.painBlock.character}
-        value={entry.character}
-        optional
-        options={PAIN_CHARACTERS.map((character) => ({
-          value: character,
-          label: REVIEW_TRANSLATION_EN.painCharacters[character],
-        }))}
-        onChange={(character: PainCharacter | null) => {
-          onChange({ character });
-        }}
-      />
+        <ScaleRow
+          legend={REVIEW_UI_EN.painBlock.side}
+          options={SIDE_OPTIONS}
+          value={entry.side}
+          onChange={(side: PainSide) => {
+            onChange({ side });
+          }}
+        />
 
-      <OptionSelect
-        id={`${idPrefix}-when`}
-        label={REVIEW_UI_EN.painBlock.when}
-        value={entry.when}
-        optional
-        options={PAIN_WHEN.map((when) => ({
-          value: when,
-          label: REVIEW_TRANSLATION_EN.painWhen[when],
-        }))}
-        onChange={(when: PainWhen | null) => {
-          onChange({ when });
-        }}
-      />
+        <div className="flex flex-col gap-1">
+          <Label htmlFor={severityId}>{REVIEW_UI_EN.painBlock.severity}</Label>
+          <input
+            id={severityId}
+            type="range"
+            min={0}
+            max={10}
+            step={1}
+            value={severity}
+            aria-describedby={severityTextId}
+            aria-valuetext={REVIEW_UI_EN.painBlock.severityBands[painSeverityBand(severity)]}
+            className="min-h-11 w-full"
+            onChange={(event) => {
+              onChange({ severity: Number(event.target.value) });
+            }}
+          />
+          <p id={severityTextId} className="text-sm text-[var(--muted-foreground)]">
+            {`${String(severity)} — ${REVIEW_UI_EN.painBlock.severityBands[painSeverityBand(severity)]}`}
+          </p>
+        </div>
 
-      <OptionSelect
-        id={`${idPrefix}-effect`}
-        label={REVIEW_UI_EN.painBlock.effect}
-        value={entry.effect}
-        options={PAIN_EFFECTS.map((effect) => ({
-          value: effect,
-          label: REVIEW_TRANSLATION_EN.painEffects[effect],
-        }))}
-        onChange={(effect: PainEffect | null) => {
-          if (effect !== null) {
-            onChange({ effect });
-          }
-        }}
-      />
+        <OptionSelect
+          id={`${idPrefix}-character`}
+          label={REVIEW_UI_EN.painBlock.character}
+          value={entry.character}
+          optional
+          options={PAIN_CHARACTERS.map((character) => ({
+            value: character,
+            label: REVIEW_TRANSLATION_EN.painCharacters[character],
+          }))}
+          onChange={(character: PainCharacter | null) => {
+            onChange({ character });
+          }}
+        />
 
-      <Button variant="secondary" className="min-h-11 px-3 py-2 text-base" onClick={onRemove}>
-        {formatReviewUi(REVIEW_UI_EN.painBlock.removeEntry, { index: String(index + 1) })}
-      </Button>
-    </fieldset>
+        <OptionSelect
+          id={`${idPrefix}-when`}
+          label={REVIEW_UI_EN.painBlock.when}
+          value={entry.when}
+          optional
+          options={PAIN_WHEN.map((when) => ({
+            value: when,
+            label: REVIEW_TRANSLATION_EN.painWhen[when],
+          }))}
+          onChange={(when: PainWhen | null) => {
+            onChange({ when });
+          }}
+        />
+
+        <OptionSelect
+          id={`${idPrefix}-effect`}
+          label={REVIEW_UI_EN.painBlock.effect}
+          value={entry.effect}
+          options={PAIN_EFFECTS.map((effect) => ({
+            value: effect,
+            label: REVIEW_TRANSLATION_EN.painEffects[effect],
+          }))}
+          onChange={(effect: PainEffect | null) => {
+            if (effect !== null) {
+              onChange({ effect });
+            }
+          }}
+        />
+
+        <Button variant="secondary" className="min-h-11 px-3 py-2 text-base" onClick={onRemove}>
+          {formatReviewUi(REVIEW_UI_EN.painBlock.removeEntry, { index: String(index + 1) })}
+        </Button>
+      </fieldset>
+    </Card>
   );
 }
 

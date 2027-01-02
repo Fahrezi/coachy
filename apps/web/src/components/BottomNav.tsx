@@ -10,9 +10,9 @@ import { Button } from './ui/button';
 const nav = UI_TRANSLATION_EN.nav;
 
 const TAB_CLASS =
-  'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
+  'flex min-h-11 min-w-11 w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius-option)] px-2 py-1 text-xs font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
 
-const ICON_CLASS = 'h-5 w-5';
+const ICON_CLASS = 'h-[1.375rem] w-[1.375rem]';
 
 function isCurrentPage(pathname: string, to: string): boolean {
   return matchPath(to, pathname) !== null;
@@ -22,8 +22,8 @@ function tabClass(active: boolean): string {
   return cn(
     TAB_CLASS,
     active
-      ? 'bg-[var(--accent)] text-[var(--primary-strong)]'
-      : 'text-[var(--muted-foreground)] hover:bg-[var(--muted)]',
+      ? 'bg-[var(--color-primary-soft)] text-[var(--primary)] hover:bg-[var(--color-primary-soft)]'
+      : 'text-[var(--muted-foreground)] hover:bg-transparent',
   );
 }
 
@@ -70,15 +70,12 @@ export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
           </li>
           <li className="flex-1">
             <Button
+              variant="ghost"
               aria-label={nav.updatePlanLabel}
               aria-current={onUpdatePage ? 'page' : undefined}
               data-current={onUpdatePage ? 'true' : undefined}
               onClick={() => navigate('/plan/update')}
-              className={cn(
-                TAB_CLASS,
-                'rounded-lg',
-                onUpdatePage && 'ring-2 ring-[var(--ring)] ring-offset-2',
-              )}
+              className={tabClass(onUpdatePage)}
             >
               <CalendarPlus aria-hidden="true" className={ICON_CLASS} />
               <span>{nav.updatePlan}</span>
@@ -107,12 +104,7 @@ export function BottomNav({ onOpenHelp }: BottomNavProps): ReactElement {
               aria-label={nav.moreLabel}
               aria-current={onMoreDestination ? 'page' : undefined}
               onClick={() => setMoreOpen(true)}
-              className={cn(
-                TAB_CLASS,
-                onMoreDestination
-                  ? 'bg-[var(--accent)] text-[var(--primary-strong)] hover:bg-[var(--accent)]'
-                  : 'text-[var(--muted-foreground)] hover:bg-[var(--muted)]',
-              )}
+              className={tabClass(onMoreDestination)}
             >
               <Menu aria-hidden="true" className={ICON_CLASS} />
               <span>{nav.more}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import type { DemoDataCounts } from '@coach/shared';
+import { COLLECTION_NAMES } from '@coach/storage';
 
 import { getBrowserAppServices, useOptionalAppServices, type AppServices } from '../app/services';
 import { Button } from '../components/ui/button';
@@ -29,6 +30,8 @@ export interface LoadDemoDataButtonProps {
    * value, else the browser wiring, is the default (the Settings page pattern, DR-110 A).
    */
   readonly services?: AppServices | null;
+  /** Development-only reset control; Settings passes its build-time DEV flag. */
+  readonly devTools?: boolean;
 }
 
 type LoadStatus =
@@ -39,14 +42,30 @@ type LoadStatus =
   | { readonly status: 'success'; readonly counts: DemoDataCounts }
   | { readonly status: 'error' };
 
+type ResetStatus =
+  | { readonly status: 'idle' }
+  | { readonly status: 'confirm' }
+  | { readonly status: 'resetting' }
+  | { readonly status: 'success' }
+  | { readonly status: 'error' };
+
 const BUTTON_CLASS = 'w-full sm:w-auto';
+const RESET_BUTTON = 'Reset demo plan';
+const RESET_CONFIRM =
+  'Reset the demo plan? This deletes all local data on this device and reloads the 12-week sample.';
+const RESET_CONFIRM_BUTTON = 'Yes, reset demo plan';
+const RESET_CANCEL_BUTTON = 'Cancel reset';
+const RESET_SUCCESS = 'Demo plan reset.';
+const RESET_ERROR = 'The demo plan could not be reset. Try again.';
 
 export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}): ReactElement {
   const text = UI_TRANSLATION_EN.settings;
   const context = useOptionalAppServices();
   const provided = props.services ?? context;
+  const devTools = props.devTools === true;
   const [browser, setBrowser] = useState<AppServices | null>(null);
   const [state, setState] = useState<LoadStatus>({ status: 'idle' });
+  const [resetState, setResetState] = useState<ResetStatus>({ status: 'idle' });
   const mountedRef = useRef(true);
   const busyRef = useRef(false);
 
@@ -68,9 +87,14 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
   }, [provided]);
 
   const services = provided ?? browser;
-  const busy = state.status === 'checking' || state.status === 'loading';
+  const busy =
+    state.status === 'checking' ||
+    state.status === 'loading' ||
+    resetState.status === 'resetting';
   const confirmShown =
     state.status === 'confirm' || (state.status === 'loading' && state.confirmed);
+  const resetConfirmShown =
+    resetState.status === 'confirm' || resetState.status === 'resetting';
 
   async function handleLoad(): Promise<void> {
     if (services === null || busyRef.current) {
@@ -140,11 +164,80 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
     setState({ status: 'idle' });
   }
 
+  function handleResetRequest(): void {
+    if (services === null || busyRef.current) {
+      return;
+    }
+
+    setResetState({ status: 'confirm' });
+  }
+
+  async function handleResetConfirm(): Promise<void> {
+    if (services === null || busyRef.current) {
+      return;
+    }
+
+    busyRef.current = true;
+    setResetState({ status: 'resetting' });
+
+    try {
+      await clearLocalData(services);
+
+      const counts = await loadDemoData(services);
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      setState({ status: 'success', counts });
+      setResetState({ status: 'success' });
+    } catch {
+      if (mountedRef.current) {
+        setResetState({ status: 'error' });
+      }
+    } finally {
+      busyRef.current = false;
+    }
+  }
+
+  function handleResetCancel(): void {
+    if (busyRef.current) {
+      return;
+    }
+
+    setResetState({ status: 'idle' });
+  }
+
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold text-[var(--foreground)]">{text.demoDataHeading}</h2>
       <p className="text-base text-[var(--muted-foreground)]">{text.demoDataIntro}</p>
-      {confirmShown ? (
+      {resetConfirmShown ? (
+        <div className="flex flex-col gap-2">
+          <p role="alert" className="text-base text-[var(--warning)]">
+            {RESET_CONFIRM}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => void handleResetConfirm()}
+              disabled={busy}
+              aria-busy={resetState.status === 'resetting' ? true : undefined}
+              className="border-[var(--warning-border)] text-[var(--warning)] hover:bg-[var(--warning-surface)] focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
+            >
+              {RESET_CONFIRM_BUTTON}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={handleResetCancel}
+              disabled={busy}
+              className="focus-visible:outline-2 active:opacity-90 disabled:opacity-50"
+            >
+              {RESET_CANCEL_BUTTON}
+            </Button>
+          </div>
+        </div>
+      ) : confirmShown ? (
         <div className="flex flex-col gap-2">
           <p role="alert" className="text-base text-[var(--warning)]">
             {text.demoDataConfirm}
@@ -180,6 +273,26 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
           {text.demoDataButton}
         </Button>
       )}
+      {devTools && !resetConfirmShown && !confirmShown ? (
+        <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-2">
+          <Button
+            variant="secondary"
+            onClick={handleResetRequest}
+            disabled={services === null || busy}
+            className={`${BUTTON_CLASS} focus-visible:outline-2 active:opacity-90 disabled:opacity-50`}
+          >
+            {RESET_BUTTON}
+          </Button>
+          <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
+            {resetState.status === 'success' ? RESET_SUCCESS : ''}
+          </p>
+          {resetState.status === 'error' ? (
+            <p role="alert" className="text-base text-[var(--danger)]">
+              {RESET_ERROR}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <p role="status" aria-live="polite" className="text-base text-[var(--muted-foreground)]">
         {busy
           ? UI_TRANSLATION_EN.states.loading
@@ -199,4 +312,18 @@ export default function LoadDemoDataButton(props: LoadDemoDataButtonProps = {}):
       ) : null}
     </section>
   );
+}
+
+async function clearLocalData(services: AppServices): Promise<void> {
+  for (const collection of COLLECTION_NAMES) {
+    const records = await services.adapter.list(collection, { includeDeleted: true });
+
+    for (const record of records) {
+      if (record.deletedAt !== null) {
+        continue;
+      }
+
+      await services.adapter.delete(collection, record.id);
+    }
+  }
 }

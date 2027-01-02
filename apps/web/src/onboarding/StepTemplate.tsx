@@ -5,6 +5,7 @@ import type { TemplateIssue } from '../../../../packages/planner/src/index';
 
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { NativeSelect } from '../components/ui/native-select';
 import { UI_TRANSLATION_EN, formatUiText } from '../ui/translation';
 import { TemplatePreview } from './TemplatePreview';
 
@@ -31,13 +32,19 @@ export function StepTemplate({
   const text = UI_TRANSLATION_EN.onboarding.template;
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-[var(--foreground)]">{text.heading}</h2>
-      <p className="text-base text-[var(--muted-foreground)]">{text.intro}</p>
+    <section className="flex flex-col gap-[var(--form-section-gap)]">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-[length:var(--font-size-heading)] font-extrabold leading-tight tracking-[var(--tracking-display)] text-[var(--foreground)]">
+          {text.heading}
+        </h2>
+        <p className="text-[length:var(--font-size-body)] text-[var(--muted-foreground)]">
+          {text.intro}
+        </p>
+      </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="onboarding-template-builtin">{text.builtinLabel}</Label>
-        <select
+        <NativeSelect
           id="onboarding-template-builtin"
           disabled={disabled}
           value={templateSource === 'builtin' ? 'builtin' : ''}
@@ -46,11 +53,11 @@ export function StepTemplate({
               onSelectBuiltin();
             }
           }}
-          className="min-h-11 w-full rounded-md border border-[var(--input)] bg-[var(--card)] px-3 py-2 text-base text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="active:opacity-90"
         >
           <option value="">{text.builtinPlaceholder}</option>
           <option value="builtin">{text.builtinOption}</option>
-        </select>
+        </NativeSelect>
       </div>
 
       <div className="flex flex-col gap-2">

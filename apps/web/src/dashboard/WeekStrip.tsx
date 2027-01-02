@@ -1,4 +1,3 @@
-import { CalendarDays } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { mondayOfWeek, type Plan, type PlannedSession } from '@coach/shared';
@@ -88,7 +87,7 @@ function sessionHints(plan: Plan | null): ReadonlyMap<string, string> {
   return hints;
 }
 
-/** Dusk "strip of nights": one slim day column per date, the bar height a session load. */
+/** The Home week strip: seven equal day cells, today accented, session days dotted. */
 export function WeekStrip({
   plan,
   todayLocalDate,
@@ -105,18 +104,19 @@ export function WeekStrip({
   const hints = sessionHints(plan);
 
   return (
-    <section aria-label={TEXT.dashboard.weekStripLabel} className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-[var(--foreground)]">
-        <CalendarDays aria-hidden="true" className="h-4 w-4 text-[var(--muted-foreground)]" />
+    <section aria-label={TEXT.dashboard.weekStripLabel} className="flex flex-col gap-3">
+      <h2 className="text-[length:var(--font-size-body)] font-bold leading-tight text-[var(--foreground)]">
         {TEXT.dashboard.weekStripHeading}
       </h2>
-      <ul className="grid grid-cols-7 gap-0.5 sm:gap-1">
+      <ul className="grid grid-cols-7 gap-0.5">
         {dates.map((date, index) => {
           const weekdayKey = WEEKDAY_KEYS[index] ?? 'mon';
           const dayLabel = `${TEXT.dashboard.weekdays[weekdayKey]} ${date.slice(8, 10)}`;
           const count = counts.get(date) ?? 0;
           const isToday = date === todayLocalDate;
           const isSelected = date === selectedDate;
+          const isPast = date < todayLocalDate;
+          const hint = hints.get(date);
           const accessibleLabel =
             count === 0
               ? formatUiText(TEXT.dashboard.dayRestAria, { day: dayLabel })
@@ -128,7 +128,7 @@ export function WeekStrip({
           return (
             <li key={date}>
               <Button
-                variant="outline"
+                variant="ghost"
                 aria-label={accessibleLabel}
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
@@ -136,39 +136,29 @@ export function WeekStrip({
                   onSelectDate(date);
                 }}
                 className={cn(
-                  'flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-sm)] px-0.5 py-1.5 text-center sm:px-1',
-                  isSelected
-                    ? 'border-[var(--primary-strong)] bg-[var(--accent)] text-[var(--accent-foreground)]'
-                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]',
-                  isToday && !isSelected ? 'border-[var(--warning-border)]' : '',
+                  'flex h-[4.25rem] min-h-11 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-option)] border-2 px-0.5 py-1.5 text-center transition-[background-color,border-color,color,transform] duration-[var(--dur-short)] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+                  isToday
+                    ? 'border-transparent bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent)]'
+                    : isSelected
+                      ? 'border-[var(--accent)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--card)]'
+                      : isPast
+                        ? 'border-transparent bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--muted)]'
+                        : 'border-transparent bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]',
                 )}
               >
-                <span className="text-xs text-[var(--muted-foreground)]">
+                <span className="text-[0.75rem] font-medium leading-none">
                   {TEXT.dashboard.weekdays[weekdayKey]}
                 </span>
-                <span className="text-sm font-semibold tabular-nums">{date.slice(8, 10)}</span>
-                <span
-                  aria-hidden="true"
-                  className="flex h-5 w-full flex-col items-center justify-end gap-0.5"
-                >
-                  {isToday ? <span className="h-1 w-1 rounded-full bg-[var(--warning)]" /> : null}
+                <span className="text-[length:var(--font-size-body)] font-bold leading-none tabular-nums">
+                  {date.slice(8, 10)}
+                </span>
+                {count > 0 ? (
                   <span
-                    className={cn(
-                      'w-1.5 rounded-full',
-                      count > 1 ? 'h-3.5' : count === 1 ? 'h-2.5' : 'h-0.5',
-                      count > 0 ? 'bg-[var(--primary)]' : 'bg-[var(--border)]',
-                    )}
+                    aria-hidden="true"
+                    className="mt-0.5 h-1.5 w-1.5 rounded-full bg-current opacity-70"
                   />
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'min-h-4 text-xs leading-4',
-                    count > 0 ? 'text-[var(--muted-foreground)]' : 'text-transparent',
-                  )}
-                >
-                  {hints.get(date) ?? '\u00a0'}
-                </span>
+                ) : null}
+                {hint === undefined ? null : <span className="sr-only">{hint}</span>}
               </Button>
             </li>
           );

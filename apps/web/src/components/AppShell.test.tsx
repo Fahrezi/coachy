@@ -169,19 +169,19 @@ describe('AppShell', () => {
       const link = within(navElement()).getByRole('link', { name: expected.label });
       expect(link.getAttribute('aria-current')).toBeNull();
       expect(link.className).toContain('text-[var(--muted-foreground)]');
-      expect(link.className).not.toContain('bg-[var(--accent)]');
+      expect(link.className).not.toContain('bg-[var(--color-primary-soft)]');
     }
   });
 
-  it('styles only the current tab with the accent surface and keeps inactive tabs muted', () => {
+  it('styles only the current tab with the primary-soft surface and keeps inactive tabs muted', () => {
     renderShell('/plan');
 
     for (const expected of TAB_LINKS) {
       const link = within(navElement()).getByRole('link', { name: expected.label });
       const active = expected.label === NAV.plan;
 
-      expect(link.className.includes('bg-[var(--accent)]')).toBe(active);
-      expect(link.className.includes('text-[var(--primary-strong)]')).toBe(active);
+      expect(link.className.includes('bg-[var(--color-primary-soft)]')).toBe(active);
+      expect(link.className.includes('text-[var(--primary)]')).toBe(active);
       expect(link.className.includes('text-[var(--muted-foreground)]')).toBe(!active);
     }
   });
@@ -201,7 +201,8 @@ describe('AppShell', () => {
       expect(screen.getByTestId('location').textContent).toBe('/plan/update');
     });
     expect(updateButton.getAttribute('data-current')).toBe('true');
-    expect(updateButton.className).toContain('ring-2');
+    expect(updateButton.className).toContain('bg-[var(--color-primary-soft)]');
+    expect(updateButton.className).toContain('text-[var(--primary)]');
   });
 
   it('opens the More sheet with the secondary destinations and closes it again', async () => {
@@ -252,7 +253,7 @@ describe('AppShell', () => {
 
       const more = within(navElement()).getByRole('button', { name: NAV.moreLabel });
       expect(more.getAttribute('aria-current')).toBe('page');
-      expect(more.className).toContain('bg-[var(--accent)]');
+      expect(more.className).toContain('bg-[var(--color-primary-soft)]');
       for (const link of within(navElement()).getAllByRole('link')) {
         expect(link.getAttribute('aria-current')).toBeNull();
       }

@@ -58,6 +58,7 @@ interface MemoryAdapter {
   readonly adapter: StorageAdapter;
   readonly rows: Map<CollectionName, Map<string, SyncableRecord>>;
   readonly writes: { readonly collection: CollectionName; readonly record: SyncableRecord }[];
+  readonly deletes: { readonly collection: CollectionName; readonly id: string }[];
   readonly release: () => void;
   readonly resumeWrites: () => void;
 }
@@ -69,6 +70,7 @@ function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryAdapter 
   }
 
   const writes: { readonly collection: CollectionName; readonly record: SyncableRecord }[] = [];
+  const deletes: { readonly collection: CollectionName; readonly id: string }[] = [];
   let remainingWrites = options.failWriteAfter ?? Number.POSITIVE_INFINITY;
   let releaseGate = (): void => undefined;
   const gate = new Promise<void>((resolve) => {
@@ -109,6 +111,7 @@ function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryAdapter 
       return query?.limit === undefined ? all : all.slice(0, query.limit);
     },
     delete: async (collection, id) => {
+      deletes.push({ collection, id });
       rows.get(collection)?.delete(id);
     },
     export: async (): Promise<ExportBlob> => {
@@ -131,6 +134,7 @@ function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryAdapter 
     adapter,
     rows,
     writes,
+    deletes,
     release: () => releaseGate(),
     resumeWrites: () => {
       remainingWrites = Number.POSITIVE_INFINITY;
@@ -142,6 +146,14 @@ function servicesFor(adapter: StorageAdapter): AppServices {
   return { adapter, now: () => NOW, timeZone: 'Asia/Jakarta' };
 }
 
+const RESET_BUTTON = 'Reset demo plan';
+const RESET_CONFIRM =
+  'Reset the demo plan? This deletes all local data on this device and reloads the 12-week sample.';
+const RESET_CONFIRM_BUTTON = 'Yes, reset demo plan';
+const RESET_CANCEL_BUTTON = 'Cancel reset';
+const RESET_SUCCESS = 'Demo plan reset.';
+const RESET_ERROR = 'The demo plan could not be reset. Try again.';
+
 function sizesOf(memory: MemoryAdapter): Record<CollectionName, number> {
   const sizes = {} as Record<CollectionName, number>;
   for (const name of COLLECTION_NAMES) {
@@ -152,6 +164,10 @@ function sizesOf(memory: MemoryAdapter): Record<CollectionName, number> {
 
 function renderButton(adapter: StorageAdapter) {
   return render(<LoadDemoDataButton services={servicesFor(adapter)} />);
+}
+
+function renderDevToolsButton(adapter: StorageAdapter) {
+  return render(<LoadDemoDataButton services={servicesFor(adapter)} devTools />);
 }
 
 afterEach(() => {
@@ -450,5 +466,72 @@ describe('LoadDemoDataButton — failures (REQ-F02-6, AC-F02-7)', () => {
     for (const spy of consoleSpies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe('LoadDemoDataButton — dev-only Reset demo plan', () => {
+  it('renders no reset control without the devTools flag', () => {
+    const memory = createMemoryAdapter();
+    renderButton(memory.adapter);
+
+    expect(screen.queryByRole('button', { name: RESET_BUTTON })).toBeNull();
+    expect(screen.queryByText(RESET_CONFIRM)).toBeNull();
+  });
+
+  it('renders no reset control when devTools is false', () => {
+    const memory = createMemoryAdapter();
+    render(
+      <LoadDemoDataButton services={servicesFor(memory.adapter)} devTools={false} />,
+    );
+
+    expect(screen.queryByRole('button', { name: RESET_BUTTON })).toBeNull();
+  });
+
+  it('confirms first, cancels safely, then clears every collection and reloads the demo plan', async () => {
+    const memory = createMemoryAdapter({
+      seed: {
+        activities: [EXISTING_RECORD],
+        advice: [EXISTING_RECORD],
+      },
+    });
+    renderDevToolsButton(memory.adapter);
+
+    fireEvent.click(screen.getByRole('button', { name: RESET_BUTTON }));
+
+    expect(await screen.findByText(RESET_CONFIRM)).toBeTruthy();
+    expect(memory.deletes).toHaveLength(0);
+    expect(memory.writes).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: RESET_CANCEL_BUTTON }));
+
+    expect(screen.queryByText(RESET_CONFIRM)).toBeNull();
+    expect(memory.deletes).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: RESET_BUTTON }));
+    fireEvent.click(await screen.findByRole('button', { name: RESET_CONFIRM_BUTTON }));
+
+    expect(await screen.findByText(RESET_SUCCESS)).toBeTruthy();
+    expect(await screen.findByText(EXPECTED_STATUS)).toBeTruthy();
+    expect(memory.deletes).toStrictEqual([
+      { collection: 'activities', id: EXISTING_RECORD.id },
+      { collection: 'advice', id: EXISTING_RECORD.id },
+    ]);
+    expect(memory.rows.get('activities')?.size).toBe(EXPECTED_COUNTS.activities);
+    expect(memory.rows.get('advice')?.size).toBe(0);
+    expect(memory.writes).toHaveLength(EXPECTED_WRITE_COUNT);
+  });
+
+  it('shows a fixed error and leaks no raw detail when reset fails', async () => {
+    const memory = createMemoryAdapter({ listError: new Error('storage offline') });
+    renderDevToolsButton(memory.adapter);
+
+    fireEvent.click(screen.getByRole('button', { name: RESET_BUTTON }));
+    fireEvent.click(await screen.findByRole('button', { name: RESET_CONFIRM_BUTTON }));
+
+    const errorLine = await screen.findByText(RESET_ERROR);
+    expect(errorLine.getAttribute('role')).toBe('alert');
+    expect(document.body.textContent).not.toContain('storage offline');
+    expect(memory.deletes).toHaveLength(0);
+    expect(memory.writes).toHaveLength(0);
   });
 });

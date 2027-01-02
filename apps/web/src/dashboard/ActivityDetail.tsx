@@ -11,6 +11,7 @@ import {
 
 import { useDistanceUnits, type AppServices } from '../app/services';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { ChartFrame } from '../ui/ChartFrame';
@@ -204,62 +205,64 @@ function ActivityContent({
         {skipped > 0 ? TEXT.activity.malformed : ''}
       </p>
 
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">
-          {TEXT.activity.summaryHeading}
-        </h2>
-        <dl className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
-          <SummaryRow
-            label={TEXT.activity.dateLabel}
-            value={formatFriendlyDate(activity.localDate)}
-          />
-          <SummaryRow
-            label={TEXT.activity.distanceLabel}
-            value={formatDistanceKm(activity.distanceM, units)}
-          />
-          <SummaryRow
-            label={TEXT.activity.durationLabel}
-            value={formatDuration(activity.movingTimeS)}
-          />
-          <SummaryRow
-            label={TEXT.activity.avgHrLabel}
-            value={
-              activity.avgHr === null
-                ? TEXT.activity.notRecorded
-                : formatUiText(TEXT.activity.hrValue, { value: String(activity.avgHr) })
-            }
-          />
-          <SummaryRow
-            label={TEXT.activity.maxHrLabel}
-            value={
-              activity.maxHr === null
-                ? TEXT.activity.notRecorded
-                : formatUiText(TEXT.activity.hrValue, { value: String(activity.maxHr) })
-            }
-          />
-          <SummaryRow
-            label={TEXT.activity.cadenceLabel}
-            value={
-              activity.cadence === null
-                ? TEXT.activity.notRecorded
-                : formatUiText(TEXT.activity.cadenceValue, {
-                    value: formatNumber(activity.cadence),
-                  })
-            }
-          />
-          <SummaryRow
-            label={TEXT.activity.elevationLabel}
-            value={
-              activity.elevationGainM === null
-                ? TEXT.activity.notRecorded
-                : formatUiText(TEXT.activity.elevationValue, {
-                    value: formatNumber(activity.elevationGainM),
-                  })
-            }
-          />
-          <SummaryRow label={TEXT.activity.sourceLabel} value={activity.source} />
-        </dl>
-      </section>
+      <Card asChild>
+        <section className="flex flex-col gap-2 p-4">
+          <h2 className="text-lg font-semibold text-[var(--foreground)]">
+            {TEXT.activity.summaryHeading}
+          </h2>
+          <dl className="flex flex-col gap-1 text-sm text-[var(--muted-foreground)]">
+            <SummaryRow
+              label={TEXT.activity.dateLabel}
+              value={formatFriendlyDate(activity.localDate)}
+            />
+            <SummaryRow
+              label={TEXT.activity.distanceLabel}
+              value={formatDistanceKm(activity.distanceM, units)}
+            />
+            <SummaryRow
+              label={TEXT.activity.durationLabel}
+              value={formatDuration(activity.movingTimeS)}
+            />
+            <SummaryRow
+              label={TEXT.activity.avgHrLabel}
+              value={
+                activity.avgHr === null
+                  ? TEXT.activity.notRecorded
+                  : formatUiText(TEXT.activity.hrValue, { value: String(activity.avgHr) })
+              }
+            />
+            <SummaryRow
+              label={TEXT.activity.maxHrLabel}
+              value={
+                activity.maxHr === null
+                  ? TEXT.activity.notRecorded
+                  : formatUiText(TEXT.activity.hrValue, { value: String(activity.maxHr) })
+              }
+            />
+            <SummaryRow
+              label={TEXT.activity.cadenceLabel}
+              value={
+                activity.cadence === null
+                  ? TEXT.activity.notRecorded
+                  : formatUiText(TEXT.activity.cadenceValue, {
+                      value: formatNumber(activity.cadence),
+                    })
+              }
+            />
+            <SummaryRow
+              label={TEXT.activity.elevationLabel}
+              value={
+                activity.elevationGainM === null
+                  ? TEXT.activity.notRecorded
+                  : formatUiText(TEXT.activity.elevationValue, {
+                      value: formatNumber(activity.elevationGainM),
+                    })
+              }
+            />
+            <SummaryRow label={TEXT.activity.sourceLabel} value={activity.source} />
+          </dl>
+        </section>
+      </Card>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-[var(--foreground)]">
@@ -339,79 +342,85 @@ function ActivityContent({
         seriesId="hr"
       />
 
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">
-          {TEXT.activity.reviewHeading}
-        </h2>
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {activity.rpe === null
-            ? TEXT.activity.rpeMissing
-            : formatUiText(TEXT.activity.rpeLabel, { value: String(activity.rpe) })}
-        </p>
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.activity.painFlagLabel, {
-            value: activity.painFlag ? TEXT.engine.yes : TEXT.engine.no,
-          })}
-        </p>
-        <ReviewMarkers fields={fields} />
-        {activity.plannedSessionId === null ? (
-          <p className="text-sm text-[var(--muted-foreground)]">{TEXT.activity.reviewNone}</p>
-        ) : (
-          <a
-            href={`/reviews?review=${encodeURIComponent(activity.plannedSessionId)}`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 w-fit px-3 text-sm font-medium"
-          >
-            {TEXT.activity.openReview}
-          </a>
-        )}
-      </section>
-
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">
-          {TEXT.activity.noteHeading}
-        </h2>
-        <p className="whitespace-pre-wrap text-sm text-[var(--muted-foreground)]">
-          {activity.note === null || activity.note === '' ? TEXT.activity.noteEmpty : activity.note}
-        </p>
-        <Label htmlFor="activity-note" className="text-base font-medium text-[var(--foreground)]">
-          {TEXT.activity.noteLabel}
-        </Label>
-        <Textarea
-          id="activity-note"
-          value={note}
-          rows={3}
-          maxLength={NOTE_MAX}
-          aria-describedby="activity-note-hint"
-          onChange={(event) => {
-            setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
-            setNoteState('idle');
-          }}
-        />
-        <p id="activity-note-hint" className="text-sm text-[var(--muted-foreground)]">
-          {formatUiText(TEXT.activity.noteHint, { max: String(NOTE_MAX) })},{' '}
-          {formatUiText(TEXT.activity.noteCounter, {
-            count: String(note.length),
-            max: String(NOTE_MAX),
-          })}
-        </p>
-        <Button
-          disabled={noteState === 'saving'}
-          className="w-fit px-4 text-base font-semibold"
-          onClick={() => {
-            void saveNote();
-          }}
-        >
-          {noteState === 'saving' ? TEXT.activity.noteSaving : TEXT.activity.noteSave}
-        </Button>
-        <p role="status" aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
-          {noteState === 'saved' ? TEXT.activity.noteSaved : ''}
-        </p>
-        {noteState === 'failed' ? (
-          <p role="alert" className="text-sm text-[var(--danger)]">
-            {TEXT.activity.noteFailed}
+      <Card asChild>
+        <section className="flex flex-col gap-2 p-4">
+          <h2 className="text-lg font-semibold text-[var(--foreground)]">
+            {TEXT.activity.reviewHeading}
+          </h2>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {activity.rpe === null
+              ? TEXT.activity.rpeMissing
+              : formatUiText(TEXT.activity.rpeLabel, { value: String(activity.rpe) })}
           </p>
-        ) : null}
-      </section>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.activity.painFlagLabel, {
+              value: activity.painFlag ? TEXT.engine.yes : TEXT.engine.no,
+            })}
+          </p>
+          <ReviewMarkers fields={fields} />
+          {activity.plannedSessionId === null ? (
+            <p className="text-sm text-[var(--muted-foreground)]">{TEXT.activity.reviewNone}</p>
+          ) : (
+            <a
+              href={`/reviews?review=${encodeURIComponent(activity.plannedSessionId)}`}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors active:opacity-90 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)] min-h-11 w-fit px-3 text-sm font-medium"
+            >
+              {TEXT.activity.openReview}
+            </a>
+          )}
+        </section>
+      </Card>
+
+      <Card asChild>
+        <section className="flex flex-col gap-2 p-4">
+          <h2 className="text-lg font-semibold text-[var(--foreground)]">
+            {TEXT.activity.noteHeading}
+          </h2>
+          <p className="whitespace-pre-wrap text-sm text-[var(--muted-foreground)]">
+            {activity.note === null || activity.note === ''
+              ? TEXT.activity.noteEmpty
+              : activity.note}
+          </p>
+          <Label htmlFor="activity-note" className="text-base font-medium text-[var(--foreground)]">
+            {TEXT.activity.noteLabel}
+          </Label>
+          <Textarea
+            id="activity-note"
+            value={note}
+            rows={3}
+            maxLength={NOTE_MAX}
+            aria-describedby="activity-note-hint"
+            onChange={(event) => {
+              setNote(stripControlChars(event.target.value).slice(0, NOTE_MAX));
+              setNoteState('idle');
+            }}
+          />
+          <p id="activity-note-hint" className="text-sm text-[var(--muted-foreground)]">
+            {formatUiText(TEXT.activity.noteHint, { max: String(NOTE_MAX) })},{' '}
+            {formatUiText(TEXT.activity.noteCounter, {
+              count: String(note.length),
+              max: String(NOTE_MAX),
+            })}
+          </p>
+          <Button
+            disabled={noteState === 'saving'}
+            className="w-fit px-4 text-base font-semibold"
+            onClick={() => {
+              void saveNote();
+            }}
+          >
+            {noteState === 'saving' ? TEXT.activity.noteSaving : TEXT.activity.noteSave}
+          </Button>
+          <p role="status" aria-live="polite" className="text-sm text-[var(--muted-foreground)]">
+            {noteState === 'saved' ? TEXT.activity.noteSaved : ''}
+          </p>
+          {noteState === 'failed' ? (
+            <p role="alert" className="text-sm text-[var(--danger)]">
+              {TEXT.activity.noteFailed}
+            </p>
+          ) : null}
+        </section>
+      </Card>
     </section>
   );
 }

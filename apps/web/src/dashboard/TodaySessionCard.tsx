@@ -7,6 +7,7 @@ import { formatPlanLabel } from '../advice/format';
 import { matchActivities, type SessionStatus } from '../import/match';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { formatDistanceKm, formatFriendlyDate, formatPace } from '../ui/formatters';
 import { EmptyLine } from '../ui/states';
 import { formatUiText, UI_TRANSLATION_EN } from '../ui/translation';
@@ -91,7 +92,7 @@ export function TodaySessionCard({
           {selected === null ? (
             <EmptyLine text={TEXT.dashboard.noUpcomingSession} />
           ) : (
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-[var(--shadow-card)] flex flex-col gap-2 p-3">
+            <Card className="flex flex-col gap-2 p-4">
               {isToday ? null : (
                 <p className="text-sm font-medium text-[var(--muted-foreground)]">
                   {formatUiText(TEXT.dashboard.nextSessionLabel, {
@@ -150,7 +151,7 @@ export function TodaySessionCard({
                   {completed ? TEXT.dashboard.updateAction : TEXT.dashboard.completeAction}
                 </Button>
               </div>
-            </div>
+            </Card>
           )}
         </>
       )}
